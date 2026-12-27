@@ -108,10 +108,12 @@
 
     # A connection attempt is logged only after the sandbox, the credential and
     # the configuration have all been accepted.
-    - name: Wait for each tunnel to attempt an edge connection
+    # With post-quantum on, cloudflared 2026.12.2 and later first asks Cloudflare for its ML-DSA trust anchor. The
+    # made-up tunnel never gets past that, so either line shows that the service started and reached the network.
+    - name: Wait for each tunnel to try to reach Cloudflare
       ansible.builtin.command: journalctl --no-pager -u cloudflared-{{ item }}.service
       register: cloudflared_test_journal
-      until: cloudflared_test_journal.stdout is search('connIndex=0')
+      until: cloudflared_test_journal.stdout is search('connIndex=0|Bootstrap request')
       retries: 30
       delay: 2
       changed_when: false

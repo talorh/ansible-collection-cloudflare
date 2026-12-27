@@ -205,7 +205,8 @@ def read(params):
     found = list(reader.read(params["id"], params["match"], details))
     result = dict(changed=False)
     if params["as_options"]:
-        found = [(resource, body) for resource, body in found if reader.is_ours(body)]
+        # A setting that is off is the same as one that was never made, so it isn't something to create.
+        found = [(resource, body) for resource, body in found if reader.is_ours(body) and not resource.is_off(body)]
         options = reader.every_as_options(found)
         result["resources_options"] = [given for given, _secrets in options]
         result["secrets"] = [

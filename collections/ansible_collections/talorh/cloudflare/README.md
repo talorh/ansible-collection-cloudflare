@@ -184,7 +184,7 @@ Run any playbook with `--check --diff` on a schedule, with a read-only token. A 
 | Starter project, end to end against the stand-in | ansible-core 2.16 and 2.22 | Passes |
 | `ansible-lint`, production profile | ansible-lint 26.4 | Passes |
 | Live, against a real account and a Free zone | Cloudflare API on 27 December 2026 | See below |
-| `cloudflared` role | 16 Linux distributions in containers | CLOUDFLARED_RESULT |
+| `cloudflared` role | 16 Linux distributions in containers, with cloudflared 2026.12.2 | Passes. The Windows scenario needs a Windows host and was not run |
 
 Live tests create, change, read back and delete objects in a real account. They cover what a Free zone and a pay-as-you-go account allow. A read-only pass over an Enterprise zone checked that the modules find nothing to change in what is already there.
 

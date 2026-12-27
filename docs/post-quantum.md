@@ -1,6 +1,6 @@
 # Post-quantum cryptography
 
-This project turns on post-quantum cryptography (PQC) wherever Cloudflare offers a setting for it. This page lists each connection, what the project sets, and what can't be post-quantum yet.
+This project turns on post-quantum cryptography (PQC) wherever Cloudflare offers a setting for it. This page lists each connection, what the project sets and what can't be post-quantum yet.
 
 Cloudflare's side was checked against its documentation on 27 December 2026. It changes often: [PQC in Cloudflare products](https://developers.cloudflare.com/ssl/post-quantum-cryptography/pqc-cloudflare-products/) has the current state.
 

@@ -219,7 +219,7 @@ class CloudflareClient:
         except ValueError:
             reply = None
         envelope = isinstance(reply, dict) and "success" in reply
-        if reply is None and "<html" in text[:2000].lower():
+        if reply is None and "text/html" in (headers.get("content-type") or "").lower():
             # A proxy or a sign-in page answered, not Cloudflare's API.
             raise CloudflareError(
                 "%s answered with a web page, not the Cloudflare API. Check api_base_url and any proxy."
