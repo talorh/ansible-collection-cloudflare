@@ -1,0 +1,141 @@
+---
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  COLLECTION: collections/ansible_collections/talorh/cloudflare
+  ANSIBLE_COLLECTIONS_PATH: ${{ github.workspace }}/collections
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Check project layout
+        run: |
+          set -euo pipefail
+          for path in site.yml inventory/hosts.yml collections/requirements.yml; do
+            [[ -f "$path" ]] || { echo "Missing $path" >&2; exit 1; }
+          done
+          for path in inventory/group_vars inventory/host_vars playbooks; do
+            [[ ! -e "$path" ]] || { echo "Move $path to the project root" >&2; exit 1; }
+          done
+      - name: Install linters
+        # The versions Red Hat's certification pipeline uses.
+        run: pip install ansible-core==2.16.19 ansible-lint==26.4.0 yamllint==1.38.0
+      - name: Install collections
+        run: ansible-galaxy collection install -r collections/requirements.yml -p collections
+      - name: Run yamllint
+        run: yamllint --strict .
+      - name: Lint the project
+        run: ansible-lint
+      - name: Lint the collection
+        working-directory: ${{ env.COLLECTION }}
+        run: ansible-lint
+      - name: Check playbook syntax
+        run: ansible-playbook --syntax-check site.yml export.yml
+      - name: Check that the inventory loads
+        run: ansible-inventory --graph
+      - name: Check that no file holds a token
+        run: |
+          set -euo pipefail
+          if grep -rnE '(cfut|cfat)_[A-Za-z0-9_-]{20,}|eyJhIjoi' --exclude-dir=.git --exclude-dir=.github .; then
+            echo "A token is in the repository. Revoke it, then remove it." >&2
+            exit 1
+          fi
+
+  sanity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        ansible: ["2.16.19", "2.18.20", "2.20.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install ansible-core
+        run: pip install ansible-core==${{ matrix.ansible }}
+      - name: Run sanity tests
+        working-directory: ${{ env.COLLECTION }}
+        run: ansible-test sanity --docker default --python 3.12
+
+  units:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install -r tools/requirements.txt
+      - name: Run unit tests
+        run: make units
+
+  roles:
+    needs: lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install -r tools/requirements.txt
+      - name: Run every role against the stand-in API
+        run: make roles
+      - name: Run the starter project end to end
+        run: make project
+
+  build:
+    needs: [sanity, units]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install ansible-core==2.16.19 galaxy-importer==0.4.39
+      - name: Build the collection
+        run: make build
+      - name: Import it the way Automation Hub does
+        env:
+          GALAXY_IMPORTER_CONFIG: ${{ github.workspace }}/tools/galaxy-importer.cfg
+        run: python -m galaxy_importer.main .cache/talorh-cloudflare-*.tar.gz
+      - name: Install it and read a module's documentation
+        run: |
+          set -euo pipefail
+          ansible-galaxy collection install .cache/talorh-cloudflare-*.tar.gz -p "$RUNNER_TEMP/installed" --force
+          ANSIBLE_COLLECTIONS_PATH="$RUNNER_TEMP/installed" ansible-doc talorh.cloudflare.dns_record > /dev/null

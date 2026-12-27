@@ -1,4 +1,5 @@
-# Workers and Pages: Workers scripts, versions, routes, cron triggers, Workflows, Pages, Workers VPC, Flagship and Web3 gateways.
+# Workers and Pages
+# Workers scripts, versions, routes, cron triggers, Workflows, Pages, Workers VPC, Flagship and Web3 gateways.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.workers role applies them.
 ---
 # Workers for Platforms namespaces. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.workers_for_platforms_dispatch_namespace

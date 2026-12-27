@@ -1,4 +1,5 @@
-# AI: AI Gateway and AI Search.
+# AI
+# AI Gateway and AI Search.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.ai role applies them.
 ---
 # AI gateways. Every option: ansible-doc talorh.cloudflare.ai_gateway

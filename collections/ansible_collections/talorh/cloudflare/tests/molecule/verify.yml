@@ -62,5 +62,5 @@
           - test_lists | length + test_dicts | length == 0 or
             removals.json.result | selectattr(0, 'equalto', 'DELETE') | length > 0
           - repeated.json.result | length == removals.json.result | length
-        fail_msg: "The second run also sent {{ repeated.json.result[removals.json.result | length:] }}"
+        fail_msg: "The second run also sent {{ repeated.json.result[removals.json.result | length :] }}"
         quiet: true

@@ -1,4 +1,5 @@
-# Logs: Logpush jobs, log retention and Log Explorer.
+# Logs
+# Logpush jobs, log retention and Log Explorer.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.logs role applies them.
 ---
 # Log retention. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.logpull_retention

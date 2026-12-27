@@ -1,4 +1,5 @@
-# Email: Email Routing, Email Sending and Email security.
+# Email
+# Email Routing, Email Sending and Email security.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.email role applies them.
 ---
 # Email Routing. Every option: ansible-doc talorh.cloudflare.email_routing_dns

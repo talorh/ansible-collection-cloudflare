@@ -1,4 +1,5 @@
-# Storage and databases: R2, D1, Hyperdrive, Workers KV, Queues and Pipelines.
+# Storage and databases
+# R2, D1, Hyperdrive, Workers KV, Queues and Pipelines.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.storage role applies them.
 ---
 # Queues. Every option: ansible-doc talorh.cloudflare.queue

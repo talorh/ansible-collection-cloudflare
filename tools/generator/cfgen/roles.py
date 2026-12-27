@@ -630,7 +630,8 @@ class Role:
     def example_file(self) -> str:
         """Return a vars file with every example, for examples/ in the project."""
         lines = [
-            f"# {self.area.title}: {self.area.about}",
+            f"# {self.area.title}",
+            f"# {self.area.about}",
             f"# Copy the parts you need into group_vars or host_vars. The {NAMESPACE}.{self.name} role applies them.",
             "---",
         ]

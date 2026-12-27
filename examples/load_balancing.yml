@@ -1,4 +1,5 @@
-# Load balancing: Load balancers, pools, monitors, standalone health checks and waiting rooms.
+# Load balancing
+# Load balancers, pools, monitors, standalone health checks and waiting rooms.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.load_balancing role applies them.
 ---
 # Load balancing monitors. Every option: ansible-doc talorh.cloudflare.load_balancer_monitor

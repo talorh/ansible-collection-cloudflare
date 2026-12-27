@@ -1,4 +1,5 @@
-# Access: Cloudflare Access applications, policies, groups, identity providers, service tokens and MCP portals.
+# Access
+# Cloudflare Access applications, policies, groups, identity providers, service tokens and MCP portals.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.access role applies them.
 ---
 # The Zero Trust organisation. Every option: ansible-doc talorh.cloudflare.zero_trust_organization

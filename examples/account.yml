@@ -1,4 +1,5 @@
-# Account: Accounts, members, groups, API tokens, single sign-on, notifications, shared configuration and secrets.
+# Account
+# Accounts, members, groups, API tokens, single sign-on, notifications, shared configuration and secrets.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.account role applies them.
 ---
 # Accounts. Every option: ansible-doc talorh.cloudflare.account

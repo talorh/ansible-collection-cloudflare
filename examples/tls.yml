@@ -1,4 +1,5 @@
-# SSL/TLS: Edge, custom, origin and client certificates, and the TLS settings of hostnames.
+# SSL/TLS
+# Edge, custom, origin and client certificates, and the TLS settings of hostnames.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.tls role applies them.
 ---
 # Universal SSL. Every option: ansible-doc talorh.cloudflare.universal_ssl_setting

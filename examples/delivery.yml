@@ -1,4 +1,5 @@
-# Performance and delivery: Caching, Argo, transforms, Snippets, Cloud Connector, Web Analytics, tracing and other settings that change how content is delivered.
+# Performance and delivery
+# Caching, Argo, transforms, Snippets, Cloud Connector, Web Analytics, tracing and other settings that change how content is delivered.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.delivery role applies them.
 ---
 # Managed Transforms. Every option: ansible-doc talorh.cloudflare.managed_transforms

@@ -1,4 +1,5 @@
-# Security: WAF and other rulesets, custom lists, IP access rules, bots, API Shield, Turnstile, client-side security and threat intelligence.
+# Security
+# WAF and other rulesets, custom lists, IP access rules, bots, API Shield, Turnstile, client-side security and threat intelligence.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.security role applies them.
 ---
 # Custom lists. Every option: ansible-doc talorh.cloudflare.list

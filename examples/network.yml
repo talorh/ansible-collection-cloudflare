@@ -1,4 +1,5 @@
-# Network services: Magic Transit, Cloudflare WAN, Network Flow, address maps, bring your own IP and Spectrum.
+# Network services
+# Magic Transit, Cloudflare WAN, Network Flow, address maps, bring your own IP and Spectrum.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.network role applies them.
 ---
 # BGP filter profiles. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.magic_wan_bgp_filter_profile

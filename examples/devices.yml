@@ -1,4 +1,5 @@
-# Devices: Cloudflare One Client profiles, posture checks, managed networks and Digital Experience Monitoring.
+# Devices
+# Cloudflare One Client profiles, posture checks, managed networks and Digital Experience Monitoring.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.devices role applies them.
 ---
 # Device settings. Every option: ansible-doc talorh.cloudflare.zero_trust_device_settings

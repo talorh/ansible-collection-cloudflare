@@ -1,4 +1,5 @@
-# Tunnels and private networks: Cloudflare Tunnel, WARP Connector, private network routes and virtual networks.
+# Tunnels and private networks
+# Cloudflare Tunnel, WARP Connector, private network routes and virtual networks.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.tunnels role applies them.
 ---
 # Private network settings. Every option: ansible-doc talorh.cloudflare.zero_trust_connectivity_settings

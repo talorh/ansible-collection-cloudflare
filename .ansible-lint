@@ -1,0 +1,12 @@
+---
+# The project: playbooks, inventory and vars. The collection has its own file.
+profile: production
+offline: true
+exclude_paths:
+  - .ansible/
+  - .cache/
+  - .github/
+  - collections/
+  - examples/
+  - tests/
+  - tools/

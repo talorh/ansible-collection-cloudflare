@@ -1,4 +1,5 @@
-# Media: Cloudflare Stream videos and live inputs, Cloudflare Images, Realtime and Media over QUIC.
+# Media
+# Cloudflare Stream videos and live inputs, Cloudflare Images, Realtime and Media over QUIC.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.media role applies them.
 ---
 # Stream watermarks. Every option: ansible-doc talorh.cloudflare.stream_watermark

@@ -1,6 +1,6 @@
 # What the collection covers
 
-Every Cloudflare product in the collection, the module for it, and what isn't covered. Look here first when you want to know whether Ansible can manage something.
+Every Cloudflare product in the collection, the module for it and what isn't covered. Look here first when you want to know whether Ansible can manage something.
 
 The generator writes this page, from version 5.30.0 of the Terraform provider and Cloudflare's API schema of 23 December 2026. That provider has 292 resources. 283 have a module here and 9 don't, and [each of those has a reason](#terraform-resources-without-a-module).
 

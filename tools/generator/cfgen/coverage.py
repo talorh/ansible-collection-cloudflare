@@ -14,7 +14,7 @@ from .roles import Part
 
 INTRO = """# What the collection covers
 
-Every Cloudflare product in the collection, the module for it, and what isn't covered. Look here first when you want to know whether Ansible can manage something.
+Every Cloudflare product in the collection, the module for it and what isn't covered. Look here first when you want to know whether Ansible can manage something.
 
 The generator writes this page, from version {provider} of the Terraform provider and Cloudflare's API schema of {api_schema}. That provider has {resources} resources. {modules} have a module here and {excluded} don't, and [each of those has a reason](#terraform-resources-without-a-module).
 

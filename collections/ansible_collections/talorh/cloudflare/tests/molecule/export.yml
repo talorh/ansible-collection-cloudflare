@@ -62,5 +62,5 @@
     - name: Check that there was nothing to do
       ansible.builtin.assert:
         that: after.json.result | length == before.json.result | length
-        fail_msg: "Applying the exported files sent {{ after.json.result[before.json.result | length:] }}"
+        fail_msg: "Applying the exported files sent {{ after.json.result[before.json.result | length :] }}"
         quiet: true

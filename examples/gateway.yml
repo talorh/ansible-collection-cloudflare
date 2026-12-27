@@ -1,4 +1,5 @@
-# Gateway: Cloudflare Gateway policies, lists, DNS locations, certificates and settings.
+# Gateway
+# Cloudflare Gateway policies, lists, DNS locations, certificates and settings.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.gateway role applies them.
 ---
 # Gateway settings. Every option: ansible-doc talorh.cloudflare.zero_trust_gateway_settings

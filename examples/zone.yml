@@ -1,4 +1,5 @@
-# Zones: Zones, their settings, plans and holds, and custom error pages.
+# Zones
+# Zones, their settings, plans and holds, and custom error pages.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.zone role applies them.
 ---
 # Zones. Every option: ansible-doc talorh.cloudflare.zone

@@ -1,0 +1,13 @@
+---
+profile: production
+offline: true
+exclude_paths:
+  - .ansible/
+  - changelogs/
+  - tests/output/
+warn_list:
+  # Reported for options that the module already marks no_log.
+  - no-log-password
+kinds:
+  - yaml: "roles/*/molecule/*/vars.yml"
+  - vars: "tests/molecule/{settings,example,secrets}.yml"

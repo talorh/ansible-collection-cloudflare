@@ -84,6 +84,23 @@ EXAMPLES = r"""
       files:
         - https://www.example.com/app.css
         - https://www.example.com/app.js
+
+# A request is sent every time, so read first and only write when something is missing.
+- name: Read the account's custom nameservers
+  talorh.cloudflare.api:
+    path: /accounts/{account_id}/custom_ns
+    account_id: Example Company
+  register: nameservers
+
+- name: Add one when it isn't there
+  talorh.cloudflare.api:
+    method: POST
+    path: /accounts/{account_id}/custom_ns
+    account_id: Example Company
+    body:
+      ns_name: ns1.example.com
+      ns_set: 1
+  when: "'ns1.example.com' not in nameservers.result | map(attribute='ns_name')"
 """
 
 RETURN = r"""

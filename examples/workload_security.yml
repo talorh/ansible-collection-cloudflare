@@ -1,4 +1,5 @@
-# Cloud Workload Security: Policies for the API requests that your servers and pipelines send to cloud providers.
+# Cloud Workload Security
+# Policies for the API requests that your servers and pipelines send to cloud providers.
 # Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.workload_security role applies them.
 ---
 # Cloud Workload Security credentials. Every option: ansible-doc talorh.cloudflare.zero_trust_cws_basic_auth_credential
