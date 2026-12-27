@@ -213,7 +213,24 @@ class CloudflareClient:
         envelope = isinstance(reply, dict) and "success" in reply
         if 200 <= status < 300 and (not envelope or reply["success"]):
             return reply if reply is not None else {"result": text}
+        raise self._failure(method, path, status, headers, reply, text)
 
+    def download(self, path, query=None, headers=None):
+        """Return a file's content type and bytes, or None when there is no such file."""
+        status, received, content = self.send("GET", path, query=query, headers=dict({"Accept": "*/*"}, **headers or {}))
+        if status == 404:
+            return None
+        if not 200 <= status < 300:
+            text = to_text(content, errors="surrogate_or_replace")
+            try:
+                reply = json.loads(text)
+            except ValueError:
+                reply = None
+            raise self._failure("GET", path, status, received, reply, text)
+        return received.get("content-type") or "", content
+
+    def _failure(self, method, path, status, headers, reply, text):
+        """Return an error that says what went wrong and what to check."""
         errors = reply.get("errors") if isinstance(reply, dict) else None
         errors = errors if isinstance(errors, list) else ([errors] if errors else [])
         detail = describe_errors(errors)
@@ -223,7 +240,7 @@ class CloudflareClient:
         advice = hint(status, failure.codes)
         failure.message = "Cloudflare API error %s: %s" % (status, detail) + (". " + advice if advice else "")
         failure.args = (failure.message,)
-        raise failure
+        return failure
 
     def result(self, method, path, query=None, body=None, **kwargs):
         """Return the reply's result, for endpoints with or without the standard envelope."""

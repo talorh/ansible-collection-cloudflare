@@ -158,7 +158,7 @@ def test_absent_in_check_mode_deletes_nothing(api, make):
 def test_an_object_deleted_by_someone_else_is_not_an_error(api, make):
     api.add(LISTS, name="blocked", type="IP")
     api.failures = [None, None, error(404, 1000, "gone")]
-    assert make(LIST, name="blocked").absent()[0] is True
+    assert make(LIST, name="blocked").absent()[0] is False
 
 
 def test_a_hidden_secret_is_only_resent_when_asked(api, make):

@@ -11,6 +11,7 @@ Use an account and zone you can afford to break. See the folder's README before 
 
 from __future__ import annotations
 
+import importlib
 import json
 import os
 import re
@@ -25,9 +26,15 @@ ROOT = HERE.parent.parent
 MODULES = ROOT / "collections/ansible_collections/talorh/cloudflare/plugins/modules"
 PREFIX = "ansible-test-"
 
+sys.path.insert(0, str(ROOT / "collections"))
+
 
 class Failed(Exception):
     pass
+
+
+class NotAllowed(Failed):
+    """The token or the plan doesn't allow the request, so there is nothing to learn about the module."""
 
 
 def run(module: str, options: dict, check: bool = False) -> dict:
@@ -71,7 +78,8 @@ def signing_request() -> str:
 
 def expect(result: dict, changed: bool, what: str) -> dict:
     if result.get("failed"):
-        raise Failed(f"{what}: {result.get('msg')}")
+        refused = result.get("status") == 403 and what in ("preview", "preview of the create", "create")
+        raise (NotAllowed if refused else Failed)(f"{what}: {result.get('msg')}")
     if result["changed"] is not changed:
         raise Failed(f"{what}: changed={result['changed']}, diff={json.dumps(result.get('diff'))[:1500]}")
     return result
@@ -102,14 +110,19 @@ def run_object(module: str, step: dict, saved: dict, cleanup: list) -> None:
 def run_setting(module: str, step: dict, saved: dict, cleanup: list) -> None:
     """Change a setting, check it, then put the old values back."""
     options = fill(step["options"], saved)
-    first = run(module, options, check=True)
-    if first.get("failed"):
-        raise Failed(f"preview: {first.get('msg')}")
-    before = (first.get("diff") or {}).get("before") or {}
-    if first["changed"]:
-        cleanup.append((module, {k: before[k] if before.get(k) is not None else v for k, v in options.items()}, "restore"))
-        expect(run(module, options), True, "change")
-    expect(run(module, options), False, "second run")
+    changes = [options] + ([{**options, **fill(step["change"], saved)}] if step.get("change") else [])
+    restored = False
+    for wanted in changes:
+        first = run(module, wanted, check=True)
+        expect(first, bool(first.get("changed")), "preview")
+        if first["changed"]:
+            before = accepted(argument_spec(module), first["diff"]["before"])
+            if not restored:
+                names = {name for change in changes for name in change}
+                cleanup.append((module, {**options, **{k: v for k, v in before.items() if k in names}}, "restore"))
+                restored = True
+            expect(run(module, wanted), True, "change")
+        expect(run(module, wanted), False, "second run")
     saved[step.get("save", module)] = first["resource"]
 
 
@@ -118,11 +131,11 @@ def clean(cleanup: list) -> list[str]:
     for module, options, object_id in reversed(cleanup):
         if object_id == "restore":
             result = run(module, options)
-            if result.get("failed"):
-                problems.append(f"could not restore {module}: {result.get('msg')}")
+            if result.get("failed") or run(module, options, check=True).get("changed") is not False:
+                problems.append(f"PUT IT BACK BY HAND: could not restore {module} to {options}: {result.get('msg')}")
             continue
         if object_id:
-            options = {**options, "id": object_id} if "id" in documented(module) else options
+            options = {**options, "id": object_id} if "id" in argument_spec(module) else options
         result = run(module, options)
         if result.get("failed") or not result["changed"]:
             problems.append(f"{module} {object_id} may still exist: {result.get('msg', 'delete changed nothing')}")
@@ -133,12 +146,27 @@ def clean(cleanup: list) -> list[str]:
     return problems
 
 
-def documented(module: str) -> str:
-    text = (MODULES / f"{module}.py").read_text(encoding="utf-8")
-    return ["id"] if '\n    "id": dict' in text else []
+def argument_spec(module: str) -> dict:
+    return importlib.import_module(f"ansible_collections.talorh.cloudflare.plugins.modules.{module}").ARGUMENT_SPEC
 
 
-def run_case(name: str, steps: list[dict]) -> list[str]:
+def accepted(spec: dict, value: dict) -> dict:
+    """Keep only what the module accepts, because the API also returns read-only values."""
+    out = {}
+    for name, item in value.items():
+        if name not in spec or item is None:
+            continue
+        nested = spec[name].get("options")
+        if nested and isinstance(item, list):
+            item = [accepted(nested, i) for i in item]
+        elif nested and isinstance(item, dict):
+            item = accepted(nested, item)
+        out[name] = item
+    return out
+
+
+def run_case(name: str, steps: list[dict]) -> tuple[str, list[str]]:
+    """Run one case and return its outcome, with anything that went wrong."""
     saved = {"env": {"zone": os.environ["CLOUDFLARE_ZONE_ID"], "account": os.environ["CLOUDFLARE_ACCOUNT_ID"]}}
     if "env.csr" in str(steps):
         saved["env"]["csr"] = signing_request()
@@ -148,10 +176,14 @@ def run_case(name: str, steps: list[dict]) -> list[str]:
         module = step["module"]
         try:
             (run_setting if step.get("setting") else run_object)(module, step, saved, cleanup)
+        except NotAllowed as failure:
+            left = clean(cleanup)
+            return ("FAIL", left) if left else ("SKIP", [f"{module}: {failure}"])
         except Failed as failure:
             problems.append(f"{module}: {failure}")
             break
-    return problems + clean(cleanup)
+    problems += clean(cleanup)
+    return "FAIL" if problems else "ok  ", problems
 
 
 def main() -> int:
@@ -166,9 +198,9 @@ def main() -> int:
     for name in wanted:
         found = [n for n in cases if n == name or n.startswith(name + ".")]
         for case in found:
-            problems = run_case(case, cases[case])
-            failed += bool(problems)
-            print(f"{'FAIL' if problems else 'ok  '} {case}", flush=True)
+            outcome, problems = run_case(case, cases[case])
+            failed += outcome == "FAIL"
+            print(f"{outcome} {case}", flush=True)
             for problem in problems:
                 print(f"       {problem}", flush=True)
         if not found:

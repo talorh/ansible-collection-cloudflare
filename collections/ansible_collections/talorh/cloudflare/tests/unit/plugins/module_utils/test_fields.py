@@ -164,3 +164,15 @@ def test_an_option_removed_from_a_list_item_is_a_change(current, expected):
 
 def test_an_option_left_out_of_a_dictionary_is_left_alone():
     assert differences({"rule": RULE}, {"rule": {"action": "block"}}, {"rule": {"action": "block", "enabled": False}}) == []
+
+
+TRANSFORMS = {"headers": {"by": "id", "fields": {"id": {}, "enabled": {}}}}
+
+
+def test_items_with_a_key_are_compared_one_by_one_and_others_are_left_alone():
+    current = {"headers": [{"id": "a", "enabled": False}, {"id": "b", "enabled": True, "has_conflict": False}]}
+    assert differences(TRANSFORMS, {"headers": [{"id": "b", "enabled": True}]}, current) == []
+    desired = {"headers": [{"id": "a", "enabled": True}, {"id": "c", "enabled": True}]}
+    assert differences(TRANSFORMS, desired, current) == ["headers"]
+    assert [i["id"] for i in merge(TRANSFORMS, current, desired)["headers"]] == ["a", "b", "c"]
+    assert merge(TRANSFORMS, current, desired)["headers"][0]["enabled"] is True

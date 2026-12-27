@@ -1,0 +1,55 @@
+---
+delivery.managed_transforms:
+  - module: managed_transforms
+    setting: true
+    options:
+      zone_id: "{{ env.zone }}"
+      managed_response_headers: [{id: add_security_headers, enabled: true}]
+    change:
+      managed_request_headers: [{id: add_visitor_location_headers, enabled: true}]
+      managed_response_headers: [{id: add_security_headers, enabled: false}]
+
+delivery.settings:
+  - {module: url_normalization_settings, setting: true, options: {zone_id: "{{ env.zone }}", type: cloudflare, scope: both}, change: {scope: none}}
+  - {module: argo_tiered_caching, setting: true, options: {zone_id: "{{ env.zone }}", value: "on"}, change: {value: "off"}}
+  - {module: nel_setting, setting: true, options: {zone_id: "{{ env.zone }}", value: {enabled: false}}, change: {value: {enabled: true}}}
+
+delivery.smart_tiered_cache:
+  - {module: tiered_cache, options: {zone_id: "{{ env.zone }}", value: "on"}}
+
+delivery.cloud_connector:
+  - module: cloud_connector_rules
+    options:
+      zone_id: "{{ env.zone }}"
+      rules:
+        - description: ansible-test
+          enabled: false
+          expression: (http.request.uri.path eq "/ansible-test-never")
+          cloud_connector_rules_provider: aws_s3
+          parameters: {host: ansible-test.s3.us-east-1.amazonaws.com}
+    change:
+      rules:
+        - description: ansible-test changed
+          enabled: false
+          expression: (http.request.uri.path eq "/ansible-test-never-2")
+          cloud_connector_rules_provider: aws_s3
+          parameters: {host: ansible-test.s3.us-east-1.amazonaws.com}
+
+delivery.snippet:
+  - module: snippet
+    options:
+      zone_id: "{{ env.zone }}"
+      snippet_name: ansible_test
+      main_module: main.js
+      files: [{name: main.js, content: "export default { async fetch(request) { return fetch(request); } };\n"}]
+    change:
+      files: [{name: main.js, content: "// changed\nexport default { async fetch(request) { return fetch(request); } };\n"}]
+
+delivery.speed_test:
+  - module: observatory_scheduled_test
+    options: {zone_id: "{{ env.zone }}", url: ansible-test.example.com/, region: us-central1, frequency: WEEKLY}
+
+delivery.web_analytics:
+  - module: web_analytics_site
+    save: site
+    options: {account_id: "{{ env.account }}", host: ansible-test.example.com, auto_install: false}

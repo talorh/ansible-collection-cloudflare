@@ -50,6 +50,7 @@ class Field:
     pick: str | None = None
     quiet: bool = False
     replace: bool = False
+    by: str | None = None
     fields: dict[str, Field] | None = None
 
     @property

@@ -1,0 +1,339 @@
+_area:
+  title: Performance and delivery
+  about: Caching, Argo, transforms, Snippets, Cloud Connector, Web Analytics, tracing and other settings that change how content is delivered.
+  scope: zone
+
+managed_transforms:
+  title: Managed Transforms
+  singular: set of Managed Transforms
+  permissions: [Transform Rules Write, Managed headers Write]
+  about: >-
+    Turns on ready-made header changes, such as adding the visitor's location or removing X-Powered-By.
+    Transforms you don't list are left alone.
+  docs: rules/transform/managed-transforms/
+  plans: []
+  required: []
+  notes:
+    - Deleting turns every Managed Transform off.
+  options:
+    managed_request_headers: {by: id, description: "Changes to requests before they reach your origin."}
+    managed_request_headers.id: {description: "The name of the transform."}
+    managed_request_headers.enabled: {description: "Whether the transform is on."}
+    managed_response_headers: {by: id, description: "Changes to responses before they reach the visitor."}
+    managed_response_headers.id: {description: "The name of the transform."}
+    managed_response_headers.enabled: {description: "Whether the transform is on."}
+  examples:
+    - name: Send the visitor's location to the origin and add security headers
+      options:
+        managed_request_headers: [{id: add_visitor_location_headers, enabled: true}]
+        managed_response_headers: [{id: add_security_headers, enabled: true}, {id: remove_x-powered-by_header, enabled: true}]
+
+url_normalization_settings:
+  title: URL normalization
+  singular: URL normalization setting
+  plural: url_normalization
+  permissions: [Transform Rules Write, Zone Settings Write]
+  about: Sets how Cloudflare tidies up URLs before it checks them against your rules.
+  docs: rules/normalization/
+  plans: []
+  notes:
+    - Deleting goes back to Cloudflare's defaults.
+  examples:
+    - name: Normalize URLs for rules and for the origin
+      options: {type: cloudflare, scope: both}
+
+snippet:
+  title: Snippets
+  singular: snippet
+  permissions: [Snippets Write]
+  about: >-
+    Uploads small pieces of JavaScript that run on Cloudflare.
+    Use M(talorh.cloudflare.snippet_rules) to choose the requests they run for.
+  docs: rules/snippets/
+  handler: delivery.Snippet
+  plans: [pro, business, enterprise]
+  drop: [metadata]
+  required: [files, main_module]
+  options:
+    snippet_name: {description: "The name of the snippet. Use lowercase letters, numbers and underscores."}
+    main_module: {type: str, required: true, hidden: true, description: "The name of the file that runs first."}
+    files: {type: list, elements: dict, required: true, unordered: true, fields: {}, description: "The files of the snippet."}
+    files.name: {type: str, required: true, description: "The name of the file."}
+    files.content: {type: str, required: true, description: "The JavaScript code."}
+  examples:
+    - name: Upload a snippet that adds a header
+      options:
+        snippet_name: add_header
+        main_module: main.js
+        files: [{name: main.js, content: "{{ lookup('ansible.builtin.file', 'files/add_header.js') }}"}]
+
+snippet_rules:
+  title: Snippet rules
+  singular: list of Snippet rules
+  permissions: [Snippets Write]
+  about: Sets the complete list of rules that decide which requests run a snippet. A rule that isn't in the list is removed.
+  docs: rules/snippets/
+  plans: [pro, business, enterprise]
+  missing: [10003]
+  options:
+    rules: {description: "Every Snippet rule, in order."}
+    rules.expression: {description: "Which requests run the snippet, in the Rules language."}
+    rules.enabled: {description: "Whether the rule runs."}
+    rules.snippet_name: {description: "The snippet to run."}
+  examples:
+    - name: Run the snippet on the shop
+      options:
+        rules: [{snippet_name: add_header, description: Shop pages, enabled: true, expression: 'starts_with(http.request.uri.path, "/shop/")'}]
+
+snippets:
+  title: snippets
+  exclude: Terraform has two resources for the same thing. Use `snippet`.
+
+cloud_connector_rules:
+  title: Cloud Connector rules
+  singular: list of Cloud Connector rules
+  permissions: [Cloud Connector Write]
+  about: Sends requests to object storage, such as an S3 bucket, without an origin server in between. This is the complete list of rules.
+  docs: rules/cloud-connector/
+  plans: []
+  whole: rules
+  missing: [10003]
+  gone: {rules: [[]]}
+  endpoints: {delete: [PUT, "/zones/{zone_id}/cloud_connector/rules", []]}
+  options:
+    rules: {description: "Every Cloud Connector rule, in order. A rule that isn't in the list is removed."}
+    rules.cloud_connector_rules_provider: {description: "The storage service."}
+    rules.expression: {description: "Which requests go to the bucket, in the Rules language."}
+    rules.enabled: {description: "Whether the rule runs."}
+    rules.parameters: {description: "Settings for the bucket."}
+    rules.parameters.host: {description: "The hostname of the bucket."}
+  examples:
+    - name: Serve images from an S3 bucket
+      options:
+        rules:
+          - description: Images
+            enabled: true
+            expression: starts_with(http.request.uri.path, "/images/")
+            cloud_connector_rules_provider: aws_s3
+            parameters: {host: example-images.s3.ap-southeast-2.amazonaws.com}
+
+argo_smart_routing:
+  title: Argo Smart Routing
+  singular: Argo Smart Routing setting
+  permissions: [Zone Settings Write]
+  about: Sends traffic over the fastest path through Cloudflare's network. Argo is charged by usage.
+  docs: argo-smart-routing/
+  plans: []
+  examples:
+    - name: Turn on Argo Smart Routing
+      options: {value: "on"}
+
+argo_tiered_caching:
+  title: Tiered Cache
+  singular: Tiered Cache setting
+  permissions: [Zone Settings Write]
+  about: Lets data centres ask a nearby one for content before they ask your origin.
+  docs: cache/how-to/tiered-cache/
+  plans: []
+  examples:
+    - name: Turn on Tiered Cache
+      options: {value: "on"}
+
+tiered_cache:
+  title: Smart Tiered Cache
+  singular: Smart Tiered Cache setting
+  permissions: [Zone Settings Write]
+  about: >-
+    Picks the best single upper-tier data centre for your origin.
+    Turn on Tiered Cache with M(talorh.cloudflare.argo_tiered_caching) as well.
+  docs: cache/how-to/tiered-cache/
+  plans: []
+  gone: {value: ["off"]}
+  endpoints: {create: [PATCH, "/zones/{zone_id}/cache/tiered_cache_smart_topology_enable"]}
+  examples:
+    - name: Turn on Smart Tiered Cache
+      options: {value: "on"}
+
+regional_tiered_cache:
+  title: Regional Tiered Cache
+  singular: Regional Tiered Cache setting
+  permissions: [Zone Settings Write]
+  about: Adds a regional layer of caching between the lower and upper tiers. It helps sites with visitors all over the world.
+  docs: cache/how-to/tiered-cache/
+  plans: [enterprise]
+  required: [value]
+  examples:
+    - name: Turn on Regional Tiered Cache
+      options: {value: "on"}
+
+zone_cache_reserve:
+  title: Cache Reserve
+  singular: Cache Reserve setting
+  permissions: [Zone Settings Write]
+  about: Keeps cacheable content in persistent storage, so it is fetched from your origin less often. Cache Reserve is charged by usage.
+  docs: cache/advanced-configuration/cache-reserve/
+  plans: []
+  required: [value]
+  examples:
+    - name: Turn on Cache Reserve
+      options: {value: "on"}
+
+zone_cache_variants:
+  title: Vary for Images
+  singular: Vary for Images setting
+  permissions: [Zone Settings Write]
+  about: Keeps a separate cached copy of an image for each format your origin can send.
+  docs: cache/advanced-configuration/vary-for-images/
+  plans: [pro, business, enterprise]
+  missing: [1135]
+  options:
+    value: {replace: true, description: "The formats your origin can send for each file extension."}
+  examples:
+    - name: Cache WebP and AVIF copies of JPEG images
+      options: {value: {jpeg: [image/webp, image/avif], jpg: [image/webp, image/avif]}}
+
+origin_cloud_region:
+  title: origin cloud regions
+  singular: origin cloud region
+  permissions: [Zone Settings Write]
+  about: Tells Smart Tiered Cache which cloud region an anycast or private origin address is really in.
+  docs: cache/how-to/tiered-cache/
+  plans: []
+  options:
+    origin_ip: {description: "The address of the origin."}
+    region: {description: "The name of the region, as the cloud provider writes it."}
+    vendor: {description: "The cloud provider."}
+  examples:
+    - name: Say where the origin is
+      options: {origin_ip: 192.0.2.10, vendor: aws, region: ap-southeast-2}
+
+observatory_scheduled_test:
+  title: scheduled speed tests
+  singular: scheduled speed test
+  permissions: [Zone Settings Write]
+  about: Tests the speed of a page every day or every week.
+  docs: speed/observatory/
+  plans: []
+  handler: delivery.SpeedTest
+  options:
+    url: {description: "The page to test, without `https://`."}
+    region: {where: query, description: "Where to run the test from."}
+    frequency: {description: "How often to run the test. The plan decides which you can use."}
+  examples:
+    - name: Test the home page every week from Sydney
+      options: {url: www.example.com/, region: australia-southeast1, frequency: WEEKLY}
+
+web_analytics_site:
+  title: Web Analytics sites
+  singular: Web Analytics site
+  permissions: [Account Settings Write]
+  about: Measures page views and load times without cookies.
+  docs: web-analytics/
+  plans: []
+  handler: delivery.AnalyticsSite
+  id_field: site_tag
+  list_path: /accounts/{account_id}/rum/site_info/list
+  match: [host]
+  query: {}
+  options:
+    host: {nocase: true, description: "The hostname to measure. Use this for sites that aren't proxied by Cloudflare."}
+    zone_tag: {description: "The ID of a zone in the account. Use this for sites that are."}
+    auto_install: {description: "Whether Cloudflare adds the script to your pages. Only works for proxied sites."}
+    enabled: {hidden: true, description: "Whether to measure the site."}
+    lite: {hidden: true, description: "Whether to leave out visitors from the European Union."}
+  examples:
+    - name: Measure a site on another provider
+      options: {host: blog.example.com, auto_install: false}
+      task: {register: blog_analytics}
+
+web_analytics_rule:
+  title: Web Analytics rules
+  singular: Web Analytics rule
+  permissions: [Account Settings Write]
+  about: Chooses which hostnames and paths of a site Web Analytics measures.
+  docs: web-analytics/
+  plans: []
+  handler: delivery.AnalyticsRule
+  list_path: /accounts/{account_id}/rum/v2/{ruleset_id}/rules
+  match: [host, paths]
+  query: {}
+  required: [host, paths]
+  options:
+    ruleset_id: {description: "The ID of the site's ruleset, from the C(ruleset) value that M(talorh.cloudflare.web_analytics_site) returns."}
+    paths: {unordered: true, description: "The paths to match. You can use wildcards."}
+    host: {description: "The hostname to match."}
+    inclusive: {description: "Whether to measure the matching pages or leave them out."}
+    is_paused: {description: "Whether the rule is turned off."}
+  examples:
+    - name: Don't measure the admin pages
+      options: {ruleset_id: f174e90a-fafe-4643-bbbc-4a0ed4fc8415, host: www.example.com, paths: ["/admin/*"], inclusive: false}
+
+google_tag_gateway:
+  title: Google tag gateway
+  singular: Google tag gateway configuration
+  permissions: [Zone Settings Write]
+  about: Serves Google tags from your own domain.
+  docs: google-tag-gateway/
+  plans: []
+  examples:
+    - name: Serve the Google tag from our domain
+      options: {enabled: true, endpoint: /metrics, hide_original_ip: true, measurement_id: G-ABC1234567}
+
+zone_tracing:
+  title: zone tracing settings
+  singular: tracing configuration
+  permissions: [Zone Settings Write]
+  about: Records traces of requests as they pass through Cloudflare, and sends them to your tracing service.
+  docs: observability/traces/configuration/
+  plans: []
+  options:
+    destinations: {unordered: true}
+  examples:
+    - name: Trace one request in a hundred
+      options: {enabled: true, sampling_ratio: 0.01, persist: true}
+
+zone_tracing_rules:
+  title: zone tracing rules
+  singular: list of tracing rules
+  permissions: [Zone Settings Write]
+  about: Changes how often matching requests are traced. This is the complete list of rules.
+  docs: observability/traces/configuration/
+  plans: []
+  options:
+    rules: {description: "Every tracing rule, in order. A rule that isn't in the list is removed."}
+  examples:
+    - name: Trace every payment request
+      options:
+        rules:
+          - description: Payments
+            enabled: true
+            expression: starts_with(http.request.uri.path, "/payments/")
+            action: set_trace_settings
+            action_parameters: {sampling_ratio: 1.0}
+
+nel_setting:
+  title: Network Error Logging
+  singular: Network Error Logging setting
+  plural: network_error_logging
+  permissions: [Zone Settings Write]
+  about: Asks browsers to report when they can't reach your site.
+  docs: network-error-logging/
+  plans: []
+  examples:
+    - name: Turn on Network Error Logging
+      options: {value: {enabled: true}}
+
+regional_hostname:
+  title: regional hostnames
+  singular: regional hostname
+  permissions: [DNS Write]
+  about: Makes sure that HTTPS traffic for a hostname is only decrypted in one region (Regional Services).
+  docs: data-localization/regional-services/
+  plans: [enterprise]
+  options:
+    hostname: {description: "The hostname. A wildcard covers one level."}
+    region_key: {description: "The region, such as `eu`, `au` or `isoeu`."}
+    routing: {hidden: true, description: "How traffic reaches the region."}
+  examples:
+    - name: Only decrypt payment traffic in Australia
+      options: {hostname: payments.example.com, region_key: au}

@@ -16,6 +16,7 @@ nocase     true when case means nothing
 txt        true for DNS record content, which Cloudflare may return in quotes
 pick       key to compare when the API returns objects where the option takes their IDs
 quiet      true when the value must only be sent if it changed
+by         key that identifies each item of a list whose other items are left alone
 replace    true for a dict that is replaced as a whole, the way lists are
 kept       true when Cloudflare fills in a value the user leaves out. Only used inside lists
 default    value to use when the user leaves the option out. Only used inside lists
@@ -139,9 +140,16 @@ def merge(tree, current, desired):
         whole = field.get("map") or field.get("replace")
         if nested and not whole and isinstance(value, dict) and isinstance(out.get(wire), dict):
             out[wire] = merge(nested, out[wire], value)
+        elif field.get("by") and isinstance(out.get(wire), list):
+            out[wire] = _merge_items(field["by"], out[wire], value)
         else:
             out[wire] = value
     return out
+
+
+def _merge_items(key, current, desired):
+    given = dict((item[key], item) for item in desired)
+    return [given.pop(item.get(key), item) for item in current] + list(given.values())
 
 
 def is_masked(field, value):
@@ -206,6 +214,10 @@ def same(field, desired, current, item=False):
         if nested is None:
             return all(same({}, v, current.get(k)) for k, v in desired.items())
         return not differences(nested, desired, current, item or bool(field.get("replace")))
+    if isinstance(desired, list) and field.get("by") and isinstance(current, list):
+        there = dict((item.get(field["by"]), item) for item in current if isinstance(item, dict))
+        member = dict((k, v) for k, v in field.items() if k != "by")
+        return all(same(member, d, there.get(d.get(field["by"]), {}), True) for d in desired)
     if isinstance(desired, list):
         if not isinstance(current, list) or len(desired) != len(current):
             return False

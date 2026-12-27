@@ -1,0 +1,227 @@
+_area:
+  title: Load balancing
+  about: Load balancers, pools, monitors, standalone health checks and waiting rooms.
+  scope: zone
+
+load_balancer_monitor:
+  title: load balancing monitors
+  singular: load balancing monitor
+  plural: monitors
+  permissions: ["Load Balancing: Monitors and Pools Write"]
+  about: Defines the health check that decides whether a server can receive traffic. Pools refer to it by ID.
+  docs: load-balancing/monitors/
+  plans: []
+  match: [description]
+  query: {}
+  options:
+    description: {description: "A name for the monitor. The module uses it to find the monitor again."}
+    expected_codes: {description: "The HTTP status codes that mean healthy, such as `200` or `2xx`."}
+    header: {is_map: true, description: "Headers to send with the check, as lists of values."}
+    interval: {description: "How many seconds to wait between checks."}
+    path: {description: "The path to request."}
+    port: {description: "The port to check."}
+  examples:
+    - name: Check the health page every minute
+      options:
+        description: https-health
+        type: https
+        method: GET
+        path: /healthz
+        expected_codes: "200"
+        interval: 60
+        header: {Host: [www.example.com]}
+      task: {register: https_monitor}
+
+load_balancer_monitor_group:
+  title: load balancing monitor groups
+  singular: monitor group
+  plural: monitor_groups
+  permissions: ["Load Balancing: Monitors and Pools Write"]
+  about: Combines several monitors, so a pool is only healthy when all the important checks pass.
+  docs: load-balancing/monitors/monitor-groups/
+  plans: [enterprise]
+  options:
+    description: {description: "A name for the group. The module uses it to find the group again."}
+    members: {unordered: true, description: "The monitors in the group."}
+    members.monitor_id: {description: "The ID of the monitor."}
+  examples:
+    - name: Check the website and its login service together
+      options:
+        description: Website and login
+        members:
+          - {monitor_id: f1aba936b94213e5b8dca0c0dbf1f9cc, enabled: true, monitoring_only: false, must_be_healthy: true}
+          - {monitor_id: 0123456789abcdef0123456789abcdef, enabled: true, monitoring_only: true, must_be_healthy: false}
+
+load_balancer_pool:
+  title: load balancing pools
+  singular: load balancing pool
+  plural: pools
+  permissions: ["Load Balancing: Monitors and Pools Write"]
+  about: Groups the servers that a load balancer can send traffic to.
+  docs: load-balancing/pools/
+  plans: []
+  options:
+    name: {description: "The name of the pool. Use letters, numbers, hyphens and underscores."}
+    origins: {unordered: true, description: "Every server in the pool. A server that isn't in the list is removed."}
+    origins.address: {description: "The address or hostname of the server."}
+    origins.name: {description: "A name for the server, which must be unique in the pool."}
+    origins.enabled: {description: "Whether the server can receive traffic. Turn it off for maintenance."}
+    origins.weight: {description: "The share of traffic the server gets compared with the others, from 0 to 1."}
+    monitor: {description: "The ID of the monitor that checks these servers."}
+    monitor_group: {description: "The ID of the monitor group that checks these servers."}
+    check_regions: {unordered: true}
+    notification_email: {hidden: true}
+    load_shedding: {description: "Moves some traffic away from a pool that is close to its limit."}
+  examples:
+    - name: Create a pool for the Sydney data centre
+      options:
+        name: sydney
+        monitor: "{{ https_monitor.id }}"
+        minimum_origins: 1
+        check_regions: [OC]
+        origins:
+          - {name: syd-web-1, address: 192.0.2.11, enabled: true, weight: 1}
+          - {name: syd-web-2, address: 192.0.2.12, enabled: true, weight: 1}
+      task: {register: sydney_pool}
+    - name: Take one server out for maintenance
+      options:
+        name: sydney
+        origins:
+          - {name: syd-web-1, address: 192.0.2.11, enabled: false, weight: 1}
+          - {name: syd-web-2, address: 192.0.2.12, enabled: true, weight: 1}
+
+load_balancer:
+  title: load balancers
+  singular: load balancer
+  permissions: [Load Balancers Write]
+  about: >-
+    Spreads traffic for a hostname across pools of servers, and moves it when one is unhealthy.
+    Load balancing is an add-on that you pay for.
+  docs: load-balancing/
+  plans: []
+  options:
+    name: {nocase: true, description: "The hostname to balance. It replaces any DNS record with the same name."}
+    default_pools: {description: "The IDs of the pools to use, with the preferred one first."}
+    fallback_pool: {description: "The ID of the pool to use when all the others are unhealthy."}
+    country_pools: {is_map: true, description: "The pools to use for each country, such as `{\"AU\": [\"<pool ID>\"]}`."}
+    region_pools: {is_map: true, description: "The pools to use for each region."}
+    pop_pools: {is_map: true, description: "The pools to use for each Cloudflare data centre. Enterprise only."}
+    networks: {unordered: true}
+    proxied: {description: "Whether traffic goes through Cloudflare."}
+    ttl: {type: int, hidden: true, description: "How many seconds resolvers can cache the answer. Only used when `proxied` is off."}
+    session_affinity_ttl: {type: int}
+    session_affinity_attributes.drain_duration: {type: int}
+    session_affinity_attributes.headers: {unordered: true}
+    steering_policy: {description: "How to choose a pool."}
+  examples:
+    - name: Send traffic to Sydney, and to Melbourne if Sydney fails
+      options:
+        zone_id: example.com
+        name: www.example.com
+        proxied: true
+        steering_policy: "off"
+        default_pools: ["{{ sydney_pool.id }}", "{{ melbourne_pool.id }}"]
+        fallback_pool: "{{ melbourne_pool.id }}"
+        session_affinity: cookie
+
+healthcheck:
+  title: standalone health checks
+  singular: health check
+  permissions: [Health Checks Write]
+  about: Watches a server and tells you when it goes down, without moving any traffic.
+  docs: health-checks/
+  plans: [pro, business, enterprise]
+  options:
+    address: {description: "The address or hostname to check."}
+    check_regions: {unordered: true}
+    http_config.header: {is_map: true}
+    http_config.expected_codes: {unordered: true}
+    type: {description: "The kind of check, `HTTP`, `HTTPS` or `TCP`."}
+  examples:
+    - name: Watch the payment gateway
+      options:
+        name: payment-gateway
+        address: gateway.example.com
+        type: HTTPS
+        interval: 60
+        http_config: {method: GET, path: /healthz, port: 443, expected_codes: ["200"]}
+
+waiting_room:
+  title: waiting rooms
+  singular: waiting room
+  permissions: [Waiting Rooms Write]
+  about: Puts visitors in a queue when a page gets more traffic than it can handle.
+  docs: waiting-room/
+  plans: [business, enterprise]
+  options:
+    name: {description: "The name of the waiting room. Use letters, numbers, hyphens and underscores."}
+    host: {nocase: true, description: "The hostname to protect."}
+    path: {description: "The path to protect. It also covers everything under it."}
+    enabled_origin_commands: {unordered: true}
+    additional_routes: {unordered: true}
+    cookie_suffix: {hidden: true}
+  examples:
+    - name: Queue visitors to the ticket shop
+      options:
+        name: ticket_shop
+        host: tickets.example.com
+        path: /buy
+        total_active_users: 2000
+        new_users_per_minute: 500
+        session_duration: 10
+      task: {register: ticket_room}
+
+waiting_room_event:
+  title: waiting room events
+  singular: waiting room event
+  permissions: [Waiting Rooms Write]
+  about: Changes how a waiting room works for a set time, such as when tickets go on sale.
+  docs: waiting-room/additional-options/create-events/
+  plans: [enterprise]
+  options:
+    waiting_room_id: {description: "The ID of the waiting room."}
+    event_start_time: {description: "When the event starts, such as `2027-03-01T09:00:00Z`."}
+    event_end_time: {description: "When the event ends."}
+    prequeue_start_time: {description: "When to start queueing visitors before the event. It must be at least five minutes earlier."}
+  examples:
+    - name: Shuffle the queue when tickets go on sale
+      options:
+        waiting_room_id: 699d98642c564d2e855e9661899b7252
+        name: ticket_release
+        prequeue_start_time: "2027-03-01T08:45:00Z"
+        event_start_time: "2027-03-01T09:00:00Z"
+        event_end_time: "2027-03-01T17:00:00Z"
+        shuffle_at_event_start: true
+
+waiting_room_rules:
+  title: waiting room bypass rules
+  singular: list of bypass rules
+  permissions: [Waiting Rooms Write]
+  about: Lets some visitors skip a waiting room. This is the complete list of rules.
+  docs: waiting-room/additional-options/waiting-room-rules/bypass-rules/
+  plans: [enterprise]
+  whole: rules
+  gone: {rules: [[]]}
+  endpoints: {delete: [PUT, "/zones/{zone_id}/waiting_rooms/{waiting_room_id}/rules", []]}
+  options:
+    waiting_room_id: {description: "The ID of the waiting room."}
+    rules: {description: "Every rule, in order. A rule that isn't in the list is removed."}
+  examples:
+    - name: Let staff skip the queue
+      options:
+        waiting_room_id: 699d98642c564d2e855e9661899b7252
+        rules: [{action: bypass_waiting_room, description: Office, expression: "ip.src in {192.0.2.0/24}", enabled: true}]
+
+waiting_room_settings:
+  title: waiting room settings
+  singular: waiting room setting
+  permissions: [Waiting Rooms Write]
+  about: Changes the settings that all waiting rooms in a zone share.
+  docs: waiting-room/
+  plans: [business, enterprise]
+  required: [search_engine_crawler_bypass]
+  options:
+    search_engine_crawler_bypass: {description: "Whether search engine crawlers skip the queue."}
+  examples:
+    - name: Let search engines in
+      options: {search_engine_crawler_bypass: true}

@@ -1,0 +1,93 @@
+_area:
+  title: Logs
+  about: Logpush jobs, log retention and Log Explorer.
+  scope: zone
+
+logpush_job:
+  title: Logpush jobs
+  singular: Logpush job
+  permissions: [Logs Write]
+  about: >-
+    Sends logs to storage or a security information and event management (SIEM) system, such as an S3 bucket, Splunk or Microsoft Sentinel.
+    Zone datasets need O(zone_id), and account datasets, such as Gateway and audit logs, need O(account_id).
+  docs: logs/logpush/
+  plans: [enterprise]
+  options:
+    name: {description: "A name for the job. The module uses it to find the job again."}
+    destination_conf: {description: "Where to send the logs, as a URL that includes any credentials. For example `r2://logs/http?account-id=...`."}
+    dataset: {description: "Which logs to send."}
+    enabled: {description: "Whether the job runs."}
+    filter: {description: "Which log lines to send, as a JSON string."}
+    ownership_challenge: {description: "The token that proves you own the destination. Some storage services need it when the job is created."}
+    kind: {hidden: true}
+    output_options: {description: "Which fields to send and how to format them."}
+    output_options.field_names: {description: "The fields to send, in order."}
+  drop: [logpull_options]
+  examples:
+    - name: Send HTTP request logs to an R2 bucket
+      options:
+        zone_id: example.com
+        name: http-to-r2
+        dataset: http_requests
+        enabled: true
+        destination_conf: "{{ vault_logpush_r2_destination }}"
+        output_options:
+          field_names: [ClientIP, ClientRequestHost, ClientRequestMethod, ClientRequestURI, EdgeResponseStatus, EdgeStartTimestamp, RayID]
+          timestamp_format: rfc3339
+    - name: Send Gateway DNS logs to Splunk
+      options:
+        account_id: Example Bank
+        name: gateway-dns-to-splunk
+        dataset: gateway_dns
+        enabled: true
+        destination_conf: "{{ vault_logpush_splunk_destination }}"
+
+logpush_ownership_challenge:
+  title: Logpush ownership challenges
+  singular: Logpush ownership challenge
+  permissions: [Logs Write]
+  about: >-
+    Writes a file to a storage bucket that proves you own it.
+    Read the token from the file, then pass it to M(talorh.cloudflare.logpush_job) as O(talorh.cloudflare.logpush_job#module:ownership_challenge).
+  docs: logs/logpush/logpush-job/logpush-ownership-challenge/
+  plans: [enterprise]
+  notes:
+    - Cloudflare writes a new file every time, so this module always reports a change.
+  options:
+    destination_conf: {description: "Where to write the file, in the same form as a Logpush job."}
+  examples:
+    - name: Ask Cloudflare to write a challenge file
+      options: {zone_id: example.com, destination_conf: "s3://example-logs/http?region=ap-southeast-2"}
+      task: {register: challenge}
+
+logpull_retention:
+  title: log retention
+  singular: log retention setting
+  permissions: [Logs Write]
+  about: Keeps HTTP request logs so you can fetch them with the Logpull API.
+  docs: logs/logpull/enabling-log-retention/
+  plans: [enterprise]
+  mutable: [flag]
+  endpoints: {update: [POST, "/zones/{zone_id}/logs/control/retention/flag"]}
+  required: [flag]
+  options:
+    flag: {description: "Whether to keep logs."}
+  examples:
+    - name: Keep request logs
+      options: {flag: true}
+
+log_explorer_dataset:
+  title: Log Explorer datasets
+  singular: Log Explorer dataset
+  permissions: [Logs Write]
+  about: Chooses which logs Log Explorer keeps, so you can search them in the dashboard.
+  docs: observability/logs/log-explorer/
+  plans: []
+  id_field: dataset_id
+  options:
+    dataset: {description: "The logs to keep, such as `http_requests`."}
+    fields: {by: name, hidden: true, description: "Which fields to keep. Fields you don't list are left alone."}
+    enabled: {description: "Whether to keep new logs."}
+  examples:
+    - name: Keep HTTP request logs
+      options: {zone_id: example.com, dataset: http_requests, enabled: true}

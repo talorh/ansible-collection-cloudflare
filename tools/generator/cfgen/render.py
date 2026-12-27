@@ -512,6 +512,8 @@ def tree(fields: dict[str, Field], item: bool = False) -> dict:
             settings["accepts"] = field.accepts
         if field.pick:
             settings["pick"] = field.pick
+        if field.by:
+            settings["by"] = field.by
         if item and field.default not in (None, ""):
             settings["default"] = field.default
         elif item and field.computed:
