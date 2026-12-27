@@ -11,7 +11,7 @@ fields     the field tree (see fields.py) of the options sent in the request bod
 create     [method, path] pairs. Placeholders in a path are option names, and {id} is the object's ID
 read
 update
-delete
+delete     can have a third item, the body to send
 list       path that lists every object of this kind
 id         the API field that holds the object's ID
 match      options that identify an existing object when the ID isn't given
@@ -20,6 +20,12 @@ required   options needed to create the object
 defaults   API values sent on create when the user doesn't set the option
 immutable  options that can't be changed after the object is created
 path_query options sent as query parameters, as {option: query parameter}
+headers    headers sent with every request
+option_headers  options sent as headers, as {option: header}
+gone       values that mean a setting is already off, as {API field: [value, ...]}
+body       "list" when the create call takes a list with one object in it
+
+A path can also hold {scope}, which becomes accounts/<id> or zones/<id>.
 """
 
 from __future__ import annotations
@@ -89,6 +95,8 @@ class Resource:
     def path(self, template, object_id=None):
         def fill(match):
             name = match.group(1)
+            if name == "scope":
+                return next("%s/%s" % (k, quote_segment(self.params[o])) for o, k in SCOPES.items() if self.params.get(o))
             value = object_id if name == "id" and object_id is not None else self.params.get(name)
             if value in (None, ""):
                 raise ResourceError("The option %s is needed for this %s." % (name, self.label))
@@ -104,9 +112,21 @@ class Resource:
         given = self.definition.get("path_query") or {}
         return dict((wire, self.params[name]) for name, wire in given.items() if self.params.get(name) is not None)
 
+    def headers(self):
+        out = dict(self.definition.get("headers") or {})
+        for name, header in (self.definition.get("option_headers") or {}).items():
+            if self.params.get(name) is not None:
+                out[header] = str(self.params[name])
+        return out
+
     def call(self, action, object_id=None, body=None):
-        method, template = self.definition[action]
-        return self.client.result(method, self.path(template, object_id), query=self.query(), body=body)
+        method, template = self.definition[action][:2]
+        if len(self.definition[action]) > 2:
+            body = self.definition[action][2]
+        if action == "create" and self.definition.get("body") == "list":
+            body = [body]
+        path = self.path(template, object_id)
+        return self.client.result(method, path, query=self.query(), body=body, headers=self.headers())
 
     def identify(self, body):
         """Return an API object's ID."""
@@ -115,12 +135,12 @@ class Resource:
     def find(self):
         """Return the existing object, or None."""
         read = self.definition.get("read")
-        if read and not self.definition.get("list"):
-            if "{id}" in read[1] and not self.params.get("id"):
-                return None
-            return self.get(self.params.get("id"))
+        if read and "{id}" not in read[1]:
+            return self.get(None)
         if self.params.get("id"):
             return self.get(self.params["id"])
+        if not self.definition.get("list"):
+            return None
         found = self.matches()
         if not found:
             return None
@@ -139,13 +159,15 @@ class Resource:
         if not self.definition.get("read"):
             wanted = [i for i in self.all() if str(self.identify(i)) == str(object_id)]
             return wanted[0] if wanted else None
-        found = self.client.get_or_none(self.path(self.definition["read"][1], object_id), query=self.query())
+        path = self.path(self.definition["read"][1], object_id)
+        found = self.client.get_or_none(path, query=self.query(), headers=self.headers())
         if isinstance(found, list):
             return found[0] if found else None
         return found or None
 
     def all(self, query=None):
-        return self.client.paginate(self.path(self.definition["list"]), dict(self.query(), **(query or {})))
+        query = dict(self.query(), **(query or {}))
+        return self.client.paginate(self.path(self.definition["list"]), query, headers=self.headers())
 
     def match_options(self):
         return self.params.get("match_on") or self.definition.get("match") or []
@@ -157,7 +179,7 @@ class Resource:
             needed = " or ".join(["id", "all of " + ", ".join(self.match_options())] if self.match_options() else ["id"])
             raise ResourceError("Set %s so the module can tell which %s you mean." % (needed, self.label))
         known = self.definition.get("query") or {}
-        query = dict((known[n], self.params[n]) for n in options if n in known)
+        query = dict((parameter, self.option(path)) for path, parameter in known.items())
         wanted = to_wire(self.fields, dict((n, self.params[n]) for n in options))
         by_wire = dict((self.fields[n].get("wire", n), self.fields[n]) for n in options if n in self.fields)
         return [
@@ -165,6 +187,13 @@ class Resource:
             for item in self.all(query)
             if isinstance(item, dict) and all(same(by_wire[w], v, item.get(w)) for w, v in wanted.items())
         ]
+
+    def option(self, path):
+        """Return an option's value from its dotted path, or None."""
+        value = self.params
+        for part in path.split("."):
+            value = value.get(part) if isinstance(value, dict) else None
+        return value
 
     def describe_match(self):
         return ", ".join("%s=%s" % (n, self.params[n]) for n in self.match_options() if self.params.get(n) is not None)
@@ -249,15 +278,28 @@ class Resource:
     def absent(self):
         """Delete the object if it exists, and return (changed, before, after)."""
         current = self.find()
-        if current is None:
+        if current is None or self.is_off(current):
             return False, None, None
-        if not self.check_mode:
-            try:
-                self.call("delete", self.identify(current))
-            except CloudflareError as error:
-                if error.status != 404:
-                    raise
+        if self.check_mode:
+            return True, current, None
+        try:
+            self.call("delete", self.identify(current))
+        except CloudflareError as error:
+            if error.status != 404:
+                raise
+        if self.is_setting:
+            # Deleting a setting returns it to its default, which it may already have had.
+            return self.get(None) != current, current, None
         return True, current, None
+
+    @property
+    def is_setting(self):
+        read = self.definition.get("read")
+        return bool(read and not self.definition.get("list") and HOLE.findall(read[1]) in (["scope"], ["account_id"], ["zone_id"]))
+
+    def is_off(self, current):
+        gone = self.definition.get("gone") or {}
+        return bool(gone) and all(current.get(name) in values for name, values in gone.items())
 
 
 def secret_free(tree, body):
@@ -280,14 +322,14 @@ def secret_free(tree, body):
     return out
 
 
-def run_module(definition, argument_spec, **kwargs):
+def run_module(definition, argument_spec, resource_class=Resource, **kwargs):
     """Run a resource module from its definition."""
     spec = auth_argument_spec()
     spec.update(argument_spec)
     module = AnsibleModule(argument_spec=spec, supports_check_mode=True, **kwargs)
     try:
         client = CloudflareClient.from_params(module.params)
-        resource = Resource(client, definition, module.params, module.check_mode)
+        resource = resource_class(client, definition, module.params, module.check_mode)
         resource.resolve_scopes()
         wanted = module.params.get("state") or "present"
         changed, before, after = resource.absent() if wanted == "absent" else resource.present()

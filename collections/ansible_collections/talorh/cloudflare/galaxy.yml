@@ -1,0 +1,37 @@
+---
+namespace: talorh
+name: cloudflare
+version: 1.0.0
+readme: README.md
+authors:
+  - Talor Holloway (@talorh)
+description: Manage Cloudflare accounts, zones, security, networking, Zero Trust and developer services with Ansible.
+license:
+  - GPL-3.0-or-later
+  - MIT
+tags:
+  - cloud
+  - networking
+  - security
+  - infrastructure
+  - cloudflare
+  - dns
+  - waf
+  - zerotrust
+  - cdn
+dependencies:
+  ansible.windows: ">=2.5.0,<4.0.0"
+repository: https://github.com/talorh/ansible-cloudflare
+documentation: https://github.com/talorh/ansible-cloudflare/tree/main/collections/ansible_collections/talorh/cloudflare
+homepage: https://github.com/talorh/ansible-cloudflare
+issues: https://github.com/talorh/ansible-cloudflare/issues
+build_ignore:
+  - .ansible
+  - .pytest_cache
+  - .ruff_cache
+  - .github
+  - changelogs/.plugin-cache.yaml
+  - tests/integration
+  - tests/output
+  - tests/unit
+  - "*.tar.gz"

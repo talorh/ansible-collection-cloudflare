@@ -206,3 +206,58 @@ def test_an_object_without_an_update_call_is_not_changed_silently(api, make):
     api.add(LISTS, name="blocked", type="IP", description="Old")
     with pytest.raises(ResourceError, match="can't change a zero trust list once it exists"):
         make(definition, name="blocked", description="New").present()
+
+
+DNSSEC = {
+    "name": "zone_dnssec",
+    "fields": {"status": {"accepts": {"active": ["pending"]}}},
+    "create": ["PATCH", "/zones/{zone_id}/dnssec"],
+    "read": ["GET", "/zones/{zone_id}/dnssec"],
+    "update": ["PATCH", "/zones/{zone_id}/dnssec"],
+    "delete": ["DELETE", "/zones/{zone_id}/dnssec"],
+    "gone": {"status": ["disabled"]},
+}
+ZONE = "b" * 32
+
+
+def test_turning_off_a_setting_that_is_already_off_changes_nothing(api, make):
+    api.singletons["/zones/%s/dnssec" % ZONE] = {"status": "disabled"}
+    assert make(DNSSEC, zone_id=ZONE).absent()[0] is False
+    assert api.writes() == []
+
+
+def test_a_setting_left_unchanged_by_a_delete_is_not_reported_as_changed(api, make):
+    definition = dict((k, v) for k, v in DNSSEC.items() if k != "gone")
+    api.singletons["/zones/%s/dnssec" % ZONE] = {"status": "disabled"}
+    assert make(definition, zone_id=ZONE).absent()[0] is False
+
+
+def test_a_module_for_accounts_and_zones_uses_whichever_is_set(api, make):
+    definition = {
+        "name": "access_rule",
+        "fields": {"notes": {}},
+        "create": ["POST", "/{scope}/firewall/access_rules/rules"],
+        "read": ["GET", "/{scope}/firewall/access_rules/rules/{id}"],
+        "list": "/{scope}/firewall/access_rules/rules",
+        "match": ["notes"],
+        "option_headers": {"jurisdiction": "cf-r2-jurisdiction"},
+    }
+    path = "/zones/%s/firewall/access_rules/rules" % ZONE
+    api.store[path] = {}
+    make(definition, account_id=None, zone_id=ZONE, notes="a").present()
+    assert api.writes()[0][1] == path
+
+
+def test_a_create_that_takes_a_list_is_wrapped(api, make):
+    api.failures = [None, api.reply([{"id": "1", "expression": "true"}])]
+    definition = {
+        "name": "filter",
+        "fields": {"expression": {}},
+        "create": ["POST", "/accounts/{account_id}/gateway/lists"],
+        "list": "/accounts/{account_id}/gateway/lists",
+        "match": ["expression"],
+        "body": "list",
+    }
+    _changed, _before, after = make(definition, expression="true").present()
+    assert api.writes()[0][3] == [{"expression": "true"}]
+    assert after["id"] == "1"

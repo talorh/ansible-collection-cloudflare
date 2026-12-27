@@ -126,9 +126,12 @@ def test_an_error_keeps_the_code_pointer_and_cause(api, client):
     assert caught.value.as_result()["ray_id"] == "abc-SYD"
 
 
-def test_a_rejected_token_suggests_checking_permissions(api, client):
-    api.failures = [error(403, 10000, "Authentication error")]
-    with pytest.raises(CloudflareError, match="permissions listed in the module's documentation"):
+@pytest.mark.parametrize(
+    "status, advice", [(403, "your plan may not include this feature"), (401, "Check that the API token is correct")]
+)
+def test_a_refusal_suggests_what_to_check(api, client, status, advice):
+    api.failures = [error(status, 10000, "Authentication error")]
+    with pytest.raises(CloudflareError, match=advice):
         client.result("GET", "/zones")
 
 

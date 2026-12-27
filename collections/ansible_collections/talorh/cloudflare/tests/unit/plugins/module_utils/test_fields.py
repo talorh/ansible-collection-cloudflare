@@ -45,6 +45,12 @@ def test_options_and_api_names_convert_both_ways():
     assert from_wire(TREE, wire) == options
 
 
+def test_whole_numbers_are_sent_without_a_decimal_point():
+    assert repr(to_wire({"ttl": {}, "steering": {}}, {"ttl": 60.0, "steering": {"weight": 1.0, "rate": 0.5}})) == repr(
+        {"ttl": 60, "steering": {"weight": 1, "rate": 0.5}}
+    )
+
+
 def test_options_left_out_are_not_sent():
     assert to_wire(TREE, {"name": "a", "tags": None, "settings": {"http2": None}, "state": "present"}) == {
         "name": "a",
@@ -84,7 +90,15 @@ def test_options_left_out_are_not_sent():
         ({"secret": True}, "s", None, True),
         ({"secret": True}, "s", "********", True),
         ({"secret": True}, "s", "other", False),
-        ({"hidden": True}, "s", "anything", True),
+        ({"txt": True}, "v=spf1 -all", '"v=spf1 -all"', True),
+        ({"txt": True}, "abcdef", '"abc" "def"', True),
+        ({"txt": True}, "v=spf1 -all", '"v=spf1 ~all"', False),
+        ({}, "a", '"a"', False),
+        ({"accepts": {"active": ["pending"]}}, "active", "pending", True),
+        ({"accepts": {"active": ["pending"]}}, "disabled", "pending", False),
+        ({}, "-----BEGIN X-----\nab\n-----END X-----", "-----BEGIN X-----\nab\n-----END X-----\n", True),
+        ({"hidden": True}, "s", None, True),
+        ({"hidden": True}, "s", "other", False),
     ],
 )
 def test_same(field, desired, current, expected):

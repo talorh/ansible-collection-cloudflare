@@ -84,10 +84,13 @@ def describe_errors(errors):
 
 def hint(status, codes):
     """Suggest the usual fix for a failed call."""
-    if status == 401 or 10000 in codes or 9109 in codes:
-        return "Check that the API token is valid and has the permissions listed in the module's documentation."
     if status == 403:
-        return "The token was accepted but may lack a permission, or your plan may not include this product."
+        return (
+            "The token may lack a permission listed in the module's documentation, "
+            "or your plan may not include this feature."
+        )
+    if status == 401 or 10000 in codes:
+        return "Check that the API token is correct, active and allowed from this address."
     return ""
 
 
@@ -227,26 +230,25 @@ class CloudflareClient:
         reply = self.request(method, path, query=query, body=body, **kwargs)
         return reply["result"] if isinstance(reply, dict) and "result" in reply else reply
 
-    def get_or_none(self, path, query=None):
+    def get_or_none(self, path, query=None, **kwargs):
         """Return an object, or None when Cloudflare says it doesn't exist."""
         try:
-            return self.result("GET", path, query=query)
+            return self.result("GET", path, query=query, **kwargs)
         except CloudflareError as error:
             if error.status == 404:
                 return None
             raise
 
-    def paginate(self, path, query=None):
+    def paginate(self, path, query=None, **kwargs):
         """Yield every item of a list, following page numbers or cursors."""
         query = dict(query or {})
         query.setdefault("per_page", PAGE_SIZE)
         seen_cursors = set()
         page = 1
         while True:
-            reply = self._list_page(path, query)
+            reply = self._list_page(path, query, **kwargs)
             items = _items(reply)
-            for item in items:
-                yield item
+            yield from items
             info = reply.get("result_info") if isinstance(reply, dict) else None
             info = info if isinstance(info, dict) else {}
             cursor = info.get("cursor") or (info.get("cursors") or {}).get("after")
@@ -261,15 +263,15 @@ class CloudflareClient:
                 return
             query["page"] = page
 
-    def _list_page(self, path, query):
+    def _list_page(self, path, query, **kwargs):
         try:
-            return self.request("GET", path, query=query)
+            return self.request("GET", path, query=query, **kwargs)
         except CloudflareError as error:
             # Some lists take no paging options, or cap the page size below the usual 50.
             if error.status not in (400, 422) or "per_page" not in query or "page" in query or "cursor" in query:
                 raise
             query.pop("per_page")
-            return self.request("GET", path, query=query)
+            return self.request("GET", path, query=query, **kwargs)
 
 
 def _total_pages(info):

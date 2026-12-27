@@ -45,6 +45,8 @@ class Field:
     default: object = None
     deprecated: str = ""
     limits: dict = field(default_factory=dict)
+    accepts: dict | None = None
+    txt: bool = False
     fields: dict[str, Field] | None = None
 
     @property
@@ -56,6 +58,28 @@ def attributes(schema: dict) -> dict:
     """Return the attribute map of a schema or nested object."""
     found = (schema.get("fields") or {}).get("Attributes")
     return (found.get("fields") or {}) if isinstance(found, dict) else {}
+
+
+def expand(expr, helpers: dict, names: dict | None = None):
+    """Replace calls to schema helper functions with what they return."""
+    names = names or {}
+    if isinstance(expr, list):
+        return [expand(e, helpers, names) for e in expr]
+    if not isinstance(expr, dict):
+        return expr
+    if expr.get("$id") in names:
+        return names[expr["$id"]]
+    raw = str(expr.get("$raw", ""))
+    if raw.startswith("!") and raw[1:] in names:
+        return not names[raw[1:]]
+    if expr.get("$op") == "+":
+        left, right = expand(expr["x"], helpers, names), expand(expr["y"], helpers, names)
+        return left + right if isinstance(left, str) and isinstance(right, str) else left
+    helper = helpers.get(expr.get("$call"))
+    if isinstance(helper, dict) and "$return" in helper:
+        given = [expand(a, helpers, names) for a in expr["args"]]
+        return expand(helper["$return"], helpers, dict(zip(helper["$params"], given)))
+    return {k: expand(v, helpers, names) for k, v in expr.items()}
 
 
 def element_type(expr) -> str:
@@ -164,6 +188,12 @@ def build(schema: dict, struct: str, structs: dict) -> dict[str, Field]:
 
 def text(value) -> str:
     return value.strip() if isinstance(value, str) else ""
+
+
+def resource_fields(service: dict) -> dict[str, Field]:
+    """Return the field tree of a whole resource."""
+    schema = expand(service["schema"], service.get("helpers") or {})
+    return build(schema, model_struct(service), service["structs"])
 
 
 def model_struct(service: dict) -> str:

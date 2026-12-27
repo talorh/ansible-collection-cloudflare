@@ -1,0 +1,66 @@
+---
+dns.address:
+  - module: dns_record
+    options: {name: "ansible-test-a.{{ env.zone }}", type: A, content: 192.0.2.10, ttl: 1, proxied: true, comment: ansible-test}
+    change: {proxied: false, ttl: 300}
+
+dns.short_name:
+  - module: dns_record
+    options: {name: ansible-test-short, type: AAAA, content: "2001:db8::1", ttl: 300}
+    change: {comment: changed}
+
+dns.replace_content:
+  - module: dns_record
+    options: {name: "ansible-test-replace.{{ env.zone }}", type: A, content: 192.0.2.10, ttl: 300, match_on: [name, type]}
+    change: {content: 192.0.2.20}
+
+dns.txt:
+  - module: dns_record
+    options: {name: "ansible-test-txt.{{ env.zone }}", type: TXT, content: "v=spf1 -all", ttl: 300}
+    change: {comment: changed}
+
+dns.cname:
+  - module: dns_record
+    options: {name: "ansible-test-cname.{{ env.zone }}", type: CNAME, content: www.example.com, ttl: 1, proxied: false}
+    change: {proxied: true}
+
+dns.mx:
+  - module: dns_record
+    options: {name: "ansible-test-mx.{{ env.zone }}", type: MX, content: mail.example.com, priority: 10, ttl: 300}
+    change: {priority: 20}
+
+dns.srv:
+  - module: dns_record
+    options:
+      name: "_sip._tcp.ansible-test.{{ env.zone }}"
+      type: SRV
+      ttl: 300
+      data: {priority: 10, weight: 5, port: 5060, target: sip.example.com}
+    change: {comment: changed}
+
+dns.caa:
+  - module: dns_record
+    options: {name: "ansible-test-caa.{{ env.zone }}", type: CAA, ttl: 300, data: {flags: 0, tag: issue, value: letsencrypt.org}}
+    change: {ttl: 600}
+
+dns.dnssec:
+  - module: zone_dnssec
+    options: {status: active}
+
+dns.zone_settings:
+  - module: zone_dns_settings
+    setting: true
+    options: {ns_ttl: 43200}
+
+dns.transfer_acl:
+  - module: dns_zone_transfers_acl
+    options: {name: ansible-test-acl, ip_range: 192.0.2.53/32}
+    change: {ip_range: 192.0.2.54/32}
+
+dns.transfer_peer:
+  - module: dns_zone_transfers_tsig
+    options: {name: ansible-test-tsig., algo: hmac-sha512., secret: "caf79a7804b04337c9c66ccd7bef9190a1e1679b5dd03d8aa10f7ad45e1a9dab92b417896c15d4d007c7c14194538d2a5d0feffdecc5a7f0e1c570cfa700837c"}
+    save: tsig
+  - module: dns_zone_transfers_peer
+    options: {name: ansible-test-peer, ip: 192.0.2.53, port: 53, tsig_id: "{{ tsig.id }}"}
+    change: {port: 5353}

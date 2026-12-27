@@ -1,0 +1,10 @@
+{
+    "docs": "https://docs.ansible.com/ansible-core/2.18/dev_guide/testing/sanity/pep8.html", 
+    "results": [
+        {
+            "message": "The test `ansible-test sanity --test pep8` [[explain](https://docs.ansible.com/ansible-core/2.18/dev_guide/testing/sanity/pep8.html)] failed with 4 errors:", 
+            "output": "plugins/modules/account_dns_settings.py:31:161: E501: line too long (170 > 160 characters)\nplugins/modules/account_dns_settings.py:169:161: E501: line too long (172 > 160 characters)\nplugins/modules/zone_dnssec.py:39:161: E501: line too long (187 > 160 characters)\nplugins/modules/zone_dnssec.py:132:161: E501: line too long (189 > 160 characters)"
+        }
+    ], 
+    "verified": false
+}

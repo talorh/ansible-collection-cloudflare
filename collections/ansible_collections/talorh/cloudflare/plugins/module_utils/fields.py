@@ -11,8 +11,10 @@ fields     nested fields, for a dict or a list of dicts
 map        true when the value is a dict whose keys the user chooses
 unordered  true when the order of a list means nothing
 secret     true when the API may hide or leave out the value
-hidden     true when the API never returns the value
+hidden     true when the API may leave out the value
 nocase     true when case means nothing
+txt        true for DNS record content, which Cloudflare may return in quotes
+accepts    values that also satisfy a desired one, as {desired: [current, ...]}
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from datetime import datetime, timezone
 
 from ansible.module_utils.common.text.converters import to_text
 
+QUOTED = re.compile(r'"((?:[^"\\]|\\.)*)"\s*')
 MASK = re.compile(r"\*{3,}|^\[?redacted\]?$", re.IGNORECASE)
 TIME = re.compile(r"^(\d{4}-\d\d-\d\d)[Tt ](\d\d:\d\d:\d\d)(?:\.\d+)?([Zz]|[+-]\d\d:\d\d)$")
 EMPTY = (None, False, "", [], {})
@@ -40,12 +43,23 @@ def to_wire(tree, values):
 def _value_to_wire(field, value):
     nested = field.get("fields")
     if nested is None:
-        return value
+        return _whole(value)
     if field.get("map") and isinstance(value, dict):
         return dict((k, to_wire(nested, v)) for k, v in value.items())
     if isinstance(value, list):
         return [to_wire(nested, v) if isinstance(v, dict) else v for v in value]
     return to_wire(nested, value) if isinstance(value, dict) else value
+
+
+def _whole(value):
+    """Send 60.0 as 60, because some endpoints refuse a decimal point where they want an integer."""
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, list):
+        return [_whole(v) for v in value]
+    if isinstance(value, dict):
+        return dict((k, _whole(v)) for k, v in value.items())
+    return value
 
 
 def from_wire(tree, body):
@@ -133,9 +147,8 @@ def unknown_secrets(tree, desired, current):
 
 
 def _is_unknown(field, current):
-    if field.get("hidden"):
-        return True
-    return bool(field.get("secret") and (current in (None, "") or is_masked(field, current)))
+    may_hide = field.get("secret") or field.get("hidden")
+    return bool(may_hide and (current in (None, "") or is_masked(field, current)))
 
 
 def same(field, desired, current):
@@ -196,6 +209,12 @@ def _same_scalar(field, desired, current):
         return True
     if field.get("nocase") and left.lower() == right.lower():
         return True
+    if field.get("txt") and _unquote(left) == _unquote(right):
+        return True
+    if right in (field.get("accepts") or {}).get(left, []):
+        return True
+    if left.startswith("-----BEGIN") and left.split() == right.split():
+        return True
     if isinstance(desired, (int, float)) or isinstance(current, (int, float)):
         try:
             return float(desired) == float(current)
@@ -203,6 +222,11 @@ def _same_scalar(field, desired, current):
             return False
     start, end = _as_time(left), _as_time(right)
     return start is not None and start == end
+
+
+def _unquote(text):
+    """Join the quoted parts of a TXT record, or return the text unchanged."""
+    return "".join(QUOTED.findall(text)) if QUOTED.sub("", text) == "" else text
 
 
 def _as_bool(value):

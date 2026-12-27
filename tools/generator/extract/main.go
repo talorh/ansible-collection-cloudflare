@@ -228,6 +228,16 @@ func returned(d *ast.FuncDecl) any {
 	return value(r.Results[0])
 }
 
+func paramNames(d *ast.FuncDecl) []string {
+	out := []string{}
+	for _, p := range d.Type.Params.List {
+		for _, n := range p.Names {
+			out = append(out, n.Name)
+		}
+	}
+	return out
+}
+
 func isAttribute(d *ast.FuncDecl) bool {
 	return d.Recv == nil && d.Type.Results != nil && len(d.Type.Results.List) == 1 &&
 		strings.Contains(text(d.Type.Results.List[0].Type), "schema.")
@@ -261,7 +271,7 @@ func readService(dir string) *service {
 						s.Schema = object{"$raw": text(x.Body)}
 					}
 				} else if isAttribute(x) && name != "DataSourceSchema" && name != "ListDataSourceSchema" {
-					s.Helpers[name] = returned(x)
+					s.Helpers[name] = object{"$params": paramNames(x), "$return": returned(x)}
 				}
 				s.Funcs[name] = readFunc(x)
 			}
@@ -350,12 +360,7 @@ func readSDK(root string) map[string]*sdkService {
 }
 
 func readMethod(d *ast.FuncDecl) (method, bool) {
-	m := method{}
-	for _, p := range d.Type.Params.List {
-		for _, n := range p.Names {
-			m.Params = append(m.Params, n.Name)
-		}
-	}
+	m := method{Params: paramNames(d)}
 	if d.Type.Results != nil {
 		for _, r := range d.Type.Results.List {
 			m.Paged = m.Paged || strings.Contains(text(r.Type), "pagination.")

@@ -1,0 +1,153 @@
+_area:
+  title: DNS
+  about: DNS records, DNSSEC, zone and account DNS settings, internal DNS views, DNS Firewall and secondary DNS.
+  scope: zone
+
+dns_record:
+  title: DNS records
+  singular: DNS record
+  about: >-
+    Creates, updates and deletes DNS records in a zone.
+    A name can hold several records of the same type, so the module identifies a record by its name, type and content or data.
+    To change the content of a record in place, set O(match_on) to V(name) and V(type).
+  docs: dns/manage-dns-records/
+  handler: dns.DnsRecord
+  match: [name, type, content, data]
+  query: {name: name, type: type}
+  options:
+    name:
+      description: The name of the record, in Punycode. Use the full name, such as `www.example.com`. A short name such as `www`, or `@` for the zone itself, also works.
+      nocase: true
+    ttl: {description: "How long resolvers may cache the record, in seconds. Use `1` for automatic. Otherwise use 60 to 86400, or 30 or more on an Enterprise zone."}
+    content: {description: "The record's value, such as an IP address or a hostname. For types made of several parts, such as `SRV` or `CAA`, set `data` instead.", txt: true}
+  drop: [include_shadow_metadata]
+  examples:
+    - name: Send www through Cloudflare to a web server
+      options: {name: www.example.com, type: A, content: 192.0.2.10, ttl: 1, proxied: true, comment: Public website}
+    - name: Change the address of a record in place
+      options: {name: www.example.com, type: A, content: 192.0.2.20, ttl: 1, proxied: true, match_on: [name, type]}
+    - name: Limit who can issue certificates for the domain
+      options: {name: example.com, type: CAA, ttl: 3600, data: {flags: 0, tag: issue, value: letsencrypt.org}, match_on: [name, type, data]}
+    - name: Remove an old mail record
+      state: absent
+      options: {name: example.com, type: MX, content: mail-old.example.com}
+
+zone_dnssec:
+  title: DNSSEC
+  singular: DNSSEC configuration
+  plural: dnssec
+  about: >-
+    Turns DNSSEC on or off for a zone.
+    The returned DS record must be added at your registrar before DNSSEC protects the zone.
+  docs: dns/dnssec/
+  options:
+    status: {accepts: {active: [pending]}}
+  gone: {status: [disabled, pending-disabled]}
+  endpoints: {delete: [PATCH, "/zones/{zone_id}/dnssec", {status: disabled}]}
+  examples:
+    - name: Turn on DNSSEC
+      options: {status: active}
+    - name: Turn off DNSSEC, after removing the DS record at the registrar
+      state: absent
+      options: {}
+
+zone_dns_settings:
+  title: zone DNS settings
+  about: Sets how Cloudflare answers DNS queries for a zone, including its nameservers, SOA record and CNAME flattening.
+  docs: dns/nameservers/
+  examples:
+    - name: Flatten every CNAME and allow a second DNS provider
+      options: {flatten_all_cnames: true, multi_provider: true}
+
+account_dns_settings:
+  title: account DNS settings
+  about: Sets the DNS defaults that new zones in an account start with.
+  docs: dns/additional-options/dns-zone-defaults/
+  examples:
+    - name: Give new zones advanced nameservers
+      options: {zone_defaults: {nameservers: {type: cloudflare.advanced}, multi_provider: false}}
+
+account_dns_settings_internal_view:
+  title: internal DNS views
+  singular: internal DNS view
+  plural: internal_views
+  about: Groups internal DNS zones into a view that Gateway resolver policies can use to answer private queries.
+  docs: dns/internal-dns/dns-views/
+  options:
+    zones: {unordered: true, description: The IDs of the internal zones in this view.}
+  examples:
+    - name: Create a view for the Sydney office
+      options: {name: sydney-office, zones: [372e67954025e0ba6aaa6d586b9e0b59]}
+
+dns_firewall:
+  title: DNS Firewall clusters
+  singular: DNS Firewall cluster
+  plural: firewalls
+  about: Puts Cloudflare in front of your own authoritative nameservers to cache answers and absorb attacks.
+  docs: dns/dns-firewall/
+  options:
+    upstream_ips: {unordered: true}
+  examples:
+    - name: Protect two nameservers
+      options: {name: primary-nameservers, upstream_ips: [192.0.2.53, 198.51.100.53], minimum_cache_ttl: 60, deprecate_any_requests: true}
+
+dns_zone_transfers_acl:
+  title: secondary DNS access lists
+  singular: secondary DNS access list
+  plural: transfer_acls
+  plans: [enterprise]
+  about: Lists the addresses that may ask Cloudflare for a zone transfer or send it NOTIFY messages.
+  docs: dns/zone-setups/zone-transfers/
+  examples:
+    - name: Allow transfers from the data centre
+      options: {name: datacentre-dns, ip_range: 192.0.2.53/32}
+
+dns_zone_transfers_incoming:
+  title: incoming zone transfers
+  singular: incoming zone transfer
+  plural: transfer_incoming
+  plans: [enterprise]
+  about: Makes Cloudflare a secondary for a zone, copying its records from your primary nameservers.
+  docs: dns/zone-setups/zone-transfers/cloudflare-as-secondary/
+  options:
+    peers: {unordered: true}
+  examples:
+    - name: Copy the zone from the primary nameserver every day
+      options: {name: example.com, peers: [23ff594956f20c2a721606e94745a8aa], auto_refresh_seconds: 86400}
+
+dns_zone_transfers_outgoing:
+  title: outgoing zone transfers
+  singular: outgoing zone transfer
+  plural: transfer_outgoing
+  plans: [enterprise]
+  about: Makes Cloudflare the primary for a zone and lets your secondary nameservers copy it.
+  docs: dns/zone-setups/zone-transfers/cloudflare-as-primary/
+  options:
+    peers: {unordered: true}
+  examples:
+    - name: Let the secondary nameservers copy the zone
+      options: {name: example.com, peers: [23ff594956f20c2a721606e94745a8aa]}
+
+dns_zone_transfers_peer:
+  title: secondary DNS peers
+  singular: secondary DNS peer
+  plural: transfer_peers
+  plans: [enterprise]
+  about: Describes a nameserver that exchanges zones with Cloudflare.
+  docs: dns/zone-setups/zone-transfers/
+  examples:
+    - name: Add the data centre nameserver as a peer
+      options: {name: datacentre-primary, ip: 192.0.2.53, port: 53, ixfr_enable: true}
+
+dns_zone_transfers_tsig:
+  title: TSIG keys
+  singular: TSIG key
+  plural: transfer_tsigs
+  plans: [enterprise]
+  about: Stores the shared keys that sign zone transfers between Cloudflare and your nameservers.
+  docs: dns/zone-setups/zone-transfers/
+  options:
+    name: {nocase: true}
+  examples:
+    - name: Add a transfer key from Ansible Vault
+      options: {name: tsig.example.com., algo: hmac-sha512., secret: "{{ vault_dns_tsig_secret }}"}
