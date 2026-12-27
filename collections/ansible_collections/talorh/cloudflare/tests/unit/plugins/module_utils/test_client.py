@@ -1,0 +1,166 @@
+# -*- coding: utf-8 -*-
+# Copyright: (c) 2026, Talor Holloway (@talorh)
+# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
+# SPDX-License-Identifier: GPL-3.0-or-later
+from __future__ import annotations
+
+import json
+from urllib.error import URLError
+
+import pytest
+
+from ansible_collections.talorh.cloudflare.plugins.module_utils.client import (
+    CloudflareClient,
+    CloudflareError,
+    quote_segment,
+)
+from ansible_collections.talorh.cloudflare.tests.unit.plugins.module_utils.fake_api import BASE, FakeApi, error
+
+
+@pytest.fixture
+def api():
+    return FakeApi()
+
+
+@pytest.fixture
+def naps():
+    return []
+
+
+@pytest.fixture
+def client(api, naps):
+    return CloudflareClient(api_token="test", base_url=BASE, opener=api, sleep=naps.append, jitter=lambda: 0)
+
+
+def test_missing_credentials_are_explained():
+    with pytest.raises(CloudflareError, match="CLOUDFLARE_API_TOKEN"):
+        CloudflareClient()
+
+
+def test_an_api_key_needs_an_email():
+    with pytest.raises(CloudflareError, match="No Cloudflare credentials"):
+        CloudflareClient(api_key="test")
+
+
+def test_a_token_wins_over_a_key():
+    both = CloudflareClient(api_token="test", api_key="other", api_email="ops@example.com")
+    assert both.auth == {"Authorization": "Bearer test"}
+
+
+@pytest.mark.parametrize("count", [0, 1, 2, 3, 4, 5])
+def test_paging_returns_every_item_once(api, client, count):
+    api.store["/zones"] = {}
+    for number in range(count):
+        api.add("/zones", name="zone%d.example" % number)
+    assert [i["name"] for i in client.paginate("/zones")] == ["zone%d.example" % n for n in range(count)]
+
+
+def test_paging_follows_cursors_and_stops_when_one_repeats(api, client):
+    api.failures = [
+        api.reply([{"id": "a"}], result_info={"cursors": {"after": "next"}}),
+        api.reply([{"id": "b"}], result_info={"cursors": {"after": "next"}}),
+    ]
+    assert [i["id"] for i in client.paginate("/zones")] == ["a", "b"]
+    assert api.requests[1][2]["cursor"] == "next"
+
+
+def test_a_list_that_refuses_a_page_size_is_read_without_one(api, client):
+    api.add("/zones", name="example.com")
+    api.failures = [error(400, 1001, "per_page is invalid")]
+    assert [i["name"] for i in client.paginate("/zones")] == ["example.com"]
+    assert "per_page" not in api.requests[1][2]
+
+
+def test_rate_limits_wait_for_as_long_as_cloudflare_asks(api, client, naps):
+    api.add("/zones", id="z1", name="example.com")
+    api.failures = [error(429, 971, "slow down", {"retry-after": "7"})]
+    assert client.result("GET", "/zones/z1")["name"] == "example.com"
+    assert naps == [7.0]
+
+
+def test_a_create_is_not_retried_after_a_server_error(api, client, naps):
+    api.failures = [error(502, 0, "bad gateway")]
+    with pytest.raises(CloudflareError):
+        client.result("POST", "/zones", body={"name": "example.com"})
+    assert len(api.requests) == 1
+    assert naps == []
+
+
+def test_a_create_is_retried_when_rate_limited(api, client):
+    api.failures = [error(429, 971, "slow down")]
+    assert client.result("POST", "/zones", body={"name": "example.com"})["name"] == "example.com"
+
+
+def test_retries_stop_at_the_limit(api, naps):
+    client = CloudflareClient(api_token="test", base_url=BASE, opener=api, retries=2, sleep=naps.append)
+    api.failures = [error(503, 0, "down")] * 5
+    with pytest.raises(CloudflareError, match="503"):
+        client.result("GET", "/zones")
+    assert len(api.requests) == 3
+
+
+def test_an_unreachable_api_is_reported_after_retrying(api, naps):
+    client = CloudflareClient(api_token="test", base_url=BASE, opener=api, retries=1, sleep=naps.append)
+    api.failures = [URLError("no route to host"), URLError("no route to host")]
+    with pytest.raises(CloudflareError, match="Could not reach the Cloudflare API: no route to host"):
+        client.result("GET", "/zones")
+
+
+def test_an_error_keeps_the_code_pointer_and_cause(api, client):
+    body = {
+        "success": False,
+        "errors": [
+            {
+                "code": 1004,
+                "message": "DNS Validation Error",
+                "source": {"pointer": "/content"},
+                "error_chain": [{"code": 9005, "message": "Content must be a valid IPv4 address"}],
+            }
+        ],
+    }
+    api.failures = [(400, {"cf-ray": "abc-SYD"}, json.dumps(body).encode())]
+    with pytest.raises(CloudflareError) as caught:
+        client.result("POST", "/zones/z1/dns_records", body={})
+    text = caught.value.message
+    assert "DNS Validation Error (code 1004) at /content: Content must be a valid IPv4 address (code 9005)" in text
+    assert caught.value.as_result()["ray_id"] == "abc-SYD"
+
+
+def test_a_rejected_token_suggests_checking_permissions(api, client):
+    api.failures = [error(403, 10000, "Authentication error")]
+    with pytest.raises(CloudflareError, match="permissions listed in the module's documentation"):
+        client.result("GET", "/zones")
+
+
+def test_success_false_with_a_200_is_an_error(api, client):
+    api.failures = [error(200, 7003, "could not route")]
+    with pytest.raises(CloudflareError, match="could not route"):
+        client.result("GET", "/zones")
+
+
+@pytest.mark.parametrize("content", [b"", b"   "])
+def test_an_empty_reply_is_not_an_error(api, client, content):
+    api.failures = [(204, {}, content)]
+    assert client.result("DELETE", "/zones/z1") == {}
+
+
+def test_an_html_error_page_is_not_echoed(api, client):
+    api.failures = [(400, {}, b"<html><body>Bad</body></html>")]
+    with pytest.raises(CloudflareError) as caught:
+        client.result("GET", "/zones")
+    assert "<html" not in caught.value.message
+
+
+def test_plain_text_replies_are_returned_as_text(api, client):
+    api.failures = [(200, {}, b"export default {}")]
+    assert client.result("GET", "/script") == "export default {}"
+
+
+def test_path_segments_cannot_escape_their_place():
+    assert quote_segment("../../user/tokens?x=1") == "..%2F..%2Fuser%2Ftokens%3Fx%3D1"
+
+
+def test_booleans_in_queries_use_lower_case(api, client):
+    api.store["/zones"] = {}
+    list(client.paginate("/zones", {"proxied": True}))
+    assert api.requests[0][2]["proxied"] == "true"

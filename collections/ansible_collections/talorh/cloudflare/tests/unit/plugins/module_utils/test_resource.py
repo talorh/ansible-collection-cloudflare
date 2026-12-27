@@ -1,0 +1,208 @@
+# -*- coding: utf-8 -*-
+# Copyright: (c) 2026, Talor Holloway (@talorh)
+# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
+# SPDX-License-Identifier: GPL-3.0-or-later
+from __future__ import annotations
+
+import copy
+
+import pytest
+
+from ansible_collections.talorh.cloudflare.plugins.module_utils.client import CloudflareClient
+from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import (
+    Resource,
+    ResourceError,
+    present_result,
+)
+from ansible_collections.talorh.cloudflare.tests.unit.plugins.module_utils.fake_api import BASE, FakeApi, error
+
+ACCOUNT = "a" * 32
+LISTS = "/accounts/%s/gateway/lists" % ACCOUNT
+LIST = {
+    "name": "zero_trust_list",
+    "fields": {
+        "name": {},
+        "type": {"nocase": True},
+        "description": {},
+        "items": {"unordered": True, "fields": {"value": {}, "description": {}}},
+        "token": {"secret": True},
+    },
+    "create": ["POST", "/accounts/{account_id}/gateway/lists"],
+    "read": ["GET", "/accounts/{account_id}/gateway/lists/{id}"],
+    "update": ["PUT", "/accounts/{account_id}/gateway/lists/{id}"],
+    "delete": ["DELETE", "/accounts/{account_id}/gateway/lists/{id}"],
+    "list": "/accounts/{account_id}/gateway/lists",
+    "match": ["name"],
+    "required": ["name", "type"],
+    "immutable": ["type"],
+    "defaults": {"description": "Managed by Ansible"},
+}
+SETTING = {
+    "name": "zero_trust_gateway_settings",
+    "fields": {"tls": {"fields": {"enabled": {}, "fips": {}}}, "mode": {}},
+    "create": ["PUT", "/accounts/{account_id}/gateway/configuration"],
+    "read": ["GET", "/accounts/{account_id}/gateway/configuration"],
+    "update": ["PUT", "/accounts/{account_id}/gateway/configuration"],
+}
+
+
+@pytest.fixture
+def api():
+    fake = FakeApi()
+    fake.store[LISTS] = {}
+    return fake
+
+
+@pytest.fixture
+def make(api):
+    def build(definition, check_mode=False, **params):
+        client = CloudflareClient(api_token="test", base_url=BASE, opener=api, sleep=lambda s: None)
+        params.setdefault("account_id", ACCOUNT)
+        return Resource(client, copy.deepcopy(definition), params, check_mode)
+
+    return build
+
+
+def test_a_missing_object_is_created_with_defaults(api, make):
+    changed, before, after = make(LIST, name="blocked", type="IP").present()
+    assert changed is True
+    assert before is None
+    assert after["description"] == "Managed by Ansible"
+    assert [r[0] for r in api.writes()] == ["POST"]
+
+
+def test_running_twice_changes_nothing_the_second_time(api, make):
+    options = dict(name="blocked", type="IP", items=[{"value": "192.0.2.1"}, {"value": "192.0.2.2"}])
+    assert make(LIST, **options).present()[0] is True
+    options["items"].reverse()
+    assert make(LIST, **options).present()[0] is False
+    assert len(api.writes()) == 1
+
+
+def test_an_update_keeps_the_options_left_out(api, make):
+    api.add(LISTS, name="blocked", type="IP", description="Keep me", items=[{"value": "192.0.2.1"}])
+    changed, before, after = make(LIST, name="blocked", items=[]).present()
+    assert changed is True
+    assert before["items"] == [{"value": "192.0.2.1"}]
+    assert after["description"] == "Keep me"
+    assert after["items"] == []
+
+
+def test_a_patch_sends_only_what_changed(api, make):
+    definition = dict(LIST, update=["PATCH", LIST["update"][1]])
+    api.add(LISTS, name="blocked", type="IP", description="Old")
+    make(definition, name="blocked", type="IP", description="New").present()
+    assert api.writes()[0][3] == {"description": "New"}
+
+
+@pytest.mark.parametrize("name", ["new", "blocked"])
+def test_check_mode_writes_nothing_and_predicts_the_change(api, make, name):
+    api.add(LISTS, name="blocked", type="IP", description="Old")
+    changed, _before, after = make(LIST, True, name=name, type="IP", description="New").present()
+    assert changed is True
+    assert after["description"] == "New"
+    assert api.writes() == []
+
+
+def test_creating_without_required_options_names_them(make):
+    with pytest.raises(ResourceError, match="creating it needs: type"):
+        make(LIST, name="blocked").present()
+
+
+def test_an_immutable_change_is_refused_unless_recreate_is_set(api, make):
+    old = api.add(LISTS, name="blocked", type="IP", description="Keep me")
+    with pytest.raises(ResourceError, match="recreate=true"):
+        make(LIST, name="blocked", type="URL").present()
+    assert api.writes() == []
+    changed, _before, after = make(LIST, name="blocked", type="URL", recreate=True).present()
+    assert changed is True
+    assert [r[0] for r in api.writes()] == ["DELETE", "POST"]
+    assert after["id"] != old["id"]
+    assert after["description"] == "Keep me"
+
+
+def test_two_matches_are_refused_and_listed(api, make):
+    first = api.add(LISTS, name="blocked", type="IP")
+    second = api.add(LISTS, name="blocked", type="URL")
+    with pytest.raises(ResourceError) as caught:
+        make(LIST, name="blocked").present()
+    assert first["id"] in str(caught.value)
+    assert second["id"] in str(caught.value)
+    assert make(LIST, name="blocked", type="URL", match_on=["name", "type"]).present()[0] is False
+
+
+def test_an_id_allows_a_rename(api, make):
+    old = api.add(LISTS, name="blocked", type="IP")
+    changed, _before, after = make(LIST, id=old["id"], name="allowed").present()
+    assert (changed, after["name"], after["id"]) == (True, "allowed", old["id"])
+
+
+def test_nothing_to_match_on_is_explained(make):
+    with pytest.raises(ResourceError, match="Set id or all of name"):
+        make(LIST, type="IP").present()
+
+
+def test_absent_deletes_once(api, make):
+    api.add(LISTS, name="blocked", type="IP")
+    assert make(LIST, name="blocked").absent()[0] is True
+    assert make(LIST, name="blocked").absent()[0] is False
+    assert [r[0] for r in api.writes()] == ["DELETE"]
+
+
+def test_absent_in_check_mode_deletes_nothing(api, make):
+    api.add(LISTS, name="blocked", type="IP")
+    assert make(LIST, True, name="blocked").absent()[0] is True
+    assert api.writes() == []
+
+
+def test_an_object_deleted_by_someone_else_is_not_an_error(api, make):
+    api.add(LISTS, name="blocked", type="IP")
+    api.failures = [None, None, error(404, 1000, "gone")]
+    assert make(LIST, name="blocked").absent()[0] is True
+
+
+def test_a_hidden_secret_is_only_resent_when_asked(api, make):
+    api.hide = ("token",)
+    options = dict(name="blocked", type="IP", token="hunter2")
+    make(LIST, **options).present()
+    assert make(LIST, **options).present()[0] is False
+    changed, _before, _after = make(LIST, update_secrets="always", **options).present()
+    assert changed is True
+    assert api.writes()[-1][3]["token"] == "hunter2"
+
+
+def test_secrets_never_reach_the_diff(make):
+    resource = make(LIST, name="blocked", type="IP", token="hunter2")
+    result = present_result(resource, *resource.present())
+    assert "hunter2" not in str(result["diff"])
+    assert result["diff"]["after"]["token"] == "VALUE_HIDDEN"
+
+
+def test_a_setting_merges_nested_values(api, make):
+    path = "/accounts/%s/gateway/configuration" % ACCOUNT
+    api.singletons[path] = {"tls": {"enabled": True, "fips": True}, "mode": "a"}
+    assert make(SETTING, tls={"enabled": True}).present()[0] is False
+    changed, _before, after = make(SETTING, tls={"enabled": False}).present()
+    assert changed is True
+    assert after == {"tls": {"enabled": False, "fips": True}, "mode": "a"}
+
+
+def test_an_account_name_is_turned_into_its_id(api, make):
+    api.add("/accounts", id=ACCOUNT, name="Example Bank")
+    resource = make(LIST, account_id="Example Bank", name="blocked", type="IP")
+    resource.resolve_scopes()
+    assert resource.present()[0] is True
+    assert api.writes()[0][1] == LISTS
+
+
+def test_an_unknown_account_name_stops_before_any_change(api, make):
+    api.store["/accounts"] = {}
+    with pytest.raises(ResourceError, match="no accounts named 'Example Bank'"):
+        make(LIST, account_id="Example Bank", name="blocked").resolve_scopes()
+
+
+def test_an_object_without_an_update_call_is_not_changed_silently(api, make):
+    definition = dict((k, v) for k, v in LIST.items() if k != "update")
+    api.add(LISTS, name="blocked", type="IP", description="Old")
+    with pytest.raises(ResourceError, match="can't change a zero trust list once it exists"):
+        make(definition, name="blocked", description="New").present()

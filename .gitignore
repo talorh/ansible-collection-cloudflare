@@ -1,0 +1,15 @@
+.ansible/
+.cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+__pycache__/
+*.pyc
+*.retry
+*.tar.gz
+.vault_pass*
+*.token
+.env
+tests/output/
+collections/ansible_collections/*
+!collections/ansible_collections/talorh/

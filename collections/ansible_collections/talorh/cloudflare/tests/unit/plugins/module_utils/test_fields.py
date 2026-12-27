@@ -1,0 +1,123 @@
+# -*- coding: utf-8 -*-
+# Copyright: (c) 2026, Talor Holloway (@talorh)
+# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
+# SPDX-License-Identifier: GPL-3.0-or-later
+from __future__ import annotations
+
+import pytest
+
+from ansible_collections.talorh.cloudflare.plugins.module_utils.fields import (
+    differences,
+    from_wire,
+    merge,
+    same,
+    to_wire,
+    unknown_secrets,
+    writable,
+)
+
+TREE = {
+    "name": {},
+    "key_id": {"wire": "keyId"},
+    "token": {"secret": True},
+    "password": {"hidden": True},
+    "settings": {"fields": {"min_tls": {"wire": "minTLS"}, "http2": {}, "secret_key": {"secret": True}}},
+    "rules": {"fields": {"match_on": {"wire": "matchOn"}, "action": {}}},
+    "tags": {"unordered": True},
+    "envs": {"map": True, "fields": {"api_url": {"wire": "apiUrl"}}},
+}
+
+
+def test_options_and_api_names_convert_both_ways():
+    options = {
+        "key_id": "a",
+        "settings": {"min_tls": "1.2"},
+        "rules": [{"match_on": "x"}],
+        "envs": {"my_env": {"api_url": "u"}},
+    }
+    wire = {
+        "keyId": "a",
+        "settings": {"minTLS": "1.2"},
+        "rules": [{"matchOn": "x"}],
+        "envs": {"my_env": {"apiUrl": "u"}},
+    }
+    assert to_wire(TREE, options) == wire
+    assert from_wire(TREE, wire) == options
+
+
+def test_options_left_out_are_not_sent():
+    assert to_wire(TREE, {"name": "a", "tags": None, "settings": {"http2": None}, "state": "present"}) == {
+        "name": "a",
+        "settings": {},
+    }
+
+
+@pytest.mark.parametrize(
+    "field, desired, current, expected",
+    [
+        ({}, "a", "a", True),
+        ({}, "a", "b", False),
+        ({}, 1, 1.0, True),
+        ({}, 300, "300", True),
+        ({}, 1, 2, False),
+        ({}, True, "true", True),
+        ({}, True, False, False),
+        ({}, 1, True, False),
+        ({}, "", None, True),
+        ({}, False, None, True),
+        ({}, [], None, True),
+        ({}, 0, None, False),
+        ({}, True, None, False),
+        ({}, "x", None, False),
+        ({}, "GET", "get", False),
+        ({"nocase": True}, "GET", "get", True),
+        ({}, "2026-01-01T00:00:00Z", "2026-01-01T00:00:00.000000Z", True),
+        ({}, "2026-01-01T10:00:00+10:00", "2026-01-01T00:00:00Z", True),
+        ({}, "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", False),
+        ({}, ["a", "b"], ["b", "a"], False),
+        ({"unordered": True}, ["a", "b"], ["b", "a"], True),
+        ({"unordered": True}, ["a", "a"], ["a", "b"], False),
+        ({}, ["a"], ["a", "b"], False),
+        ({}, {"a": 1}, {"a": 1, "b": 2}, True),
+        ({"map": True}, {"a": 1}, {"a": 1, "b": 2}, False),
+        ({}, {"a": 1}, "text", False),
+        ({"secret": True}, "s", None, True),
+        ({"secret": True}, "s", "********", True),
+        ({"secret": True}, "s", "other", False),
+        ({"hidden": True}, "s", "anything", True),
+    ],
+)
+def test_same(field, desired, current, expected):
+    assert same(field, desired, current) is expected
+
+
+def test_nested_lists_of_objects_ignore_fields_cloudflare_adds():
+    desired = {"rules": [{"matchOn": "x", "action": "block"}]}
+    current = {"rules": [{"id": "1", "matchOn": "x", "action": "block", "version": 3}]}
+    assert differences(TREE, desired, current) == []
+    current["rules"][0]["action"] = "log"
+    assert differences(TREE, desired, current) == ["rules"]
+
+
+def test_secrets_the_api_hides_are_listed():
+    desired = {"name": "a", "token": "t", "password": "p", "settings": {"secret_key": "k"}}
+    current = {"name": "a", "token": "****", "settings": {"minTLS": "1.2"}}
+    assert unknown_secrets(TREE, desired, current) == ["token", "password", "settings"]
+    assert differences(TREE, desired, current) == []
+
+
+def test_only_fields_that_can_be_sent_back_are_kept():
+    current = {"id": "1", "created_on": "x", "name": "a", "token": "****", "settings": {"minTLS": "1.2", "x": 1}}
+    assert writable(TREE, current) == {"name": "a", "settings": {"minTLS": "1.2"}}
+
+
+def test_merging_keeps_nested_settings_the_user_left_out():
+    current = {"settings": {"minTLS": "1.2", "http2": True}, "tags": ["a", "b"]}
+    assert merge(TREE, current, {"settings": {"http2": False}, "tags": ["c"]}) == {
+        "settings": {"minTLS": "1.2", "http2": False},
+        "tags": ["c"],
+    }
+
+
+def test_merging_replaces_a_map_whole_so_keys_can_be_removed():
+    assert merge(TREE, {"envs": {"a": {}, "b": {}}}, {"envs": {"a": {}}}) == {"envs": {"a": {}}}

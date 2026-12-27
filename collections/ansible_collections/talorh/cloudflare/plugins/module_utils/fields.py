@@ -1,0 +1,219 @@
+# -*- coding: utf-8 -*-
+# Copyright: (c) 2026, Talor Holloway (@talorh)
+# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Convert between module options and API fields, and compare the two.
+
+A field tree describes a resource's options. Each entry is a dict with these optional keys:
+
+wire       the API's name, when it differs from the option's
+fields     nested fields, for a dict or a list of dicts
+map        true when the value is a dict whose keys the user chooses
+unordered  true when the order of a list means nothing
+secret     true when the API may hide or leave out the value
+hidden     true when the API never returns the value
+nocase     true when case means nothing
+"""
+
+from __future__ import annotations
+
+import re
+from datetime import datetime, timezone
+
+from ansible.module_utils.common.text.converters import to_text
+
+MASK = re.compile(r"\*{3,}|^\[?redacted\]?$", re.IGNORECASE)
+TIME = re.compile(r"^(\d{4}-\d\d-\d\d)[Tt ](\d\d:\d\d:\d\d)(?:\.\d+)?([Zz]|[+-]\d\d:\d\d)$")
+EMPTY = (None, False, "", [], {})
+
+
+def to_wire(tree, values):
+    """Build an API body from options, leaving out the ones the user didn't set."""
+    out = {}
+    for name, value in (values or {}).items():
+        if value is None or name not in tree:
+            continue
+        out[tree[name].get("wire", name)] = _value_to_wire(tree[name], value)
+    return out
+
+
+def _value_to_wire(field, value):
+    nested = field.get("fields")
+    if nested is None:
+        return value
+    if field.get("map") and isinstance(value, dict):
+        return dict((k, to_wire(nested, v)) for k, v in value.items())
+    if isinstance(value, list):
+        return [to_wire(nested, v) if isinstance(v, dict) else v for v in value]
+    return to_wire(nested, value) if isinstance(value, dict) else value
+
+
+def from_wire(tree, body):
+    """Rename an API object's fields to option names. Fields without an option keep their name."""
+    if not isinstance(body, dict):
+        return body
+    names = dict((field.get("wire", name), name) for name, field in tree.items())
+    out = {}
+    for wire, value in body.items():
+        name = names.get(wire, wire)
+        out[name] = _value_from_wire(tree.get(name, {}), value)
+    return out
+
+
+def _value_from_wire(field, value):
+    nested = field.get("fields")
+    if nested is None:
+        return value
+    if field.get("map") and isinstance(value, dict):
+        return dict((k, from_wire(nested, v)) for k, v in value.items())
+    if isinstance(value, list):
+        return [from_wire(nested, v) for v in value]
+    return from_wire(nested, value)
+
+
+def writable(tree, body):
+    """Keep only the parts of an API object that can be sent back, dropping empty and hidden ones."""
+    out = {}
+    for name, field in tree.items():
+        wire = field.get("wire", name)
+        value = (body or {}).get(wire)
+        if value is None or is_masked(field, value):
+            continue
+        nested = field.get("fields")
+        if nested is not None:
+            if field.get("map") and isinstance(value, dict):
+                value = dict((k, writable(nested, v)) for k, v in value.items())
+            elif isinstance(value, list):
+                value = [writable(nested, v) if isinstance(v, dict) else v for v in value]
+            elif isinstance(value, dict):
+                value = writable(nested, value)
+        out[wire] = value
+    return out
+
+
+def merge(tree, current, desired):
+    """Lay the desired body over the current one. Dicts merge, and everything else is replaced."""
+    out = dict(current or {})
+    by_wire = dict((field.get("wire", name), field) for name, field in tree.items())
+    for wire, value in desired.items():
+        field = by_wire.get(wire, {})
+        nested = field.get("fields")
+        if nested and not field.get("map") and isinstance(value, dict) and isinstance(out.get(wire), dict):
+            out[wire] = merge(nested, out[wire], value)
+        else:
+            out[wire] = value
+    return out
+
+
+def is_masked(field, value):
+    return bool(field.get("secret") and isinstance(value, str) and MASK.search(value))
+
+
+def differences(tree, desired, current):
+    """Return the API names of top-level fields whose current value isn't what the user asked for."""
+    by_wire = dict((field.get("wire", name), field) for name, field in tree.items())
+    current = current if isinstance(current, dict) else {}
+    return [w for w, value in desired.items() if not same(by_wire.get(w, {}), value, current.get(w))]
+
+
+def unknown_secrets(tree, desired, current):
+    """Return the API names of fields the user set but the API won't show."""
+    by_wire = dict((field.get("wire", name), field) for name, field in tree.items())
+    current = current if isinstance(current, dict) else {}
+    found = []
+    for wire, value in desired.items():
+        field = by_wire.get(wire, {})
+        seen = current.get(wire)
+        if _is_unknown(field, seen):
+            found.append(wire)
+        elif field.get("fields") and not field.get("map") and isinstance(value, dict):
+            if unknown_secrets(field["fields"], value, seen):
+                found.append(wire)
+    return found
+
+
+def _is_unknown(field, current):
+    if field.get("hidden"):
+        return True
+    return bool(field.get("secret") and (current in (None, "") or is_masked(field, current)))
+
+
+def same(field, desired, current):
+    """Say whether the current value already satisfies the desired one.
+
+    Extra keys in the current value are ignored, because options the user leaves out are left alone.
+    """
+    if _is_unknown(field, current):
+        return True
+    if current is None:
+        return _is_empty(desired)
+    nested = field.get("fields")
+    if isinstance(desired, dict):
+        if not isinstance(current, dict):
+            return False
+        if field.get("map"):
+            return set(desired) == set(current) and all(
+                same({"fields": nested} if nested else {}, v, current[k]) for k, v in desired.items()
+            )
+        if nested is None:
+            return all(same({}, v, current.get(k)) for k, v in desired.items())
+        return not differences(nested, desired, current)
+    if isinstance(desired, list):
+        if not isinstance(current, list) or len(desired) != len(current):
+            return False
+        item = dict((k, v) for k, v in field.items() if k != "unordered")
+        if field.get("unordered"):
+            return _same_members(item, desired, current)
+        return all(same(item, d, c) for d, c in zip(desired, current))
+    return _same_scalar(field, desired, current)
+
+
+def _is_empty(value):
+    if isinstance(value, dict):
+        return all(_is_empty(v) for v in value.values())
+    return any(value is e or (type(value) is type(e) and value == e) for e in EMPTY)
+
+
+def _same_members(item, desired, current):
+    left = list(current)
+    for want in desired:
+        for index, have in enumerate(left):
+            if same(item, want, have):
+                del left[index]
+                break
+        else:
+            return False
+    return True
+
+
+def _same_scalar(field, desired, current):
+    if isinstance(desired, bool) or isinstance(current, bool):
+        return _as_bool(desired) == _as_bool(current)
+    if desired == current:
+        return True
+    left, right = to_text(desired), to_text(current)
+    if left == right:
+        return True
+    if field.get("nocase") and left.lower() == right.lower():
+        return True
+    if isinstance(desired, (int, float)) or isinstance(current, (int, float)):
+        try:
+            return float(desired) == float(current)
+        except (TypeError, ValueError):
+            return False
+    start, end = _as_time(left), _as_time(right)
+    return start is not None and start == end
+
+
+def _as_bool(value):
+    text = to_text(value).lower()
+    return {"true": True, "false": False}.get(text, text)
+
+
+def _as_time(text):
+    match = TIME.match(text)
+    if not match:
+        return None
+    day, clock, zone = match.groups()
+    zone = "+0000" if zone in "Zz" else zone.replace(":", "")
+    return datetime.strptime("%sT%s%s" % (day, clock, zone), "%Y-%m-%dT%H:%M:%S%z").astimezone(timezone.utc)
