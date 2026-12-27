@@ -50,7 +50,6 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.client import (
 from ansible_collections.talorh.cloudflare.plugins.module_utils.fields import (
     differences,
     from_wire,
-    is_empty,
     merge,
     same,
     to_wire,
@@ -436,7 +435,8 @@ class Resource:
         except CloudflareError as error:
             if not self.is_missing(error):
                 raise
-            # It was there a moment ago, so it is gone because of this run or a retry of its request.
+            # Some objects stay listed once they are gone, such as a revoked certificate, so this isn't a change.
+            return False, None, None
         if self.is_setting:
             # Deleting a setting returns it to its default, which it may already have had.
             return self.get(None) != current, current, None

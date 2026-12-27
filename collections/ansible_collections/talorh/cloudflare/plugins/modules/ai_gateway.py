@@ -1039,6 +1039,7 @@ resource:
             model:
               description:
                 - The model.
+                - It also has C(values). Read it with brackets, such as C(['values']).
               returned: when Cloudflare returns it
               type: dict
               contains:
@@ -1047,12 +1048,6 @@ resource:
                     - The mode.
                   returned: when Cloudflare returns it
                   type: str
-                values:
-                  description:
-                    - The values.
-                  returned: when Cloudflare returns it
-                  type: list
-                  elements: str
             technique:
               description:
                 - The technique.
@@ -1066,6 +1061,7 @@ resource:
             provider:
               description:
                 - The provider.
+                - It also has C(values). Read it with brackets, such as C(['values']).
               returned: when Cloudflare returns it
               type: dict
               contains:
@@ -1074,12 +1070,6 @@ resource:
                     - The mode.
                   returned: when Cloudflare returns it
                   type: str
-                values:
-                  description:
-                    - The values.
-                  returned: when Cloudflare returns it
-                  type: list
-                  elements: str
     store_id:
       description:
         - Secrets Store used by this gateway. Omit on update to keep the current store. Cannot be cleared

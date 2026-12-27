@@ -1521,6 +1521,7 @@ resource:
         action_parameters:
           description:
             - The parameters configuring the rule's action.
+            - It also has C(values). Read it with brackets, such as C(['values']).
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2593,12 +2594,6 @@ resource:
                         - A value to rewrite the URI query to.
                       returned: when Cloudflare returns it
                       type: str
-            values:
-              description:
-                - The cache tag values for set_cache_tags action.
-              returned: when Cloudflare returns it
-              type: list
-              elements: str
             vary:
               description:
                 - Controls how cached responses vary based on request headers. V(default) is required and

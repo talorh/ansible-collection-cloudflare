@@ -190,6 +190,7 @@ resource:
   description:
     - The object as Cloudflare returns it, with option names in place of API names.
     - Empty when O(state=absent).
+    - It also has C(items). Read it with brackets, such as C(['items']).
   returned: success
   type: dict
   contains:
@@ -213,87 +214,6 @@ resource:
         - The unique ID of the list.
       returned: when Cloudflare returns it
       type: str
-    items:
-      description:
-        - Every item in the list. Leave it out to leave the items alone, or use an empty list to remove them
-          all.
-      returned: when Cloudflare returns it
-      type: list
-      elements: dict
-      contains:
-        asn:
-          description:
-            - An autonomous system number.
-          returned: when Cloudflare returns it
-          type: int
-        comment:
-          description:
-            - A note about the item.
-          returned: when Cloudflare returns it
-          type: str
-        hostname:
-          description:
-            - A hostname.
-          returned: when Cloudflare returns it
-          type: dict
-          contains:
-            exclude_exact_hostname:
-              description:
-                - Only applies to wildcard hostnames (e.g., *.example.com). When true (default), only
-                  subdomains are blocked. When false, both the root domain and subdomains are blocked.
-              returned: when Cloudflare returns it
-              type: bool
-            url_hostname:
-              description:
-                - The URL hostname.
-              returned: when Cloudflare returns it
-              type: str
-        ip:
-          description:
-            - An IPv4 or IPv6 address, or a CIDR range.
-          returned: when Cloudflare returns it
-          type: str
-        redirect:
-          description:
-            - A redirect from one URL to another.
-          returned: when Cloudflare returns it
-          type: dict
-          contains:
-            include_subdomains:
-              description:
-                - The include subdomains.
-              returned: when Cloudflare returns it
-              type: bool
-            preserve_path_suffix:
-              description:
-                - The preserve path suffix.
-              returned: when Cloudflare returns it
-              type: bool
-            preserve_query_string:
-              description:
-                - The preserve query string.
-              returned: when Cloudflare returns it
-              type: bool
-            source_url:
-              description:
-                - The source URL.
-              returned: when Cloudflare returns it
-              type: str
-            status_code:
-              description:
-                - The status code.
-              returned: when Cloudflare returns it
-              type: int
-            subpath_matching:
-              description:
-                - The subpath matching.
-              returned: when Cloudflare returns it
-              type: bool
-            target_url:
-              description:
-                - The target URL.
-              returned: when Cloudflare returns it
-              type: str
     kind:
       description:
         - What the list holds.

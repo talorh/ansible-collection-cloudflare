@@ -3711,6 +3711,7 @@ resource:
             operations:
               description:
                 - Whether or not this mapping applies to creates, updates, or deletes.
+                - It also has C(update). Read it with brackets, such as C(['update']).
               returned: when Cloudflare returns it
               type: dict
               contains:
@@ -3722,11 +3723,6 @@ resource:
                 delete:
                   description:
                     - Whether or not this mapping applies to DELETE operations.
-                  returned: when Cloudflare returns it
-                  type: bool
-                update:
-                  description:
-                    - Whether or not this mapping applies to update (PATCH/PUT) operations.
                   returned: when Cloudflare returns it
                   type: bool
             schema:

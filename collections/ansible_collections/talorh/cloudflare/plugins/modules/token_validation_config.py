@@ -209,64 +209,10 @@ resource:
     credentials:
       description:
         - The keys that sign your tokens.
+        - It also has C(keys). Read it with brackets, such as C(['keys']).
       returned: when Cloudflare returns it
       type: dict
-      contains:
-        keys:
-          description:
-            - The public keys in JWK format.
-          returned: when Cloudflare returns it
-          type: list
-          elements: dict
-          contains:
-            alg:
-              description:
-                - Algorithm.
-              returned: when Cloudflare returns it
-              type: str
-            crv:
-              description:
-                - 'For V(alg: ES256) or V(alg: ES384): Curve.'
-              returned: when Cloudflare returns it
-              type: str
-            e:
-              description:
-                - 'For V(alg: RS256) or V(alg: RS384) or V(alg: RS512) or V(alg: PS256) or V(alg: PS384) or
-                  V(alg: PS512): RSA exponent.'
-              returned: when Cloudflare returns it
-              type: str
-            k:
-              description:
-                - 'For V(alg: HS256) or V(alg: HS384) or V(alg: HS512): Symmetric key material. Required for
-                  create and PUT update requests.'
-              returned: when Cloudflare returns it
-              type: str
-            kid:
-              description:
-                - Key ID.
-              returned: when Cloudflare returns it
-              type: str
-            kty:
-              description:
-                - Key Type.
-              returned: when Cloudflare returns it
-              type: str
-            "n":
-              description:
-                - 'For V(alg: RS256) or V(alg: RS384) or V(alg: RS512) or V(alg: PS256) or V(alg: PS384) or
-                  V(alg: PS512): RSA modulus.'
-              returned: when Cloudflare returns it
-              type: str
-            x:
-              description:
-                - 'For V(alg: ES256) or V(alg: ES384): X EC coordinate.'
-              returned: when Cloudflare returns it
-              type: str
-            "y":
-              description:
-                - 'For V(alg: ES256) or V(alg: ES384): Y EC coordinate.'
-              returned: when Cloudflare returns it
-              type: str
+      contains: {}
     description:
       description:
         - What the configuration is for.

@@ -121,6 +121,7 @@ resource:
   description:
     - The object as Cloudflare returns it, with option names in place of API names.
     - Empty when O(state=absent).
+    - It also has C(items). Read it with brackets, such as C(['items']).
   returned: success
   type: dict
   contains:
@@ -147,23 +148,6 @@ resource:
       returned: when Cloudflare returns it
       type: str
       sample: f174e90a-fafe-4643-bbbc-4a0ed4fc8415
-    items:
-      description:
-        - Every item. An item that isn't in the list is removed.
-      returned: when Cloudflare returns it
-      type: list
-      elements: dict
-      contains:
-        description:
-          description:
-            - Provide the list item description (optional).
-          returned: when Cloudflare returns it
-          type: str
-        value:
-          description:
-            - The value of the item.
-          returned: when Cloudflare returns it
-          type: str
     list_count:
       description:
         - Indicate the number of items in the list.

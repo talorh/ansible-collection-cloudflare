@@ -154,10 +154,10 @@ def test_absent_in_check_mode_deletes_nothing(api, make):
 
 
 def test_an_object_that_goes_while_it_is_deleted_is_not_an_error(api, make):
-    # It was there when the module looked, so a retry of the delete or someone else removed it. Either way it changed.
+    # Some objects stay listed once they are gone, such as a revoked certificate, so this isn't reported as a change.
     api.add(LISTS, name="blocked", type="IP")
     api.failures = [None, None, error(404, 1000, "gone")]
-    assert make(LIST, name="blocked").absent()[0] is True
+    assert make(LIST, name="blocked").absent()[0] is False
 
 
 def test_an_empty_name_identifies_nothing(api, make):

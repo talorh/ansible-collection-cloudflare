@@ -479,6 +479,8 @@ class Module:
         for name, field in self.made.fields.items():
             if field.where in ("path", "query") and name not in ("id", "account_id", "zone_id"):
                 continue
+            if name in DICT_METHODS:
+                continue  # see bracket_note
             contains[name] = return_doc(name, field)
             sample = self.api.resolve(samples.get(field.wire) or {}).get("example")
             if isinstance(sample, (str, int, float, bool)) and _fits(sample, field.type) and not field.secret:
@@ -488,6 +490,7 @@ class Module:
                 "description": [
                     "The object as Cloudflare returns it, with option names in place of API names.",
                     "Empty when O(state=absent)." if self.made.delete else "The settings after the module ran.",
+                    *bracket_note(self.made.fields),
                 ],
                 "returned": "success",
                 "type": "dict",
@@ -711,8 +714,21 @@ def return_doc(name: str, field: Field) -> dict:
     if field.elements:
         doc["elements"] = field.elements
     if field.fields and not field.is_map:
-        doc["contains"] = {n: return_doc(n, f) for n, f in field.fields.items()}
+        doc["contains"] = {n: return_doc(n, f) for n, f in field.fields.items() if n not in DICT_METHODS}
+        doc["description"] += bracket_note(field.fields)
     return doc
+
+
+DICT_METHODS = frozenset(dir({}))
+
+
+def bracket_note(names) -> list[str]:
+    """Say how to read values whose names a dictionary already uses, which ansible-test won't list as return values."""
+    clash = sorted(n for n in names if n in DICT_METHODS)
+    if not clash:
+        return []
+    listed = " and ".join(f"C({n})" for n in clash)
+    return [f"It also has {listed}. Read {'it' if len(clash) == 1 else 'them'} with brackets, such as C(['{clash[0]}'])."]
 
 
 def reserved(spec: dict, where: str = "") -> list[str]:

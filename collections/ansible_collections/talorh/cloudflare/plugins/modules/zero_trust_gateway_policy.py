@@ -783,16 +783,10 @@ resource:
           description:
             - Configure browser isolation behavior. Settable only for V(http) rules with the action set to
               V(isolate).
+            - It also has C(copy). Read it with brackets, such as C(['copy']).
           returned: when Cloudflare returns it
           type: dict
           contains:
-            copy:
-              description:
-                - Configure copy behavior. If set to remote_only, users cannot copy isolated content from the
-                  remote browser to the local clipboard. If this field is absent, copying remains enabled.
-                  Applies only when version == "v2".
-              returned: when Cloudflare returns it
-              type: str
             dcp:
               description:
                 - Set to false to enable copy-pasting. Only applies when V(version == "v1").
