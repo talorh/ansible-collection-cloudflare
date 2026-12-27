@@ -60,7 +60,8 @@ def test_a_certificate_without_alternative_names_uses_its_common_name():
 
 
 @pytest.mark.parametrize(
-    "text", ["", "not a certificate", "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----", OLD[:200] + OLD[-30:]]
+    "text",
+    ["", "not a certificate", "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----", OLD[:200] + OLD[-30:]],
 )
 def test_a_bad_certificate_is_explained(text):
     with pytest.raises(ResourceError, match="certificate"):

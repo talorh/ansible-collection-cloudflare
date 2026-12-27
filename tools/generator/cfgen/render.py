@@ -219,7 +219,18 @@ class Module:
             out["defaults"] = defaults
         if self.query_options:
             out["path_query"] = {n: f.wire for n, f in self.query_options.items()}
-        for key in ("headers", "option_headers", "body", "gone", "whole", "dead", "list_query", "read_query", "partial", "missing"):
+        for key in (
+            "headers",
+            "option_headers",
+            "body",
+            "gone",
+            "whole",
+            "dead",
+            "list_query",
+            "read_query",
+            "partial",
+            "missing",
+        ):
             if self.entry.get(key):
                 out[key] = self.entry[key]
         return out
@@ -294,8 +305,11 @@ class Module:
                         "Required when the object doesn't exist yet." if self.made.delete else "Required."
                     )
                 if name in self.immutable:
-                    docs[name]["description"].append("Can't be changed on an existing object. See O(recreate)."
-                                                     if self.can_recreate else "Can't be changed once it is set.")
+                    docs[name]["description"].append(
+                        "Can't be changed on an existing object. See O(recreate)."
+                        if self.can_recreate
+                        else "Can't be changed once it is set."
+                    )
         link_options(docs, set(spec))
         return docs
 
@@ -361,7 +375,9 @@ class Module:
         elif names:
             shown = ", ".join(f"C({n})" for n in names[:8])
             more = f", or one of {len(names) - 8} others" if len(names) > 8 else ""
-            notes.append(f"The API token needs at least one of these permissions, depending on what you manage - {shown}{more}.")
+            notes.append(
+                f"The API token needs at least one of these permissions, depending on what you manage - {shown}{more}."
+            )
         on = self.plan_names()
         if on and len(on) < 4:
             notes.append(f"Available on these zone plans - {', '.join(p.capitalize() for p in on)}.")
@@ -425,7 +441,11 @@ class Module:
             }
         }
         if self.made.uses_id:
-            out["id"] = {"description": "The object's ID.", "returned": "when the object exists or was deleted", "type": "str"}
+            out["id"] = {
+                "description": "The object's ID.",
+                "returned": "when the object exists or was deleted",
+                "type": "str",
+            }
         return out
 
     # Checks
@@ -455,7 +475,9 @@ class Module:
         if handler:
             handler_file, handler_import = handler.split(".")
             extra = f", resource_class={handler_import}"
-        names = [handler_import] + (["scope_argument_spec"] if any("_env" in s for s in self.argument_spec().values()) else [])
+        names = [handler_import] + (
+            ["scope_argument_spec"] if any("_env" in s for s in self.argument_spec().values()) else []
+        )
         call = f"run_module(DEFINITION, ARGUMENT_SPEC{extra}{self._rules()})"
         imports = f"from ansible_collections.{NAMESPACE}.plugins.module_utils.resource import (\n"
         needed = sorted({"run_module", *names} - ({handler_import} if handler else set()))
@@ -553,15 +575,19 @@ def option_doc(name: str, field: Field, rules: dict) -> dict:
     if field.deprecated:
         lines += [f"Deprecated by Cloudflare. {p}" for p in paragraphs(field.deprecated)[:1]]
     if field.default not in (None, "") and str(field.default).lower() not in " ".join(lines).lower():
-        lines.append(f"Cloudflare uses V({str(field.default).lower() if isinstance(field.default, bool) else field.default}) if you never set it.")
+        lines.append(
+            f"Cloudflare uses V({str(field.default).lower() if isinstance(field.default, bool) else field.default}) if you never set it."
+        )
     if field.is_map and field.fields:
         lines.append("Each key is a name you choose. Each value is a dictionary with these keys.")
-        lines += [f"C({n}) - {describe(n, f.description, f.limits, f.elements)[0]}" for n, f in field.fields.items() if f.is_option]
+        lines += [
+            f"C({n}) - {describe(n, f.description, f.limits, f.elements)[0]}"
+            for n, f in field.fields.items()
+            if f.is_option
+        ]
     doc = {"description": lines, **doc_rules(rules)}
     if "options" in rules:
-        doc["suboptions"] = {
-            n: option_doc(n, field.fields[n], inner) for n, inner in rules["options"].items()
-        }
+        doc["suboptions"] = {n: option_doc(n, field.fields[n], inner) for n, inner in rules["options"].items()}
     return doc
 
 
@@ -608,7 +634,11 @@ def check_options(spec: dict, given: dict, where: str = "") -> list[str]:
             continue
         templated = isinstance(value, str) and "{{" in value
         kind = kinds.get(rules["type"])
-        if kind and not templated and (not isinstance(value, kind) or (isinstance(value, bool) and rules["type"] != "bool")):
+        if (
+            kind
+            and not templated
+            and (not isinstance(value, kind) or (isinstance(value, bool) and rules["type"] != "bool"))
+        ):
             problems.append(f"{here} should be {rules['type']}, not {value!r}")
             continue
         for item in value if isinstance(value, list) else [value]:
@@ -617,7 +647,9 @@ def check_options(spec: dict, given: dict, where: str = "") -> list[str]:
             if rules.get("options") and isinstance(item, dict):
                 problems += check_options(rules["options"], item, here + ".")
                 problems += [
-                    f"{here}.{n} is required" for n, r in rules["options"].items() if r.get("required") and n not in item
+                    f"{here}.{n} is required"
+                    for n, r in rules["options"].items()
+                    if r.get("required") and n not in item
                 ]
     return problems
 

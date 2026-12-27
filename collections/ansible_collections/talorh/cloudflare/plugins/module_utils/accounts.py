@@ -62,7 +62,9 @@ class PolicyHolder(Resource):
             known[path] = [i for i in self.client.paginate(self.path(path)) if isinstance(i, dict)]
         found = [i["id"] for i in known[path] if (i.get("name") or "").lower() == name.lower()]
         if len(found) != 1:
-            raise ResourceError("Found %d %ss named %r. Check the spelling, or give the id." % (len(found), label, name))
+            raise ResourceError(
+                "Found %d %ss named %r. Check the spelling, or give the id." % (len(found), label, name)
+            )
         return found[0]
 
 
@@ -78,7 +80,8 @@ class Member(PolicyHolder):
         super().prepare()
         known = {}
         self.params["roles"] = self.params.get("roles") and [
-            r if _is_id(r) else self.look_up(known, "/accounts/{account_id}/roles", "roles", r) for r in self.params["roles"]
+            r if _is_id(r) else self.look_up(known, "/accounts/{account_id}/roles", "roles", r)
+            for r in self.params["roles"]
         ]
 
     def call(self, action, object_id=None, body=None):

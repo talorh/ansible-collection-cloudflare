@@ -16,6 +16,8 @@ def find_field(fields: dict[str, Field], path: str) -> Field:
 
 def drop(fields: dict[str, Field], path: str) -> None:
     head, _dot, rest = path.partition(".")
+    if head not in fields:
+        raise ValueError(f"drop: there is no option called {path}")
     if rest:
         drop(fields[head].fields or {}, rest)
     else:

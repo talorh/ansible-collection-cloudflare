@@ -1,0 +1,415 @@
+_area:
+  title: Storage and databases
+  about: R2, D1, Hyperdrive, Workers KV, Queues and Pipelines.
+  scope: account
+
+r2_bucket:
+  title: R2 buckets
+  singular: R2 bucket
+  permissions: [Workers R2 Storage Write]
+  about: Creates buckets for object storage without egress fees.
+  docs: r2/buckets/
+  plans: []
+  handler: storage.R2Bucket
+  id_field: name
+  match: [name]
+  query: {}
+  option_headers: {jurisdiction: cf-r2-jurisdiction}
+  endpoints:
+    create: [POST, "/accounts/{account_id}/r2/buckets"]
+    read: [GET, "/accounts/{account_id}/r2/buckets/{name}"]
+    update: [PATCH, "/accounts/{account_id}/r2/buckets/{name}"]
+    delete: [DELETE, "/accounts/{account_id}/r2/buckets/{name}"]
+  notes:
+    - Cloudflare refuses to delete a bucket that still has objects in it. Empty it first.
+  options:
+    name: {description: "The name of the bucket."}
+    jurisdiction: {description: "Where the data must stay. Use the same value in every task for this bucket."}
+    location: {immutable: false, nocase: true, description: "Where most requests come from. Cloudflare only uses this when it creates the bucket."}
+    storage_class: {description: "The storage class for new objects."}
+  examples:
+    - name: Create a bucket for logs that stays in the European Union
+      options: {name: example-logs, jurisdiction: eu}
+
+r2_bucket_cors:
+  title: R2 CORS policies
+  singular: CORS policy
+  permissions: [Workers R2 Storage Write]
+  about: Lets web pages on other domains read from or write to a bucket.
+  docs: r2/buckets/cors/
+  plans: []
+  option_headers: {jurisdiction: cf-r2-jurisdiction}
+  required: [rules]
+  options:
+    bucket_name: {description: "The name of the bucket."}
+    jurisdiction: {description: "The jurisdiction the bucket is in."}
+    rules: {description: "Every CORS rule. A rule that isn't in the list is removed."}
+    rules.id: {description: "A name for the rule."}
+    rules.max_age_seconds: {type: int}
+    rules.allowed.headers: {unordered: true}
+    rules.allowed.methods: {unordered: true}
+    rules.allowed.origins: {unordered: true}
+    rules.expose_headers: {unordered: true}
+  examples:
+    - name: Let the website read images
+      options:
+        bucket_name: example-images
+        rules: [{id: website, allowed: {methods: [GET], origins: ["https://www.example.com"]}, max_age_seconds: 3600}]
+
+r2_bucket_lifecycle:
+  title: R2 lifecycle rules
+  singular: set of lifecycle rules
+  permissions: [Workers R2 Storage Write]
+  about: Deletes old objects or moves them to cheaper storage. This is the complete list of rules.
+  docs: r2/buckets/object-lifecycles/
+  plans: []
+  option_headers: {jurisdiction: cf-r2-jurisdiction}
+  required: [rules]
+  gone: {rules: [[], null]}
+  endpoints: {delete: [PUT, "/accounts/{account_id}/r2/buckets/{bucket_name}/lifecycle", {rules: []}]}
+  notes:
+    - New buckets have a rule that ends unfinished multipart uploads after seven days. Include it in the list if you want to keep it.
+  options:
+    bucket_name: {description: "The name of the bucket."}
+    jurisdiction: {description: "The jurisdiction the bucket is in."}
+    rules: {unordered: true, description: "Every lifecycle rule. A rule that isn't in the list is removed."}
+    rules.id: {description: "A name for the rule, which must be unique in the bucket."}
+    rules.conditions.prefix: {description: "Which objects the rule is for, by the start of their name. Use an empty string for all of them."}
+  examples:
+    - name: Delete logs after 90 days
+      options:
+        bucket_name: example-logs
+        rules:
+          - id: expire-logs
+            enabled: true
+            conditions: {prefix: http/}
+            delete_objects_transition: {condition: {type: Age, max_age: 7776000}}
+
+r2_bucket_lock:
+  title: R2 bucket locks
+  singular: set of bucket locks
+  permissions: [Workers R2 Storage Write]
+  about: Stops objects from being deleted or overwritten for a set time, for example to meet record-keeping rules.
+  docs: r2/buckets/bucket-locks/
+  plans: []
+  option_headers: {jurisdiction: cf-r2-jurisdiction}
+  required: [rules]
+  gone: {rules: [[], null]}
+  endpoints: {delete: [DELETE, "/accounts/{account_id}/r2/buckets/{bucket_name}/lock"]}
+  options:
+    bucket_name: {description: "The name of the bucket."}
+    jurisdiction: {description: "The jurisdiction the bucket is in."}
+    rules: {unordered: true, description: "Every lock. A lock that isn't in the list is removed."}
+    rules.id: {description: "A name for the lock, which must be unique in the bucket."}
+    rules.prefix: {description: "Which objects to lock, by the start of their name. Leave it out for all of them."}
+  examples:
+    - name: Keep audit logs for seven years
+      options:
+        bucket_name: example-logs
+        rules: [{id: audit, enabled: true, prefix: audit/, condition: {type: Age, max_age_seconds: 220752000}}]
+
+r2_bucket_event_notification:
+  title: R2 event notifications
+  singular: event notification
+  permissions: [Workers R2 Storage Write, Queues Write]
+  about: Sends a message to a queue when objects in a bucket change.
+  docs: r2/buckets/event-notifications/
+  plans: []
+  handler: storage.EventNotification
+  option_headers: {jurisdiction: cf-r2-jurisdiction}
+  options:
+    bucket_name: {description: "The name of the bucket."}
+    queue_id: {description: "The ID of the queue."}
+    jurisdiction: {description: "The jurisdiction the bucket is in."}
+    rules: {unordered: true, description: "Which changes to report."}
+    rules.actions: {unordered: true}
+  examples:
+    - name: Tell the queue about new uploads
+      options:
+        bucket_name: example-uploads
+        queue_id: "{{ uploads_queue.id }}"
+        rules: [{actions: [PutObject, CompleteMultipartUpload], prefix: incoming/}]
+
+r2_bucket_sippy:
+  title: R2 incremental migration (Sippy)
+  singular: Sippy configuration
+  permissions: [Workers R2 Storage Write]
+  about: Copies objects from another storage service to R2 when somebody asks for them, so you can move without downtime.
+  docs: r2/data-migration/sippy/
+  plans: []
+  option_headers: {jurisdiction: cf-r2-jurisdiction}
+  gone: {enabled: [false]}
+  required: [source, destination]
+  options:
+    bucket_name: {description: "The name of the R2 bucket."}
+    jurisdiction: {description: "The jurisdiction the bucket is in."}
+    source: {description: "Where to copy from."}
+    destination: {description: "The R2 credentials to copy with."}
+    destination.access_key_id: {hidden: true}
+  examples:
+    - name: Copy from S3 as objects are requested
+      options:
+        bucket_name: example-images
+        source:
+          cloud_provider: aws
+          bucket: example-images-old
+          region: ap-southeast-2
+          access_key_id: "{{ vault_aws_access_key_id }}"
+          secret_access_key: "{{ vault_aws_secret_access_key }}"
+        destination:
+          cloud_provider: r2
+          access_key_id: "{{ vault_r2_access_key_id }}"
+          secret_access_key: "{{ vault_r2_secret_access_key }}"
+
+r2_custom_domain:
+  title: R2 custom domains
+  singular: R2 custom domain
+  permissions: [Workers R2 Storage Write]
+  about: Serves a public bucket from a hostname in one of your zones.
+  docs: r2/buckets/public-buckets/
+  plans: []
+  handler: storage.R2CustomDomain
+  id_field: domain
+  option_headers: {jurisdiction: cf-r2-jurisdiction}
+  endpoints:
+    read: [GET, "/accounts/{account_id}/r2/buckets/{bucket_name}/domains/custom/{domain}"]
+    update: [PUT, "/accounts/{account_id}/r2/buckets/{bucket_name}/domains/custom/{domain}"]
+    delete: [DELETE, "/accounts/{account_id}/r2/buckets/{bucket_name}/domains/custom/{domain}"]
+  options:
+    bucket_name: {description: "The name of the bucket."}
+    jurisdiction: {description: "The jurisdiction the bucket is in."}
+    domain: {nocase: true, description: "The hostname."}
+    zone_id: {description: "The ID of the zone the hostname is in."}
+    enabled: {description: "Whether people can use the hostname."}
+    ciphers: {unordered: true}
+  examples:
+    - name: Serve images from our own hostname
+      options:
+        bucket_name: example-images
+        domain: images.example.com
+        zone_id: 023e105f4ecef8ad9ca31a8372d0c353
+        enabled: true
+        min_tls: "1.2"
+
+r2_managed_domain:
+  title: the public r2.dev address of a bucket
+  singular: public address setting
+  plural: r2_managed_domains
+  permissions: [Workers R2 Storage Write]
+  about: Turns a bucket's public `r2.dev` address on or off. The address is limited and only meant for testing.
+  docs: r2/buckets/public-buckets/
+  plans: []
+  option_headers: {jurisdiction: cf-r2-jurisdiction}
+  endpoints: {read: [GET, "/accounts/{account_id}/r2/buckets/{bucket_name}/domains/managed"]}
+  options:
+    bucket_name: {description: "The name of the bucket."}
+    jurisdiction: {description: "The jurisdiction the bucket is in."}
+    enabled: {description: "Whether anybody can read the bucket at its public address."}
+  examples:
+    - name: Make sure the bucket has no public address
+      options: {bucket_name: example-logs, enabled: false}
+
+r2_data_catalog:
+  title: Basin Catalog
+  singular: catalog
+  plural: catalogs
+  permissions: [Workers R2 Data Catalog Write, Workers R2 Storage Write]
+  about: Turns a bucket into an Apache Iceberg catalog, so query engines can read it as tables. Basin Catalog used to be called R2 Data Catalog.
+  docs: basin-catalog/
+  plans: []
+  match: [bucket_name]
+  query: {}
+  dead: {status: [inactive]}
+  missing: [40401]
+  endpoints:
+    create: [POST, "/accounts/{account_id}/basin-catalog/{bucket_name}/enable"]
+    read: [GET, "/accounts/{account_id}/basin-catalog/{bucket_name}"]
+    delete: [POST, "/accounts/{account_id}/basin-catalog/{bucket_name}/disable"]
+  options:
+    bucket_name: {description: "The name of the bucket."}
+    credential: {hidden: true, description: "The credential the catalog uses to maintain its tables."}
+  examples:
+    - name: Turn the analytics bucket into a catalog
+      options: {bucket_name: example-analytics}
+
+d1_database:
+  title: D1 databases
+  singular: D1 database
+  permissions: [D1 Write]
+  about: Creates serverless SQL databases for Workers. Deleting a database deletes its data.
+  docs: d1/
+  plans: []
+  id_field: uuid
+  drop: [fields]
+  options:
+    name: {description: "The name of the database."}
+    primary_location_hint: {description: "Where to put the primary copy. Cloudflare only uses this when it creates the database."}
+    jurisdiction: {description: "Where the data must stay. It overrides the location hint."}
+    read_replication: {description: "Whether Cloudflare keeps read-only copies closer to your visitors."}
+  examples:
+    - name: Create the orders database
+      options: {name: orders, primary_location_hint: oc}
+
+hyperdrive_config:
+  title: Hyperdrive configurations
+  singular: Hyperdrive configuration
+  permissions: [Hyperdrive Write]
+  about: Speeds up connections from Workers to a PostgreSQL or MySQL database you already have.
+  docs: hyperdrive/
+  plans: []
+  notes:
+    - Cloudflare connects to the database before it saves the configuration, so the database must be reachable.
+  options:
+    name: {description: "The name of the configuration."}
+    origin.password: {description: "The password. Cloudflare never returns it."}
+    origin.scheme: {accepts: {postgres: [postgresql], postgresql: [postgres]}}
+    origin.access_client_id: {description: "The client ID of the Access service token for a database behind a tunnel."}
+    origin.access_client_secret: {description: "The client secret of the Access service token."}
+  examples:
+    - name: Connect to the orders database
+      options:
+        name: orders-db
+        origin:
+          scheme: postgres
+          host: orders-db.example.com
+          port: 5432
+          database: orders
+          user: worker
+          password: "{{ vault_orders_db_password }}"
+        caching: {disabled: false, max_age: 60}
+
+queue:
+  title: queues
+  singular: queue
+  permissions: [Queues Write]
+  about: Creates queues that hold messages until a Worker or your own application is ready for them.
+  docs: queues/
+  plans: []
+  id_field: queue_id
+  match: [queue_name]
+  options:
+    queue_name: {description: "The name of the queue."}
+    jurisdiction: {immutable: true}
+    settings.delivery_delay: {type: int}
+    settings.message_retention_period: {type: int}
+  examples:
+    - name: Create a queue that keeps messages for a day
+      options: {queue_name: uploads, settings: {message_retention_period: 86400}}
+      task: {register: uploads_queue}
+
+queue_consumer:
+  title: queue consumers
+  singular: queue consumer
+  permissions: [Queues Write]
+  about: Chooses what reads messages from a queue.
+  docs: queues/configuration/configure-queues/
+  plans: []
+  handler: storage.QueueConsumer
+  id_field: consumer_id
+  match: [type, script_name]
+  query: {}
+  options:
+    queue_id: {description: "The ID of the queue."}
+    script_name: {description: "The Worker that reads the messages, when O(type=worker)."}
+    dead_letter_queue: {description: "The name of the queue for messages that keep failing."}
+    settings.batch_size: {type: int}
+    settings.max_concurrency: {type: int}
+    settings.max_retries: {type: int}
+    settings.max_wait_time_ms: {type: int}
+    settings.retry_delay: {type: int}
+    settings.visibility_timeout_ms: {type: int}
+  examples:
+    - name: Let our own application pull messages
+      options: {queue_id: "{{ uploads_queue.id }}", type: http_pull, settings: {batch_size: 50, max_retries: 5, visibility_timeout_ms: 30000}}
+
+workers_kv_namespace:
+  title: Workers KV namespaces
+  singular: KV namespace
+  permissions: [Workers KV Storage Write]
+  about: Creates namespaces for Workers KV, a key-value store that is fast to read everywhere. Deleting a namespace deletes its data.
+  docs: kv/
+  plans: []
+  match: [title]
+  query: {}
+  options:
+    title: {description: "The name of the namespace."}
+  examples:
+    - name: Create a namespace for settings
+      options: {title: app-settings}
+      task: {register: settings_namespace}
+
+workers_kv:
+  title: Workers KV values
+  singular: KV value
+  permissions: [Workers KV Storage Write]
+  about: Sets one key in a Workers KV namespace.
+  docs: kv/api/write-key-value-pairs/
+  plans: []
+  handler: storage.KvValue
+  notes:
+    - Cloudflare can take a minute to show a new value everywhere.
+    - The value appears in the task's result. Set C(no_log=true) on the task when it is a secret, or use M(talorh.cloudflare.secrets_store_secret) instead.
+  options:
+    namespace_id: {description: "The ID of the namespace."}
+    key_name: {description: "The name of the key."}
+    value: {hidden: false, description: "The value to store."}
+    metadata: {type: dict, is_map: true, hidden: false, description: "Extra information to store with the key."}
+    expiration: {type: int, description: "When to delete the key, in seconds since 1970. It is only sent when the value changes."}
+    expiration_ttl: {type: int, description: "How many seconds to keep the key, at least 60. It is only sent when the value changes."}
+  examples:
+    - name: Turn on maintenance mode
+      options: {namespace_id: "{{ settings_namespace.id }}", key_name: maintenance, value: "on", metadata: {changed_by: ansible}}
+
+pipeline_stream:
+  title: Pipelines streams
+  singular: stream
+  permissions: [Pipelines Write]
+  about: Accepts events from Workers or over HTTP and keeps them for a pipeline to read.
+  docs: basin-pipelines/
+  plans: []
+  options:
+    name: {description: "The name of the stream. Use letters, numbers and underscores."}
+    http.authentication: {description: "Whether senders need an API token. Cloudflare turns this off when HTTP is off."}
+  examples:
+    - name: Accept click events
+      options:
+        name: clicks
+        http: {enabled: true, authentication: true}
+        worker_binding: {enabled: true}
+        schema: {fields: [{name: url, type: string, required: true}, {name: clicked_at, type: timestamp, unit: millisecond}]}
+
+pipeline_sink:
+  title: Pipelines sinks
+  singular: sink
+  permissions: [Pipelines Write]
+  about: Chooses the bucket or catalog a pipeline writes to.
+  docs: basin-pipelines/
+  plans: []
+  options:
+    name: {description: "The name of the sink. Use letters, numbers and underscores."}
+    config.credentials: {hidden: true}
+  examples:
+    - name: Write events to a bucket as Parquet files
+      options:
+        name: clicks_bucket
+        type: r2
+        format: {type: parquet, compression: zstd}
+        config:
+          account_id: 01a7362d577a6c3019a474fd6f485823
+          bucket: example-analytics
+          path: clicks/
+          credentials: {access_key_id: "{{ vault_r2_access_key_id }}", secret_access_key: "{{ vault_r2_secret_access_key }}"}
+
+pipeline:
+  title: Pipelines
+  singular: pipeline
+  permissions: [Pipelines Write]
+  about: Reads events from a stream, changes them with SQL and writes them to a sink.
+  docs: basin-pipelines/
+  plans: []
+  options:
+    name: {description: "The name of the pipeline. Use letters, numbers and underscores."}
+    sql: {description: "The SQL statement that moves the events."}
+  examples:
+    - name: Store clicks in the bucket
+      options: {name: clicks, sql: INSERT INTO clicks_bucket SELECT * FROM clicks}

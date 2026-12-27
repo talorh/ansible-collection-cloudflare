@@ -31,9 +31,7 @@ def auth_argument_spec():
         api_token=dict(type="str", no_log=True, fallback=(env_fallback, ["CLOUDFLARE_API_TOKEN"])),
         api_key=dict(type="str", no_log=True, fallback=(env_fallback, ["CLOUDFLARE_API_KEY"])),
         api_email=dict(type="str", fallback=(env_fallback, ["CLOUDFLARE_EMAIL"])),
-        api_base_url=dict(
-            type="str", default=DEFAULT_BASE_URL, fallback=(env_fallback, ["CLOUDFLARE_BASE_URL"])
-        ),
+        api_base_url=dict(type="str", default=DEFAULT_BASE_URL, fallback=(env_fallback, ["CLOUDFLARE_BASE_URL"])),
         api_timeout=dict(type="int", default=60),
         api_retries=dict(type="int", default=5),
         ca_path=dict(type="path"),
@@ -139,7 +137,7 @@ class CloudflareClient:
             retries=params.get("api_retries") if params.get("api_retries") is not None else 5,
             validate_certs=params.get("validate_certs", True),
             ca_path=params.get("ca_path"),
-            **kwargs
+            **kwargs,
         )
 
     def _open(self, method, url, headers, body):
@@ -173,7 +171,9 @@ class CloudflareClient:
         """Send a request, retrying when it is safe, and return (status, headers, bytes)."""
         url = self.base_url + path
         if query:
-            url += "?" + urlencode([(k, _query_value(v)) for k, v in sorted(query.items()) if v is not None], doseq=True)
+            url += "?" + urlencode(
+                [(k, _query_value(v)) for k, v in sorted(query.items()) if v is not None], doseq=True
+            )
         sent = dict(self.auth)
         sent["Accept"] = "application/json"
         if body is not None:
@@ -217,7 +217,9 @@ class CloudflareClient:
 
     def download(self, path, query=None, headers=None):
         """Return a file's content type and bytes, or None when there is no such file."""
-        status, received, content = self.send("GET", path, query=query, headers=dict({"Accept": "*/*"}, **headers or {}))
+        status, received, content = self.send(
+            "GET", path, query=query, headers=dict({"Accept": "*/*"}, **headers or {})
+        )
         if status == 404:
             return None
         if not 200 <= status < 300:

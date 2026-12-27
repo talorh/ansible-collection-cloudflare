@@ -86,7 +86,7 @@ class FakeApi:
         number = int(query.get("page", 1))
         start = (number - 1) * self.page_size
         info = dict(page=number, per_page=self.page_size, total_count=len(items))
-        return self.reply(items[start:start + self.page_size], result_info=info)
+        return self.reply(items[start : start + self.page_size], result_info=info)
 
 
 def error(status, code, message, headers=None):

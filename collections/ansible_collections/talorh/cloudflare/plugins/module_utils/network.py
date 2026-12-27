@@ -30,7 +30,9 @@ class Appliance(Resource):
             return [i for i in self.all() if all((i.get("device") or {}).get(k) == v for k, v in device.items())]
         if self.params.get("notes"):
             return [i for i in self.all() if i.get("notes") == self.params["notes"]]
-        raise ResourceError("Set device.serial_number, device.id, or notes so the module can tell which appliance you mean.")
+        raise ResourceError(
+            "Set device.serial_number, device.id, or notes so the module can tell which appliance you mean."
+        )
 
     def wanted(self, current):
         desired = super().wanted(current)

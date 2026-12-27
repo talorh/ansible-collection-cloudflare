@@ -75,7 +75,9 @@ class Certificate:
     def __init__(self, pem):
         match = PEM.search(pem or "")
         if not match:
-            raise ResourceError("The certificate isn't in PEM format. It should start with -----BEGIN CERTIFICATE-----.")
+            raise ResourceError(
+                "The certificate isn't in PEM format. It should start with -----BEGIN CERTIFICATE-----."
+            )
         try:
             _tag, whole, _end = _read(base64.b64decode("".join(match.group(1).split())), 0)
             parts = _children(_children(whole)[0][1])

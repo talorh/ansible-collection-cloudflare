@@ -75,7 +75,9 @@ def item_module(make, **params):
 
 
 def test_a_list_and_its_items_are_only_written_once(api, make):
-    options = dict(name="offices", kind="ip", items=[{"ip": "192.0.2.0/24", "comment": "Sydney"}, {"ip": "198.51.100.7"}])
+    options = dict(
+        name="offices", kind="ip", items=[{"ip": "192.0.2.0/24", "comment": "Sydney"}, {"ip": "198.51.100.7"}]
+    )
     assert make(**options).present()[0] is True
     assert make(**options).present()[0] is False
     assert make(**dict(options, items=list(reversed(options["items"])))).present()[0] is False

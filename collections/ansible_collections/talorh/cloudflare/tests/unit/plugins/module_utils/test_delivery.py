@@ -71,18 +71,22 @@ def test_a_snippet_is_uploaded_only_when_its_code_changes():
 
 
 def test_parts_survive_encoding():
-    parts = [multipart.part("a", b"\x00\xff\r\n--", "x\"y.bin"), multipart.json_part("b", {"c": 1})]
+    parts = [multipart.part("a", b"\x00\xff\r\n--", 'x"y.bin'), multipart.json_part("b", {"c": 1})]
     assert multipart.decode(*multipart.encode(parts)) == {'x"y.bin': b"\x00\xff\r\n--", "b": b'{"c": 1}'}
 
 
 def test_a_failed_download_is_explained():
-    client = CloudflareClient(api_token="t", base_url=BASE, opener=lambda *a: error(400, 1, "bad"), sleep=lambda s: None)
+    client = CloudflareClient(
+        api_token="t", base_url=BASE, opener=lambda *a: error(400, 1, "bad"), sleep=lambda s: None
+    )
     with pytest.raises(CloudflareError, match="bad"):
         client.download("/x")
 
 
 def test_analytics_settings_come_from_the_ruleset():
-    site = AnalyticsSite(None, {"name": "s"}, {}).tidy({"site_tag": "1", "ruleset": {"zone_name": "example.com", "enabled": True}})
+    site = AnalyticsSite(None, {"name": "s"}, {}).tidy(
+        {"site_tag": "1", "ruleset": {"zone_name": "example.com", "enabled": True}}
+    )
     assert (site["host"], site["enabled"]) == ("example.com", True)
 
 
@@ -103,7 +107,9 @@ def test_a_speed_test_sends_its_settings_in_the_query():
         seen.append((method, url, body))
         if method == "GET":
             return error(404, 404, "schedule_not_found")
-        return SnippetApi.reply({"schedule": {"url": "example.com/", "region": "us-east1", "frequency": "WEEKLY"}, "test": {}})
+        return SnippetApi.reply(
+            {"schedule": {"url": "example.com/", "region": "us-east1", "frequency": "WEEKLY"}, "test": {}}
+        )
 
     client = CloudflareClient(api_token="t", base_url=BASE, opener=opener, sleep=lambda s: None)
     path = "/zones/{zone_id}/speed_api/schedule/{url}"

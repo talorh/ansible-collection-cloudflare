@@ -110,7 +110,9 @@ class Resource:
         def fill(match):
             name = match.group(1)
             if name == "scope":
-                return next("%s/%s" % (k, quote_segment(self.params[o])) for o, k in SCOPES.items() if self.params.get(o))
+                return next(
+                    "%s/%s" % (k, quote_segment(self.params[o])) for o, k in SCOPES.items() if self.params.get(o)
+                )
             value = object_id if name == "id" and object_id is not None else self.params.get(name)
             if value in (None, ""):
                 raise ResourceError("The option %s is needed for this %s." % (name, self.label))
@@ -218,17 +220,15 @@ class Resource:
         """Return every existing object whose identifying options equal the user's."""
         options = [n for n in self.match_options() if self.params.get(n) is not None]
         if not options:
-            needed = " or ".join(["id", "all of " + ", ".join(self.match_options())] if self.match_options() else ["id"])
+            needed = " or ".join(
+                ["id", "all of " + ", ".join(self.match_options())] if self.match_options() else ["id"]
+            )
             raise ResourceError("Set %s so the module can tell which %s you mean." % (needed, self.label))
         known = self.definition.get("query") or {}
         query = dict((parameter, self.option(path)) for path, parameter in known.items())
         wanted = to_wire(self.fields, dict((n, self.params[n]) for n in options))
         by_wire = dict((self.fields[n].get("wire", n), self.fields[n]) for n in options if n in self.fields)
-        return [
-            item
-            for item in self.all(query)
-            if all(same(by_wire[w], v, item.get(w)) for w, v in wanted.items())
-        ]
+        return [item for item in self.all(query) if all(same(by_wire[w], v, item.get(w)) for w, v in wanted.items())]
 
     def option(self, path):
         """Return an option's value from its dotted path, or None."""
@@ -350,7 +350,11 @@ class Resource:
     @property
     def is_setting(self):
         read = self.definition.get("read")
-        return bool(read and not self.definition.get("list") and HOLE.findall(read[1]) in (["scope"], ["account_id"], ["zone_id"]))
+        return bool(
+            read
+            and not self.definition.get("list")
+            and HOLE.findall(read[1]) in (["scope"], ["account_id"], ["zone_id"])
+        )
 
     def is_off(self, current):
         gone = self.definition.get("gone") or {}

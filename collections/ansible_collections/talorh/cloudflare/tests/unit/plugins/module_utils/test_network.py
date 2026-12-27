@@ -32,11 +32,13 @@ def crud(name, path, update, fields, **extra):
             "delete": ["DELETE", one],
             "list": many,
         },
-        **extra
+        **extra,
     )
 
 
-TUNNEL = crud("gre_tunnel", TUNNELS, "PUT", {"name": {}, "interface_address": {}, "mtu": {"type": "int"}}, match=["name"])
+TUNNEL = crud(
+    "gre_tunnel", TUNNELS, "PUT", {"name": {}, "interface_address": {}, "mtu": {"type": "int"}}, match=["name"]
+)
 MAP = crud(
     "address_map",
     MAPS,
@@ -70,7 +72,12 @@ class Network(FakeApi):
         if path.startswith(MAPS) and len(parts) == 3:
             return self.change(method, self.store[MAPS][parts[0]], parts[1], parts[2])
         if path == MAPS and method == "GET":
-            return self.reply([dict((k, v) for k, v in m.items() if k not in ("ips", "memberships")) for m in self.store[MAPS].values()])
+            return self.reply(
+                [
+                    dict((k, v) for k, v in m.items() if k not in ("ips", "memberships"))
+                    for m in self.store[MAPS].values()
+                ]
+            )
         return super().answer(method, path, query, sent)
 
     def change(self, method, found, kind, name):
@@ -80,7 +87,9 @@ class Network(FakeApi):
             assert found["ips"] or not found["memberships"], "removed the last address of a map with members"
         else:
             member = {"kind": kind[:-1], "identifier": name}
-            found["memberships"] = [m for m in found["memberships"] if m != member] + ([member] if method == "PUT" else [])
+            found["memberships"] = [m for m in found["memberships"] if m != member] + (
+                [member] if method == "PUT" else []
+            )
         return self.reply({})
 
 
@@ -100,7 +109,9 @@ def test_wrapped_tunnels_are_understood(api):
     options = dict(name="syd", interface_address="10.0.0.1/30", mtu=1476)
     assert make(api, MagicResource, TUNNEL, **options).present()[0] is True
     assert make(api, MagicResource, TUNNEL, **options).present()[0] is False
-    changed, _before, after = make(api, MagicResource, TUNNEL, **dict(options, interface_address="10.0.0.2/30")).present()
+    changed, _before, after = make(
+        api, MagicResource, TUNNEL, **dict(options, interface_address="10.0.0.2/30")
+    ).present()
     assert (changed, after["interface_address"]) == (True, "10.0.0.2/30")
 
 

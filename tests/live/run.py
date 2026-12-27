@@ -42,7 +42,12 @@ def run(module: str, options: dict, check: bool = False) -> dict:
     args = json.dumps({"ANSIBLE_MODULE_ARGS": {**options, "_ansible_check_mode": check, "_ansible_diff": True}})
     env = {**os.environ, "PYTHONPATH": str(ROOT / "collections"), "PYTHONDONTWRITEBYTECODE": "1"}
     done = subprocess.run(
-        [sys.executable, str(MODULES / f"{module}.py")], input=args, env=env, capture_output=True, text=True, check=False
+        [sys.executable, str(MODULES / f"{module}.py")],
+        input=args,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     try:
         return json.loads(done.stdout.strip().splitlines()[-1])

@@ -27,7 +27,9 @@ def build(facts_file: Path, openapi_file: Path) -> tuple[list[Module], list[str]
     areas = load(HERE / "catalog")
     known = {name for area in areas.values() for name in area.entries}
     problems += [f"{n}: not in the catalogue" for n in sorted(set(facts["resources"]) - known)]
-    problems += [f"{n}: in the catalogue, but the provider has no such resource" for n in sorted(known - set(facts["resources"]))]
+    problems += [
+        f"{n}: in the catalogue, but the provider has no such resource" for n in sorted(known - set(facts["resources"]))
+    ]
     for area in areas.values():
         for name, entry in area.entries.items():
             if "exclude" in entry or name not in facts["resources"]:

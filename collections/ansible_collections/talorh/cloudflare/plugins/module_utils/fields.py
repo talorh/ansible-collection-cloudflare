@@ -215,9 +215,11 @@ def same(field, desired, current, item=False):
             return set(desired) == set(current) and all(
                 same({"fields": nested} if nested else {}, v, current[k], True) for k, v in desired.items()
             )
+        whole = item or bool(field.get("replace"))
         if nested is None:
-            return all(same({}, v, current.get(k)) for k, v in desired.items())
-        return not differences(nested, desired, current, item or bool(field.get("replace")))
+            extra = any(not is_empty(v) for k, v in current.items() if k not in desired)
+            return not (whole and extra) and all(same({}, v, current.get(k), whole) for k, v in desired.items())
+        return not differences(nested, desired, current, whole)
     if isinstance(desired, list) and field.get("by") and isinstance(current, list):
         there = dict((item.get(field["by"]), item) for item in current if isinstance(item, dict))
         member = dict((k, v) for k, v in field.items() if k != "by")

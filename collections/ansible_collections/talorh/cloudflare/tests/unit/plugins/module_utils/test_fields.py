@@ -150,7 +150,14 @@ def test_merging_replaces_a_map_whole_so_keys_can_be_removed():
     assert merge(TREE, {"envs": {"a": {}, "b": {}}}, {"envs": {"a": {}}}) == {"envs": {"a": {}}}
 
 
-RULE = {"fields": {"action": {}, "enabled": {"default": True}, "ref": {"kept": True}, "ratelimit": {"fields": {"period": {}}}}}
+RULE = {
+    "fields": {
+        "action": {},
+        "enabled": {"default": True},
+        "ref": {"kept": True},
+        "ratelimit": {"fields": {"period": {}}},
+    }
+}
 
 
 @pytest.mark.parametrize(
@@ -169,7 +176,10 @@ def test_an_option_removed_from_a_list_item_is_a_change(current, expected):
 
 
 def test_an_option_left_out_of_a_dictionary_is_left_alone():
-    assert differences({"rule": RULE}, {"rule": {"action": "block"}}, {"rule": {"action": "block", "enabled": False}}) == []
+    assert (
+        differences({"rule": RULE}, {"rule": {"action": "block"}}, {"rule": {"action": "block", "enabled": False}})
+        == []
+    )
 
 
 TRANSFORMS = {"headers": {"by": "id", "fields": {"id": {}, "enabled": {}}}}
@@ -182,3 +192,12 @@ def test_items_with_a_key_are_compared_one_by_one_and_others_are_left_alone():
     assert differences(TRANSFORMS, desired, current) == ["headers"]
     assert [i["id"] for i in merge(TRANSFORMS, current, desired)["headers"]] == ["a", "b", "c"]
     assert merge(TRANSFORMS, current, desired)["headers"][0]["enabled"] is True
+
+
+def test_a_key_removed_from_free_form_json_counts_only_where_the_value_is_replaced():
+    tree = {"plain": {}, "whole": {"replace": True}, "own": {"map": True}, "items": {}}
+    current = {n: {"a": {"b": 1, "c": 2}} for n in ("plain", "whole", "own")}
+    current["items"] = [{"a": {"b": 1, "c": 2}}]
+    desired = {n: {"a": {"b": 1}} for n in ("plain", "whole", "own")}
+    desired["items"] = [{"a": {"b": 1}}]
+    assert differences(tree, desired, current) == ["whole", "own", "items"]

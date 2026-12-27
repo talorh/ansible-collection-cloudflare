@@ -31,7 +31,11 @@ def encode(parts):
         disposition = 'form-data; name="%s"' % _quoted(item["name"])
         if item["filename"]:
             disposition += '; filename="%s"' % _quoted(item["filename"])
-        head = "--%s\r\nContent-Disposition: %s\r\nContent-Type: %s\r\n\r\n" % (boundary, disposition, item["content_type"])
+        head = "--%s\r\nContent-Disposition: %s\r\nContent-Type: %s\r\n\r\n" % (
+            boundary,
+            disposition,
+            item["content_type"],
+        )
         out += [to_bytes(head), item["content"], b"\r\n"]
     out.append(to_bytes("--%s--\r\n" % boundary))
     return b"".join(out), "multipart/form-data; boundary=%s" % boundary

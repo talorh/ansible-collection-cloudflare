@@ -37,7 +37,9 @@ def resource(name, path, fields, match):
 
 
 def test_a_rule_inherited_from_the_account_is_not_the_zones_own(api, client):
-    definition = resource("access_rule", "/{scope}/firewall/access_rules/rules", {"mode": {}, "configuration": {}}, ["configuration"])
+    definition = resource(
+        "access_rule", "/{scope}/firewall/access_rules/rules", {"mode": {}, "configuration": {}}, ["configuration"]
+    )
     path = "/zones/%s/firewall/access_rules/rules" % ZONE
     options = dict(zone_id=ZONE, mode="block", configuration={"target": "ip", "value": "192.0.2.1"})
     api.add(path, mode="block", configuration=options["configuration"], scope={"type": "organization"})
@@ -49,7 +51,10 @@ def test_a_rule_inherited_from_the_account_is_not_the_zones_own(api, client):
 
 @pytest.fixture
 def page_rule(api, client):
-    actions = {"replace": True, "fields": {"cache_level": {}, "always_use_https": {}, "cache_key_fields": {"kept": True}}}
+    actions = {
+        "replace": True,
+        "fields": {"cache_level": {}, "always_use_https": {}, "cache_key_fields": {"kept": True}},
+    }
     definition = resource("page_rule", "/zones/{zone_id}/pagerules", {"target": {}, "actions": actions}, ["target"])
     api.store["/zones/%s/pagerules" % ZONE] = {}
     return lambda **params: PageRule(client, definition, dict(params, zone_id=ZONE))

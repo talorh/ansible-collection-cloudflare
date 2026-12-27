@@ -14,7 +14,9 @@ ACRONYMS = {
     "Tcp": "TCP", "Tls": "TLS", "Tsig": "TSIG", "Ttl": "TTL", "Udp": "UDP", "Ui": "UI", "Uri": "URI", "Url": "URL",
     "Uuid": "UUID", "Vlan": "VLAN", "Waf": "WAF", "Wan": "WAN", "Warp": "WARP", "Xss": "XSS",
 }  # fmt: skip
-NOT_ANSIBLE = re.compile(r"terraform|tfstate|\bHCL\b|write-only and is never|plan-time|\bprovider block\b", re.IGNORECASE)
+NOT_ANSIBLE = re.compile(
+    r"terraform|tfstate|\bHCL\b|write-only and is never|plan-time|\bprovider block\b", re.IGNORECASE
+)
 AVAILABLE = re.compile(r"\s*Available values:.*?(?:\.(?=\s|$)|$)", re.DOTALL)
 MARKDOWN_LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+|/[^)\s]*)\)")
 BARE_URL = re.compile(r"(?<![(\w,\"'])(https?://[^\s)<>\"'`]+[^\s)<>\"'`.,;:])")

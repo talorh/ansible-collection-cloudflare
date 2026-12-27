@@ -1,0 +1,76 @@
+---
+storage.r2:
+  - module: r2_bucket
+    options: {account_id: "{{ env.account }}", name: ansible-test-bucket, location: apac}
+  - module: r2_bucket_cors
+    options:
+      account_id: "{{ env.account }}"
+      bucket_name: ansible-test-bucket
+      rules: [{id: one, allowed: {methods: [GET, HEAD], origins: ["https://www.example.com"]}, max_age_seconds: 3600}]
+    change:
+      rules: [{id: one, allowed: {methods: [GET], origins: ["https://www.example.com"]}, max_age_seconds: 60}]
+  - module: r2_bucket_lifecycle
+    options:
+      account_id: "{{ env.account }}"
+      bucket_name: ansible-test-bucket
+      rules:
+        - {id: expire, enabled: true, conditions: {prefix: old/}, delete_objects_transition: {condition: {type: Age, max_age: 7776000}}}
+        - {id: abort, enabled: true, conditions: {prefix: ""}, abort_multipart_uploads_transition: {condition: {type: Age, max_age: 86400}}}
+    change:
+      rules: [{id: expire, enabled: false, conditions: {prefix: old/}, delete_objects_transition: {condition: {type: Age, max_age: 7776000}}}]
+  - module: r2_bucket_lock
+    options:
+      account_id: "{{ env.account }}"
+      bucket_name: ansible-test-bucket
+      rules:
+        - {id: zulu, enabled: true, prefix: audit/, condition: {type: Age, max_age_seconds: 60}}
+        - {id: alpha, enabled: true, prefix: held/, condition: {type: Indefinite}}
+    change:
+      rules: [{id: zulu, enabled: true, prefix: audit/, condition: {type: Age, max_age_seconds: 120}}]
+  - module: r2_managed_domain
+    setting: true
+    options: {account_id: "{{ env.account }}", bucket_name: ansible-test-bucket, enabled: true}
+  - module: queue
+    save: queue
+    options: {account_id: "{{ env.account }}", queue_name: ansible-test-queue, settings: {message_retention_period: 86400}}
+    change: {settings: {message_retention_period: 3600}}
+  - module: queue_consumer
+    options: {account_id: "{{ env.account }}", queue_id: "{{ queue.queue_id }}", type: http_pull, settings: {batch_size: 50, max_retries: 5, visibility_timeout_ms: 30000}}
+    change: {settings: {batch_size: 20}}
+  - module: r2_bucket_event_notification
+    options:
+      account_id: "{{ env.account }}"
+      bucket_name: ansible-test-bucket
+      queue_id: "{{ queue.queue_id }}"
+      rules: [{actions: [PutObject, CompleteMultipartUpload], prefix: in/}]
+    change:
+      rules: [{actions: [DeleteObject], prefix: in/}, {actions: [PutObject], prefix: other/}]
+
+storage.catalog:
+  - module: r2_bucket
+    options: {account_id: "{{ env.account }}", name: ansible-test-catalog}
+  - module: r2_data_catalog
+    options: {account_id: "{{ env.account }}", bucket_name: ansible-test-catalog}
+
+storage.d1:
+  - module: d1_database
+    options: {account_id: "{{ env.account }}", name: ansible-test-db, primary_location_hint: oc}
+    change: {read_replication: {mode: auto}}
+
+storage.kv:
+  - module: workers_kv_namespace
+    save: namespace
+    options: {account_id: "{{ env.account }}", title: ansible-test-namespace}
+  - module: workers_kv
+    options: {account_id: "{{ env.account }}", namespace_id: "{{ namespace.id }}", key_name: a/b c, value: "on\n", metadata: {by: ansible}}
+    change: {value: "caf\u00e9", metadata: {by: test, more: [1, 2]}}
+
+storage.pipeline_stream:
+  - module: pipeline_stream
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible_test_stream
+      http: {enabled: true, authentication: true}
+      worker_binding: {enabled: true}
+      schema: {fields: [{name: url, type: string, required: true}, {name: clicked_at, type: timestamp, unit: millisecond}]}
+    change: {http: {enabled: true, authentication: false}}

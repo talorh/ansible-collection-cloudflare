@@ -1,0 +1,214 @@
+_area:
+  title: Email
+  about: Email Routing, Email Sending and Email security.
+  scope: zone
+
+email_routing_dns:
+  title: Email Routing
+  singular: set of Email Routing DNS records
+  plural: email_routing_dns
+  permissions: [Zone Settings Write, DNS Read]
+  about: Turns on Email Routing for a zone or subdomain by adding the mail records it needs, and locks them so nobody changes them by mistake.
+  docs: email-service/configuration/domains/
+  plans: []
+  handler: email_routing.RoutingDns
+  drop: [subdomain]
+  notes:
+    - Mail for the domain goes to Cloudflare once the records exist. Set up your addresses first.
+    - Deleting removes the mail records, so mail for the domain stops.
+  options:
+    name: {description: "The subdomain to use, such as `mail.example.com`. Leave it out for the zone itself."}
+  examples:
+    - name: Turn on Email Routing
+      options: {zone_id: example.com}
+
+email_routing_settings:
+  title: Email Routing settings
+  singular: Email Routing setting
+  permissions: [Zone Settings Write]
+  about: Changes the Email Routing settings of a zone. Turn on Email Routing with M(talorh.cloudflare.email_routing_dns).
+  docs: email-service/configuration/email-routing-addresses/
+  plans: []
+  endpoints:
+    create: [PATCH, "/zones/{zone_id}/email/routing"]
+    update: [PATCH, "/zones/{zone_id}/email/routing"]
+    delete: null
+  required: [support_subaddress]
+  options:
+    support_subaddress: {description: "Whether an address also gets mail sent to it with a plus sign, such as `sales+news@example.com`."}
+  examples:
+    - name: Accept addresses with a plus sign
+      options: {support_subaddress: true}
+
+email_routing_address:
+  title: Email Routing destination addresses
+  singular: destination address
+  plural: email_routing_addresses
+  permissions: [Email Routing Addresses Write]
+  about: Adds an address that Email Routing can forward to. Cloudflare sends it a message, and somebody has to select the link before it works.
+  docs: email-service/configuration/destination-addresses/
+  plans: []
+  match: [email]
+  query: {}
+  drop: [status]
+  options:
+    email: {nocase: true, description: "The address to forward to."}
+  examples:
+    - name: Add the service desk's address
+      options: {account_id: Example Bank, email: servicedesk@example.net}
+
+email_routing_rule:
+  title: Email Routing rules
+  singular: Email Routing rule
+  permissions: [Email Routing Rules Write]
+  about: Decides what happens to mail for an address. You can forward it, drop it or send it to a Worker.
+  docs: email-service/configuration/email-routing-addresses/
+  plans: []
+  match: [name]
+  query: {}
+  drop: [owner_worker_tag, source]
+  options:
+    name: {description: "A name for the rule. The module uses it to find the rule again."}
+    priority: {type: int, description: "Which rule to use first. The lowest number wins."}
+    matchers: {description: "Which messages the rule is for."}
+    matchers.value: {nocase: true, description: "The address the message was sent to."}
+    actions: {description: "What to do with the messages."}
+    actions.value: {description: "The addresses to forward to, or the name of the Worker."}
+  examples:
+    - name: Forward support mail to the service desk
+      options:
+        name: support
+        enabled: true
+        matchers: [{type: literal, field: to, value: support@example.com}]
+        actions: [{type: forward, value: [servicedesk@example.net]}]
+
+email_routing_catch_all:
+  title: the Email Routing catch-all rule
+  singular: catch-all rule
+  permissions: [Email Routing Rules Write]
+  about: Decides what happens to mail for addresses that have no rule of their own.
+  docs: email-service/configuration/email-routing-addresses/
+  plans: []
+  drop: [owner_worker_tag, source]
+  options:
+    name: {description: "A name for the rule."}
+    matchers: {description: "Always `[{\"type\": \"all\"}]`."}
+    actions: {description: "What to do with the messages."}
+    actions.value: {description: "The addresses to forward to, or the name of the Worker."}
+  examples:
+    - name: Drop mail for unknown addresses
+      options: {enabled: true, matchers: [{type: all}], actions: [{type: drop}]}
+
+email_sending_subdomain:
+  title: Email Sending domains
+  singular: Email Sending domain
+  permissions: [Email Sending Write]
+  about: Lets Workers and applications send mail from a domain or subdomain.
+  docs: email-service/configuration/domains/
+  plans: []
+  notes:
+    - Cloudflare adds the DNS records that sending needs. Deleting the domain leaves its C(_dmarc) record behind.
+  match: [name]
+  query: {}
+  options:
+    name: {nocase: true, description: "The domain to send from, such as `notify.example.com`."}
+  examples:
+    - name: Send notifications from a subdomain
+      options: {name: notify.example.com}
+
+email_security_domain:
+  title: Email security domains
+  singular: protected domain
+  permissions: ["Cloud Email Security: Write"]
+  about: Adds a mail domain to Email security and chooses how Cloudflare scans its messages.
+  docs: cloudflare-one/email-security/setup/manage-domains/
+  plans: [enterprise]
+  match: [domain]
+  query: {}
+  options:
+    domain: {nocase: true, description: "The domain to protect."}
+    allowed_delivery_modes: {unordered: true}
+    drop_dispositions: {unordered: true}
+    ip_restrictions: {unordered: true}
+    regions: {unordered: true}
+  examples:
+    - name: Protect the company's mail
+      options:
+        domain: example.com
+        allowed_delivery_modes: [DIRECT]
+        drop_dispositions: [MALICIOUS, SPAM]
+        ip_restrictions: []
+        regions: [GLOBAL]
+        lookback_hops: 2
+        transport: example-com.mail.protection.outlook.com
+
+email_security_allow_policy:
+  title: Email security allow policies
+  singular: allow policy
+  permissions: ["Cloud Email Security: Write"]
+  about: Lets messages from a trusted address, domain or IP range through some or all of the checks.
+  docs: cloudflare-one/email-security/settings/detection-settings/
+  plans: [enterprise]
+  match: [pattern]
+  query: {}
+  drop: [is_recipient, is_sender, is_spoof]
+  options:
+    pattern: {nocase: true, description: "The address, domain, IP range or regular expression to match."}
+  examples:
+    - name: Accept messages from the payroll provider
+      options:
+        pattern: payroll.example.org
+        pattern_type: DOMAIN
+        is_regex: false
+        is_acceptable_sender: true
+        is_exempt_recipient: false
+        is_trusted_sender: false
+        verify_sender: true
+        comments: Approved by the security team
+
+email_security_block_sender:
+  title: Email security blocked senders
+  singular: blocked sender
+  permissions: ["Cloud Email Security: Write"]
+  about: Blocks messages from an address, domain or IP range.
+  docs: cloudflare-one/email-security/settings/detection-settings/
+  plans: [enterprise]
+  match: [pattern]
+  query: {}
+  options:
+    pattern: {nocase: true, description: "The address, domain, IP range or regular expression to match."}
+  examples:
+    - name: Block a domain that sends phishing
+      options: {pattern: bad.example.org, pattern_type: DOMAIN, is_regex: false}
+
+email_security_trusted_domains:
+  title: Email security trusted domains
+  singular: trusted domain
+  permissions: ["Cloud Email Security: Write"]
+  about: Stops Email security from treating a domain as suspicious because it is new or looks like yours.
+  docs: cloudflare-one/email-security/settings/detection-settings/
+  plans: [enterprise]
+  match: [pattern]
+  query: {}
+  options:
+    pattern: {nocase: true, description: "The domain or regular expression to match."}
+  examples:
+    - name: Trust our new brand
+      options: {pattern: example-payments.com, is_recent: true, is_regex: false, is_similarity: true}
+
+email_security_impersonation_registry:
+  title: the Email security impersonation registry
+  singular: registered person
+  permissions: ["Cloud Email Security: Write"]
+  about: Lists people that attackers are likely to pretend to be, so Email security looks at messages in their name more closely.
+  docs: cloudflare-one/email-security/settings/detection-settings/
+  plans: [enterprise]
+  match: [email]
+  query: {}
+  drop: [directory_id, directory_node_id, external_directory_node_id, provenance]
+  options:
+    name: {description: "The person's name."}
+    email: {nocase: true, description: "The person's address."}
+  examples:
+    - name: Watch for messages that pretend to be the chief executive
+      options: {name: Alex Example, email: alex@example.com, is_email_regex: false}

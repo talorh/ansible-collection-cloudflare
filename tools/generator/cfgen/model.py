@@ -23,6 +23,7 @@ ELEMENTS = {"StringType": "str", "Int64Type": "int", "Float64Type": "float", "Bo
 
 DURATION_NAME = re.compile(r"(duration|interval|lifetime)$")
 
+
 @dataclass
 class Field:
     """One option or returned value."""
