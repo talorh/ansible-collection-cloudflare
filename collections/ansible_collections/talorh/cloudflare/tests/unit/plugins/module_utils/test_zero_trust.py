@@ -1,7 +1,3 @@
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
 import json
@@ -79,7 +75,7 @@ def test_high_availability_is_read_from_the_metadata(metadata, changed):
     assert connector.present()[0] is changed
 
 
-LIST = {"id": "l1", "name": "Banks", "type": "DOMAIN", "description": "", "count": 2}
+LIST = {"id": "l1", "name": "Partners", "type": "DOMAIN", "description": "", "count": 2}
 ITEMS = [{"value": "a.example.com", "description": "One"}, {"value": "b.example.com"}]
 LISTS = {
     ("GET", "/gateway/lists"): [LIST],
@@ -91,12 +87,12 @@ LISTS = {
 
 def test_list_items_match_in_any_order_and_case():
     items = [{"value": "B.example.com"}, {"value": "a.example.com", "description": "One"}]
-    made, sent = make(zero_trust.GatewayList, zero_trust_list, LISTS, name="Banks", type="DOMAIN", items=items)
+    made, sent = make(zero_trust.GatewayList, zero_trust_list, LISTS, name="Partners", type="DOMAIN", items=items)
     assert (made.present()[0], sent) == (False, [])
 
 
 def test_changing_only_the_description_keeps_the_items():
-    made, sent = make(zero_trust.GatewayList, zero_trust_list, LISTS, name="Banks", description="Ours")
+    made, sent = make(zero_trust.GatewayList, zero_trust_list, LISTS, name="Partners", description="Ours")
     assert made.present()[0] is True
     assert sent[0][2]["items"] == ITEMS
 

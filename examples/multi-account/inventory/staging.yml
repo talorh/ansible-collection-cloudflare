@@ -1,0 +1,25 @@
+---
+# Staging has its own account, token and domain, so nothing here can touch production.
+staging:
+  children:
+    cloudflare:
+      children:
+        cloudflare_accounts:
+          hosts:
+            apps-staging:
+        cloudflare_zones:
+          children:
+            strict_zones:
+              hosts:
+                staging.example:
+        account_apps_staging:
+          hosts:
+            apps-staging:
+            staging.example:
+
+    cloudflared:
+      children:
+        cloudflared_linux:
+          hosts: {}
+        cloudflared_windows:
+          hosts: {}

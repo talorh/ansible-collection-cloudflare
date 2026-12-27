@@ -248,7 +248,7 @@ magic_network_monitoring_configuration:
     warp_devices: {unordered: true}
   examples:
     - name: Accept flow data from two routers
-      options: {name: Example Bank, default_sampling: 1000, router_ips: [198.51.100.1, 198.51.100.2]}
+      options: {name: Example Company, default_sampling: 1000, router_ips: [198.51.100.1, 198.51.100.2]}
 
 magic_network_monitoring_rule:
   title: Network Flow rules
@@ -359,5 +359,5 @@ dls_prefix_binding:
     prefix_id: {description: "The ID of the prefix."}
     region_key: {description: "The region, such as `eu` or `au`."}
   examples:
-    - name: Only decrypt payment traffic in the European Union
+    - name: Only decrypt traffic for some addresses in the European Union
       options: {cidr: 192.0.2.0/27, prefix_id: 2af39739cc4e3b5910c918468bb89828, region_key: eu}

@@ -1,7 +1,4 @@
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
+# GNU General Public License v3.0+ (https://www.gnu.org/licenses/gpl-3.0.txt)
 
 from __future__ import annotations
 
@@ -93,7 +90,7 @@ seealso:
 EXAMPLES = r"""
 - name: Block the domains in a Gateway list
   talorh.cloudflare.zero_trust_gateway_policy:
-    account_id: Example Bank
+    account_id: Example Company
     name: Block risky domains
     action: block
     filters:
@@ -102,7 +99,7 @@ EXAMPLES = r"""
   vars:
     list_id: >-
       {{ lookup('talorh.cloudflare.resource_id', 'Risky domains',
-                resource='zero_trust_list', account_id='Example Bank') }}
+                resource='zero_trust_list', account_id='Example Company') }}
 """
 
 RETURN = r"""

@@ -1,0 +1,3 @@
+---
+# Try a rule in the logs before it blocks anyone.
+baseline_firewall_action: log

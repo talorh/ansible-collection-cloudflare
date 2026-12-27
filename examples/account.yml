@@ -4,12 +4,12 @@
 # Accounts. Every option: ansible-doc talorh.cloudflare.account
 account_accounts:
   # Require two-factor authentication for every member
-  - name: Example Bank
+  - name: Example Company
     settings:
       enforce_twofactor: true
       abuse_contact_email: abuse@example.com
-  # Create an account for a new business unit
-  - name: Example Bank - Payments
+  # Create an account for a new team
+  - name: Example Company - Platform
     type: enterprise
     unit:
       id: 1f8ab4c2d3e5f60718293a4b5c6d7e8f
@@ -24,9 +24,9 @@ account_subscriptions:
 # Organizations. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.organization
 account_organizations:
   # Create an organization for the group's accounts
-  - name: Example Bank Group
+  - name: Example Group
     profile:
-      business_name: Example Bank
+      business_name: Example Company
       business_email: cloud@example.com
       business_phone: '+61255500100'
       business_address: 1 Example St Sydney
@@ -36,7 +36,7 @@ account_organizations:
 account_organization_profiles:
   # Update the contact email
   - organization_id: a7b9c3d2e8f4e2f1a1b2c3d4e5f60718
-    business_name: Example Bank
+    business_name: Example Company
     business_email: cloud@example.com
     business_phone: '+61255500100'
     business_address: 1 Example St Sydney
@@ -162,15 +162,15 @@ account_secrets_stores:
 account_secrets:
   # Store a database password for Workers
   - store_id: 0123456789abcdef0123456789abcdef
-    name: payments_db_password
-    value: '{{ vault_payments_db_password }}'
+    name: app_db_password
+    value: '{{ vault_app_db_password }}'
     scopes:
       - workers
     comment: Managed by Ansible
 
 # Resource shares. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.share
 account_shares:
-  # Share a Gateway policy with the payments account
+  # Share a Gateway policy with another account
   - name: baseline-dns-policy
     recipients:
       - recipient_account_id: 023e105f4ecef8ad9ca31a8372d0c353

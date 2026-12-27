@@ -20,10 +20,10 @@ zero_trust_organization:
   examples:
     - name: Set the name, the session length and the colours of the sign-in page
       options:
-        name: Example Bank
+        name: Example Company
         session_duration: 12h
         user_seat_expiration_inactive_time: 1460h
-        login_design: {background_color: "#ffffff", text_color: "#111111", header_text: Example Bank}
+        login_design: {background_color: "#ffffff", text_color: "#111111", header_text: Example Company}
 
 zero_trust_organization_trust_settings:
   title: Access trust between accounts
@@ -144,6 +144,7 @@ zero_trust_access_application:
   docs: cloudflare-one/access-controls/applications/
   plans: []
   handler: access.Application
+  rename: {landing_page_design.message: text}
   match: [name]
   query: {}
   required: [type]
@@ -182,7 +183,7 @@ zero_trust_access_application:
       task: {register: intranet}
     - name: Protect a private server that people reach with the Cloudflare One Client
       options:
-        name: Payments database console
+        name: Database console
         type: self_hosted
         destinations: [{type: private, cidr: 10.20.0.15/32, port_range: "443"}]
         policies: [{id: Operations on managed laptops}]
@@ -285,7 +286,7 @@ zero_trust_access_short_lived_certificate:
     app_id: {description: "The ID of the Access application."}
   examples:
     - name: Create a certificate authority for the SSH application
-      options: {app_id: Payments database console}
+      options: {app_id: Database console}
       task: {register: ssh_ca}
 
 zero_trust_access_tag:
@@ -337,8 +338,8 @@ zero_trust_access_infrastructure_target:
     hostname: {description: "The name of the server. It doesn't have to be a real hostname."}
     tags: {type: dict}
   examples:
-    - name: Describe the payments database server
-      options: {hostname: payments-db-1, ip: {ipv4: {ip_addr: 10.20.0.15}}}
+    - name: Describe a database server
+      options: {hostname: db-1, ip: {ipv4: {ip_addr: 10.20.0.15}}}
 
 zero_trust_access_ai_controls_mcp_server:
   title: Access MCP servers

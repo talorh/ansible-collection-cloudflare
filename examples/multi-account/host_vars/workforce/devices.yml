@@ -1,0 +1,10 @@
+---
+devices_posture_checks:
+  - name: Disk encryption
+    type: disk_encryption
+    schedule: 15m
+    match:
+      - platform: windows
+      - platform: mac
+    input:
+      require_all: true

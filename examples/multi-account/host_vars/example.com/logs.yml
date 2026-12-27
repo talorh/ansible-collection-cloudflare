@@ -1,0 +1,18 @@
+---
+# The destination holds a credential, so it is a vault value or comes from your secret store.
+logs_logpush_jobs:
+  - name: http-to-siem
+    dataset: http_requests
+    enabled: true
+    destination_conf: "{{ vault_logpush_destination }}"
+    output_options:
+      field_names:
+        - ClientIP
+        - ClientRequestHost
+        - ClientRequestMethod
+        - ClientRequestURI
+        - EdgeResponseStatus
+        - EdgeStartTimestamp
+        - RayID
+        - SecurityAction
+      timestamp_format: rfc3339

@@ -4,13 +4,13 @@
 # The Zero Trust organisation. Every option: ansible-doc talorh.cloudflare.zero_trust_organization
 access_organization:
   # Set the name, the session length and the colours of the sign-in page
-  name: Example Bank
+  name: Example Company
   session_duration: 12h
   user_seat_expiration_inactive_time: 1460h
   login_design:
     background_color: '#ffffff'
     text_color: '#111111'
-    header_text: Example Bank
+    header_text: Example Company
 
 # Access trust between accounts. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_organization_trust_settings
 access_trusted_accounts:
@@ -114,8 +114,8 @@ access_policies:
 
 # Access infrastructure targets. Every option: ansible-doc talorh.cloudflare.zero_trust_access_infrastructure_target
 access_targets:
-  # Describe the payments database server
-  - hostname: payments-db-1
+  # Describe a database server
+  - hostname: db-1
     ip:
       ipv4:
         ip_addr: 10.20.0.15
@@ -130,7 +130,7 @@ access_applications:
     policies:
       - id: Operations on managed laptops
   # Protect a private server that people reach with the Cloudflare One Client
-  - name: Payments database console
+  - name: Database console
     type: self_hosted
     destinations:
       - type: private
@@ -152,7 +152,7 @@ access_applications:
 # Access SSH certificates. Every option: ansible-doc talorh.cloudflare.zero_trust_access_short_lived_certificate
 access_ssh_certificates:
   # Create a certificate authority for the SSH application
-  - app_id: Payments database console
+  - app_id: Database console
 
 # Access MCP servers. Every option: ansible-doc talorh.cloudflare.zero_trust_access_ai_controls_mcp_server
 access_mcp_servers:

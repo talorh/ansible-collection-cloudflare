@@ -5,6 +5,19 @@
     fail_msg: Set cloudflare_zone_id to export a zone, or cloudflare_account_id to export an account.
     quiet: true
 
+- name: Look for a vars file with the same name as the folder
+  ansible.builtin.stat:
+    path: "{{ export_directory }}.yml"
+  register: __export_hidden_file
+
+- name: Check that the folder won't hide it
+  ansible.builtin.assert:
+    that: not __export_hidden_file['stat']['exists']
+    fail_msg: >-
+      Ansible ignores {{ export_directory }}.yml once there is a folder with that name.
+      Move it to {{ export_directory }}/main.yml, then run the export again.
+    quiet: true
+
 - name: Read each kind of object
   talorh.cloudflare.resource_info:
     api_token: "{{ export_api_token | default(omit, true) }}"
@@ -19,9 +32,18 @@
   loop_control:
     label: "{{ item['variable'] }}"
   register: __export_found
-  # A plan or a token doesn't cover everything. The last task says what was left out for that reason.
-  failed_when: __export_found is failed and __export_found['status'] | default(0) not in [400, 401, 403, 404]
+  # The next task looks at the failures, because this one can't show them without showing secrets.
+  failed_when: false
   no_log: "{{ export_hide_secrets }}"
+
+# A plan or a token doesn't cover everything. That isn't a failure, and the last task says what was left out.
+- name: Stop if Cloudflare couldn't be read
+  ansible.builtin.assert:
+    that:
+      - __export_failed | length == 0
+      - __export_wanted | length == 0 or __export_found['results'] | selectattr('resources_options', 'defined') | length > 0
+    fail_msg: "{{ (__export_failed or __export_found['results']) | map(attribute='msg', default='') | select | first | default('') }}"
+    quiet: true
 
 - name: Create the folder
   ansible.builtin.file:

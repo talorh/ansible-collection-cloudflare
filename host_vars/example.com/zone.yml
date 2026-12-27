@@ -1,0 +1,5 @@
+---
+# Every kind of zone object: examples/zone.yml
+zone_settings:
+  always_use_https: "on"
+  min_tls_version: "1.2"

@@ -1,0 +1,6 @@
+---
+# Everything that talks to Cloudflare is already in this folder.
+# ansible.windows is only for running tunnel connectors on Windows servers. Delete it if you have none.
+collections:
+  - name: ansible.windows
+    version: ">=2.5.0,<4.0.0"

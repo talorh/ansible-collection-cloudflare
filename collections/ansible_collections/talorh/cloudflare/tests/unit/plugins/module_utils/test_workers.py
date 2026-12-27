@@ -1,7 +1,3 @@
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
 import base64
@@ -281,7 +277,7 @@ def test_a_deployment_is_only_created_when_the_split_changed():
 
     def deploy(*versions):
         split = [{"version_id": v, "percentage": p} for v, p in versions]
-        options = dict(script_name="shop", strategy="percentage", versions=split, message="Release 12")
+        options = dict(script_name="shop", strategy="percentage", versions=split, note="Release 12")
         return make(WorkerDeployment, workers_deployment, api, **options).present()
 
     assert deploy(("v1", 100))[0] is False

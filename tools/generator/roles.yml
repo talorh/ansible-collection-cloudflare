@@ -304,7 +304,7 @@ workload_security:
 # Resources that no role manages, because running them again always makes something new. Call the module instead.
 left_out:
   logpush_ownership_challenge: It asks Cloudflare to write a new challenge file to your bucket each time.
-  worker_version: Each run uploads a new version of the code.
-  workers_deployment: Each run starts a new deployment.
+  worker_version: It is for gradual rollouts, together with `workers_deployment`. `workers_scripts` deploys a Worker in one step.
+  workers_deployment: It shares traffic between versions during a gradual rollout.
   stream_key: Each run makes a new signing key.
   zero_trust_gateway_certificate: Each run makes a new certificate.

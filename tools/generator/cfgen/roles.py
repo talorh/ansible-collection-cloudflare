@@ -10,12 +10,12 @@ from pathlib import Path
 
 import yaml
 
+from . import bulk
 from .catalog import Area
 from .registry import can_list
-from .render import NAMESPACE, Module, dump
+from .render import AUTHOR, NAMESPACE, NOTICE, Module, dump
 
 DOCS_FOLDER = "https://github.com/talorh/ansible-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare"
-NOTICE = "# Written by tools/generator in the source repository. Change the generator, not this file.\n"
 DICT_METHODS = frozenset(dir({}))
 LABEL_TYPES = ("str", "int")
 # Options that hold a whole file, so they are no use for telling objects apart on the screen.
@@ -64,6 +64,10 @@ __export_read: >-
   {{ __export_found['results'] | selectattr('resources_options', 'defined')
      | rejectattr('resources_options', 'equalto', []) }}
 __export_secrets: "{{ __export_read | rejectattr('secrets', 'equalto', []) | map(attribute='item.variable') }}"
+__export_failed: >-
+  {{ __export_found['results'] | selectattr('msg', 'defined') | selectattr('status', 'undefined')
+     + __export_found['results'] | selectattr('msg', 'defined') | selectattr('status', 'defined')
+     | rejectattr('status', 'in', [400, 401, 403, 404]) }}
 __export_refused: "{{ __export_found['results'] | selectattr('resources_options', 'undefined') | map(attribute='item.resource') }}"
 """
 
@@ -143,7 +147,7 @@ class Part:
     @property
     def secret(self) -> bool:
         examples = self.module.entry.get("examples") or []
-        return self.module.has_secrets or any((e.get("task") or {}).get("no_log") for e in examples)
+        return self.module.holds_secrets or any((e.get("task") or {}).get("no_log") for e in examples)
 
     @property
     def options(self) -> list[str]:
@@ -207,9 +211,36 @@ class Part:
             f"  else {source}['zone_id'] | default({role}_zone_id, true) | default(omit, true) }}}}",
         ]
 
+    def bulk_task(self) -> str:
+        """Return the task file for DNS records, which go to Cloudflare together, one request for each zone."""
+        role, variable = self.role, self.variable
+        return (
+            NOTICE
+            + f"""---
+- name: Manage {self.module.title}
+  {NAMESPACE}.{bulk.NAME}:
+    zone_id: "{{{{ item }}}}"
+    records: >-
+      {{{{ __{variable} | selectattr('zone_id', 'equalto', item) | map('dict2items')
+         | map('rejectattr', 'key', 'equalto', 'zone_id') | map('list') | map('items2dict') }}}}
+  loop: "{{{{ __{variable} | map(attribute='zone_id') | unique }}}}"
+  vars:
+    # Every record with the zone and the state it has when it doesn't say.
+    __{variable}: >-
+      {{{{ [{{'zone_id': {role}_zone_id, 'state': 'present'}}] | product({variable}) | map('combine')
+         | selectattr('state', 'equalto', __{role}_state) }}}}
+  register: {variable}_result
+  tags:
+    - {role}
+    - {variable}
+"""
+        )
+
     def task(self) -> str:
         """Return the task file."""
         module = self.module
+        if module.name == bulk.SOURCE:
+            return self.bulk_task()
         lines = ["---", f"- name: Manage {module.title}", f"  {NAMESPACE}.{module.name}:"]
         lines += [f"    {line}" for line in self.scope_lines()]
         options = ["setting_id", "value"] if self.keyed else self.options
@@ -236,6 +267,7 @@ class Part:
         lines.append(f"  register: {self.variable}_result")
         if self.secret:
             lines.append(f'  no_log: "{{{{ {self.role}_hide_secrets }}}}"')
+        lines += ["  tags:", f"    - {self.role}", f"    - {self.variable}"]
         return NOTICE + "\n".join(lines) + "\n"
 
     @property
@@ -319,15 +351,11 @@ class Role:
     def files(self) -> dict[str, str]:
         out = {
             "tasks/main.yml": self.main(),
-            "tasks/create.yml": self.imports(self.parts, "Create and update", "present"),
             "defaults/main.yml": self.defaults(),
             "meta/main.yml": self.meta(),
             "meta/argument_specs.yml": self.argument_specs(),
             "README.md": self.readme(),
         }
-        removable = [p for p in reversed(self.parts) if p.deletes]
-        if removable:
-            out["tasks/remove.yml"] = self.imports(removable, "Remove", "absent")
         for part in self.parts:
             out[f"tasks/{part.name}.yml"] = part.task()
         out["molecule/default/molecule.yml"] = MOLECULE.format(role=self.name)
@@ -381,22 +409,34 @@ class Role:
     def main(self) -> str:
         lines = ["---", f"- name: Manage {self.area.title}", "  module_defaults:", f"    group/{NAMESPACE}.all:"]
         lines += [f'      {o}: "{{{{ {self.name}_{o} | default(omit, true) }}}}"' for o in CONNECTION]
-        lines += ["  block:", "    - name: Create and update objects", "      ansible.builtin.import_tasks: create.yml"]
-        lines += ["      vars:", f"        __{self.name}_state: present"]
-        if any(p.deletes for p in self.parts):
-            lines += ["", "    - name: Remove objects", "      ansible.builtin.import_tasks: remove.yml"]
-            lines += ["      vars:", f"        __{self.name}_state: absent"]
+        lines += ["  block:", *self.include("Create and update objects", self.parts, "present")]
+        removable = [p for p in reversed(self.parts) if p.deletes]
+        if removable:
+            lines += ["", *self.include("Remove objects", removable, "absent")]
         return NOTICE + "\n".join(lines) + "\n"
 
-    def imports(self, parts: list[Part], verb: str, _state: str) -> str:
-        blocks = []
-        for part in parts:
-            blocks.append(
-                f"- name: {verb} {part.module.title}\n"
-                f"  ansible.builtin.import_tasks: {part.name}.yml\n"
-                f"  tags:\n    - {self.name}\n    - {part.variable}\n"
-            )
-        return NOTICE + "---\n" + "\n".join(blocks)
+    def include(self, name: str, parts: list[Part], state: str) -> list[str]:
+        """Return a task that runs the task files that have something to do, so an unused one costs nothing."""
+        given = f"lookup('ansible.builtin.vars', '{self.name}_' ~ __{self.name}_part)"
+        when = [f"      when: {given} | length > 0"]
+        if state == "absent":
+            when = [
+                "      when: >-",
+                f"        [{given}] | flatten | selectattr('state', 'defined')",
+                "        | selectattr('state', 'equalto', 'absent') | length > 0",
+            ]
+        return [
+            f"    - name: {name}",
+            f'      ansible.builtin.include_tasks: "{{{{ role_path }}}}/tasks/{{{{ __{self.name}_part }}}}.yml"',
+            "      loop:",
+            *(f"        - {p.name}" for p in parts),
+            "      loop_control:",
+            f"        loop_var: __{self.name}_part",
+            *when,
+            "      vars:",
+            f"        __{self.name}_state: {state}",
+            "      tags: [always]",
+        ]
 
     def defaults(self) -> str:
         lines = [
@@ -443,14 +483,13 @@ class Role:
         spec = {
             "short_description": f"Manage Cloudflare {self.area.title}",
             "description": [self.area.about, "Objects you don't list are left alone."],
-            "author": "Talor Holloway (@talorh)",
             "options": options,
         }
         return NOTICE + "---\n" + dump({"argument_specs": {"main": spec}})
 
     def meta(self) -> str:
         info = {
-            "author": "Talor Holloway",
+            "author": AUTHOR,
             "description": self.area.about,
             "license": "GPL-3.0-or-later",
             "min_ansible_version": "2.16",
@@ -513,16 +552,17 @@ class Role:
             "",
             "GPL-3.0-or-later",
             "",
-            "## Author",
-            "",
-            "Talor Holloway (@talorh)",
-            "",
         ]
         return "\n".join(lines)
 
     def notes(self) -> list[str]:
         name = self.name
         lines = ["## Good to know", ""]
+        if any(p.module.name == bulk.SOURCE for p in self.parts):
+            lines.append(
+                f"- DNS records go to Cloudflare together, with the `{bulk.NAME}` module. A zone with a thousand records "
+                "takes a handful of requests, and a change that Cloudflare refuses changes nothing."
+            )
         if any(p.deletes for p in self.parts):
             lines.append(
                 "- To delete something, set `state: absent` on it. Removing it from the list only makes Ansible stop "
@@ -543,9 +583,10 @@ class Role:
             lines.append("- An object can have its own `zone_id`, so one list can cover several zones.")
         part = next((p for p in [*self.shown_parts, *self.parts] if not p.single and not p.keyed), None)
         if part:
+            first = "records[0].id" if part.module.name == bulk.SOURCE else "id"
             lines.append(
-                f"- Results are in `<variable>_result`. For example, `{part.variable}_result.results[0].id` is the ID "
-                "of the first object."
+                f"- Results are in `<variable>_result`. For example, `{part.variable}_result.results[0].{first}` is the "
+                "ID of the first object. A run that also removes something from that list leaves the removals there instead."
             )
         if self.has_secrets:
             lines.append(
@@ -572,7 +613,7 @@ class Role:
                     roles_vars[part.variable] = options if part.single else [options]
         scope = {
             f"cloudflare_{s}": v
-            for s, v in (("account_id", "Example Bank"), ("zone_id", "example.com"))
+            for s, v in (("account_id", "Example Company"), ("zone_id", "example.com"))
             if s in self.scopes
         }
         play = {

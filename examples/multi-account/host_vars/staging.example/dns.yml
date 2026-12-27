@@ -1,0 +1,7 @@
+---
+dns_records:
+  - name: www.staging.example
+    type: A
+    content: 192.0.2.200
+    ttl: 1
+    proxied: true

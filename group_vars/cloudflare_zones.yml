@@ -1,0 +1,3 @@
+---
+# Each zone in the inventory is named after its domain.
+cloudflare_zone_id: "{{ inventory_hostname }}"

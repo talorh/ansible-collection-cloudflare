@@ -1,0 +1,7 @@
+---
+dns_records:
+  - name: www.example.net
+    type: CNAME
+    content: www.example.com
+    ttl: 1
+    proxied: true

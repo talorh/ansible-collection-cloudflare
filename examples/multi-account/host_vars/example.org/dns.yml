@@ -1,0 +1,8 @@
+---
+# The lookup turns the name of the tunnel into its ID. The tunnel has to exist first, so apply the account before the zone.
+dns_records:
+  - name: intranet.example.org
+    type: CNAME
+    content: "{{ lookup('talorh.cloudflare.resource_id', 'sydney-dc1', resource='zero_trust_tunnel_cloudflared') }}.cfargotunnel.com"
+    ttl: 1
+    proxied: true

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from .render import LICENCE, NAMESPACE, Module
+from .render import NAMESPACE, NOTICE, Module
 
 HOLE = re.compile(r"\{(\w+)\}")
 FILLED_IN = {"scope", "account_id", "zone_id"}
@@ -52,7 +52,7 @@ def text(modules: list[Module], rules: dict) -> tuple[str, list[str]]:
         entries.append(line + "},")
     imports = ",\n    ".join(sorted(files))
     return (
-        LICENCE
+        NOTICE
         + '"""Every resource this collection manages: how to find it, and what its options are.\n\n'
         + "builtin     values that mark objects Cloudflare makes itself, as {API field: [value, ...]}\n"
         + "definition  see resource.py\nhandler     the class that manages the resource, when it isn't Resource\n"

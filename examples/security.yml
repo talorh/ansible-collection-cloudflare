@@ -115,7 +115,7 @@ security_rulesets:
           requests_per_period: 100
           mitigation_timeout: 60
   # Turn on the Cloudflare Managed Ruleset for every Enterprise zone in the account
-  - account_id: Example Bank
+  - account_id: Example Company
     phase: http_request_firewall_managed
     rules:
       - ref: managed_rules
@@ -159,7 +159,7 @@ security_ip_access_rules:
     mode: whitelist
     notes: Uptime monitoring
   # Challenge a network in every zone of the account
-  - account_id: Example Bank
+  - account_id: Example Company
     configuration:
       target: asn
       value: AS64496
@@ -197,12 +197,12 @@ security_page_rules:
 
 # Client-side security rules. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.page_shield_policy
 security_client_side_rules:
-  # Report scripts on the payment page that we don't expect
-  - description: Payment page scripts
+  # Report scripts on the sign-in page that we don't expect
+  - description: Sign-in page scripts
     action: log
     enabled: true
-    expression: (http.request.uri.path eq "/payment")
-    value: script-src 'self' js.payments.example.com
+    expression: (http.request.uri.path eq "/login")
+    value: script-src 'self' static.example.com
 
 # Turnstile widgets. Every option: ansible-doc talorh.cloudflare.turnstile_widget
 security_turnstile_widgets:
@@ -245,10 +245,10 @@ security_api_discovered_endpoints:
 
 # API schemas. Every option: ansible-doc talorh.cloudflare.schema_validation_schemas
 security_api_schemas:
-  # Upload the payments API schema
-  - name: payments-api
+  # Upload an API schema
+  - name: orders-api
     kind: openapi_v3
-    source: '{{ lookup(''ansible.builtin.file'', ''files/payments-openapi.yaml'') }}'
+    source: '{{ lookup(''ansible.builtin.file'', ''files/orders-openapi.yaml'') }}'
     validation_enabled: true
 
 # API schema validation settings. Every option: ansible-doc talorh.cloudflare.schema_validation_settings
@@ -331,10 +331,10 @@ security_cloudforce_one_messages:
 
 # Cloudforce One priority intelligence requirements. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.cloudforce_one_request_priority
 security_cloudforce_one_priorities:
-  # Follow attacks on Australian banks
+  # Follow attacks on organisations in Australia
   - labels:
       - DoS
       - CVE
     priority: 1
-    requirement: DoS attacks carried out against Australian banks
+    requirement: DoS attacks carried out against organisations in Australia
     tlp: amber

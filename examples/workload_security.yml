@@ -98,10 +98,10 @@ workload_security_tenant_structure_nodes:
   - structure_id: production
     native_id: r-exmp
     node_kind: root
-    name: Example Bank
-  # Add the payments account
+    name: Example Company
+  # Add an account
   - structure_id: production
     native_id: '123456789012'
     node_kind: account
-    name: Payments
+    name: Platform
     parent: r-exmp

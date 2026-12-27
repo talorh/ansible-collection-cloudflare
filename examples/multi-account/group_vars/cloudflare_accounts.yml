@@ -1,0 +1,22 @@
+---
+# What every account gets.
+security_lists:
+  - name: offices
+    kind: ip
+    description: Office internet addresses
+    items:
+      - ip: 192.0.2.0/24
+        comment: Sydney
+      - ip: 198.51.100.0/24
+        comment: Melbourne
+
+# The Cloudflare Managed Ruleset, for every Enterprise zone in the account.
+security_rulesets:
+  - phase: http_request_firewall_managed
+    rules:
+      - ref: managed_rules
+        description: Cloudflare Managed Ruleset
+        expression: (cf.zone.plan eq "ENT")
+        action: execute
+        action_parameters:
+          id: efb7b8c949ac4650a09736fc376e9aee

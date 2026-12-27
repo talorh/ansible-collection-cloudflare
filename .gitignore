@@ -15,3 +15,5 @@ collections/ansible_collections/*
 !collections/ansible_collections/talorh/
 # Made by the Molecule scenarios
 /collections/ansible_collections/talorh/cloudflare/tests/molecule/files
+ansible-navigator.log
+*-artifact-*.json

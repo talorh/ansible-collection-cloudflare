@@ -113,7 +113,7 @@ custom_pages:
     - name: Use our own page when the WAF blocks a request
       options: {zone_id: example.com, identifier: waf_block, page_state: customized, url: https://static.example.com/errors/blocked.html}
     - name: Go back to Cloudflare's page for every zone in the account
-      options: {account_id: Example Bank, identifier: waf_block, page_state: default}
+      options: {account_id: Example Company, identifier: waf_block, page_state: default}
 
 custom_page_asset:
   title: custom error assets

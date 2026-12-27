@@ -1,0 +1,13 @@
+---
+account_members:
+  - email: auditor@example.com
+    roles:
+      - Administrator Read Only
+
+account_notifications:
+  - name: HTTP DDoS attack
+    alert_type: advanced_ddos_attack_l7_alert
+    enabled: true
+    mechanisms:
+      email:
+        - id: security@example.com

@@ -53,7 +53,7 @@ email_routing_address:
     email: {nocase: true, description: "The address to forward to."}
   examples:
     - name: Add the service desk's address
-      options: {account_id: Example Bank, email: servicedesk@example.net}
+      options: {account_id: Example Company, email: servicedesk@example.net}
 
 email_routing_rule:
   title: Email Routing rules
@@ -193,7 +193,7 @@ email_security_trusted_domains:
     pattern: {nocase: true, description: "The domain or regular expression to match."}
   examples:
     - name: Trust our new brand
-      options: {pattern: example-payments.com, is_recent: true, is_regex: false, is_similarity: true}
+      options: {pattern: example-support.com, is_recent: true, is_regex: false, is_similarity: true}
 
 email_security_impersonation_registry:
   title: the Email security impersonation registry

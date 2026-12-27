@@ -57,7 +57,7 @@ ruleset:
             ratelimit: {characteristics: [cf.colo.id, ip.src], period: 60, requests_per_period: 100, mitigation_timeout: 60}
     - name: Turn on the Cloudflare Managed Ruleset for every Enterprise zone in the account
       options:
-        account_id: Example Bank
+        account_id: Example Company
         phase: http_request_firewall_managed
         rules:
           - ref: managed_rules
@@ -173,7 +173,7 @@ access_rule:
     - name: Always allow the monitoring service
       options: {zone_id: example.com, configuration: {target: ip, value: 192.0.2.25}, mode: whitelist, notes: Uptime monitoring}
     - name: Challenge a network in every zone of the account
-      options: {account_id: Example Bank, configuration: {target: asn, value: AS64496}, mode: managed_challenge, notes: Scraping}
+      options: {account_id: Example Company, configuration: {target: asn, value: AS64496}, mode: managed_challenge, notes: Scraping}
 
 zone_lockdown:
   title: zone lockdown rules
@@ -398,13 +398,13 @@ page_shield_policy:
     value: {description: "The Content Security Policy to apply."}
     enabled: {description: "Whether the rule runs."}
   examples:
-    - name: Report scripts on the payment page that we don't expect
+    - name: Report scripts on the sign-in page that we don't expect
       options:
-        description: Payment page scripts
+        description: Sign-in page scripts
         action: log
         enabled: true
-        expression: (http.request.uri.path eq "/payment")
-        value: "script-src 'self' js.payments.example.com"
+        expression: (http.request.uri.path eq "/login")
+        value: "script-src 'self' static.example.com"
 
 turnstile_widget:
   title: Turnstile widgets
@@ -496,11 +496,11 @@ schema_validation_schemas:
     source: {description: "The schema itself as text."}
     validation_enabled: {description: "Whether requests are checked against this schema."}
   examples:
-    - name: Upload the payments API schema
+    - name: Upload an API schema
       options:
-        name: payments-api
+        name: orders-api
         kind: openapi_v3
-        source: "{{ lookup('ansible.builtin.file', 'files/payments-openapi.yaml') }}"
+        source: "{{ lookup('ansible.builtin.file', 'files/orders-openapi.yaml') }}"
         validation_enabled: true
 
 schema_validation_settings:
@@ -537,6 +537,7 @@ token_validation_config:
     token_sources: {unordered: true, description: "Where to find the token, as Rules language fields."}
     credentials: {description: "The keys that sign your tokens."}
     credentials.keys: {unordered: true, description: "The public keys in JWK format."}
+    credentials.keys.k: {secret: true}
   examples:
     - name: Check tokens from our identity provider
       options:
@@ -751,5 +752,5 @@ cloudforce_one_request_priority:
     requirement: {description: "What you want to know about. The module uses it to find the requirement again."}
     tlp: {description: "Who the answer can be shared with."}
   examples:
-    - name: Follow attacks on Australian banks
-      options: {labels: [DoS, CVE], priority: 1, requirement: DoS attacks carried out against Australian banks, tlp: amber}
+    - name: Follow attacks on organisations in Australia
+      options: {labels: [DoS, CVE], priority: 1, requirement: DoS attacks carried out against organisations in Australia, tlp: amber}

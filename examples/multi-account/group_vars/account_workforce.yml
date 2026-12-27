@@ -1,0 +1,4 @@
+---
+cloudflare_account_id: Example Company Workforce
+# In AAP, delete this line and attach the account's Cloudflare credential to its job template.
+cloudflare_api_token: "{{ lookup('ansible.builtin.env', 'CLOUDFLARE_API_TOKEN_WORKFORCE') }}"

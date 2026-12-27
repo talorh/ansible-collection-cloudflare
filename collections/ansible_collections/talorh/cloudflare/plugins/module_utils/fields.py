@@ -1,7 +1,3 @@
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
 """Convert between module options and API fields, and compare the two.
 
 A field tree describes a resource's options. Each entry is a dict with these optional keys:

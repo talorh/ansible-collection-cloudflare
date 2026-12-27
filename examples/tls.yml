@@ -26,7 +26,7 @@ tls_signing_requests:
     sans:
       - www.example.com
       - example.com
-    organization: Example Bank
+    organization: Example Company
     locality: Sydney
     province: New South Wales
     country: AU
@@ -136,9 +136,9 @@ tls_custom_hostnames:
 
 # TLS settings of a hostname. Every option: ansible-doc talorh.cloudflare.hostname_tls_setting
 tls_hostname_settings:
-  # Require TLS 1.3 on the payments hostname
+  # Require TLS 1.3 on the sign-in hostname
   - setting_id: min_tls_version
-    hostname: payments.example.com
+    hostname: login.example.com
     value: '1.3'
   # Limit the ciphers of a legacy hostname
   - setting_id: ciphers

@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import roles
+from . import bulk, coverage, roles
 from .apply import apply
 from .calls import SDK
 from .catalog import load
@@ -53,6 +53,7 @@ def build(facts_file: Path, openapi_file: Path) -> tuple[list[Module], str, list
     by_name = {m.name: m for m in modules}
     found += roles.problems(names, left_out, by_name)
     found += roles.missing_examples([roles.Role(areas[area], parts, by_name) for area, parts in names.items()])
+    found += coverage.problems(coverage.load(HERE / "coverage.yml"), modules, api)
     return modules, registry, problems + found, areas, rules
 
 
@@ -69,6 +70,7 @@ def main() -> int:
     parser.add_argument("--openapi", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--examples", type=Path, help="where to write the example vars files")
+    parser.add_argument("--coverage", type=Path, help="where to write the page that says what is covered")
     parser.add_argument("--allow-problems", action="store_true", help="write what is ready and list the rest")
     args = parser.parse_args()
     modules, registry, problems, areas, rules = build(args.facts, args.openapi)
@@ -83,12 +85,22 @@ def main() -> int:
         target = folder / f"{module.name}.py"
         target.write_text(module.text(), encoding="utf-8")
         written.append(str(target))
+    by_name = {m.name: m for m in modules}
+    many = folder / f"{bulk.NAME}.py"
+    many.write_text(bulk.text(by_name[bulk.SOURCE]), encoding="utf-8")
+    written.append(str(many))
     index = args.out / "plugins/module_utils/registry.py"
     index.write_text(registry, encoding="utf-8")
     subprocess.run(["ruff", "format", "-q", "--line-length", "120", *written, str(index)], check=True)
     write_runtime(args.out)
-    names, _left_out = roles.load(HERE / "roles.yml")
-    count = roles.write(args.out, args.examples, areas, names, {m.name: m for m in modules}, rules)
+    names, left_out = roles.load(HERE / "roles.yml")
+    if args.coverage:
+        parts = {
+            p.module.name: p for area, given in names.items() for p in roles.Role(areas[area], given, by_name).parts
+        }
+        text = coverage.page(coverage.load(HERE / "coverage.yml"), areas, modules, parts, left_out)
+        args.coverage.write_text(text, encoding="utf-8")
+    count = roles.write(args.out, args.examples, areas, names, by_name, rules)
     print(f"{len(written)} modules and {count} roles written, {len(problems)} problems")
     return 0
 

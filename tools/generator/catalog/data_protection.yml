@@ -180,7 +180,7 @@ zero_trust_dlp_data_class:
         name: Employee data
         expression: "entry(\"{{ employee_number.id }}\")"
         data_tags: [182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e]
-        sensitivity_levels: [{group_id: Example Bank data policy, level_id: Confidential}]
+        sensitivity_levels: [{group_id: Example Company data policy, level_id: Confidential}]
 
 zero_trust_dlp_data_tag_category:
   title: DLP data tag groups
@@ -226,7 +226,7 @@ zero_trust_dlp_sensitivity_group:
     name: {description: "The name of the schema."}
   examples:
     - name: Create our sensitivity schema
-      options: {name: Example Bank data policy}
+      options: {name: Example Company data policy}
 
 zero_trust_dlp_sensitivity_level:
   title: DLP sensitivity levels
@@ -242,9 +242,9 @@ zero_trust_dlp_sensitivity_level:
     sensitivity_group_id: {description: "The ID of the schema the level is in."}
   examples:
     - name: Create the internal level
-      options: {sensitivity_group_id: Example Bank data policy, name: Internal}
+      options: {sensitivity_group_id: Example Company data policy, name: Internal}
     - name: Create the confidential level
-      options: {sensitivity_group_id: Example Bank data policy, name: Confidential}
+      options: {sensitivity_group_id: Example Company data policy, name: Confidential}
 
 zero_trust_dlp_sensitivity_level_order:
   title: the order of DLP sensitivity levels
@@ -258,7 +258,7 @@ zero_trust_dlp_sensitivity_level_order:
     level_ids: {description: "The IDs of every level in the schema, from the least to the most sensitive."}
   examples:
     - name: Put the levels in order
-      options: {sensitivity_group_id: Example Bank data policy, level_ids: [Internal, Confidential]}
+      options: {sensitivity_group_id: Example Company data policy, level_ids: [Internal, Confidential]}
 
 zero_trust_dlp_settings:
   title: DLP settings

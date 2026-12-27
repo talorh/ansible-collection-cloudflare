@@ -1,7 +1,3 @@
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
 """An in-memory Cloudflare API, passed to the client in place of the network."""
 
 from __future__ import annotations

@@ -1,7 +1,3 @@
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
 from urllib.parse import unquote
@@ -109,9 +105,8 @@ def test_wrapped_tunnels_are_understood(api):
     options = dict(name="syd", interface_address="10.0.0.1/30", mtu=1476)
     assert make(api, MagicResource, TUNNEL, **options).present()[0] is True
     assert make(api, MagicResource, TUNNEL, **options).present()[0] is False
-    changed, _before, after = make(
-        api, MagicResource, TUNNEL, **dict(options, interface_address="10.0.0.2/30")
-    ).present()
+    options["interface_address"] = "10.0.0.2/30"
+    changed, _before, after = make(api, MagicResource, TUNNEL, **options).present()
     assert (changed, after["interface_address"]) == (True, "10.0.0.2/30")
 
 

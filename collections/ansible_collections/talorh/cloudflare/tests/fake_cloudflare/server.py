@@ -1,11 +1,6 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
 """A stand-in for the Cloudflare API that keeps objects in memory, so roles can be tested without an account.
 
-    tests/fake_cloudflare/server.py [port] [file.json]
+    python3 tests/fake_cloudflare/server.py [port] [file.json]
 
 It learns every path from the collection's own registry. It stores what it is sent and returns it, so it shows whether
 a role sends the right requests and settles, but not whether Cloudflare accepts the values.
@@ -31,7 +26,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.registry import 
 
 BASE = "/client/v4"
 HOLE = re.compile(r"\{(\w+)\}")
-ACCOUNT = {"id": "a" * 32, "name": "Example Bank"}
+ACCOUNT = {"id": "a" * 32, "name": "Example Company"}
 ZONE = {"id": "b" * 32, "name": "example.com", "account": ACCOUNT, "status": "active", "plan": {"id": "enterprise"}}
 
 
@@ -60,14 +55,13 @@ laIJO46OAcXNyi6dgaXHGYI0fzRl5cZzpfKx+rYCIQC8xMR/QccMUlrmcTkGTWrE
 YBIyxzi/Kb5PdP6GW91DnQ==
 -----END CERTIFICATE-----"""
 PERMISSIONS = ["DNS Write", "Zone Read", "Zone Versioning"]
-# Things that exist in every account, and replies that don't follow from the registry.
+# Things that exist in every account.
 BUILT_IN = {
-    "/accounts/%s/roles" % ACCOUNT["id"]: ["Administrator Read Only", "DNS", "Firewall"],
-    "/accounts/%s/tokens/permission_groups" % ACCOUNT["id"]: PERMISSIONS,
-    "/accounts/%s/iam/permission_groups" % ACCOUNT["id"]: PERMISSIONS,
-    "/user/tokens/permission_groups": PERMISSIONS,
-    "/accounts/%s/dlp/entries" % ACCOUNT["id"]: ["Visa Card Number", "Mastercard Card Number", "Confidential"],
-    "/accounts/%s/dlp/profiles" % ACCOUNT["id"]: ["Credentials and Secrets", "Financial Information"],
+    "/accounts/%s/roles": ["Administrator Read Only", "DNS", "Firewall"],
+    "/accounts/%s/tokens/permission_groups": PERMISSIONS,
+    "/accounts/%s/iam/permission_groups": PERMISSIONS,
+    "/accounts/%s/dlp/entries": ["Visa Card Number", "Mastercard Card Number", "Confidential"],
+    "/accounts/%s/dlp/profiles": ["Credentials and Secrets", "Financial Information"],
 }
 
 
@@ -97,20 +91,15 @@ class Store:
     """Everything the fake account holds."""
 
     def __init__(self):
-        self.objects = {"/accounts": {ACCOUNT["id"]: ACCOUNT}, "/zones": {ZONE["id"]: ZONE}}
+        self.objects = {}
         self.settings = {}
         self.count = 0
         self.writes = []
         self.files = {}
-        for path, names in BUILT_IN.items():
-            for name in names:
-                self.add(path, {"name": name, "type": "predefined", "enabled": False})
-        entries = self.objects["/accounts/%s/dlp/entries" % ACCOUNT["id"]]
-        for profile in self.objects["/accounts/%s/dlp/profiles" % ACCOUNT["id"]].values():
-            profile["entries"] = list(entries.values())
-        self.settings["/accounts/%s/zt_risk_scoring/behaviors" % ACCOUNT["id"]] = {
-            "behaviors": {name: {"enabled": False, "risk_level": "low"} for name in ("imp_travel", "high_dlp")}
-        }
+        self.add("/accounts", ACCOUNT)
+        self.add("/zones", ZONE)
+        for name in PERMISSIONS:
+            self.add("/user/tokens/permission_groups", {"name": name})
         self.kinds = [Kind(name, entry["definition"]) for name, entry in REGISTRY.items()]
 
     def route(self, method, path):
@@ -121,12 +110,29 @@ class Store:
                 match = regex.match(path)
                 if wanted == method and match:
                     found.append((len(HOLE.findall(template)), action == "read", kind, action, match.groupdict()))
-        return min(found, key=lambda f: f[:2])[2:] if found else None
+        if not found:
+            return None
+        _holes, _reads, kind, action, values = min(found, key=lambda f: f[:2])
+        return kind, action, values
 
     def add(self, path, body):
         """Store an object that a role expects to find."""
         body = dict({"id": self.new_id()}, **body)
         self.objects.setdefault(path, {})[body["id"]] = body
+        if path == "/accounts":
+            self.fill_account(body["id"])
+
+    def fill_account(self, account):
+        """Add what every account has from the start."""
+        for path, names in BUILT_IN.items():
+            for name in names:
+                self.add(path % account, {"name": name, "type": "predefined", "enabled": False})
+        entries = self.objects["/accounts/%s/dlp/entries" % account]
+        for profile in self.objects["/accounts/%s/dlp/profiles" % account].values():
+            profile["entries"] = list(entries.values())
+        self.settings["/accounts/%s/zt_risk_scoring/behaviors" % account] = {
+            "behaviors": {name: {"enabled": False, "risk_level": "low"} for name in ("imp_travel", "high_dlp")}
+        }
 
     def new_id(self):
         self.count += 1
@@ -142,7 +148,7 @@ class Store:
         found = self.route(method, path)
         if not found:
             return 404, None
-        kind, action, values = found
+        kind, action, values = found[0], found[1], found[2]
         if kind.is_object:
             return self.change_object(kind, action, path, values, body)
         return self.change_setting(kind, action, path, values, body)
@@ -242,6 +248,7 @@ class Special(Store):
         ("GET", r"/accounts/\w+/(?:cfd_tunnel|warp_connector)/([^/]+)/token", "token"),
         ("GET", r"(/accounts/\w+/gateway/lists)/([^/]+)/items", "list_items"),
         ("POST", LIST_BY_POST, "list_by_post"),
+        ("POST", r"(/zones/\w+/dns_records)/batch", "batch_records"),
         ("POST", r"(/zones/\w+/hold)", "hold"),
         ("PATCH", r"(/zones/\w+/hold)", "hold"),
         ("GET", r"/zones/\w+/email/routing/dns", "mail_records"),
@@ -294,6 +301,26 @@ class Special(Store):
         self.settings[path] = dict(self.settings.get(path, {}), hold=True, **(body or {}))
         return 200, self.settings[path]
 
+    def batch_records(self, body, folder):
+        """Apply deletions, then updates, then new records, or nothing when one of them is wrong."""
+        records = self.objects.setdefault(folder, {})
+        changes = [
+            (kind, change) for kind in ("deletes", "patches", "puts", "posts") for change in body.get(kind) or []
+        ]
+        if any(kind != "posts" and change["id"] not in records for kind, change in changes):
+            return 404, None
+        done = {"deletes": [], "patches": [], "puts": [], "posts": []}
+        for kind, change in changes:
+            if kind == "deletes":
+                done[kind].append(records.pop(change["id"]))
+                continue
+            if kind == "posts":
+                change = dict(change, id=self.new_id())
+            old = records.get(change["id"], {}) if kind == "patches" else {}
+            records[change["id"]] = dict(old, **change)
+            done[kind].append(records[change["id"]])
+        return 200, done
+
     def mail_records(self, _body):
         return 200, MAIL_RECORDS
 
@@ -309,7 +336,7 @@ class Special(Store):
         return 200, {}
 
     def keep_files(self, path, body):
-        self.files[path] = [(n, c) for n, c in body["_files"]]
+        self.files[path] = list(body["_files"])
 
     def upload_script(self, body, folder, name):
         self.keep_files("%s/%s" % (folder, name), body)

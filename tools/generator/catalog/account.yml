@@ -23,9 +23,9 @@ account:
     settings.enforce_twofactor: {description: "Whether every member must use two-factor authentication."}
   examples:
     - name: Require two-factor authentication for every member
-      options: {name: Example Bank, settings: {enforce_twofactor: true, abuse_contact_email: abuse@example.com}}
-    - name: Create an account for a new business unit
-      options: {name: Example Bank - Payments, type: enterprise, unit: {id: 1f8ab4c2d3e5f60718293a4b5c6d7e8f}}
+      options: {name: Example Company, settings: {enforce_twofactor: true, abuse_contact_email: abuse@example.com}}
+    - name: Create an account for a new team
+      options: {name: Example Company - Platform, type: enterprise, unit: {id: 1f8ab4c2d3e5f60718293a4b5c6d7e8f}}
 
 account_member:
   title: account members
@@ -203,8 +203,8 @@ organization:
   examples:
     - name: Create an organization for the group's accounts
       options:
-        name: Example Bank Group
-        profile: {business_name: Example Bank, business_email: cloud@example.com, business_phone: "+61255500100", business_address: 1 Example St Sydney, external_metadata: ""}
+        name: Example Group
+        profile: {business_name: Example Company, business_email: cloud@example.com, business_phone: "+61255500100", business_address: 1 Example St Sydney, external_metadata: ""}
 
 organization_profile:
   title: organization profiles
@@ -216,7 +216,7 @@ organization_profile:
     - name: Update the contact email
       options:
         organization_id: a7b9c3d2e8f4e2f1a1b2c3d4e5f60718
-        business_name: Example Bank
+        business_name: Example Company
         business_email: cloud@example.com
         business_phone: "+61255500100"
         business_address: 1 Example St Sydney
@@ -275,7 +275,7 @@ share:
     resources.meta: {type: dict, description: "Settings for the shared resource. Use an empty dictionary if there are none."}
     excluded_recipients: {hidden: true, unordered: true}
   examples:
-    - name: Share a Gateway policy with the payments account
+    - name: Share a Gateway policy with another account
       options:
         name: baseline-dns-policy
         recipients: [{recipient_account_id: 023e105f4ecef8ad9ca31a8372d0c353}]
@@ -418,8 +418,8 @@ secrets_store_secret:
     - name: Store a database password for Workers
       options:
         store_id: 0123456789abcdef0123456789abcdef
-        name: payments_db_password
-        value: "{{ vault_payments_db_password }}"
+        name: app_db_password
+        value: "{{ vault_app_db_password }}"
         scopes: [workers]
         comment: Managed by Ansible
 

@@ -1,8 +1,5 @@
 #!/usr/bin/python
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
+# GNU General Public License v3.0+ (https://www.gnu.org/licenses/gpl-3.0.txt)
 
 from __future__ import annotations
 
@@ -56,8 +53,8 @@ options:
     default: false
 attributes:
   check_mode:
-    description:
-      - A V(GET) request runs as usual. Any other request is skipped and reported as a change.
+    description: Runs a request that only reads, and says what it would send for any other.
+    details: A V(GET) request runs as usual. Any other request is skipped and reported as a change.
     support: partial
   diff_mode:
     description: The module doesn't know what a request changes, so it can't show the difference.
@@ -74,7 +71,7 @@ EXAMPLES = r"""
   talorh.cloudflare.api:
     path: /zones
     query:
-      account.name: Example Bank
+      account.name: Example Company
     all_pages: true
   register: zones
 

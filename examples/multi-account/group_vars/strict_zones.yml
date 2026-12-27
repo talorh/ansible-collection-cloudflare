@@ -1,0 +1,13 @@
+---
+# What the zones in this group get on top of the baseline.
+baseline_zone_settings_extra:
+  min_tls_version: "1.3"
+
+baseline_firewall_rules_extra:
+  - ref: sign_in_leaked_password
+    description: Challenge sign in with a leaked password
+    expression: (http.request.uri.path eq "/login" and cf.waf.credential_check.password_leaked)
+    action: managed_challenge
+
+security_leaked_credentials:
+  enabled: true

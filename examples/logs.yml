@@ -25,7 +25,7 @@ logs_logpush_jobs:
         - RayID
       timestamp_format: rfc3339
   # Send Gateway DNS logs to Splunk
-  - account_id: Example Bank
+  - account_id: Example Company
     name: gateway-dns-to-splunk
     dataset: gateway_dns
     enabled: true

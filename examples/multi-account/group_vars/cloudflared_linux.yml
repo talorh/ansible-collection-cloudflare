@@ -1,0 +1,9 @@
+---
+ansible_user: ansible
+
+# Each server is a replica of the same tunnel. The tunnel itself is in host_vars/workforce/tunnels.yml.
+cloudflared_tunnels:
+  - name: sydney-dc1
+
+# Make vault_cloudflared_tunnel_tokens with ansible-vault. The docs/tokens.md page shows how.
+cloudflared_tunnel_tokens: "{{ vault_cloudflared_tunnel_tokens }}"

@@ -12,7 +12,7 @@ workers.script:
         - {type: plain_text, name: GREETING, text: hi}
         - {type: secret_text, name: KEY, secret: not-a-real-secret}
         - {type: json, name: CONFIG, json: {retries: 1, hosts: [a, b]}}
-      message: First upload
+      note: First upload
     change:
       bindings:
         - {type: secret_text, name: KEY}

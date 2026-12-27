@@ -31,13 +31,13 @@ gateway_logging:
 
 # Gateway lists. Every option: ansible-doc talorh.cloudflare.zero_trust_list
 gateway_lists:
-  # List the domains of our banks
-  - name: Banking domains
+  # List the domains of our partners
+  - name: Partner domains
     type: DOMAIN
     items:
-      - value: bank.example.com
-        description: Main bank
-      - value: bank.example.net
+      - value: partner.example.com
+        description: Main partner
+      - value: partner.example.net
 
 # Gateway DNS locations. Every option: ansible-doc talorh.cloudflare.zero_trust_dns_location
 gateway_dns_locations:
@@ -73,8 +73,8 @@ gateway_policies:
     rule_settings:
       block_page_enabled: true
       block_reason: This site is a security risk
-  # Don't inspect banking sites
-  - name: Do not inspect banking
+  # Don't inspect apps that pin their certificate
+  - name: Do not inspect pinned apps
     action: "off"
     enabled: true
     filters:

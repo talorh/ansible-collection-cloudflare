@@ -14,7 +14,7 @@ email_routing_settings:
 # Email Routing destination addresses. Every option: ansible-doc talorh.cloudflare.email_routing_address
 email_routing_addresses:
   # Add the service desk's address
-  - account_id: Example Bank
+  - account_id: Example Company
     email: servicedesk@example.net
 
 # Email Routing rules. Every option: ansible-doc talorh.cloudflare.email_routing_rule
@@ -82,7 +82,7 @@ email_security_blocked_senders:
 # Email security trusted domains. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.email_security_trusted_domains
 email_security_trusted_domains:
   # Trust our new brand
-  - pattern: example-payments.com
+  - pattern: example-support.com
     is_recent: true
     is_regex: false
     is_similarity: true

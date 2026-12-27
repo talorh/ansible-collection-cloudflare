@@ -1,0 +1,25 @@
+---
+access_groups:
+  - name: Staff
+    include:
+      - email_domain:
+          domain: example.com
+
+access_policies:
+  - name: Staff on managed laptops
+    decision: allow
+    include:
+      - group:
+          id: Staff
+    require:
+      - device_posture:
+          integration_uid: Disk encryption
+    session_duration: 8h
+
+access_applications:
+  - name: Intranet
+    type: self_hosted
+    domain: intranet.example.org
+    session_duration: 8h
+    policies:
+      - id: Staff on managed laptops

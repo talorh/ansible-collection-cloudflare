@@ -57,12 +57,12 @@ workers_scripts:
         name: ENVIRONMENT
         text: production
       - type: secret_text
-        name: PAYMENT_KEY
-        secret: '{{ vault_payment_key }}'
+        name: API_KEY
+        secret: '{{ vault_worker_api_key }}'
       - type: kv_namespace
         name: SETTINGS
         namespace_id: app-settings
-    message: Deployed by Ansible
+    note: Deployed by Ansible
   # Upload a static website
   - script_name: docs-site
     files:
@@ -130,7 +130,7 @@ workers_pages_projects:
     source:
       type: github
       config:
-        owner: example-bank
+        owner: example-company
         repo_name: docs
         production_branch: main
         pr_comments_enabled: true

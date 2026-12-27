@@ -1,7 +1,3 @@
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
 
 import copy
@@ -188,8 +184,8 @@ def test_a_setting_merges_nested_values(api, make):
 
 
 def test_an_account_name_is_turned_into_its_id(api, make):
-    api.add("/accounts", id=ACCOUNT, name="Example Bank")
-    resource = make(LIST, account_id="Example Bank", name="blocked", type="IP")
+    api.add("/accounts", id=ACCOUNT, name="Example Company")
+    resource = make(LIST, account_id="Example Company", name="blocked", type="IP")
     resource.resolve_scopes()
     assert resource.present()[0] is True
     assert api.writes()[0][1] == LISTS
@@ -197,8 +193,8 @@ def test_an_account_name_is_turned_into_its_id(api, make):
 
 def test_an_unknown_account_name_stops_before_any_change(api, make):
     api.store["/accounts"] = {}
-    with pytest.raises(ResourceError, match="no accounts named 'Example Bank'"):
-        make(LIST, account_id="Example Bank", name="blocked").resolve_scopes()
+    with pytest.raises(ResourceError, match="no accounts named 'Example Company'"):
+        make(LIST, account_id="Example Company", name="blocked").resolve_scopes()
 
 
 def test_an_object_without_an_update_call_is_not_changed_silently(api, make):

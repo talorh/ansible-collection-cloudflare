@@ -93,8 +93,8 @@ delivery_snippet_rules:
 
 # Regional hostnames. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.regional_hostname
 delivery_regional_hostnames:
-  # Only decrypt payment traffic in Australia
-  - hostname: payments.example.com
+  # Only decrypt traffic for one hostname in Australia
+  - hostname: app.example.com
     region_key: au
 
 # Scheduled speed tests. Every option: ansible-doc talorh.cloudflare.observatory_scheduled_test
@@ -142,11 +142,11 @@ delivery_tracing:
 
 # Zone tracing rules. Every option: ansible-doc talorh.cloudflare.zone_tracing_rules
 delivery_tracing_rules:
-  # Trace every payment request
+  # Trace every API request
   rules:
-    - description: Payments
+    - description: API
       enabled: true
-      expression: starts_with(http.request.uri.path, "/payments/")
+      expression: starts_with(http.request.uri.path, "/api/")
       action: set_trace_settings
       action_parameters:
         sampling_ratio: 1.0

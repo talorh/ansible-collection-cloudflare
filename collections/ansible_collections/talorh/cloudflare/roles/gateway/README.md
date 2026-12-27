@@ -22,14 +22,14 @@ The token needs the permissions for the parts you use:
   connection: local
   gather_facts: false
   vars:
-    cloudflare_account_id: Example Bank
+    cloudflare_account_id: Example Company
     gateway_lists:
-      - name: Banking domains
+      - name: Partner domains
         type: DOMAIN
         items:
-          - value: bank.example.com
-            description: Main bank
-          - value: bank.example.net
+          - value: partner.example.com
+            description: Main partner
+          - value: partner.example.net
     gateway_policies:
       - name: Block security risks
         action: block
@@ -73,14 +73,9 @@ These say where to connect. Each falls back to a variable that all roles share:
 ## Good to know
 
 - To delete something, set `state: absent` on it. Removing it from the list only makes Ansible stop managing it.
-- Results are in `<variable>_result`. For example, `gateway_lists_result.results[0].id` is the ID of the first object.
-- Tasks that handle secrets hide their output. Set `gateway_hide_secrets: false` for a moment to see why one fails.
+- Results are in `<variable>_result`. For example, `gateway_lists_result.results[0].id` is the ID of the first object. A run that also removes something from that list leaves the removals there instead.
 - To run one part, use its variable as a tag, such as `--tags gateway_lists`.
 
 ## License
 
 GPL-3.0-or-later
-
-## Author
-
-Talor Holloway (@talorh)

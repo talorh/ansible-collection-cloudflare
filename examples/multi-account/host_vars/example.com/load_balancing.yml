@@ -1,0 +1,9 @@
+---
+load_balancing_load_balancers:
+  - name: www.example.com
+    proxied: true
+    steering_policy: "off"
+    default_pools:
+      - sydney
+      - melbourne
+    fallback_pool: melbourne

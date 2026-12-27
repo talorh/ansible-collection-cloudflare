@@ -1,8 +1,5 @@
 #!/usr/bin/python
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
+# GNU General Public License v3.0+ (https://www.gnu.org/licenses/gpl-3.0.txt)
 
 from __future__ import annotations
 
@@ -89,21 +86,21 @@ EXAMPLES = r"""
 - name: Read one load balancer pool
   talorh.cloudflare.resource_info:
     resource: load_balancer_pool
-    account_id: Example Bank
+    account_id: Example Company
     match:
       name: sydney
 
 - name: Read the addresses in one list
   talorh.cloudflare.resource_info:
     resource: list_item
-    account_id: Example Bank
+    account_id: Example Company
     inside:
       list_id: office_addresses
 
 - name: Get the options that would create the Gateway policies again
   talorh.cloudflare.resource_info:
     resource: zero_trust_gateway_policy
-    account_id: Example Bank
+    account_id: Example Company
     as_options: true
   register: policies
 """

@@ -54,6 +54,7 @@ action_groups:
     - dls_prefix_binding
     - dns_firewall
     - dns_record
+    - dns_records
     - dns_zone_transfers_acl
     - dns_zone_transfers_incoming
     - dns_zone_transfers_outgoing

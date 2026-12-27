@@ -60,21 +60,21 @@ data_protection_dlp_tags:
 # DLP sensitivity schemas. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_sensitivity_group
 data_protection_dlp_sensitivity_schemas:
   # Create our sensitivity schema
-  - name: Example Bank data policy
+  - name: Example Company data policy
 
 # DLP sensitivity levels. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_sensitivity_level
 data_protection_dlp_sensitivity_levels:
   # Create the internal level
-  - sensitivity_group_id: Example Bank data policy
+  - sensitivity_group_id: Example Company data policy
     name: Internal
   # Create the confidential level
-  - sensitivity_group_id: Example Bank data policy
+  - sensitivity_group_id: Example Company data policy
     name: Confidential
 
 # The order of DLP sensitivity levels. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_sensitivity_level_order
 data_protection_dlp_sensitivity_orders:
   # Put the levels in order
-  - sensitivity_group_id: Example Bank data policy
+  - sensitivity_group_id: Example Company data policy
     level_ids:
       - Internal
       - Confidential

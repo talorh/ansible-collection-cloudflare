@@ -301,12 +301,12 @@ zone_tracing_rules:
   options:
     rules: {description: "Every tracing rule, in order. A rule that isn't in the list is removed."}
   examples:
-    - name: Trace every payment request
+    - name: Trace every API request
       options:
         rules:
-          - description: Payments
+          - description: API
             enabled: true
-            expression: starts_with(http.request.uri.path, "/payments/")
+            expression: starts_with(http.request.uri.path, "/api/")
             action: set_trace_settings
             action_parameters: {sampling_ratio: 1.0}
 
@@ -333,5 +333,5 @@ regional_hostname:
     region_key: {description: "The region, such as `eu`, `au` or `isoeu`."}
     routing: {hidden: true, description: "How traffic reaches the region."}
   examples:
-    - name: Only decrypt payment traffic in Australia
-      options: {hostname: payments.example.com, region_key: au}
+    - name: Only decrypt traffic for one hostname in Australia
+      options: {hostname: app.example.com, region_key: au}

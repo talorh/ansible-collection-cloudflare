@@ -1,0 +1,50 @@
+---
+# What docs/coverage.md says beyond the module tables. The generator checks every path here against the API schema,
+# and fails when a module covers one of them.
+provider: 5.30.0
+api_schema: 23 December 2026
+
+# Options that the Terraform resource has and the module doesn't.
+options:
+  - {module: account, options: managed_by, why: It only applies to accounts that a partner's platform creates.}
+  - {module: client_certificate, options: reactivate, why: "It undoes a removal that is still in progress. Create a new certificate."}
+  - {module: magic_transit_connector, options: provision_license, why: "It buys a licence. Do that in the dashboard."}
+  - {module: organization, options: parent_id, why: Cloudflare refuses any change to it.}
+  - {module: r2_bucket, options: force_destroy, why: "Deleting a bucket that still holds objects fails, on purpose. Empty it first."}
+  - {module: secrets_store, options: force, why: "Deleting a store that still holds secrets fails, on purpose. Remove them first."}
+  - {module: worker, options: force, why: "Deleting a Worker that others depend on fails, on purpose."}
+  - {module: "workers_script, worker_version", options: "exports, package_dependencies", why: Wrangler fills these in when it builds a Worker.}
+  - {module: workers_script, options: "keep_assets, keep_bindings, bindings_inherit", why: The module already keeps the assets and secrets that you leave out.}
+  - {module: worker_version, options: containers, why: Containers need an image build first. Deploy those Workers with Wrangler.}
+  - {module: worker_version, options: deploy, why: The `workers_deployment` module does this.}
+  - {module: zero_trust_access_service_token, options: client_secret_version, why: "Rotating a token is an action, not a setting. Use the `api` module or the dashboard."}
+  - {module: stream, options: direct_user, why: It makes a one-time upload link.}
+
+# Things in Cloudflare's API that can be configured and that neither Terraform nor this collection manages.
+gaps:
+  - {what: Access identity provider federation grants, cf: access, path: "/accounts/{account_id}/access/idp_federation_grants"}
+  - {what: Advanced DNS Protection rules, cf: magic-transit, path: "/accounts/{account_id}/magic/advanced_dns_protection/configs/dns_protection/rules"}
+  - {what: Advanced TCP Protection prefixes, cf: magic-transit, path: "/accounts/{account_id}/magic/advanced_tcp_protection/configs/prefixes"}
+  - {what: AI Gateway custom providers, cf: ai-gateway, path: "/accounts/{account_id}/ai-gateway/custom-providers"}
+  - {what: API Shield endpoint labels, cf: api-security, path: "/zones/{zone_id}/api_gateway/labels/user"}
+  - {what: Brand Protection queries, cf: brand-protection, path: "/accounts/{account_id}/brand-protection/queries"}
+  - {what: Cloudforce One rules, cf: cloudforce-one, path: "/accounts/{account_id}/cloudforce-one/rules"}
+  - {what: Cloudflare Network Interconnects, cf: network-interconnects, path: "/accounts/{account_id}/cni/interconnects"}
+  - {what: Containers, cf: containers, path: "/accounts/{account_id}/containers/applications"}
+  - {what: Custom nameservers of an account, cf: custom-nameservers, path: "/accounts/{account_id}/custom_ns"}
+  - {what: Customer Metadata Boundary, cf: logs, path: "/accounts/{account_id}/logs/control/cmb/config"}
+  - {what: DLP document fingerprints, cf: zero-trust, path: "/accounts/{account_id}/dlp/document_fingerprints"}
+  - {what: Email security content policies, cf: email-security, path: "/accounts/{account_id}/email-security/settings/content_policies"}
+  - {what: Event subscriptions for Queues, cf: queues, path: "/accounts/{account_id}/event_subscriptions/subscriptions"}
+  - {what: Fraud detection settings, cf: fraud, path: "/zones/{zone_id}/fraud_detection/settings"}
+  - {what: Image signing keys, cf: images, path: "/accounts/{account_id}/images/v1/keys"}
+  - {what: Pay per crawl, cf: pay-per-crawl, path: "/zones/{zone_id}/pay-per-crawl/configuration"}
+  - {what: Permission resource groups, cf: iam, path: "/accounts/{account_id}/iam/resource_groups"}
+  - {what: Registrar domains, cf: registrar, path: "/accounts/{account_id}/registrar/registrations"}
+  - {what: Resource tags, cf: tags, path: "/accounts/{account_id}/tags"}
+  - {what: Smart Shield, cf: smart-shield, path: "/zones/{zone_id}/smart_shield"}
+  - {what: Vectorize indexes, cf: vectorize, path: "/accounts/{account_id}/vectorize/v2/indexes"}
+  - {what: Workers Builds triggers, cf: builds, path: "/accounts/{account_id}/builds/triggers"}
+  - {what: Workers observability destinations, cf: observability, path: "/accounts/{account_id}/workers/observability/destinations"}
+  - {what: Zaraz, cf: zaraz, path: "/zones/{zone_id}/settings/zaraz/config"}
+  - {what: Zero Trust SSH command logging key, cf: zero-trust, path: "/accounts/{account_id}/gateway/audit_ssh_settings"}

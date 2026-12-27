@@ -1,0 +1,10 @@
+---
+# Every host in this group is an account or a zone, so nothing is logged in to. Ansible calls Cloudflare's API from here.
+ansible_connection: local
+ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+# The name or ID of your account.
+cloudflare_account_id: My Account
+
+# The token comes from the environment. docs/tokens.md has other ways to store it.
+cloudflare_api_token: "{{ lookup('ansible.builtin.env', 'CLOUDFLARE_API_TOKEN') }}"

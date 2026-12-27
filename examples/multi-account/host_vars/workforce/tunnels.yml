@@ -1,0 +1,16 @@
+---
+tunnels_cloudflared:
+  - name: sydney-dc1
+
+tunnels_cloudflared_configurations:
+  - tunnel_id: sydney-dc1
+    config:
+      ingress:
+        - hostname: intranet.example.org
+          service: https://10.20.0.5:8443
+        - service: http_status:404
+
+tunnels_routes:
+  - network: 10.20.0.0/16
+    tunnel_id: sydney-dc1
+    comment: Sydney data centre

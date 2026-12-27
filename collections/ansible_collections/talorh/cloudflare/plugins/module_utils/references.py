@@ -1,7 +1,3 @@
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
 """Accept the name of another object wherever Cloudflare wants its ID.
 
 A definition says which options hold an ID with "ref" in the field tree, or in path_refs for the options in a path. Each

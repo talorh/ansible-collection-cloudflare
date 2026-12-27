@@ -34,9 +34,9 @@ zero_trust_gateway_policy:
         traffic: any(dns.security_category[*] in {68 178 80 83 176 175 117 131 134 151 153})
         precedence: 10
         rule_settings: {block_page_enabled: true, block_reason: This site is a security risk}
-    - name: Don't inspect banking sites
+    - name: Don't inspect apps that pin their certificate
       options:
-        name: Do not inspect banking
+        name: Do not inspect pinned apps
         action: "off"
         enabled: true
         filters: [http]
@@ -59,11 +59,11 @@ zero_trust_list:
     items: {unordered: true, description: "Every item. An item that isn't in the list is removed."}
     items.value: {required: true, nocase: true, description: "The value of the item."}
   examples:
-    - name: List the domains of our banks
+    - name: List the domains of our partners
       options:
-        name: Banking domains
+        name: Partner domains
         type: DOMAIN
-        items: [{value: bank.example.com, description: Main bank}, {value: bank.example.net}]
+        items: [{value: partner.example.com, description: Main partner}, {value: partner.example.net}]
 
 zero_trust_dns_location:
   title: Gateway DNS locations

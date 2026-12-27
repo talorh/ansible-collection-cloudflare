@@ -23,7 +23,7 @@ The token needs the permissions for the parts you use:
   connection: local
   gather_facts: false
   vars:
-    cloudflare_account_id: Example Bank
+    cloudflare_account_id: Example Company
     tunnels_cloudflared:
       - name: sydney-dc1
         include_token: true
@@ -74,14 +74,10 @@ These say where to connect. Each falls back to a variable that all roles share:
 ## Good to know
 
 - To delete something, set `state: absent` on it. Removing it from the list only makes Ansible stop managing it.
-- Results are in `<variable>_result`. For example, `tunnels_cloudflared_result.results[0].id` is the ID of the first object.
+- Results are in `<variable>_result`. For example, `tunnels_cloudflared_result.results[0].id` is the ID of the first object. A run that also removes something from that list leaves the removals there instead.
 - Tasks that handle secrets hide their output. Set `tunnels_hide_secrets: false` for a moment to see why one fails.
 - To run one part, use its variable as a tag, such as `--tags tunnels_cloudflared`.
 
 ## License
 
 GPL-3.0-or-later
-
-## Author
-
-Talor Holloway (@talorh)

@@ -1,7 +1,3 @@
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
 """Check the definition of every module. A mistake here can change or delete the wrong object."""
 
 from __future__ import annotations
@@ -20,7 +16,8 @@ SCOPES = {"id", "scope"}
 def load():
     for found in pkgutil.iter_modules(modules.__path__):
         module = importlib.import_module(modules.__name__ + "." + found.name)
-        if hasattr(module, "DEFINITION"):
+        # dns_records has the definition of dns_record, and its options one level down.
+        if hasattr(module, "DEFINITION") and found.name != "dns_records":
             yield pytest.param(module.DEFINITION, module.ARGUMENT_SPEC, id=found.name)
 
 
@@ -28,8 +25,7 @@ def refs(tree):
     for field in tree.values():
         if field.get("ref"):
             yield field["ref"]
-        for ref in refs(field.get("fields") or {}):
-            yield ref
+        yield from refs(field.get("fields") or {})
 
 
 @pytest.mark.parametrize("definition, spec", list(load()))

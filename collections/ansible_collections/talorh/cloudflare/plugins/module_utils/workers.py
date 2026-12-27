@@ -1,7 +1,3 @@
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
 """Workers and Pages. A Worker is uploaded as one version made of code, settings, bindings and static assets."""
 
 from __future__ import annotations
@@ -210,8 +206,8 @@ class WorkerScript(Resource):
         elif metadata.get("migrations") and getattr(self, "current_tag", None):
             metadata["migrations"].setdefault("old_tag", self.current_tag)
         self.add_assets(metadata, current)
-        if self.params.get("message"):
-            metadata.setdefault("annotations", {})["workers/message"] = self.params["message"]
+        if self.params.get("note"):
+            metadata.setdefault("annotations", {})["workers/message"] = self.params["note"]
         parts = [multipart.json_part("metadata", metadata)] + self.files()
         body, kind = multipart.encode(parts)
         self.client.result("PUT", self.path(self.BASE), body=body, content_type=kind)
@@ -293,8 +289,8 @@ class WorkerDeployment(Resource):
         if current is not None and not self.changes(desired, current):
             return False, current, current
         body = desired
-        if self.params.get("message"):
-            body = dict(desired, annotations={"workers/message": self.params["message"]})
+        if self.params.get("note"):
+            body = dict(desired, annotations={"workers/message": self.params["note"]})
         _changed, _before, after = self.create(body)
         return True, current, after
 

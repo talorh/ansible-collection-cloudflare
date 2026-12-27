@@ -1,0 +1,13 @@
+---
+- name: Check the release binary can be verified
+  ansible.builtin.import_tasks: ../checksum.yml
+
+- name: Download cloudflared {{ __cloudflared_release_version }}
+  ansible.builtin.get_url:
+    url: "{{ cloudflared_binary_base_url }}/{{ __cloudflared_release_version }}/{{ __cloudflared_asset }}"
+    dest: /usr/local/bin/cloudflared
+    checksum: "sha256:{{ __cloudflared_checksum }}"
+    owner: root
+    group: root
+    mode: "0755"
+  register: __cloudflared_binary_result

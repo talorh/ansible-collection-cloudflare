@@ -27,7 +27,7 @@ The token needs the permissions for the parts you use:
   connection: local
   gather_facts: false
   vars:
-    cloudflare_account_id: Example Bank
+    cloudflare_account_id: Example Company
     cloudflare_zone_id: example.com
     delivery_managed_transforms:
       managed_request_headers:
@@ -87,14 +87,9 @@ These say where to connect. Each falls back to a variable that all roles share:
 
 - To delete something, set `state: absent` on it. Removing it from the list only makes Ansible stop managing it.
 - An object can have its own `zone_id`, so one list can cover several zones.
-- Results are in `<variable>_result`. For example, `delivery_origin_cloud_regions_result.results[0].id` is the ID of the first object.
-- Tasks that handle secrets hide their output. Set `delivery_hide_secrets: false` for a moment to see why one fails.
+- Results are in `<variable>_result`. For example, `delivery_origin_cloud_regions_result.results[0].id` is the ID of the first object. A run that also removes something from that list leaves the removals there instead.
 - To run one part, use its variable as a tag, such as `--tags delivery_managed_transforms`.
 
 ## License
 
 GPL-3.0-or-later
-
-## Author
-
-Talor Holloway (@talorh)

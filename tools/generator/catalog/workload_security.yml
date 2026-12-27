@@ -218,6 +218,6 @@ zero_trust_cws_tenant_structure_node:
     parent: {description: "The `native_id` of the node above it."}
   examples:
     - name: Add the root of the organisation
-      options: {structure_id: production, native_id: r-exmp, node_kind: root, name: Example Bank}
-    - name: Add the payments account
-      options: {structure_id: production, native_id: "123456789012", node_kind: account, name: Payments, parent: r-exmp}
+      options: {structure_id: production, native_id: r-exmp, node_kind: root, name: Example Company}
+    - name: Add an account
+      options: {structure_id: production, native_id: "123456789012", node_kind: account, name: Platform, parent: r-exmp}

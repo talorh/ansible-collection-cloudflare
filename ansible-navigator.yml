@@ -1,0 +1,14 @@
+---
+ansible-navigator:
+  mode: stdout
+  playbook-artifact:
+    enable: false
+  execution-environment:
+    container-engine: auto
+    # Any image with ansible-core 2.16 or later works. To match AAP, use your platform's ee-minimal image.
+    image: ghcr.io/ansible-community/community-ee-minimal:2.22.1-1
+    pull:
+      policy: missing
+    environment-variables:
+      pass:
+        - CLOUDFLARE_API_TOKEN

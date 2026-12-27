@@ -1,0 +1,101 @@
+---
+# Apply everything in group_vars and host_vars. A role with nothing to do is skipped.
+#   ansible-playbook site.yml --check --diff            see what would change
+#   ansible-playbook site.yml                           change it
+#   ansible-playbook site.yml --limit example.com       one zone
+#   ansible-playbook site.yml --tags dns                one area
+
+# Accounts come first, because zones use things that belong to the account, such as load balancer pools.
+- name: Manage Cloudflare accounts
+  hosts: cloudflare_accounts
+  gather_facts: false
+  roles:
+    - role: talorh.cloudflare.zone
+      tags: [zone]
+    - role: talorh.cloudflare.tunnels
+      tags: [tunnels]
+    - role: talorh.cloudflare.tls
+      tags: [tls]
+    - role: talorh.cloudflare.dns
+      tags: [dns]
+    - role: talorh.cloudflare.load_balancing
+      tags: [load_balancing]
+    - role: talorh.cloudflare.account
+      tags: [account]
+    - role: talorh.cloudflare.network
+      tags: [network]
+    - role: talorh.cloudflare.gateway
+      tags: [gateway]
+    - role: talorh.cloudflare.devices
+      tags: [devices]
+    - role: talorh.cloudflare.access
+      tags: [access]
+    - role: talorh.cloudflare.data_protection
+      tags: [data_protection]
+    - role: talorh.cloudflare.storage
+      tags: [storage]
+    - role: talorh.cloudflare.workers
+      tags: [workers]
+    - role: talorh.cloudflare.ai
+      tags: [ai]
+    - role: talorh.cloudflare.media
+      tags: [media]
+    - role: talorh.cloudflare.email
+      tags: [email]
+    - role: talorh.cloudflare.security
+      tags: [security]
+    - role: talorh.cloudflare.delivery
+      tags: [delivery]
+    - role: talorh.cloudflare.workload_security
+      tags: [workload_security]
+    - role: talorh.cloudflare.logs
+      tags: [logs]
+
+# Add -e cloudflare_batch=1 to change one zone at a time. A failure stops the zones that haven't started.
+- name: Manage Cloudflare zones
+  hosts: cloudflare_zones
+  gather_facts: false
+  serial: "{{ cloudflare_batch | default('100%') }}"
+  max_fail_percentage: 0
+  roles:
+    - role: talorh.cloudflare.zone
+      tags: [zone]
+    - role: talorh.cloudflare.dns
+      tags: [dns]
+    - role: talorh.cloudflare.tls
+      tags: [tls]
+    - role: talorh.cloudflare.load_balancing
+      tags: [load_balancing]
+    - role: talorh.cloudflare.access
+      tags: [access]
+    - role: talorh.cloudflare.devices
+      tags: [devices]
+    - role: talorh.cloudflare.network
+      tags: [network]
+    - role: talorh.cloudflare.workers
+      tags: [workers]
+    - role: talorh.cloudflare.email
+      tags: [email]
+    - role: talorh.cloudflare.security
+      tags: [security]
+    - role: talorh.cloudflare.delivery
+      tags: [delivery]
+    - role: talorh.cloudflare.logs
+      tags: [logs]
+
+- name: Run Cloudflare Tunnel on Linux servers
+  hosts: cloudflared_linux
+  gather_facts: false
+  become: true
+  serial: "{{ cloudflared_batch | default(1) }}"
+  roles:
+    - role: talorh.cloudflare.cloudflared
+      tags: [cloudflared]
+
+- name: Run Cloudflare Tunnel on Windows servers
+  hosts: cloudflared_windows
+  gather_facts: false
+  serial: "{{ cloudflared_batch | default(1) }}"
+  roles:
+    - role: talorh.cloudflare.cloudflared
+      tags: [cloudflared]

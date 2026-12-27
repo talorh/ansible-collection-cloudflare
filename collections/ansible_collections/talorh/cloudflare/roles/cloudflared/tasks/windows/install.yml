@@ -1,0 +1,26 @@
+---
+- name: Check the release binary can be verified
+  ansible.builtin.import_tasks: ../checksum.yml
+
+- name: Create the install directory
+  ansible.windows.win_file:
+    path: "{{ cloudflared_windows_install_dir }}"
+    state: directory
+
+# Each version gets its own file so an upgrade never replaces an executable a
+# running service holds open.
+- name: Download cloudflared {{ __cloudflared_release_version }}
+  ansible.windows.win_get_url:
+    url: "{{ cloudflared_binary_base_url }}/{{ __cloudflared_release_version }}/{{ __cloudflared_asset }}"
+    dest: "{{ cloudflared_windows_install_dir }}\\{{ __cloudflared_windows_exe_name }}"
+    checksum: "{{ __cloudflared_checksum }}"
+    checksum_algorithm: sha256
+    force: false
+  register: __cloudflared_binary_result
+
+- name: Record which binary the services run
+  ansible.builtin.set_fact:
+    __cloudflared_binary: "{{ cloudflared_windows_install_dir }}\\{{ __cloudflared_windows_exe_name }}"
+    __cloudflared_binary_changed: "{{ __cloudflared_binary_result | default({}) is changed }}"
+  tags:
+    - always

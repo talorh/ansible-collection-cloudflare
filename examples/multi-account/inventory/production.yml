@@ -1,0 +1,40 @@
+---
+# Production: an account for public websites, an account for staff access, and the servers that run Cloudflare Tunnel.
+production:
+  children:
+    cloudflare:
+      children:
+        # What each host is.
+        cloudflare_accounts:
+          hosts:
+            apps:
+            workforce:
+        cloudflare_zones:
+          hosts:
+            example.net:
+            example.org:
+          children:
+            # Zones that need more than the baseline, such as the ones people sign in to.
+            strict_zones:
+              hosts:
+                example.com:
+
+        # Which account each host belongs to. The group holds the account's ID and token.
+        account_apps:
+          hosts:
+            apps:
+            example.com:
+            example.net:
+        account_workforce:
+          hosts:
+            workforce:
+            example.org:
+
+    cloudflared:
+      children:
+        cloudflared_linux:
+          hosts:
+            tunnel-01.internal.example:
+            tunnel-02.internal.example:
+        cloudflared_windows:
+          hosts: {}

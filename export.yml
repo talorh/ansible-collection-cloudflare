@@ -1,0 +1,9 @@
+---
+# Write what is in Cloudflare now to host_vars/<host>/. This only reads from Cloudflare.
+#   ansible-playbook export.yml --limit example.com
+# It replaces vars files that have the same names, so commit yours first.
+- name: Export Cloudflare configuration
+  hosts: cloudflare
+  gather_facts: false
+  roles:
+    - role: talorh.cloudflare.export

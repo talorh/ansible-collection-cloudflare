@@ -1,7 +1,3 @@
-# -*- coding: utf-8 -*-
-# Copyright: (c) 2026, Talor Holloway (@talorh)
-# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
-# SPDX-License-Identifier: GPL-3.0-or-later
 """Read any kind of object that this collection manages, and turn it back into module options."""
 
 from __future__ import annotations
@@ -104,8 +100,7 @@ class Reader:
             return
         hole = missing[0]
         for value in self.values(hole, given):
-            for found in self.places(dict(given, **{hole: value}), holes):
-                yield found
+            yield from self.places(dict(given, **{hole: value}), holes)
 
     def values(self, hole, given):
         """Return every value that an option in the path can have."""

@@ -1,0 +1,4 @@
+---
+# Every host in this group is an account or a zone, so nothing is logged in to. Ansible calls Cloudflare's API from here.
+ansible_connection: local
+ansible_python_interpreter: "{{ ansible_playbook_python }}"

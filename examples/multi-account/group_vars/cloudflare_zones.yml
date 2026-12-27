@@ -1,0 +1,30 @@
+---
+# What every zone gets. A zone adds to it in host_vars with the variables that end in _extra.
+cloudflare_zone_id: "{{ inventory_hostname }}"
+
+baseline_zone_settings:
+  ssl: strict
+  min_tls_version: "1.2"
+  tls_1_3: "on"
+  always_use_https: "on"
+  security_header:
+    strict_transport_security:
+      enabled: true
+      max_age: 31536000
+      include_subdomains: true
+      preload: false
+      nosniff: true
+zone_settings: "{{ baseline_zone_settings | combine(baseline_zone_settings_extra | default({})) }}"
+
+dns_dnssec:
+  status: active
+
+# This is the whole list of custom rules in the zone. A rule that isn't here is removed.
+baseline_firewall_rules:
+  - ref: admin_from_offices
+    description: Admin pages from the offices only
+    expression: (starts_with(http.request.uri.path, "/admin") and not ip.src in $offices)
+    action: "{{ baseline_firewall_action }}"
+security_rulesets:
+  - phase: http_request_firewall_custom
+    rules: "{{ baseline_firewall_rules + baseline_firewall_rules_extra | default([]) }}"

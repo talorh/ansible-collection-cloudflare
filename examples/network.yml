@@ -133,7 +133,7 @@ network_cloudflare_one_sites:
 # Network Flow configuration. Every option: ansible-doc talorh.cloudflare.magic_network_monitoring_configuration
 network_flow_configuration:
   # Accept flow data from two routers
-  name: Example Bank
+  name: Example Company
   default_sampling: 1000
   router_ips:
     - 198.51.100.1
@@ -160,7 +160,7 @@ network_ip_prefixes:
 
 # Regional Services prefix bindings. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.dls_prefix_binding
 network_regional_prefixes:
-  # Only decrypt payment traffic in the European Union
+  # Only decrypt traffic for some addresses in the European Union
   - cidr: 192.0.2.0/27
     prefix_id: 2af39739cc4e3b5910c918468bb89828
     region_key: eu

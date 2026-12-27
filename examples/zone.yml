@@ -52,6 +52,6 @@ zone_pages:
     page_state: customized
     url: https://static.example.com/errors/blocked.html
   # Go back to Cloudflare's page for every zone in the account
-  - account_id: Example Bank
+  - account_id: Example Company
     identifier: waf_block
     page_state: default

@@ -1,0 +1,9 @@
+---
+# Every kind of DNS object: examples/dns.yml
+dns_records:
+  - name: www.example.com
+    type: A
+    content: 192.0.2.10
+    ttl: 1
+    proxied: true
+    comment: Public website

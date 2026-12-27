@@ -28,7 +28,7 @@ The token needs the permissions for the parts you use:
   connection: local
   gather_facts: false
   vars:
-    cloudflare_account_id: Example Bank
+    cloudflare_account_id: Example Company
     cloudflare_zone_id: example.com
     access_policies:
       - name: Operations on managed laptops
@@ -90,14 +90,10 @@ These say where to connect. Each falls back to a variable that all roles share:
 
 - To delete something, set `state: absent` on it. Removing it from the list only makes Ansible stop managing it.
 - Some objects can belong to an account or a zone. They go in the account. Put `zone_id` on an object to send it to a zone instead.
-- Results are in `<variable>_result`. For example, `access_policies_result.results[0].id` is the ID of the first object.
+- Results are in `<variable>_result`. For example, `access_policies_result.results[0].id` is the ID of the first object. A run that also removes something from that list leaves the removals there instead.
 - Tasks that handle secrets hide their output. Set `access_hide_secrets: false` for a moment to see why one fails.
 - To run one part, use its variable as a tag, such as `--tags access_policies`.
 
 ## License
 
 GPL-3.0-or-later
-
-## Author
-
-Talor Holloway (@talorh)

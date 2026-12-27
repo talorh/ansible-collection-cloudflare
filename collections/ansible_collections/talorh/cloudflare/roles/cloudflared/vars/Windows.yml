@@ -1,0 +1,2 @@
+---
+__cloudflared_windows_exe_name: "cloudflared-{{ __cloudflared_release_version }}.exe"
