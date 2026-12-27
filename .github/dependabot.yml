@@ -14,3 +14,7 @@ updates:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      # Pinned to the release that Red Hat's certification checks use with ansible-core 2.16. Change it by hand,
+      # in tools/requirements.txt and in the lint job of ci.yml, when those checks move on.
+      - dependency-name: ansible-lint
