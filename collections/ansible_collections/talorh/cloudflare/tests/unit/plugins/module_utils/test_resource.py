@@ -322,3 +322,19 @@ def test_a_partial_put_only_sends_what_changed(api, make):
     api.singletons[path] = {"fight_mode": False, "ai_training": "disabled"}
     make(definition, zone_id=ZONE, fight_mode=True).present()
     assert api.writes()[0][3] == {"fight_mode": True}
+
+
+def test_the_id_is_returned_even_when_the_reply_to_an_update_leaves_it_out(api, make):
+    made = api.add(LISTS, name="blocked", type="IP", description="old")
+    api.hide = ()
+    reply = api.reply
+
+    def without_id(result, *args, **kwargs):
+        last = api.requests[-1][0]
+        if last in ("PUT", "PATCH"):
+            result = dict((k, v) for k, v in result.items() if k != "id")
+        return reply(result, *args, **kwargs)
+
+    api.reply = without_id
+    changed, _before, after = make(LIST, name="blocked", type="IP", description="new").present()
+    assert (changed, after["id"], after["description"]) == (True, made["id"], "new")

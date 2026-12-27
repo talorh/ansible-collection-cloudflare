@@ -21,6 +21,7 @@ TYPES = {
 }
 ELEMENTS = {"StringType": "str", "Int64Type": "int", "Float64Type": "float", "BoolType": "bool"}
 
+DURATION_NAME = re.compile(r"(duration|interval|lifetime)$")
 
 @dataclass
 class Field:
@@ -39,6 +40,7 @@ class Field:
     hidden: bool = False
     unordered: bool = False
     nocase: bool = False
+    duration: bool = False
     immutable: bool = False
     is_map: bool = False
     choices: list | None = None
@@ -178,6 +180,7 @@ def build(schema: dict, struct: str, structs: dict) -> dict[str, Field]:
             default=read_default(spec.get("Default")),
         )
         read_validators(made, spec.get("Validators"))
+        made.duration = made.type == "str" and bool(DURATION_NAME.search(name))
         modifiers = [str(m.get("$call")) for m in items(spec.get("PlanModifiers")) if isinstance(m, dict)]
         made.immutable = any("RequiresReplace" in m for m in modifiers)
         if kind in ("ListAttribute", "SetAttribute"):

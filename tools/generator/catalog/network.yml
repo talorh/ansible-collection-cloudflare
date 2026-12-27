@@ -1,0 +1,356 @@
+_area:
+  title: Network services
+  about: Magic Transit, Cloudflare WAN, Network Flow, address maps, bring your own IP and Spectrum.
+  scope: account
+
+magic_wan_gre_tunnel:
+  title: GRE tunnels
+  singular: GRE tunnel
+  permissions: [Magic Transit Write, Magic WAN Write]
+  about: Connects one of your routers to Cloudflare with a GRE tunnel, for Magic Transit or Cloudflare WAN.
+  docs: cloudflare-wan/configuration/how-to/configure-tunnel-endpoints/
+  plans: [enterprise]
+  handler: network.MagicResource
+  headers: {x-magic-new-hc-target: "true"}
+  options:
+    name: {description: "The name of the tunnel. Use at most 15 letters, numbers and hyphens."}
+    cloudflare_gre_endpoint: {description: "The address Cloudflare assigned to its end of the tunnel."}
+    customer_gre_endpoint: {description: "The public address of your router."}
+    interface_address: {description: "The private address of Cloudflare's end inside the tunnel, such as `10.213.0.9/31`. Your router uses the other address in the range."}
+    ttl: {description: "The time to live of the packets that carry the tunnel."}
+    bgp.md5_key: {secret: true}
+  examples:
+    - name: Connect the Sydney router
+      options:
+        name: syd-gre-1
+        description: Sydney data centre
+        cloudflare_gre_endpoint: 203.0.113.1
+        customer_gre_endpoint: 198.51.100.1
+        interface_address: 10.213.0.9/31
+        mtu: 1476
+        ttl: 64
+        health_check: {enabled: true, rate: mid, type: request}
+
+magic_wan_ipsec_tunnel:
+  title: IPsec tunnels
+  singular: IPsec tunnel
+  permissions: [Magic Transit Write, Magic WAN Write]
+  about: Connects one of your routers to Cloudflare with an encrypted IPsec tunnel, for Magic Transit or Cloudflare WAN.
+  docs: cloudflare-wan/configuration/how-to/configure-tunnel-endpoints/
+  plans: [enterprise]
+  handler: network.MagicResource
+  headers: {x-magic-new-hc-target: "true"}
+  options:
+    name: {description: "The name of the tunnel. Use at most 15 letters, numbers and hyphens."}
+    cloudflare_endpoint: {description: "The address Cloudflare assigned to its end of the tunnel."}
+    customer_endpoint: {description: "The public address of your router."}
+    interface_address: {description: "The private address of Cloudflare's end inside the tunnel, such as `10.213.0.11/31`. Your router uses the other address in the range."}
+    psk: {description: "The pre-shared key. Cloudflare never returns it."}
+    bgp.md5_key: {secret: true}
+  examples:
+    - name: Connect the Melbourne router
+      options:
+        name: mel-ipsec-1
+        cloudflare_endpoint: 203.0.113.1
+        customer_endpoint: 198.51.100.2
+        interface_address: 10.213.0.11/31
+        psk: "{{ vault_mel_ipsec_psk }}"
+        health_check: {enabled: true, rate: mid, type: request, direction: bidirectional}
+
+magic_wan_static_route:
+  title: static routes
+  singular: static route
+  plural: static_routes
+  permissions: [Magic Transit Write, Magic WAN Write]
+  about: Tells Cloudflare which tunnel leads to a network of yours.
+  docs: cloudflare-wan/configuration/how-to/configure-routes/
+  plans: [enterprise]
+  handler: network.MagicResource
+  match: [prefix, nexthop]
+  query: {}
+  drop: [route]
+  options:
+    prefix: {description: "The network, such as `10.20.0.0/16`."}
+    nexthop: {description: "The address of your router inside the tunnel."}
+    priority: {description: "Which route to prefer. The lowest number wins."}
+    weight: {description: "How to share traffic between routes with the same priority."}
+    scope: {description: "Limits the route to some Cloudflare data centres or regions."}
+  examples:
+    - name: Send the Sydney network through its tunnel
+      options: {prefix: 10.20.0.0/16, nexthop: 10.213.0.8, priority: 100, description: Sydney}
+
+magic_wan_bgp_filter_profile:
+  title: BGP filter profiles
+  singular: BGP filter profile
+  plural: bgp_filter_profiles
+  permissions: [Magic Transit Write, Magic WAN Write]
+  about: Chooses which routes a tunnel accepts or announces over BGP.
+  docs: cloudflare-wan/configuration/how-to/configure-routes/
+  plans: [enterprise]
+  options:
+    targets: {unordered: true}
+  examples:
+    - name: Only accept the Sydney networks
+      options: {name: sydney-networks, match_action: allow, targets: [10.20.0.0/16, 10.21.0.0/16]}
+
+magic_transit_site:
+  title: Cloudflare WAN sites
+  singular: site
+  plural: sites
+  permissions: [Magic WAN Write]
+  about: Describes a branch office or data centre that uses a Cloudflare One Appliance.
+  docs: cloudflare-wan/configuration/appliance/
+  plans: [enterprise]
+  options:
+    name: {description: "The name of the site."}
+    connector_id: {description: "The ID of the appliance at the site."}
+    secondary_connector_id: {description: "The ID of the second appliance at a high availability site."}
+    ha_mode: {immutable: true, description: "Whether the site has two appliances."}
+    location: {description: "Where the site is."}
+  examples:
+    - name: Add the Brisbane branch
+      options:
+        name: brisbane-branch
+        description: 1 Example Street
+        location: {lat: "-27.4698", lon: "153.0251"}
+      task: {register: brisbane}
+
+magic_transit_site_lan:
+  title: site LANs
+  singular: LAN
+  plural: site_lans
+  permissions: [Magic WAN Write]
+  about: Sets up a local network at a Cloudflare WAN site.
+  docs: cloudflare-wan/configuration/appliance/
+  plans: [enterprise]
+  options:
+    site_id: {description: "The ID of the site."}
+    name: {description: "The name of the LAN."}
+    physport: {description: "The physical port on the appliance."}
+    vlan_tag: {description: "The VLAN ID. Use 0 for untagged traffic."}
+    ha_link: {immutable: true}
+    static_addressing.dhcp_server.reservations: {is_map: true}
+    routed_subnets: {unordered: true}
+  examples:
+    - name: Set up the office LAN
+      options:
+        site_id: "{{ brisbane.id }}"
+        name: office
+        physport: 2
+        vlan_tag: 0
+        static_addressing: {address: 10.30.0.1/24, dhcp_server: {dhcp_pool_start: 10.30.0.100, dhcp_pool_end: 10.30.0.200, dns_servers: [10.30.0.1]}}
+
+magic_transit_site_wan:
+  title: site WANs
+  singular: WAN
+  plural: site_wans
+  permissions: [Magic WAN Write]
+  about: Sets up an internet connection at a Cloudflare WAN site.
+  docs: cloudflare-wan/configuration/appliance/
+  plans: [enterprise]
+  options:
+    site_id: {description: "The ID of the site."}
+    name: {description: "The name of the WAN."}
+    physport: {description: "The physical port on the appliance."}
+    vlan_tag: {description: "The VLAN ID. Use 0 for untagged traffic."}
+    static_addressing: {description: "The address of the connection. Leave it out to use DHCP."}
+  examples:
+    - name: Set up the main internet connection
+      options:
+        site_id: "{{ brisbane.id }}"
+        name: primary
+        physport: 1
+        vlan_tag: 0
+        priority: 0
+
+magic_transit_site_acl:
+  title: site network policies
+  singular: network policy
+  plural: site_acls
+  permissions: [Magic WAN Write]
+  about: Lets two LANs at the same site reach each other. They can't by default.
+  docs: cloudflare-wan/configuration/appliance/network-options/network-segmentation/
+  plans: [enterprise]
+  options:
+    site_id: {description: "The ID of the site."}
+    protocols: {unordered: true}
+    lan_1.lan_id: {description: "The ID of the LAN."}
+    lan_2.lan_id: {description: "The ID of the LAN."}
+  examples:
+    - name: Let the office reach the printers
+      options:
+        site_id: "{{ brisbane.id }}"
+        name: office-to-printers
+        lan_1: {lan_id: "{{ office_lan.id }}"}
+        lan_2: {lan_id: "{{ printer_lan.id }}", ports: [631, 9100]}
+        protocols: [tcp]
+        forward_locally: true
+
+magic_transit_connector:
+  title: Cloudflare One Appliances
+  singular: appliance
+  plural: appliances
+  permissions: [Magic WAN Write]
+  about: Registers and activates a Cloudflare One Appliance, and sets when it can restart for updates.
+  docs: cloudflare-wan/configuration/appliance/
+  plans: [enterprise]
+  match: [device]
+  query: {}
+  handler: network.Appliance
+  drop: [provision_license]
+  notes:
+    - When the module registers a virtual appliance, the result includes its licence key. Cloudflare only shows it once.
+  options:
+    device: {description: "The appliance."}
+    device.serial_number: {description: "The serial number of a hardware appliance."}
+    device.id: {description: "The ID of the device."}
+    device.provision_license: {hidden: true, description: "Whether to create a licence for a new virtual appliance."}
+    notes: {description: "A note about the appliance. A virtual appliance has no serial number, so the module uses the note to find it again."}
+    activated: {description: "Whether the appliance can connect."}
+    interrupt_window_days_of_week: {unordered: true}
+  examples:
+    - name: Activate the Brisbane appliance and restart it on Sundays
+      options:
+        device: {serial_number: ABC1234567}
+        activated: true
+        notes: Brisbane branch
+        timezone: Australia/Brisbane
+        interrupt_window_days_of_week: [Sunday]
+        interrupt_window_hour_of_day: 2
+        interrupt_window_duration_hours: 2
+    - name: Create a virtual appliance
+      options: {device: {provision_license: true}, notes: Perth virtual appliance}
+      task: {register: perth_appliance, no_log: true}
+
+magic_transit_cf1_site:
+  title: Cloudflare One sites
+  singular: Cloudflare One site
+  plural: cloudflare_one_sites
+  permissions: [Magic WAN Write]
+  about: Groups the tunnels and connectors of one location, so you can see its health in one place.
+  docs: cloudflare-wan/configuration/common-settings/sites/
+  plans: [enterprise]
+  drop: [body]
+  body: list
+  required: [name]
+  options:
+    name: {required: false, description: "The name of the site."}
+    description: {description: "A note about the site."}
+    location: {description: "Where the site is."}
+  examples:
+    - name: Add the Sydney data centre
+      options: {name: sydney, description: Primary data centre, location: {name: Sydney, lat: -33.8688, long: 151.2093}}
+
+magic_network_monitoring_configuration:
+  title: Network Flow configuration
+  singular: Network Flow configuration
+  plural: network_flow_configuration
+  permissions: [Magic Network Monitoring Config Write, Magic Network Monitoring Admin]
+  about: Tells Network Flow, which used to be called Magic Network Monitoring, which routers send it flow data.
+  docs: network-flow/
+  plans: []
+  options:
+    name: {description: "A name for the configuration."}
+    default_sampling: {description: "How your routers sample packets, as one packet in this many."}
+    router_ips: {unordered: true, description: "The public addresses of the routers that send flow data. The API refuses private and reserved addresses."}
+    warp_devices: {unordered: true}
+  examples:
+    - name: Accept flow data from two routers
+      options: {name: Example Bank, default_sampling: 1000, router_ips: [198.51.100.1, 198.51.100.2]}
+
+magic_network_monitoring_rule:
+  title: Network Flow rules
+  singular: Network Flow rule
+  plural: network_flow_rules
+  endpoints: {update: [PATCH, "/accounts/{account_id}/mnm/rules/{id}"]}
+  permissions: [Magic Network Monitoring Config Write, Magic Network Monitoring Admin]
+  about: Tells you when traffic to your networks goes over a limit, and can start Magic Transit automatically.
+  docs: network-flow/
+  plans: []
+  options:
+    name: {description: "The name of the rule. Use letters, numbers, underscores, hyphens, full stops and tildes, but no spaces."}
+    prefixes: {unordered: true, description: "The networks to watch."}
+    automatic_advertisement: {description: "Whether to start announcing the networks through Magic Transit when the rule fires."}
+  examples:
+    - name: Report more than 1 Gbps to the web servers
+      options:
+        name: web-servers-1gbps
+        type: threshold
+        prefixes: [192.0.2.0/24]
+        bandwidth_threshold: 1000000000
+        duration: 5m
+        automatic_advertisement: false
+
+address_map:
+  title: address maps
+  singular: address map
+  permissions: [Address Maps Write]
+  about: Chooses which addresses Cloudflare uses for your zones, for bring your own IP and static IP customers.
+  docs: byoip/address-maps/
+  plans: [enterprise]
+  match: [description]
+  query: {}
+  handler: network.AddressMap
+  options:
+    description: {description: "A name for the map. The module uses it to find the map again."}
+    ips: {unordered: true, description: "The addresses to use. Give at least one of each version you want zones to answer with."}
+    memberships: {unordered: true, description: "The zones or accounts that use the addresses."}
+    memberships.identifier: {description: "The ID of the zone or account."}
+    memberships.kind: {description: "Whether the ID is for a zone or an account."}
+    default_sni: {description: "The hostname whose certificate Cloudflare serves when a client doesn't send one."}
+  examples:
+    - name: Use our own addresses for the main website
+      options:
+        description: Main website
+        enabled: true
+        ips: [192.0.2.1, "2001:db8::1"]
+        memberships: [{kind: zone, identifier: 023e105f4ecef8ad9ca31a8372d0c353}]
+
+byo_ip_prefix:
+  title: bring your own IP prefixes
+  singular: IP prefix
+  plural: ip_prefixes
+  permissions: ["IP Prefixes: Write"]
+  about: Adds a network you own to Cloudflare, so Cloudflare can announce it. Cloudflare approves each prefix before you can use it.
+  docs: byoip/
+  plans: [enterprise]
+  match: [cidr]
+  query: {}
+  options:
+    cidr: {description: "The network to add."}
+    asn: {description: "The autonomous system number that will announce the network."}
+    loa_document_id: {description: "The ID of the letter of agency that shows you own the network."}
+    delegate_loa_creation: {hidden: true, description: "Whether Cloudflare writes the letter of agency for you."}
+  examples:
+    - name: Add a network we own
+      options: {cidr: 192.0.2.0/24, asn: 64500, description: Public services, delegate_loa_creation: true}
+
+spectrum_application:
+  title: Spectrum applications
+  singular: Spectrum application
+  permissions: [Zone Settings Write]
+  about: Protects TCP and UDP services that aren't websites, such as SSH, mail and game servers.
+  docs: spectrum/
+  plans: [pro, business, enterprise]
+  match: [protocol, dns]
+  query: {}
+  options:
+    protocol: {nocase: true, description: "The protocol and port at Cloudflare, such as `tcp/22`. Enterprise zones can use a range, such as `tcp/1000-2000`."}
+    dns: {description: "The hostname people connect to."}
+    dns.name: {nocase: true, description: "The hostname."}
+    dns.type: {nocase: true}
+    origin_direct: {unordered: true, description: "Where to send the traffic, such as `tcp://192.0.2.1:22`."}
+    origin_dns: {description: "The hostname of your server. Use O(origin_port) with it."}
+    origin_dns.name: {nocase: true}
+    origin_dns.type: {nocase: true}
+    origin_port: {description: "The port on your server, or a range such as `1000-2000`."}
+    edge_ips.ips: {unordered: true}
+  examples:
+    - name: Protect SSH to the jump host
+      options:
+        zone_id: example.com
+        protocol: tcp/22
+        dns: {type: CNAME, name: ssh.example.com}
+        origin_direct: ["tcp://192.0.2.1:22"]
+        ip_firewall: true
+        proxy_protocol: "off"

@@ -36,7 +36,7 @@ options:
     type: dict
   custom_origin_server:
     description:
-      - A valid hostname that’s been added to your DNS zone as an A, AAAA, or CNAME record.
+      - A valid hostname that's been added to your DNS zone as an A, AAAA, or CNAME record.
     type: str
   custom_origin_sni:
     description:
@@ -257,7 +257,7 @@ resource:
       type: dict
     custom_origin_server:
       description:
-        - A valid hostname that’s been added to your DNS zone as an A, AAAA, or CNAME record.
+        - A valid hostname that's been added to your DNS zone as an A, AAAA, or CNAME record.
       returned: when Cloudflare returns it
       type: str
       sample: origin2.example.com

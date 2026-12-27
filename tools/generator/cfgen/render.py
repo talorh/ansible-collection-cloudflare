@@ -505,7 +505,7 @@ def tree(fields: dict[str, Field], item: bool = False) -> dict:
         if field.wire != name:
             settings["wire"] = field.wire
         for key, attr in (("map", "is_map"), ("unordered", "unordered"), ("secret", "secret"), ("hidden", "hidden"),
-                          ("nocase", "nocase"), ("txt", "txt"), ("quiet", "quiet"), ("replace", "replace")):  # fmt: skip
+                          ("nocase", "nocase"), ("duration", "duration"), ("txt", "txt"), ("quiet", "quiet"), ("replace", "replace")):  # fmt: skip
             if getattr(field, attr) and not (key == "hidden" and field.secret):
                 settings[key] = True
         if field.accepts:

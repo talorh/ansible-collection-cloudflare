@@ -990,7 +990,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 DEFINITION = {
     "name": "notification_policy",
     "fields": {
-        "alert_interval": {},
+        "alert_interval": {"duration": True},
         "alert_type": {"nocase": True},
         "description": {},
         "enabled": {},

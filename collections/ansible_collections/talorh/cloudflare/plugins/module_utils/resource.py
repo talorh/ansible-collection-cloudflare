@@ -298,7 +298,10 @@ class Resource:
         if self.check_mode:
             self.preview("update", object_id, body)
             return True, current, merge(self.fields, current, desired)
-        return True, current, self.settle(self.call("update", object_id, body), dict(current, **body), object_id)
+        after = self.settle(self.call("update", object_id, body), dict(current, **body), object_id)
+        if object_id is not None and self.identify(after) is None:
+            after = dict(after, **{self.id_field: object_id})
+        return True, current, after
 
     def preview(self, action, object_id, body):
         """Check a write in check mode without making it. Subclasses use this."""

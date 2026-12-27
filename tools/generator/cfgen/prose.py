@@ -18,6 +18,7 @@ NOT_ANSIBLE = re.compile(r"terraform|tfstate|\bHCL\b|write-only and is never|pla
 AVAILABLE = re.compile(r"\s*Available values:.*?(?:\.(?=\s|$)|$)", re.DOTALL)
 MARKDOWN_LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+|/[^)\s]*)\)")
 BARE_URL = re.compile(r"(?<![(\w,\"'])(https?://[^\s)<>\"'`]+[^\s)<>\"'`.,;:])")
+PLAIN_QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
 CODE = re.compile(r"``?([^`\n]+)``?")
 
 
@@ -56,7 +57,7 @@ def _markup(text: str) -> str:
 
 def paragraphs(text: str) -> list[str]:
     """Return a description as documentation lines: sentences joined, bullets kept apart."""
-    text = AVAILABLE.sub("", text or "").replace("\r", "")
+    text = AVAILABLE.sub("", (text or "").translate(PLAIN_QUOTES)).replace("\r", "")
     text = re.sub(r"<br\s*/?>", "\n", text)
     text = re.sub(r"</?\w+>", "", text)
     out: list[str] = []

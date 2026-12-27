@@ -1,0 +1,73 @@
+---
+# The API refuses reserved addresses for routers, so the flow cases use addresses that belong to Cloudflare.
+network.site:
+  - module: magic_transit_site
+    save: site
+    options: {account_id: "{{ env.account }}", name: ansible-test-site, description: ansible-test}
+    change: {description: ansible-test changed}
+
+network.site_networks:
+  - module: magic_transit_site
+    save: site
+    options: {account_id: "{{ env.account }}", name: ansible-test-networks}
+  - module: magic_transit_site_lan
+    not_entitled: [1022]
+    options:
+      account_id: "{{ env.account }}"
+      site_id: "{{ site.id }}"
+      name: ansible-test-lan
+      physport: 2
+      vlan_tag: 0
+      static_addressing: {address: 10.30.0.1/24}
+    change:
+      static_addressing: {address: 10.30.0.2/24}
+  - module: magic_transit_site_wan
+    options: {account_id: "{{ env.account }}", site_id: "{{ site.id }}", name: ansible-test-wan, physport: 1, vlan_tag: 0, priority: 0}
+
+network.cloudflare_one_site:
+  - module: magic_transit_cf1_site
+    options: {account_id: "{{ env.account }}", name: ansible-test-site, description: ansible-test, location: {name: Sydney, lat: -33.86, long: 151.2}}
+    change: {description: ansible-test changed}
+
+network.bgp_filter:
+  - module: magic_wan_bgp_filter_profile
+    options: {account_id: "{{ env.account }}", name: ansible-test-filter, match_action: allow, targets: [10.20.0.0/16, 10.21.0.0/16]}
+    change: {targets: [10.21.0.0/16, 10.22.0.0/16]}
+
+network.static_route:
+  - module: magic_wan_static_route
+    not_entitled: [1012]
+    options: {account_id: "{{ env.account }}", prefix: 10.99.0.0/16, nexthop: 10.213.0.8, priority: 100, description: ansible-test}
+    change: {priority: 200}
+
+network.gre_tunnel:
+  - module: magic_wan_gre_tunnel
+    not_entitled: [1012]
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test
+      cloudflare_gre_endpoint: 203.0.113.1
+      customer_gre_endpoint: 198.51.100.1
+      interface_address: 10.213.0.9/31
+
+network.flow:
+  - module: magic_network_monitoring_configuration
+    options: {account_id: "{{ env.account }}", name: ansible-test, default_sampling: 1000, router_ips: [104.16.1.1]}
+    change: {default_sampling: 500, router_ips: [104.16.1.2, 104.16.1.1]}
+
+network.flow_rule:
+  - module: magic_network_monitoring_configuration
+    options: {account_id: "{{ env.account }}", name: ansible-test, default_sampling: 1000, router_ips: [104.16.1.1]}
+  - module: magic_network_monitoring_rule
+    options: {account_id: "{{ env.account }}", name: ansible-test-rule, type: threshold, prefixes: [192.0.2.0/24], bandwidth_threshold: 1000000, duration: 5m, automatic_advertisement: false}
+    change: {duration: 10m}
+
+network.address_map:
+  - module: address_map
+    not_entitled: [1002]
+    options: {account_id: "{{ env.account }}", description: ansible-test, enabled: false}
+    change: {default_sni: ansible-test.example.com}
+
+network.spectrum:
+  - module: spectrum_application
+    options: {zone_id: "{{ env.zone }}", protocol: tcp/22, dns: {type: CNAME, name: ansible-test-ssh.example.com}, origin_direct: ["tcp://192.0.2.1:22"]}

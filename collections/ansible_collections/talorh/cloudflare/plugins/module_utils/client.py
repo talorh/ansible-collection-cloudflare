@@ -82,9 +82,9 @@ def describe_errors(errors):
     return "; ".join(parts)
 
 
-def hint(status, codes):
+def hint(status, codes, message=""):
     """Suggest the usual fix for a failed call."""
-    if status == 403:
+    if status == 403 or "not_enabled" in message:
         return (
             "The token may lack a permission listed in the module's documentation, "
             "or your plan may not include this feature."
@@ -237,7 +237,7 @@ class CloudflareClient:
         if not detail:
             detail = text.strip()[:300] if reply is None and "<html" not in text.lower() else "no details given"
         failure = CloudflareError(detail, status, errors, method, path, headers.get("cf-ray"))
-        advice = hint(status, failure.codes)
+        advice = hint(status, failure.codes, failure.message)
         failure.message = "Cloudflare API error %s: %s" % (status, detail) + (". " + advice if advice else "")
         failure.args = (failure.message,)
         return failure

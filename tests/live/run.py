@@ -76,9 +76,11 @@ def signing_request() -> str:
     return subprocess.run(command.split(), capture_output=True, text=True, check=True).stdout
 
 
-def expect(result: dict, changed: bool, what: str) -> dict:
+def expect(result: dict, changed: bool, what: str, not_entitled: tuple = ()) -> dict:
     if result.get("failed"):
-        refused = result.get("status") == 403 and what in ("preview", "preview of the create", "create")
+        codes = {error.get("code") for error in result.get("errors") or []}
+        refused = result.get("status") == 403 or codes & set(not_entitled)
+        refused = refused and what in ("preview", "preview of the create", "create")
         raise (NotAllowed if refused else Failed)(f"{what}: {result.get('msg')}")
     if result["changed"] is not changed:
         raise Failed(f"{what}: changed={result['changed']}, diff={json.dumps(result.get('diff'))[:1500]}")
@@ -87,11 +89,12 @@ def expect(result: dict, changed: bool, what: str) -> dict:
 
 def run_object(module: str, step: dict, saved: dict, cleanup: list) -> None:
     options = fill(step["options"], saved)
-    expect(run(module, options, check=True), True, "preview of the create")
+    no_plan = step.get("not_entitled", ())
+    expect(run(module, options, check=True), True, "preview of the create", no_plan)
     made = run(module, options)
     if made.get("id") or not made.get("failed"):
         cleanup.append((module, {**options, "state": "absent"}, made.get("id")))
-    expect(made, True, "create")
+    expect(made, True, "create", no_plan)
     saved[step.get("save", module)] = made["resource"]
     expect(run(module, options), False, "second run")
     expect(run(module, options, check=True), False, "preview of the second run")

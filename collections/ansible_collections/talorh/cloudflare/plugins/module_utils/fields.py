@@ -13,6 +13,7 @@ unordered  true when the order of a list means nothing
 secret     true when the API may hide or leave out the value
 hidden     true when the API may leave out the value
 nocase     true when case means nothing
+duration   true for a length of time, because Cloudflare may return 5m as 5m0s
 txt        true for DNS record content, which Cloudflare may return in quotes
 pick       key to compare when the API returns objects where the option takes their IDs
 quiet      true when the value must only be sent if it changed
@@ -34,6 +35,9 @@ from ansible.module_utils.common.text.converters import to_text
 QUOTED = re.compile(r'"((?:[^"\\]|\\.)*)"\s*')
 MASK = re.compile(r"\*{3,}|^\[?redacted\]?$", re.IGNORECASE)
 TIME = re.compile(r"^(\d{4}-\d\d-\d\d)[Tt ](\d\d:\d\d:\d\d)(?:\.\d+)?([Zz]|[+-]\d\d:\d\d)$")
+UNITS = {"d": 86400, "h": 3600, "m": 60, "s": 1, "ms": 0.001}
+STEP = re.compile(r"(\d+(?:\.\d+)?)(ms|[dhms])")
+DURATION = re.compile(r"^(?:\d+(?:\.\d+)?(?:ms|[dhms]))+$")
 EMPTY = (None, False, "", [], {})
 
 
@@ -256,7 +260,9 @@ def _same_scalar(field, desired, current):
         return True
     if field.get("nocase") and left.lower() == right.lower():
         return True
-    if ("." in left or ":" in left) and _as_network(left) is not None and _as_network(left) == _as_network(right):
+    if ("." in left or ":" in left) and as_address(left) is not None and as_address(left) == as_address(right):
+        return True
+    if field.get("duration") and as_seconds(left) is not None and as_seconds(left) == as_seconds(right):
         return True
     if field.get("txt") and _unquote(left) == _unquote(right):
         return True
@@ -278,12 +284,20 @@ def _unquote(text):
     return "".join(QUOTED.findall(text)) if QUOTED.sub("", text) == "" else text
 
 
-def _as_network(text):
-    """Return an address or range, so 2001:db8::1 equals 2001:0db8::0001 and 192.0.2.1 equals 192.0.2.1/32."""
+def as_address(text):
+    """Return an address with its prefix, or None, so 2001:db8::1 equals 2001:0db8::0001 and 192.0.2.1 equals
+    192.0.2.1/32. The host part counts, because 192.0.2.1/30 and 192.0.2.2/30 are different ends of a tunnel."""
     try:
-        return ipaddress.ip_network(text, strict=False)
+        return ipaddress.ip_interface(text)
     except ValueError:
         return None
+
+
+def as_seconds(text):
+    """Return a length of time such as 1h30m in seconds, or None."""
+    if not DURATION.match(text):
+        return None
+    return sum(float(number) * UNITS[unit] for number, unit in STEP.findall(text))
 
 
 def _as_bool(value):

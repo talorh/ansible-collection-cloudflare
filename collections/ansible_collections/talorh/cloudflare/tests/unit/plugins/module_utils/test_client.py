@@ -167,3 +167,11 @@ def test_booleans_in_queries_use_lower_case(api, client):
     api.store["/zones"] = {}
     list(client.paginate("/zones", {"proxied": True}))
     assert api.requests[0][2]["proxied"] == "true"
+
+
+def test_a_feature_that_is_off_is_not_blamed_on_the_token():
+    refused = error(401, 1002, "unauthorized: address_maps_not_enabled_on_account")
+    client = CloudflareClient(api_token="t", base_url=BASE, opener=lambda *a: refused, sleep=lambda s: None)
+    with pytest.raises(CloudflareError, match="plan may not include") as caught:
+        client.result("GET", "/x")
+    assert "correct, active" not in caught.value.message
