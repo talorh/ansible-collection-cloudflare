@@ -36,7 +36,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.ai
 ```
 
-[examples/ai.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/ai.yml) has an example of everything in the table.
+[examples/ai.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/ai.yml) has an example of everything in the table.
 
 ## Variables
 

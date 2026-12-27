@@ -20,7 +20,7 @@ The collection gives Ansible users the same reach as the Cloudflare Terraform pr
 
 Every resource module supports check mode and diff mode. `api` skips anything but a GET in check mode and can't show a diff. A module finds an object by name or ID, changes only the options you set and deletes only with `state: absent`.
 
-It is for platform, network and security teams who already run Ansible or Ansible Automation Platform and want Cloudflare in the same workflow. [The coverage page](https://github.com/talorh/ansible-cloudflare/blob/main/docs/coverage.md) lists every product and its module.
+It is for platform, network and security teams who already run Ansible or Ansible Automation Platform and want Cloudflare in the same workflow. [The coverage page](https://github.com/talorh/ansible-collection-cloudflare/blob/main/docs/coverage.md) lists every product and its module.
 
 ## Requirements
 
@@ -199,7 +199,7 @@ Known limits:
 
 ## Contributing
 
-Issues and pull requests are welcome in the [source repository](https://github.com/talorh/ansible-cloudflare). [CONTRIBUTING.md](https://github.com/talorh/ansible-cloudflare/blob/main/CONTRIBUTING.md) explains how the modules are generated and how to run the tests. Contributors follow the [Ansible Community Code of Conduct](https://docs.ansible.com/ansible/devel/community/code_of_conduct.html).
+Issues and pull requests are welcome in the [source repository](https://github.com/talorh/ansible-collection-cloudflare). [CONTRIBUTING.md](https://github.com/talorh/ansible-collection-cloudflare/blob/main/CONTRIBUTING.md) explains how the modules are generated and how to run the tests. Contributors follow the [Ansible Community Code of Conduct](https://docs.ansible.com/ansible/devel/community/code_of_conduct.html).
 
 Questions about Ansible itself are welcome on the [Ansible Forum](https://forum.ansible.com/).
 
@@ -208,22 +208,22 @@ Questions about Ansible itself are welcome on the [Ansible Forum](https://forum.
 This collection is a community project. It is not a Cloudflare product, and Cloudflare Support does not cover it.
 
 - It is maintained in the source repository, and issues are answered as time allows.
-- Report a problem or ask for a feature in the [issue tracker](https://github.com/talorh/ansible-cloudflare/issues).
-- Report a vulnerability privately, as [SECURITY.md](https://github.com/talorh/ansible-cloudflare/blob/main/SECURITY.md) describes.
+- Report a problem or ask for a feature in the [issue tracker](https://github.com/talorh/ansible-collection-cloudflare/issues).
+- Report a vulnerability privately, as [SECURITY.md](https://github.com/talorh/ansible-collection-cloudflare/blob/main/SECURITY.md) describes.
 - If you obtained the collection from Red Hat Ansible Automation Hub, use the **Create issue** button on its page there.
 
 ## Release notes and roadmap
 
-See the [changelog](https://github.com/talorh/ansible-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare/CHANGELOG.rst). The collection follows semantic versioning.
+See the [changelog](https://github.com/talorh/ansible-collection-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare/CHANGELOG.rst). The collection follows semantic versioning.
 
-New modules arrive when the Cloudflare Terraform provider adds resources. [The coverage page](https://github.com/talorh/ansible-cloudflare/blob/main/docs/coverage.md#not-covered-yet) lists the products that have no module yet.
+New modules arrive when the Cloudflare Terraform provider adds resources. [The coverage page](https://github.com/talorh/ansible-collection-cloudflare/blob/main/docs/coverage.md#not-covered-yet) lists the products that have no module yet.
 
 For the support timeline of the platform you run it on, see the [Red Hat Ansible Automation Platform Life Cycle](https://access.redhat.com/support/policy/updates/ansible-automation-platform).
 
 ## Related information
 
-- [A starter project with playbooks, inventory and examples](https://github.com/talorh/ansible-cloudflare)
-- [Guides for this collection](https://github.com/talorh/ansible-cloudflare/blob/main/docs/README.md)
+- [A starter project with playbooks, inventory and examples](https://github.com/talorh/ansible-collection-cloudflare)
+- [Guides for this collection](https://github.com/talorh/ansible-collection-cloudflare/blob/main/docs/README.md)
 - [Cloudflare API documentation](https://developers.cloudflare.com/api/)
 - [Cloudflare product documentation](https://developers.cloudflare.com/)
 - [Create a Cloudflare API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/)
@@ -231,6 +231,6 @@ For the support timeline of the platform you run it on, see the [Red Hat Ansible
 
 ## License information
 
-GNU General Public License v3.0 or later. See [LICENSE](https://github.com/talorh/ansible-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare/LICENSE).
+GNU General Public License v3.0 or later. See [LICENSE](https://github.com/talorh/ansible-collection-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare/LICENSE).
 
-The `cloudflared` role is under the MIT License. See its [LICENSE](https://github.com/talorh/ansible-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare/roles/cloudflared/LICENSE).
+The `cloudflared` role is under the MIT License. See its [LICENSE](https://github.com/talorh/ansible-collection-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare/roles/cloudflared/LICENSE).

@@ -267,6 +267,6 @@ Facts, platform checks and validation run with any of these tags. With a tag of 
 
 ## Licence
 
-This role is MIT, unlike the rest of the collection. See [LICENSE](https://github.com/talorh/ansible-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare/roles/cloudflared/LICENSE).
+This role is MIT, unlike the rest of the collection. See [LICENSE](https://github.com/talorh/ansible-collection-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare/roles/cloudflared/LICENSE).
 
 cloudflared itself is Apache 2.0, from [cloudflare/cloudflared](https://github.com/cloudflare/cloudflared). The role downloads it to each host. This collection doesn't contain it.

@@ -19,8 +19,8 @@ On RHEL with AAP, use `ansible-navigator` and skip the install. See [navigator.m
 ## 2. Clone the project
 
 ```bash
-git clone https://github.com/talorh/ansible-cloudflare.git
-cd ansible-cloudflare
+git clone https://github.com/talorh/ansible-collection-cloudflare.git
+cd ansible-collection-cloudflare
 ```
 
 The collection is in `collections/`, and `ansible.cfg` points at it. There is nothing to download from Ansible Galaxy.

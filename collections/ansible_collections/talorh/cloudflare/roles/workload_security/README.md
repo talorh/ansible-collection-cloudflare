@@ -49,7 +49,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.workload_security
 ```
 
-[examples/workload_security.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/workload_security.yml) has an example of everything in the table.
+[examples/workload_security.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/workload_security.yml) has an example of everything in the table.
 
 ## Variables
 

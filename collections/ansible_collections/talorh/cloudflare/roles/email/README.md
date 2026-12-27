@@ -46,7 +46,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.email
 ```
 
-[examples/email.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/email.yml) has an example of everything in the table.
+[examples/email.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/email.yml) has an example of everything in the table.
 
 ## Variables
 

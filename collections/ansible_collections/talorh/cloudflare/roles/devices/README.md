@@ -50,7 +50,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.devices
 ```
 
-[examples/devices.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/devices.yml) has an example of everything in the table.
+[examples/devices.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/devices.yml) has an example of everything in the table.
 
 ## Variables
 

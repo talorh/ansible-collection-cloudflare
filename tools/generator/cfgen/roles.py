@@ -16,7 +16,7 @@ from .catalog import Area
 from .registry import can_list
 from .render import AUTHOR, NAMESPACE, NOTICE, Module, dump, dump_example
 
-DOCS_FOLDER = "https://github.com/talorh/ansible-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare"
+DOCS_FOLDER = "https://github.com/talorh/ansible-collection-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare"
 DICT_METHODS = frozenset(dir({}))
 LABEL_TYPES = ("str", "int")
 # Options that hold a whole file, so they are no use for telling objects apart on the screen.

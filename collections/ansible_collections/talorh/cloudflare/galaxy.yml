@@ -21,10 +21,10 @@ tags:
   - cdn
 dependencies:
   ansible.windows: ">=2.5.0,<4.0.0"
-repository: https://github.com/talorh/ansible-cloudflare
-documentation: https://github.com/talorh/ansible-cloudflare/tree/main/collections/ansible_collections/talorh/cloudflare
-homepage: https://github.com/talorh/ansible-cloudflare
-issues: https://github.com/talorh/ansible-cloudflare/issues
+repository: https://github.com/talorh/ansible-collection-cloudflare
+documentation: https://github.com/talorh/ansible-collection-cloudflare/tree/main/collections/ansible_collections/talorh/cloudflare
+homepage: https://github.com/talorh/ansible-collection-cloudflare
+issues: https://github.com/talorh/ansible-collection-cloudflare/issues
 build_ignore:
   - .ansible
   - .pytest_cache

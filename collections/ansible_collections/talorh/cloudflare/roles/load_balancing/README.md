@@ -67,7 +67,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.load_balancing
 ```
 
-[examples/load_balancing.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/load_balancing.yml) has an example of everything in the table.
+[examples/load_balancing.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/load_balancing.yml) has an example of everything in the table.
 
 ## Variables
 

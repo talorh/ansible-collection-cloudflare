@@ -47,7 +47,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.gateway
 ```
 
-[examples/gateway.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/gateway.yml) has an example of everything in the table.
+[examples/gateway.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/gateway.yml) has an example of everything in the table.
 
 ## Variables
 

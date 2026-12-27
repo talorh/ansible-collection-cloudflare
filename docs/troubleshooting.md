@@ -35,7 +35,7 @@ Find the message, then the fix. Run again with `-vvv` to see the request that fa
 | `records[3] and records[7] are the same record` | A DNS record is listed twice | Remove one |
 | `Cloudflare can't change a ... once it exists` | Cloudflare has no way to update this kind of object | Delete it with `state: absent`, then create it again |
 | `There is no ... with the id ...` | The `id` in your vars points at something that was deleted | Remove `id` to create a new one |
-| `changed` on every run | A value that Cloudflare stores in another form, or `update_secrets: always` | Compare `--diff` with what you wrote. If the two mean the same thing, please [open an issue](https://github.com/talorh/ansible-cloudflare/issues) |
+| `changed` on every run | A value that Cloudflare stores in another form, or `update_secrets: always` | Compare `--diff` with what you wrote. If the two mean the same thing, please [open an issue](https://github.com/talorh/ansible-collection-cloudflare/issues) |
 | A rule or list item disappeared | A list inside an object is the whole list | Put every rule in the variable. The option's description in `ansible-doc` says when a list works this way |
 
 ## Rate limits and timeouts

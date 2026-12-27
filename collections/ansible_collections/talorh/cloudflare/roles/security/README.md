@@ -64,7 +64,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.security
 ```
 
-[examples/security.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/security.yml) has an example of everything in the table.
+[examples/security.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/security.yml) has an example of everything in the table.
 
 ## Variables
 

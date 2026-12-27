@@ -60,7 +60,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.workers
 ```
 
-[examples/workers.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/workers.yml) has an example of everything in the table.
+[examples/workers.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/workers.yml) has an example of everything in the table.
 
 ## Variables
 

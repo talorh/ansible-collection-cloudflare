@@ -44,7 +44,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.media
 ```
 
-[examples/media.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/media.yml) has an example of everything in the table.
+[examples/media.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/media.yml) has an example of everything in the table.
 
 ## Variables
 

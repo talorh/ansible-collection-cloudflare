@@ -2,7 +2,7 @@
 
 ## Report a vulnerability
 
-Report it privately with [GitHub's private vulnerability reporting](https://github.com/talorh/ansible-cloudflare/security/advisories/new). Don't open a public issue.
+Report it privately with [GitHub's private vulnerability reporting](https://github.com/talorh/ansible-collection-cloudflare/security/advisories/new). Don't open a public issue.
 
 Include what you found, how to reproduce it and which version you used.
 

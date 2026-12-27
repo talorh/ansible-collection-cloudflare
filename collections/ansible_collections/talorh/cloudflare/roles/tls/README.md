@@ -47,7 +47,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.tls
 ```
 
-[examples/tls.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/tls.yml) has an example of everything in the table.
+[examples/tls.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/tls.yml) has an example of everything in the table.
 
 ## Variables
 

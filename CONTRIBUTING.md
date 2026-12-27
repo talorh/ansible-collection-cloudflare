@@ -64,7 +64,7 @@ Add a fragment to `collections/ansible_collections/talorh/cloudflare/changelogs/
 
 ```yaml
 bugfixes:
-  - dns_record - a record with a trailing dot is now found (https://github.com/talorh/ansible-cloudflare/issues/1).
+  - dns_record - a record with a trailing dot is now found (https://github.com/talorh/ansible-collection-cloudflare/issues/1).
 ```
 
 A release runs `antsibull-changelog release` in the collection folder, which builds `CHANGELOG.rst` from the fragments. Install it with `python3 -m pip install antsibull-changelog`.

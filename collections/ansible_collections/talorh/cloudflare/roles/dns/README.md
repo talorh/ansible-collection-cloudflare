@@ -43,7 +43,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.dns
 ```
 
-[examples/dns.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/dns.yml) has an example of everything in the table.
+[examples/dns.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/dns.yml) has an example of everything in the table.
 
 ## Variables
 

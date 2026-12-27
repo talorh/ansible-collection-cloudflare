@@ -49,7 +49,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.account
 ```
 
-[examples/account.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/account.yml) has an example of everything in the table.
+[examples/account.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/account.yml) has an example of everything in the table.
 
 ## Variables
 

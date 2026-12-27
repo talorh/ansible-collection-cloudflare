@@ -52,7 +52,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.network
 ```
 
-[examples/network.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/network.yml) has an example of everything in the table.
+[examples/network.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/network.yml) has an example of everything in the table.
 
 ## Variables
 

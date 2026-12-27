@@ -37,7 +37,7 @@ The token needs the permissions for the parts you use:
     - talorh.cloudflare.zone
 ```
 
-[examples/zone.yml](https://github.com/talorh/ansible-cloudflare/blob/main/examples/zone.yml) has an example of everything in the table.
+[examples/zone.yml](https://github.com/talorh/ansible-collection-cloudflare/blob/main/examples/zone.yml) has an example of everything in the table.
 
 ## Variables
 

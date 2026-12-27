@@ -2,7 +2,7 @@
 
 Manage Cloudflare with Ansible: accounts, zones, DNS, security, Zero Trust, networking and developer services. Clone this repository, set a token and run a playbook. It works the same from the command line, Ansible Navigator and Ansible Automation Platform (AAP).
 
-> **Not a Cloudflare product, and not supported by Cloudflare.** This is a community project. Test it against a non-production account or zone first. Cloudflare Support can't help with it. Use the [issue tracker](https://github.com/talorh/ansible-cloudflare/issues).
+> **Not a Cloudflare product, and not supported by Cloudflare.** This is a community project. Test it against a non-production account or zone first. Cloudflare Support can't help with it. Use the [issue tracker](https://github.com/talorh/ansible-collection-cloudflare/issues).
 
 ## What you get
 
@@ -34,8 +34,8 @@ Manage Cloudflare with Ansible: accounts, zones, DNS, security, Zero Trust, netw
 1. Clone the repository and go into it.
 
    ```bash
-   git clone https://github.com/talorh/ansible-cloudflare.git
-   cd ansible-cloudflare
+   git clone https://github.com/talorh/ansible-collection-cloudflare.git
+   cd ansible-collection-cloudflare
    ```
 
 2. Give Ansible the token.
