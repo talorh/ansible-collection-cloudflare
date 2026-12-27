@@ -11,8 +11,8 @@ The collection gives Ansible users the same reach as the Cloudflare Terraform pr
 | Content | Count | What it does |
 | --- | --- | --- |
 | Resource modules | 283 | One for each resource of version 5.30.0 of the Cloudflare Terraform provider, with the same name, such as `dns_record` and `zero_trust_access_application` |
-| `dns_records` | 1 | Applies a whole list of DNS records in a few requests |
-| `resource_info` | 1 | Reads any object that has a module |
+| `dns_records` | 1 | Applies a whole list of DNS records, in one zone or several, in a few requests |
+| `resource_info` | 1 | Reads any object that has a module, or many kinds in one task |
 | `api` | 1 | Sends any request to the Cloudflare API, for products without a module |
 | Roles | 22 | One for each area, such as `dns`, `security` and `access`, plus `cloudflared` to run tunnel connectors and `export` to read an existing account into vars files |
 | `resource_id` lookup | 1 | Turns the name of an object into its ID |
@@ -176,14 +176,15 @@ Run any playbook with `--check --diff` on a schedule, with a read-only token. A 
 
 ## Testing
 
-| Check | Versions | Result on 27 December 2026 |
+| Check | Versions | Result on 28 December 2026 |
 | --- | --- | --- |
 | `ansible-test sanity` | ansible-core 2.16, 2.18 and 2.20 on Python 3.12, and 2.22 on Python 3.13 | Passes with no ignore files |
-| Unit tests | ansible-core 2.18 on Python 3.12 and 2.22 on Python 3.14 | 1,821 pass |
+| Unit tests | ansible-core 2.18 on Python 3.12 and 2.22 on Python 3.14 | 1,853 pass |
 | Molecule, every role against a stand-in for the Cloudflare API | ansible-core 2.22 | 21 scenarios pass |
 | Starter project, end to end against the stand-in | ansible-core 2.16 and 2.22 | Passes |
 | `ansible-lint`, production profile | ansible-lint 26.4 | Passes |
-| Live, against a real account and a Free zone | Cloudflare API on 27 December 2026 | See below |
+| Reading back everything a role makes, and searching its output for secrets | ansible-core 2.22 | 20 roles pass |
+| Live, against a real account and a Free zone | Cloudflare API on 27 December 2026 | See below. Changes made on 28 December were tested against the stand-in only |
 | `cloudflared` role | 16 Linux distributions in containers, with cloudflared 2026.12.2 | Passes. The Windows scenario needs a Windows host and was not run |
 
 Live tests create, change, read back and delete objects in a real account. They cover what a Free zone and a pay-as-you-go account allow. A read-only pass over an Enterprise zone checked that the modules find nothing to change in what is already there.

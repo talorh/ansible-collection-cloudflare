@@ -294,6 +294,7 @@ address_map:
     default_sni: {description: "The hostname whose certificate Cloudflare serves when a client doesn't send one."}
   examples:
     - name: Use our own addresses for the main website
+      hint: "The identifier is the ID of the zone."
       options:
         description: Main website
         enabled: true

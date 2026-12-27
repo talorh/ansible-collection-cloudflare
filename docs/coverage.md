@@ -382,7 +382,7 @@ Edge, custom, origin and client certificates, and the TLS settings of hostnames.
 | Keyless SSL certificates | `keyless_certificate` | `tls_keyless_certificates` | Enterprise |
 | Custom hostnames | `custom_hostname` | `tls_custom_hostnames` | - |
 | Fallback origins for custom hostnames | `custom_hostname_fallback_origin` | `tls_fallback_origin` | - |
-| MTLS certificates | `mtls_certificate` | `tls_mtls_certificates` | - |
+| mTLS certificates | `mtls_certificate` | `tls_mtls_certificates` | - |
 | Hostnames that ask for client certificates | `certificate_authorities_hostname_associations` | `tls_mtls_hostnames` | - |
 | Client certificates | `client_certificate` | `tls_client_certificates` | - |
 | Custom origin trust stores | `custom_origin_trust_store` | `tls_origin_trust_stores` | - |

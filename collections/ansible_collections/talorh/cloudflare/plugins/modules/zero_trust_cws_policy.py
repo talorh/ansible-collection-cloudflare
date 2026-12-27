@@ -91,8 +91,8 @@ EXAMPLES = r"""
   talorh.cloudflare.zero_trust_cws_policy:
     account_id: Example Company
     name: r2-no-public-access
-    filter: application.name == "Cloudflare" and application.service == "r2" and application.operation ==
-      "r2-put-bucket-public-policy"
+    filter: >-
+      application.name == "Cloudflare" and application.service == "r2" and application.operation == "r2-put-bucket-public-policy"
     entrypoint: valid
     rego_source: |
       package policy.r2_no_public_access

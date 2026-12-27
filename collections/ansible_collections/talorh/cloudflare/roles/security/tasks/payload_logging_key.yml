@@ -3,8 +3,12 @@
 - name: Manage WAF payload logging keys
   talorh.cloudflare.waf_payload_logging_key:
     # It belongs to the zone when there is one, unless it names an account.
-    account_id: "{{ security_payload_logging_key.account_id | default('' if security_payload_logging_key.zone_id | default(security_zone_id) else security_account_id, true) | default(omit, true) }}"
-    zone_id: "{{ omit if security_payload_logging_key.account_id | default('') else security_payload_logging_key.zone_id | default(security_zone_id, true) | default(omit, true) }}"
+    account_id: >-
+      {{ omit if security_payload_logging_key.zone_id | default(security_zone_id) and not security_payload_logging_key.account_id | default('')
+         else security_payload_logging_key.account_id | default(security_account_id, true) | default(omit, true) }}
+    zone_id: >-
+      {{ omit if security_payload_logging_key.account_id | default('')
+         else security_payload_logging_key.zone_id | default(security_zone_id, true) | default(omit, true) }}
     public_key: "{{ security_payload_logging_key.public_key | default(omit) }}"
     state: "{{ security_payload_logging_key.state | default('present') }}"
   when:

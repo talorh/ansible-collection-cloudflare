@@ -4,7 +4,9 @@
 - name: Manage Access applications
   talorh.cloudflare.zero_trust_access_application:
     # It belongs to the account, unless it names a zone.
-    account_id: "{{ omit if __access_item.zone_id | default('') else __access_item.account_id | default(access_account_id, true) | default(omit, true) }}"
+    account_id: >-
+      {{ omit if __access_item.zone_id | default('')
+         else __access_item.account_id | default(access_account_id, true) | default(omit, true) }}
     zone_id: "{{ __access_item.zone_id | default(omit, true) }}"
     id: "{{ __access_item.id | default(omit) }}"
     allow_authenticate_via_warp: "{{ __access_item.allow_authenticate_via_warp | default(omit) }}"

@@ -67,7 +67,8 @@ class Dumper(yaml.SafeDumper):
         """Use double quotes, as people do. Single ones would double every quote in a template."""
         style, text = super().choose_scalar_style(), self.event.value
         plain = text.isprintable() and '"' not in text and "\\" not in text
-        return '"' if style == "'" and plain else style
+        # A template is always quoted, also in the middle of a text, so it is easy to spot.
+        return '"' if plain and (style == "'" or (not style and "{{" in text)) else style
 
     def _write_words(self, text):
         """Break lines before a long word, not after it, so links stay within the line limit."""
@@ -113,13 +114,30 @@ def _string(dumper, value):
 Dumper.add_representer(str, _string)
 
 
+class ExampleDumper(Dumper):
+    """Also fold long text, because a plain line that goes on below is easy to misread."""
+
+
+def _example_string(dumper, value):
+    if len(value) > 95 and "\n" not in value and " " in value:
+        return dumper.represent_scalar("tag:yaml.org,2002:str", value, style=">")
+    return _string(dumper, value)
+
+
+ExampleDumper.add_representer(str, _example_string)
+
+
+def dump_example(value) -> str:
+    return yaml.dump(value, Dumper=ExampleDumper, sort_keys=False, width=100, allow_unicode=True)
+
+
 def dump(value) -> str:
     return yaml.dump(value, Dumper=Dumper, sort_keys=False, width=110, allow_unicode=True)
 
 
 def tasks(found: list[dict]) -> str:
     """Return tasks with a blank line between them."""
-    return "\n".join(dump([task]) for task in found)
+    return "\n".join(dump_example([task]) for task in found)
 
 
 class Module:

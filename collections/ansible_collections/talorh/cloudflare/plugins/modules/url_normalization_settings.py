@@ -60,7 +60,7 @@ seealso:
 """
 
 EXAMPLES = r"""
-- name: Normalize URLs for rules and for the origin
+- name: Tidy up URLs before your rules and the origin see them
   talorh.cloudflare.url_normalization_settings:
     zone_id: example.com
     type: cloudflare

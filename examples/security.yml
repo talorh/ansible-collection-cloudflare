@@ -313,10 +313,10 @@ security_api_session_identifiers:
 # Needs an Enterprise plan.
 # Every option: ansible-doc talorh.cloudflare.api_shield_operation
 security_api_endpoints:
-  # Add the account balance endpoint
+  # Add the endpoint that returns an order
   - method: GET
     host: api.example.com
-    endpoint: /accounts/{var1}/balance
+    endpoint: /orders/{var1}
 
 # Discovered API endpoints
 # Marks an endpoint that API Discovery found as ignored, or puts it back up for review.

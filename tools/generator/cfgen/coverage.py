@@ -10,7 +10,7 @@ import yaml
 from .catalog import Area
 from .openapi import OpenAPI
 from .render import Module
-from .roles import Part
+from .roles import Part, capital
 
 INTRO = """# What the collection covers
 
@@ -93,7 +93,7 @@ def page(extra: dict, areas: dict[str, Area], modules: list[Module], parts: dict
         for module in found:
             part = parts.get(module.name)
             on = ", ".join(p.capitalize() for p in module.plan_names()) if len(module.plan_names()) < 4 else ""
-            title = module.title[0].upper() + module.title[1:]
+            title = capital(module.title)
             rows.append([title, f"`{module.name}`", f"`{part.variable}`" if part else "-", on or "-"])
         lines += table(["What", "Module", "Role variable", "Plans"], rows)
     lines += ["## Terraform resources without a module", ""]

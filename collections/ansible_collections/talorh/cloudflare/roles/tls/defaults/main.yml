@@ -27,7 +27,7 @@ tls_keyless_certificates: []
 # Origin CA certificates. Options: ansible-doc talorh.cloudflare.origin_ca_certificate
 tls_origin_certificates: []
 
-# MTLS certificates. Options: ansible-doc talorh.cloudflare.mtls_certificate
+# mTLS certificates. Options: ansible-doc talorh.cloudflare.mtls_certificate
 tls_mtls_certificates: []
 
 # Hostnames that ask for client certificates. Options: ansible-doc talorh.cloudflare.certificate_authorities_hostname_associations

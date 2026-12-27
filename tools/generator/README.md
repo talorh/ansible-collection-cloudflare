@@ -6,7 +6,7 @@
 | --- | --- |
 | The Cloudflare Terraform provider's source | Which resources exist, their options and which API calls create, read, update and delete each one |
 | Cloudflare's OpenAPI schema | Descriptions, types, limits, plans and token permissions |
-| `catalog/`, `roles.yml`, `references.yml` and `coverage.yml` here | Everything a person has to decide |
+| `catalog/`, `descriptions.yml`, `roles.yml`, `references.yml` and `coverage.yml` here | Everything a person has to decide |
 
 The Makefile at the top of the repository pins the versions and runs it:
 
@@ -57,7 +57,9 @@ dns_record:
 | `handler` | A class in `plugins/module_utils` for a resource that needs its own code |
 | `plans`, `permissions` | Used when the schema is wrong or silent |
 | `exclude` | The reason a resource has no module. It appears on the coverage page |
-| `examples` | Become the module's EXAMPLES, the role's example vars file and its Molecule test |
+| `examples` | Become the module's EXAMPLES, the role's example vars file and its Molecule test. They have to work as a set, because people copy them together. `hint` adds a comment for what a reader can't guess, such as what a number stands for. `existing: true` keeps one out of the set |
+| `complete_list` | The list has everything about each object, so an export doesn't read them one by one |
+| `sensitive` | Secrets that Cloudflare makes and returns, which the output has to hide |
 
 Other files:
 
@@ -66,6 +68,7 @@ Other files:
 | `roles.yml` | The variable each resource gets in its role, and the order the role applies them in |
 | `references.yml` | Which options hold the ID of which other resource |
 | `coverage.yml` | Products that have no module, for the coverage page |
+| `descriptions.yml` | What an option means, when neither Cloudflare nor the Terraform provider says |
 
 ## After a change
 

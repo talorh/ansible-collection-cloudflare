@@ -4,8 +4,12 @@
 - name: Manage Logpush jobs
   talorh.cloudflare.logpush_job:
     # It belongs to the zone when there is one, unless it names an account.
-    account_id: "{{ __logs_item.account_id | default('' if __logs_item.zone_id | default(logs_zone_id) else logs_account_id, true) | default(omit, true) }}"
-    zone_id: "{{ omit if __logs_item.account_id | default('') else __logs_item.zone_id | default(logs_zone_id, true) | default(omit, true) }}"
+    account_id: >-
+      {{ omit if __logs_item.zone_id | default(logs_zone_id) and not __logs_item.account_id | default('')
+         else __logs_item.account_id | default(logs_account_id, true) | default(omit, true) }}
+    zone_id: >-
+      {{ omit if __logs_item.account_id | default('')
+         else __logs_item.zone_id | default(logs_zone_id, true) | default(omit, true) }}
     id: "{{ __logs_item.id | default(omit) }}"
     dataset: "{{ __logs_item.dataset | default(omit) }}"
     destination_conf: "{{ __logs_item.destination_conf | default(omit) }}"

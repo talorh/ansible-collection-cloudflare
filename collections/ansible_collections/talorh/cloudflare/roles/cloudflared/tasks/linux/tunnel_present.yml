@@ -63,7 +63,7 @@
       register: __cloudflared_unit_result
   rescue:
     # The next run would find the files in place and nothing to restart, and the tunnel would go on with the old ones.
-    - name: Restart tunnel {{ __cloudflared_tunnel.name }} when a file changed before the failure
+    - name: Restart after a file changed before the failure, for tunnel {{ __cloudflared_tunnel.name }}
       ansible.builtin.systemd_service:
         name: "{{ __cloudflared_tunnel.service }}.service"
         state: restarted
@@ -77,7 +77,7 @@
           or __cloudflared_unit_result | default({}) is changed
       failed_when: false
 
-    - name: Stop, because the files of tunnel {{ __cloudflared_tunnel.name }} couldn't all be written
+    - name: Stop because a file couldn't be written, for tunnel {{ __cloudflared_tunnel.name }}
       ansible.builtin.fail:
         msg: "{{ ansible_failed_task.name }}: {{ ansible_failed_result.msg | default('it failed') }}"
 

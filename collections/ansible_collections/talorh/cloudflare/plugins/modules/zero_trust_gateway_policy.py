@@ -633,7 +633,7 @@ EXAMPLES = r"""
     enabled: true
     filters:
       - dns
-    traffic: any(dns.security_category[*] in {68 178 80 83 176 175 117 131 134 151 153})
+    traffic: any(dns.security_category[*] in {68 80 83 117 131 134 151 153 175 176 178})
     precedence: 10
     rule_settings:
       block_page_enabled: true

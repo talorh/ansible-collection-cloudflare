@@ -38,7 +38,7 @@ url_normalization_settings:
   notes:
     - Deleting goes back to Cloudflare's defaults.
   examples:
-    - name: Normalize URLs for rules and for the origin
+    - name: Tidy up URLs before your rules and the origin see them
       options: {type: cloudflare, scope: both}
 
 snippet:

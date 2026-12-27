@@ -366,9 +366,9 @@ zero_trust_casb_policy:
     actions.webhook_configs: {unordered: true}
     integration_ids: {unordered: true, description: "The IDs of the integrations, when `applies_to_all_integrations` is `false`."}
   examples:
-    - name: Tell the security team about public files
+    - name: Tell the security team about disabled Microsoft users
       options:
-        display_name: Report public files
+        display_name: Report disabled users
         enabled: true
         applies_to_all_integrations: true
         finding_type_id: Disabled Microsoft user

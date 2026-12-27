@@ -2,7 +2,7 @@
 ---
 argument_specs:
   main:
-    short_description: Manage Cloudflare Security
+    short_description: Manage Cloudflare security
     description:
       - WAF and other rulesets, custom lists, IP access rules, bots, API Shield, Turnstile, client-side
         security and threat intelligence.

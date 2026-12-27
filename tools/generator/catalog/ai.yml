@@ -121,7 +121,7 @@ ai_search_instance:
     namespace: {type: str, where: path, required: true, description: "The name of the namespace. Every account has one called `default`."}
     id: {description: "The name of the instance."}
   examples:
-    - name: Index the support articles in an R2 bucket
+    - name: Index the support articles in an R2 bucket, and look for new ones every six hours
       options: {namespace: support, id: support-articles, type: r2, source: support-articles, sync_interval: 21600}
 
 ai_search_token:

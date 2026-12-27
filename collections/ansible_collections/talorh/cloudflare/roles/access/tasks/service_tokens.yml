@@ -4,7 +4,9 @@
 - name: Manage Access service tokens
   talorh.cloudflare.zero_trust_access_service_token:
     # It belongs to the account, unless it names a zone.
-    account_id: "{{ omit if item.zone_id | default('') else item.account_id | default(access_account_id, true) | default(omit, true) }}"
+    account_id: >-
+      {{ omit if item.zone_id | default('')
+         else item.account_id | default(access_account_id, true) | default(omit, true) }}
     zone_id: "{{ item.zone_id | default(omit, true) }}"
     id: "{{ item.id | default(omit) }}"
     duration: "{{ item.duration | default(omit) }}"

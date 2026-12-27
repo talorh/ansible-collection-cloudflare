@@ -73,13 +73,6 @@ tls_custom_certificates:
     bundle_method: ubiquitous
     type: sni_custom
 
-  # Keep the private key in the European Union
-  - certificate: "{{ lookup('ansible.builtin.file', 'files/www.example.com.pem') }}"
-    private_key: "{{ vault_www_example_com_key }}"
-    type: sni_custom
-    geo_restrictions:
-      label: eu
-
 # Keyless SSL certificates
 # Uses a certificate whose private key stays on a key server in your own network.
 # Needs an Enterprise plan.
@@ -104,7 +97,7 @@ tls_origin_certificates:
     request_type: origin-ecc
     requested_validity: 365
 
-# MTLS certificates
+# mTLS certificates
 # Uploads a certificate authority, or a certificate with its key, for mutual TLS across the account.
 # Every option: ansible-doc talorh.cloudflare.mtls_certificate
 tls_mtls_certificates:

@@ -2,7 +2,7 @@
 ---
 argument_specs:
   main:
-    short_description: Manage Cloudflare Email
+    short_description: Manage Cloudflare email
     description:
       - Email Routing, Email Sending and Email security.
       - Objects you don't list are left alone.

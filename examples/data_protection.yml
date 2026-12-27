@@ -181,15 +181,15 @@ data_protection_casb_webhooks:
     authentication_type: Bearer Auth
     headers:
       - key: Authorization
-        value: Bearer {{ vault_siem_token }}
+        value: "Bearer {{ vault_siem_token }}"
 
 # CASB policies
 # Fixes a problem or calls a webhook every time CASB finds something.
 # Needs an Enterprise plan.
 # Every option: ansible-doc talorh.cloudflare.zero_trust_casb_policy
 data_protection_casb_policies:
-  # Tell the security team about public files
-  - display_name: Report public files
+  # Tell the security team about disabled Microsoft users
+  - display_name: Report disabled users
     enabled: true
     applies_to_all_integrations: true
     finding_type_id: Disabled Microsoft user

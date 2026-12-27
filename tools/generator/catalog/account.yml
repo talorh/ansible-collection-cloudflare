@@ -303,8 +303,8 @@ share_recipient:
     recipient_account_id: {wire: account_id, description: "The ID of the account that receives the share."}
     share_id: {description: "The ID of the share."}
   examples:
-    - name: Also share with another account
-      options: {share_id: baseline-dns-policy, recipient_account_id: 023e105f4ecef8ad9ca31a8372d0c353}
+    - name: Share with one more account
+      options: {share_id: baseline-dns-policy, recipient_account_id: 4f5e6d7c8b9a0f1e2d3c4b5a69788796}
 
 share_resource:
   title: shared resources

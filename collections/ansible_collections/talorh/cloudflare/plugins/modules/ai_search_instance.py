@@ -633,7 +633,7 @@ seealso:
 """
 
 EXAMPLES = r"""
-- name: Index the support articles in an R2 bucket
+- name: Index the support articles in an R2 bucket, and look for new ones every six hours
   talorh.cloudflare.ai_search_instance:
     account_id: Example Company
     namespace: support

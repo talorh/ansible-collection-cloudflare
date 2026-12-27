@@ -56,11 +56,12 @@ Don't put `group_vars` or `host_vars` under `inventory/`.
 - `true` and `false` for booleans. Quote Cloudflare's `"on"` and `"off"`, because YAML reads them as booleans.
 - Role variables start with the role's name: `dns_records`, `security_rulesets`. Your own start with a prefix of your choosing, and vault values start with `vault_`.
 - `no_log: true` on any task of yours that handles a secret.
+- Write YAML that a person can read: a comment for what isn't obvious, names in place of IDs and `item.name` in place of `item['name']`.
 - Example data uses `example.com` and addresses from `192.0.2.0/24`, `198.51.100.0/24` and `203.0.113.0/24`. Don't use an industry or a real company in examples.
 
 ### Many DNS records
 
-Use `dns_records` (the `dns` role does). It reads the zone once and sends up to 200 changes in a request. A loop over `dns_record` takes two or three requests for each record and reaches Cloudflare's limit of 1,200 requests in five minutes.
+Use `dns_records` (the `dns` role does). It reads each zone once and sends up to 200 changes in a request. A record can have its own `zone_id`. A loop over `dns_record` takes two or three requests for each record and reaches Cloudflare's limit of 1,200 requests in five minutes.
 
 ### When a run fails
 
@@ -76,7 +77,8 @@ The collection is in `collections/ansible_collections/talorh/cloudflare`.
 | How every module behaves | `plugins/module_utils/resource.py`, `fields.py`, `client.py` | `make units` |
 | One resource's special behaviour | The class its catalogue entry names under `handler`, in `plugins/module_utils` | `make units` |
 | A role's parts or their order | `tools/generator/roles.yml` | `make generate` |
-| `cloudflared` and `export` roles | The role's own files. These two are written by hand | `make roles` for `export`, `make cloudflared` for `cloudflared` |
+| What an option means | `tools/generator/descriptions.yml`. The generator stops when one is missing | `make generate` |
+| `cloudflared` and `export` roles | The role's own files. These two are written by hand | `make role-export`, or `make connector-debian-13` for `cloudflared` |
 
 Rules for this work:
 

@@ -79,6 +79,7 @@ custom_ssl:
         bundle_method: ubiquitous
         type: sni_custom
     - name: Keep the private key in the European Union
+      existing: true
       options:
         certificate: "{{ lookup('ansible.builtin.file', 'files/www.example.com.pem') }}"
         private_key: "{{ vault_www_example_com_key }}"

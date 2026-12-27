@@ -123,10 +123,10 @@ seealso:
 """
 
 EXAMPLES = r"""
-- name: Tell the security team about public files
+- name: Tell the security team about disabled Microsoft users
   talorh.cloudflare.zero_trust_casb_policy:
     account_id: Example Company
-    display_name: Report public files
+    display_name: Report disabled users
     enabled: true
     applies_to_all_integrations: true
     finding_type_id: Disabled Microsoft user

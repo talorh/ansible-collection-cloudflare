@@ -5,7 +5,7 @@
 #
 # 1. Create and update, in this order, because later things can use earlier ones.
 # 2. Remove whatever has state: absent, in the opposite order.
-- name: Manage Account
+- name: Manage accounts and members
   # How to reach Cloudflare. Every task below uses these.
   module_defaults:
     group/talorh.cloudflare.all:

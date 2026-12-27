@@ -61,7 +61,7 @@ The token needs the permissions for the parts you use:
 | `tls_custom_certificates` | list | Custom certificates | `custom_ssl` | Business, Enterprise |
 | `tls_keyless_certificates` | list | Keyless SSL certificates | `keyless_certificate` | Enterprise |
 | `tls_origin_certificates` | list | Origin CA certificates | `origin_ca_certificate` | - |
-| `tls_mtls_certificates` | list | MTLS certificates | `mtls_certificate` | - |
+| `tls_mtls_certificates` | list | mTLS certificates | `mtls_certificate` | - |
 | `tls_mtls_hostnames` | dict | Hostnames that ask for client certificates | `certificate_authorities_hostname_associations` | - |
 | `tls_client_certificates` | list | Client certificates | `client_certificate` | - |
 | `tls_origin_pull_certificates` | list | Zone certificates for Authenticated Origin Pulls | `authenticated_origin_pulls_certificate` | - |

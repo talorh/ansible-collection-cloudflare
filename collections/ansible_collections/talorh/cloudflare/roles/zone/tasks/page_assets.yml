@@ -4,8 +4,12 @@
 - name: Manage custom error assets
   talorh.cloudflare.custom_page_asset:
     # It belongs to the zone when there is one, unless it names an account.
-    account_id: "{{ item.account_id | default('' if item.zone_id | default(zone_zone_id) else zone_account_id, true) | default(omit, true) }}"
-    zone_id: "{{ omit if item.account_id | default('') else item.zone_id | default(zone_zone_id, true) | default(omit, true) }}"
+    account_id: >-
+      {{ omit if item.zone_id | default(zone_zone_id) and not item.account_id | default('')
+         else item.account_id | default(zone_account_id, true) | default(omit, true) }}
+    zone_id: >-
+      {{ omit if item.account_id | default('')
+         else item.zone_id | default(zone_zone_id, true) | default(omit, true) }}
     name: "{{ item.name | default(omit) }}"
     description: "{{ item.description | default(omit) }}"
     url: "{{ item.url | default(omit) }}"

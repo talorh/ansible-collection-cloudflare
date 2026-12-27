@@ -33,7 +33,7 @@ A case prints `SKIP` when the plan or the token doesn't allow the request.
 
 ## What keeps it safe
 
-- Everything a case creates has a name that starts with `ansible-test-`.
+- The cases name what they create `ansible-test-` something, so anything left over is easy to find. Keep to that in new cases.
 - The runner refuses to change an object that existed before the case started.
 - Gateway rules are created disabled.
 - `round_trip.py` only reads from Cloudflare. It runs the modules in check mode.

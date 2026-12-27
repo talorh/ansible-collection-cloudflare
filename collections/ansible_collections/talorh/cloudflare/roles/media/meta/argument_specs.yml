@@ -2,7 +2,7 @@
 ---
 argument_specs:
   main:
-    short_description: Manage Cloudflare Media
+    short_description: Manage Cloudflare media
     description:
       - Cloudflare Stream videos and live inputs, Cloudflare Images, Realtime and Media over QUIC.
       - Objects you don't list are left alone.

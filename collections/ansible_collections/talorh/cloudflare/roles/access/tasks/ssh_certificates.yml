@@ -4,7 +4,9 @@
 - name: Manage Access SSH certificates
   talorh.cloudflare.zero_trust_access_short_lived_certificate:
     # It belongs to the account, unless it names a zone.
-    account_id: "{{ omit if item.zone_id | default('') else item.account_id | default(access_account_id, true) | default(omit, true) }}"
+    account_id: >-
+      {{ omit if item.zone_id | default('')
+         else item.account_id | default(access_account_id, true) | default(omit, true) }}
     zone_id: "{{ item.zone_id | default(omit, true) }}"
     app_id: "{{ item.app_id | default(omit) }}"
     state: "{{ item.state | default('present') }}"

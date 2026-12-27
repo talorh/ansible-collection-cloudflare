@@ -59,6 +59,7 @@ storage_r2_cors:
 # Every option: ansible-doc talorh.cloudflare.r2_bucket_lifecycle
 storage_r2_lifecycles:
   # Delete logs after 90 days
+  # Ages are in seconds. A day is 86400.
   - bucket_name: example-logs
     rules:
       - id: expire-logs
@@ -76,6 +77,7 @@ storage_r2_lifecycles:
 # Every option: ansible-doc talorh.cloudflare.r2_bucket_lock
 storage_r2_locks:
   # Keep audit logs for seven years
+  # Ages are in seconds. A day is 86400.
   - bucket_name: example-logs
     rules:
       - id: audit
@@ -123,7 +125,7 @@ storage_r2_custom_domains:
   # Serve images from our own hostname
   - bucket_name: example-images
     domain: images.example.com
-    zone_id: 023e105f4ecef8ad9ca31a8372d0c353
+    zone_id: example.com
     enabled: true
     min_tls: "1.3"
 

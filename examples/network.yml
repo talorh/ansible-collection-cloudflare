@@ -224,6 +224,7 @@ network_regional_prefixes:
 # Every option: ansible-doc talorh.cloudflare.address_map
 network_address_maps:
   # Use our own addresses for the main website
+  # The identifier is the ID of the zone.
   - description: Main website
     enabled: true
     ips:

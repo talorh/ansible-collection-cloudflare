@@ -2,7 +2,7 @@
 ---
 argument_specs:
   main:
-    short_description: Manage Cloudflare Storage and databases
+    short_description: Manage Cloudflare storage and databases
     description:
       - R2, D1, Hyperdrive, Workers KV, Queues and Pipelines.
       - Objects you don't list are left alone.

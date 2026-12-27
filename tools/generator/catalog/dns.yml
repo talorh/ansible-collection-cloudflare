@@ -113,6 +113,7 @@ dns_zone_transfers_incoming:
     peers: {unordered: true}
   examples:
     - name: Copy the zone from the primary nameserver every day
+      hint: "A zone is either copied from your nameservers (incoming) or to them (outgoing). Use one of the two."
       options: {name: example.com, peers: [datacentre-primary], auto_refresh_seconds: 86400}
 
 dns_zone_transfers_outgoing:
@@ -126,6 +127,7 @@ dns_zone_transfers_outgoing:
     peers: {unordered: true}
   examples:
     - name: Let the secondary nameservers copy the zone
+      hint: "Use this or incoming transfers, not both."
       options: {name: example.com, peers: [datacentre-primary]}
 
 dns_zone_transfers_peer:

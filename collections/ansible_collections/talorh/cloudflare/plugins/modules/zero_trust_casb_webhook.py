@@ -126,7 +126,7 @@ EXAMPLES = r"""
     authentication_type: Bearer Auth
     headers:
       - key: Authorization
-        value: Bearer {{ vault_siem_token }}
+        value: "Bearer {{ vault_siem_token }}"
     state: present
 """
 

@@ -83,11 +83,11 @@ seealso:
 """
 
 EXAMPLES = r"""
-- name: Also share with another account
+- name: Share with one more account
   talorh.cloudflare.share_recipient:
     account_id: Example Company
     share_id: baseline-dns-policy
-    recipient_account_id: 023e105f4ecef8ad9ca31a8372d0c353
+    recipient_account_id: 4f5e6d7c8b9a0f1e2d3c4b5a69788796
     state: present
 """
 

@@ -39,12 +39,14 @@ A generated file says so near the top. Change the generator or the catalogue, th
 | `make lint` | yamllint, and ansible-lint with the production profile | `make deps` once, which installs `ansible.windows` into `.cache/` |
 | `make units` | The client, the engine, every handler and every module's definition | Nothing |
 | `make roles` | Each role applies its examples to the stand-in API, runs again without changes, exports and removes everything | Nothing |
-| `make project` | The starter project and the multi-account example, end to end, and that no secret reaches the screen | Nothing |
-| `make cloudflared` | The `cloudflared` role on every supported Linux distribution | Podman |
+| `make project` | The starter project and the multi-account example, end to end. For each role, that no secret reaches the screen and that everything it makes can be read back | Nothing |
+| `make connector` | The `cloudflared` role on 16 Linux distributions, one after the other. `make connector-debian-13` runs a single one | Podman |
 | `make sanity` | `ansible-test sanity` | Podman or Docker |
 | `make test` | The first four | Nothing |
 
-CI runs all of them except `make cloudflared`, with sanity on ansible-core 2.16, 2.18, 2.20 and 2.22. Run `make cloudflared` yourself when you change that role. Its Windows scenario needs a Windows host and isn't run anywhere yet.
+CI runs all of them, with sanity on ansible-core 2.16, 2.18, 2.20 and 2.22, and Red Hat's own certification checks. The Windows scenario of the `cloudflared` role needs a Windows host and isn't run anywhere yet.
+
+`make roles` can run several roles at once: `make --jobs=4 roles`. Don't run it at the same time as `make project`, because both use the same ports. Running all the connector containers together needs a higher `fs.inotify.max_user_instances` than most systems have, which is why the Makefile starts one at a time.
 
 ## Rules
 

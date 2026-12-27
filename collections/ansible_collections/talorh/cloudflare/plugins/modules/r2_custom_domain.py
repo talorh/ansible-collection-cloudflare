@@ -92,7 +92,7 @@ EXAMPLES = r"""
     account_id: Example Company
     bucket_name: example-images
     domain: images.example.com
-    zone_id: 023e105f4ecef8ad9ca31a8372d0c353
+    zone_id: example.com
     enabled: true
     min_tls: "1.3"
     state: present

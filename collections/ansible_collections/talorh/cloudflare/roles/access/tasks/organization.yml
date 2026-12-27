@@ -3,7 +3,9 @@
 - name: Manage the Zero Trust organisation
   talorh.cloudflare.zero_trust_organization:
     # It belongs to the account, unless it names a zone.
-    account_id: "{{ omit if access_organization.zone_id | default('') else access_organization.account_id | default(access_account_id, true) | default(omit, true) }}"
+    account_id: >-
+      {{ omit if access_organization.zone_id | default('')
+         else access_organization.account_id | default(access_account_id, true) | default(omit, true) }}
     zone_id: "{{ access_organization.zone_id | default(omit, true) }}"
     allow_authenticate_via_warp: "{{ access_organization.allow_authenticate_via_warp | default(omit) }}"
     auth_domain: "{{ access_organization.auth_domain | default(omit) }}"

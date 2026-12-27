@@ -457,8 +457,8 @@ api_shield_operation:
     endpoint: {description: "The path. Put variables in braces, such as `/accounts/{account_number}/balance`."}
     method: {description: "The HTTP method."}
   examples:
-    - name: Add the account balance endpoint
-      options: {method: GET, host: api.example.com, endpoint: "/accounts/{var1}/balance"}
+    - name: Add the endpoint that returns an order
+      options: {method: GET, host: api.example.com, endpoint: "/orders/{var1}"}
 
 api_shield_discovery_operation:
   title: discovered API endpoints

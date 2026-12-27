@@ -242,9 +242,9 @@ account_shares:
 # Needs an Enterprise plan.
 # Every option: ansible-doc talorh.cloudflare.share_recipient
 account_share_recipients:
-  # Also share with another account
+  # Share with one more account
   - share_id: baseline-dns-policy
-    recipient_account_id: 023e105f4ecef8ad9ca31a8372d0c353
+    recipient_account_id: 4f5e6d7c8b9a0f1e2d3c4b5a69788796
 
 # Shared resources
 # Adds another resource to an existing share.

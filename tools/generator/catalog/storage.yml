@@ -86,6 +86,7 @@ r2_bucket_lifecycle:
     rules.conditions.prefix: {description: "Which objects the rule is for, by the start of their name. Use an empty string for all of them."}
   examples:
     - name: Delete logs after 90 days
+      hint: "Ages are in seconds. A day is 86400."
       options:
         bucket_name: example-logs
         rules:
@@ -113,6 +114,7 @@ r2_bucket_lock:
     rules.prefix: {description: "Which objects to lock, by the start of their name. Leave it out for all of them."}
   examples:
     - name: Keep audit logs for seven years
+      hint: "Ages are in seconds. A day is 86400."
       options:
         bucket_name: example-logs
         rules: [{id: audit, enabled: true, prefix: audit/, condition: {type: Age, max_age_seconds: 220752000}}]
@@ -196,7 +198,7 @@ r2_custom_domain:
       options:
         bucket_name: example-images
         domain: images.example.com
-        zone_id: 023e105f4ecef8ad9ca31a8372d0c353
+        zone_id: example.com
         enabled: true
         min_tls: "1.3"
 

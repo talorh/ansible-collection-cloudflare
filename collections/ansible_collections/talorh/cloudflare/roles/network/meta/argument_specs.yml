@@ -2,7 +2,7 @@
 ---
 argument_specs:
   main:
-    short_description: Manage Cloudflare Network services
+    short_description: Manage Cloudflare network services
     description:
       - Magic Transit, Cloudflare WAN, Network Flow, address maps, bring your own IP and Spectrum.
       - Objects you don't list are left alone.

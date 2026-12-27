@@ -35,6 +35,8 @@ Each area gets one file in `host_vars/<host>/`, named after its role: `dns.yml`,
 | Cloudflare never returns some secrets, such as an identity provider's client secret | The file has a comment for each one. Add them from a vault. Existing objects keep their secrets until you do |
 | The token or the plan doesn't cover something | The summary lists it under `not_readable`. Add read permissions and export again |
 | Objects that Cloudflare makes itself, such as managed lists, are left out | Nothing. You can't manage them |
+| Workers KV values are data, so they are left out | Set `export_kv_values: true` to include them |
+| R2 only lists the buckets of one jurisdiction at a time, and the export asks for the default one | Add buckets with a jurisdiction, such as `eu`, by hand |
 | Settings can hold values you'd rather not commit, such as the text of a Worker's variables | Read the files first, and move those values to a vault |
 
 ## Take it in stages

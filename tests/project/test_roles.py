@@ -51,7 +51,9 @@ def play(name: str, scenario: Path, work: Path, *args: str) -> str:
         "ANSIBLE_NOCOLOR": "1",
     }
     playbook = Path(sys.executable).with_name("ansible-playbook")
-    command = [playbook, "-i", "localhost,", "-c", "local", SHARED / name, *args]
+    # Run the modules with this Python. The system's own can be too new for the oldest ansible-core.
+    python = f"ansible_python_interpreter={sys.executable}"
+    command = [playbook, "-i", "localhost,", "-c", "local", "-e", python, SHARED / name, *args]
     done = subprocess.run(command, env=env, capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stdout[-3000:] + done.stderr[-1000:]
     return done.stdout + done.stderr

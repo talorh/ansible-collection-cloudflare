@@ -121,6 +121,8 @@ dns_transfer_peers:
 # Every option: ansible-doc talorh.cloudflare.dns_zone_transfers_incoming
 dns_transfer_incoming:
   # Copy the zone from the primary nameserver every day
+  # A zone is either copied from your nameservers (incoming) or to them (outgoing). Use one of the
+  # two.
   name: example.com
   peers:
     - datacentre-primary
@@ -132,6 +134,7 @@ dns_transfer_incoming:
 # Every option: ansible-doc talorh.cloudflare.dns_zone_transfers_outgoing
 dns_transfer_outgoing:
   # Let the secondary nameservers copy the zone
+  # Use this or incoming transfers, not both.
   name: example.com
   peers:
     - datacentre-primary

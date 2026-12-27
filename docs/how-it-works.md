@@ -55,9 +55,10 @@ Cloudflare allows 1,200 API requests in five minutes for each user, or for each 
 | What | Requests |
 | --- | --- |
 | Most objects | One or two to read, plus one when it changes |
-| DNS records | One to read the zone's records, then one for every 200 changes, however many records there are |
+| DNS records | One to read each zone's records, then one for every 200 changes, however many records there are |
 | Rulesets and lists | One or two to read, and one to write the whole thing |
 | A name in place of an account or zone ID | One more for each task |
+| An export | One for each kind of object, plus one for each object whose list leaves something out. DNS records, custom hostnames and zone settings don't need the second part |
 
 When the limit is reached, the module waits for as long as Cloudflare asks and tries again, up to `api_retries` times. A request that creates something is retried only when it was rate limited, so nothing is created twice.
 

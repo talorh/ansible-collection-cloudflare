@@ -97,12 +97,12 @@ seealso:
 """
 
 EXAMPLES = r"""
-- name: Add the account balance endpoint
+- name: Add the endpoint that returns an order
   talorh.cloudflare.api_shield_operation:
     zone_id: example.com
     method: GET
     host: api.example.com
-    endpoint: /accounts/{var1}/balance
+    endpoint: /orders/{var1}
     state: present
 """
 

@@ -2,7 +2,7 @@
 ---
 argument_specs:
   main:
-    short_description: Manage Cloudflare Account
+    short_description: Manage Cloudflare accounts and members
     description:
       - Accounts, members, groups, API tokens, single sign-on, notifications, shared configuration and
         secrets.

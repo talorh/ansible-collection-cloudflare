@@ -2,7 +2,7 @@
 ---
 argument_specs:
   main:
-    short_description: Manage Cloudflare Devices
+    short_description: Manage Cloudflare devices
     description:
       - Cloudflare One Client profiles, posture checks, managed networks and Digital Experience Monitoring.
       - Objects you don't list are left alone.

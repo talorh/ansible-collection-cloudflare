@@ -14,7 +14,7 @@ import yaml
 from . import bulk
 from .catalog import Area
 from .registry import can_list
-from .render import AUTHOR, NAMESPACE, NOTICE, Module, dump
+from .render import AUTHOR, NAMESPACE, NOTICE, Module, dump, dump_example
 
 DOCS_FOLDER = "https://github.com/talorh/ansible-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare"
 DICT_METHODS = frozenset(dir({}))
@@ -33,6 +33,7 @@ CONNECTION = {
     "ca_path": ("Path to a file of CA certificates to trust.", "str", None),
     "validate_certs": ("Whether to check the TLS certificate of the API.", "bool", True),
 }
+PRODUCTS = ("Access", "Cloud", "Gateway", "Workers")
 SECRET_CONNECTION = ("api_token", "api_key")
 SCOPES = {"account_id": "The ID or name of the account.", "zone_id": "The ID or name of the zone."}
 
@@ -228,17 +229,19 @@ class Part:
         if self.module.area.scope == "account":
             return [
                 "# It belongs to the account, unless it names a zone.",
-                f"account_id: \"{{{{ omit if {source}.zone_id | default('') else"
-                f' {source}.account_id | default({role}_account_id, true) | default(omit, true) }}}}"',
+                "account_id: >-",
+                f"  {{{{ omit if {source}.zone_id | default('')",
+                f"     else {source}.account_id | default({role}_account_id, true) | default(omit, true) }}}}",
                 f'zone_id: "{{{{ {source}.zone_id | default(omit, true) }}}}"',
             ]
         return [
             "# It belongs to the zone when there is one, unless it names an account.",
-            f'account_id: "{{{{ {source}.account_id'
-            f" | default('' if {source}.zone_id | default({role}_zone_id) else {role}_account_id, true)"
-            f' | default(omit, true) }}}}"',
-            f"zone_id: \"{{{{ omit if {source}.account_id | default('') else"
-            f' {source}.zone_id | default({role}_zone_id, true) | default(omit, true) }}}}"',
+            "account_id: >-",
+            f"  {{{{ omit if {source}.zone_id | default({role}_zone_id) and not {source}.account_id | default('')",
+            f"     else {source}.account_id | default({role}_account_id, true) | default(omit, true) }}}}",
+            "zone_id: >-",
+            f"  {{{{ omit if {source}.account_id | default('')",
+            f"     else {source}.zone_id | default({role}_zone_id, true) | default(omit, true) }}}}",
         ]
 
     def bulk_task(self) -> str:
@@ -389,6 +392,13 @@ class Role:
         return [s for s in SCOPES if any(f"{self.name}_{s}" in line for p in self.parts for line in p.scope_lines())]
 
     @property
+    def phrase(self) -> str:
+        """Return the area's title for the middle of a sentence. Product names keep their capital."""
+        title = {"Account": "accounts and members"}.get(self.area.title, self.area.title)
+        first = title.split()[0]
+        return title if first in PRODUCTS or first.isupper() else title[0].lower() + title[1:]
+
+    @property
     def has_secrets(self) -> bool:
         return any(p.secret for p in self.parts)
 
@@ -464,7 +474,7 @@ class Role:
                 "# 2. Remove whatever has state: absent, in the opposite order.",
             ]
         lines += [
-            f"- name: Manage {self.area.title}",
+            f"- name: Manage {self.phrase}",
             "  # How to reach Cloudflare. Every task below uses these.",
             "  module_defaults:",
             f"    group/{NAMESPACE}.all:",
@@ -518,7 +528,7 @@ class Role:
             plans = f" Needs {part.needs}." if part.plans else ""
             lines += [
                 "",
-                f"# {title[0].upper()}{title[1:]}.{plans} Options: ansible-doc {NAMESPACE}.{part.module.name}",
+                f"# {capital(title)}.{plans} Options: ansible-doc {NAMESPACE}.{part.module.name}",
             ]
             lines.append(f"{part.variable}: {empty}")
         lines += [
@@ -562,7 +572,7 @@ class Role:
         for part in self.parts:
             options[part.variable] = part.argument()
         spec = {
-            "short_description": f"Manage Cloudflare {self.area.title}",
+            "short_description": f"Manage Cloudflare {self.phrase}",
             "description": [self.area.about, "Objects you don't list are left alone."],
             "options": options,
         }
@@ -586,7 +596,7 @@ class Role:
             kind = "dict" if part.single or part.keyed else "list"
             module = part.module.name
             rows.append(
-                f"| `{part.variable}` | {kind} | {part.module.title[0].upper()}{part.module.title[1:]} "
+                f"| `{part.variable}` | {kind} | {capital(part.module.title)} "
                 f"| `{module}` | {part.plans or '-'} |"
             )
         permissions = sorted({p for part in self.parts for p in part.module.permission_names()})
@@ -734,7 +744,7 @@ class Role:
             if not found:
                 continue
             title = part.module.title
-            lines.append(f"# {title[0].upper()}{title[1:]}")
+            lines.append(f"# {capital(title)}")
             lines += comment(plain_text(part.about))
             if part.plans:
                 lines.append(f"# Needs {part.needs}.")
@@ -744,12 +754,17 @@ class Role:
                 about, options = example
                 item = comment(about, 2) + comment(part.hint(about), 2)
                 if part.keyed:
-                    item += indent(dump({options["setting_id"]: options["value"]}), 2)
+                    item += indent(dump_example({options["setting_id"]: options["value"]}), 2)
                 else:
-                    item += indent(dump(options if part.single else [options]), 2)
+                    item += indent(dump_example(options if part.single else [options]), 2)
                 items.append("\n".join(item))
             lines += ["\n\n".join(items), ""]
         return "\n".join(lines).rstrip() + "\n"
+
+
+def capital(title: str) -> str:
+    """Start a title with a capital, unless its first word has its own way of writing, such as mTLS."""
+    return title if title[1:2].isupper() else title[0].upper() + title[1:]
 
 
 def comment(text: str, by: int = 0) -> list[str]:

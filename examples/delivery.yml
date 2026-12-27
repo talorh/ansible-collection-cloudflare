@@ -28,7 +28,7 @@ delivery_managed_transforms:
 # Sets how Cloudflare tidies up URLs before it checks them against your rules.
 # Every option: ansible-doc talorh.cloudflare.url_normalization_settings
 delivery_url_normalization:
-  # Normalize URLs for rules and for the origin
+  # Tidy up URLs before your rules and the origin see them
   type: cloudflare
   scope: both
 

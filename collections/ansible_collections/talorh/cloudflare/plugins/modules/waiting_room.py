@@ -87,14 +87,14 @@ options:
         rendered at the edge. If no custom_page_html is provided, the default waiting room will be used. The
         template is based on mustache ( U(https://mustache.github.io/) ). There are several variables that are
         evaluated by the Cloudflare edge:"
-      - 1. {{V(waitTimeKnown)}} Acts like a boolean value that indicates the behavior to take when wait time
-        is not available, for instance when queue_all is true.
+      - "1. {{V(waitTimeKnown)}} Acts like a boolean value that indicates the behavior to take when wait time
+        is not available, for instance when queue_all is true."
       - "2. {{V(waitTimeFormatted)}} Estimated wait time for the user. For example, five minutes.
         Alternatively, you can use:"
-      - 3. {{V(waitTime)}} Number of minutes of estimated wait for a user.
+      - "3. {{V(waitTime)}} Number of minutes of estimated wait for a user."
       - 4. {{V(waitTimeHours)}} Number of hours of estimated wait for a user ("Math.floor(waitTime/60)").
-      - 5. {{V(waitTimeHourMinutes)}} Number of minutes above the V(waitTimeHours) value (V(waitTime%60)).
-      - 6. {{V(queueIsFull)}} Changes to true when no more people can be added to the queue.
+      - "5. {{V(waitTimeHourMinutes)}} Number of minutes above the V(waitTimeHours) value (V(waitTime%60))."
+      - "6. {{V(queueIsFull)}} Changes to true when no more people can be added to the queue."
       - To view the full list of variables, look at the V(cfWaitingRoom) object described under the
         O(json_response_enabled) property in other Waiting Room API calls.
     type: str
@@ -500,8 +500,8 @@ resource:
           be rendered at the edge. If no custom_page_html is provided, the default waiting room will be used.
           The template is based on mustache ( U(https://mustache.github.io/) ). There are several variables
           that are evaluated by the Cloudflare edge:"
-        - 1. {{V(waitTimeKnown)}} Acts like a boolean value that indicates the behavior to take when wait time
-          is not available, for instance when queue_all is true.
+        - "1. {{V(waitTimeKnown)}} Acts like a boolean value that indicates the behavior to take when wait
+          time is not available, for instance when queue_all is true."
       returned: when Cloudflare returns it
       type: str
       sample: "{{#waitTimeKnown}} {{waitTime}} mins {{/waitTimeKnown}} {{^waitTimeKnown}} Queue all enabled
