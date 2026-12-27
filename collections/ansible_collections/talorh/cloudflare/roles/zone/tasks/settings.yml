@@ -1,0 +1,12 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage zone settings
+  talorh.cloudflare.zone_setting:
+    zone_id: "{{ zone_zone_id | default(omit, true) }}"
+    setting_id: "{{ item.key }}"
+    value: "{{ item.value }}"
+  loop: "{{ zone_settings | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  register: zone_settings_result
+  no_log: "{{ zone_hide_secrets }}"

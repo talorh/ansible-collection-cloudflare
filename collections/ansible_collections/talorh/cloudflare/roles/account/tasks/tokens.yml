@@ -1,0 +1,20 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage account API tokens
+  talorh.cloudflare.account_token:
+    account_id: "{{ item['account_id'] | default(account_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    condition: "{{ item['condition'] | default(omit) }}"
+    expires_on: "{{ item['expires_on'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    not_before: "{{ item['not_before'] | default(omit) }}"
+    policies: "{{ item['policies'] | default(omit) }}"
+    status: "{{ item['status'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ account_tokens }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __account_state
+  register: account_tokens_result
+  no_log: "{{ account_hide_secrets }}"

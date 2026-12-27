@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage client-side security rules
+  talorh.cloudflare.page_shield_policy:
+    zone_id: "{{ item['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    action: "{{ item['action'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    expression: "{{ item['expression'] | default(omit) }}"
+    value: "{{ item['value'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_client_side_rules }}"
+  loop_control:
+    label: "{{ item['description'] | default('') }} {{ item['action'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_client_side_rules_result

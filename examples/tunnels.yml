@@ -1,0 +1,65 @@
+# Tunnels and private networks: Cloudflare Tunnel, WARP Connector, private network routes and virtual networks.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.tunnels role applies them.
+---
+# Private network settings. Every option: ansible-doc talorh.cloudflare.zero_trust_connectivity_settings
+tunnels_connectivity_settings:
+  # Let ping work through tunnels
+  icmp_proxy_enabled: true
+
+# Virtual networks. Every option: ansible-doc talorh.cloudflare.zero_trust_tunnel_cloudflared_virtual_network
+tunnels_virtual_networks:
+  # Create a virtual network for the staging environment
+  - name: staging
+    comment: Same addresses as production
+
+# Cloudflare Tunnels. Every option: ansible-doc talorh.cloudflare.zero_trust_tunnel_cloudflared
+tunnels_cloudflared:
+  # Create a tunnel and get its token
+  - name: sydney-dc1
+    include_token: true
+
+# Cloudflare Tunnel settings. Every option: ansible-doc talorh.cloudflare.zero_trust_tunnel_cloudflared_config
+tunnels_cloudflared_configurations:
+  # Serve the intranet through the tunnel
+  - tunnel_id: sydney-dc1
+    config:
+      ingress:
+        - hostname: intranet.example.com
+          service: https://10.20.0.5:8443
+          origin_request:
+            origin_server_name: intranet.example.internal
+        - service: http_status:404
+
+# WARP Connector tunnels. Every option: ansible-doc talorh.cloudflare.zero_trust_tunnel_warp_connector
+tunnels_warp_connectors:
+  # Create a tunnel for the branch office
+  - name: melbourne-branch
+    include_token: true
+
+# WARP Connector settings. Every option: ansible-doc talorh.cloudflare.zero_trust_tunnel_warp_connector_config
+tunnels_warp_connector_configurations:
+  # Share an address between two connectors
+  - tunnel_id: melbourne-branch
+    ha_mode: local
+    config:
+      vips:
+        - address: 10.30.0.1/24
+
+# Private network routes. Every option: ansible-doc talorh.cloudflare.zero_trust_tunnel_cloudflared_route
+tunnels_routes:
+  # Reach the data centre through the tunnel
+  - network: 10.20.0.0/16
+    tunnel_id: sydney-dc1
+    comment: Sydney data centre
+
+# Private hostname routes. Every option: ansible-doc talorh.cloudflare.zero_trust_network_hostname_route
+tunnels_hostname_routes:
+  # Reach the wiki by name
+  - hostname: wiki.example.internal
+    tunnel_id: sydney-dc1
+
+# Device address ranges. Every option: ansible-doc talorh.cloudflare.zero_trust_device_subnet
+tunnels_device_subnets:
+  # Give contractors their own addresses
+  - name: Contractors
+    network: 100.80.0.0/20

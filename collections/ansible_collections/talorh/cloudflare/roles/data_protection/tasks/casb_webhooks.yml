@@ -1,0 +1,21 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage CASB webhooks
+  talorh.cloudflare.zero_trust_casb_webhook:
+    account_id: "{{ item['account_id'] | default(data_protection_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    authentication_type: "{{ item['authentication_type'] | default(omit) }}"
+    destination_url: "{{ item['destination_url'] | default(omit) }}"
+    headers: "{{ item['headers'] | default(omit) }}"
+    label: "{{ item['label'] | default(omit) }}"
+    signing_secret: "{{ item['signing_secret'] | default(omit) }}"
+    status: "{{ item['status'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ data_protection_casb_webhooks }}"
+  loop_control:
+    label: "{{ item['label'] | default('') }} {{ item['authentication_type'] | default('') }}"
+  when: item['state'] | default('present') == __data_protection_state
+  register: data_protection_casb_webhooks_result
+  no_log: "{{ data_protection_hide_secrets }}"

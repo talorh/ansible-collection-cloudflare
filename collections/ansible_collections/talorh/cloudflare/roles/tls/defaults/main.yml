@@ -1,0 +1,78 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+tls_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+tls_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+tls_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+tls_account_id: "{{ cloudflare_account_id | default('') }}"
+# The ID or name of the zone.
+tls_zone_id: "{{ cloudflare_zone_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+tls_hide_secrets: true
+
+# Universal SSL. Options: talorh.cloudflare.universal_ssl_setting
+tls_universal_ssl: {}
+
+# Total TLS. Options: talorh.cloudflare.total_tls
+tls_total_tls: {}
+
+# Custom origin trust stores. Options: talorh.cloudflare.custom_origin_trust_store
+tls_origin_trust_stores: []
+
+# Certificate signing requests. Options: talorh.cloudflare.custom_csr
+tls_signing_requests: []
+
+# Advanced certificates. Options: talorh.cloudflare.certificate_pack
+tls_certificates: []
+
+# Custom certificates. Options: talorh.cloudflare.custom_ssl
+tls_custom_certificates: []
+
+# Keyless SSL certificates. Options: talorh.cloudflare.keyless_certificate
+tls_keyless_certificates: []
+
+# Origin CA certificates. Options: talorh.cloudflare.origin_ca_certificate
+tls_origin_certificates: []
+
+# MTLS certificates. Options: talorh.cloudflare.mtls_certificate
+tls_mtls_certificates: []
+
+# Hostnames that ask for client certificates. Options: talorh.cloudflare.certificate_authorities_hostname_associations
+tls_mtls_hostnames: {}
+
+# Client certificates. Options: talorh.cloudflare.client_certificate
+tls_client_certificates: []
+
+# Zone certificates for Authenticated Origin Pulls. Options: talorh.cloudflare.authenticated_origin_pulls_certificate
+tls_origin_pull_certificates: []
+
+# Zone-level Authenticated Origin Pulls. Options: talorh.cloudflare.authenticated_origin_pulls_settings
+tls_origin_pulls: {}
+
+# Hostname certificates for Authenticated Origin Pulls. Options: talorh.cloudflare.authenticated_origin_pulls_hostname_certificate
+tls_origin_pull_hostname_certificates: []
+
+# Hostname-level Authenticated Origin Pulls. Options: talorh.cloudflare.authenticated_origin_pulls
+tls_origin_pull_hostnames: []
+
+# Fallback origins for custom hostnames. Options: talorh.cloudflare.custom_hostname_fallback_origin
+tls_fallback_origin: {}
+
+# Custom hostnames. Options: talorh.cloudflare.custom_hostname
+tls_custom_hostnames: []
+
+# TLS settings of a hostname. Options: talorh.cloudflare.hostname_tls_setting
+tls_hostname_settings: []
+
+# Origin TLS compliance modes. Options: talorh.cloudflare.origin_tls_compliance_modes
+tls_origin_compliance_modes: {}
+
+# Automatic origin key exchange. Options: talorh.cloudflare.zone_auto_origin_tls_kex
+tls_origin_key_exchange: {}
+
+# Certificate Transparency alerts. Options: talorh.cloudflare.ct_alerting
+tls_transparency_alerts: {}

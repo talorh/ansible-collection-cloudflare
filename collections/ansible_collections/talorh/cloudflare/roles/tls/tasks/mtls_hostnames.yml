@@ -1,0 +1,11 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage hostnames that ask for client certificates
+  talorh.cloudflare.certificate_authorities_hostname_associations:
+    zone_id: "{{ tls_mtls_hostnames['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
+    hostnames: "{{ tls_mtls_hostnames['hostnames'] | default(omit) }}"
+    mtls_certificate_id: "{{ tls_mtls_hostnames['mtls_certificate_id'] | default(omit) }}"
+    update_secrets: "{{ tls_mtls_hostnames['update_secrets'] | default(omit) }}"
+  when: tls_mtls_hostnames | length > 0
+  register: tls_mtls_hostnames_result
+  no_log: "{{ tls_hide_secrets }}"

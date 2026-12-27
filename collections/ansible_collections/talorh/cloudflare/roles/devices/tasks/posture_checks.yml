@@ -1,0 +1,22 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage device posture checks
+  talorh.cloudflare.zero_trust_device_posture_rule:
+    account_id: "{{ item['account_id'] | default(devices_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    expiration: "{{ item['expiration'] | default(omit) }}"
+    input: "{{ item['input'] | default(omit) }}"
+    match: "{{ item['match'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    schedule: "{{ item['schedule'] | default(omit) }}"
+    type: "{{ item['type'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ devices_posture_checks }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['type'] | default('') }}"
+  when: item['state'] | default('present') == __devices_state
+  register: devices_posture_checks_result
+  no_log: "{{ devices_hide_secrets }}"

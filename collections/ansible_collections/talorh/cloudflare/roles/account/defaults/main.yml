@@ -1,0 +1,73 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+account_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+account_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+account_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+account_account_id: "{{ cloudflare_account_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+account_hide_secrets: true
+
+# Accounts. Options: talorh.cloudflare.account
+account_accounts: []
+
+# Account subscriptions. Options: talorh.cloudflare.account_subscription
+account_subscriptions: []
+
+# Organizations. Options: talorh.cloudflare.organization
+account_organizations: []
+
+# Organization profiles. Options: talorh.cloudflare.organization_profile
+account_organization_profiles: []
+
+# User profiles. Options: talorh.cloudflare.user
+account_user: {}
+
+# User groups. Options: talorh.cloudflare.user_group
+account_user_groups: []
+
+# Account members. Options: talorh.cloudflare.account_member
+account_members: []
+
+# User group members. Options: talorh.cloudflare.user_group_members
+account_user_group_members: []
+
+# Account API tokens. Options: talorh.cloudflare.account_token
+account_tokens: []
+
+# User API tokens. Options: talorh.cloudflare.api_token
+account_user_tokens: []
+
+# OAuth clients. Options: talorh.cloudflare.oauth_client
+account_oauth_clients: []
+
+# Dashboard single sign-on connectors. Options: talorh.cloudflare.sso_connector
+account_sso_connectors: []
+
+# Notification webhooks. Options: talorh.cloudflare.notification_policy_webhooks
+account_notification_webhooks: []
+
+# Notification policies. Options: talorh.cloudflare.notification_policy
+account_notifications: []
+
+# Secrets stores. Options: talorh.cloudflare.secrets_store
+account_secrets_stores: []
+
+# Secrets store secrets. Options: talorh.cloudflare.secrets_store_secret
+account_secrets: []
+
+# Resource shares. Options: talorh.cloudflare.share
+account_shares: []
+
+# Share recipients. Options: talorh.cloudflare.share_recipient
+account_share_recipients: []
+
+# Shared resources. Options: talorh.cloudflare.share_resource
+account_share_resources: []
+
+# Security Insights scans. Options: talorh.cloudflare.security_insights_configuration
+account_security_insights: {}

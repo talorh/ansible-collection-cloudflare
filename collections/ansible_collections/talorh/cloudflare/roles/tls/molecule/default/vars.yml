@@ -1,0 +1,26 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.tls
+test_lists:
+  - tls_origin_trust_stores
+  - tls_signing_requests
+  - tls_certificates
+  - tls_custom_certificates
+  - tls_keyless_certificates
+  - tls_origin_certificates
+  - tls_mtls_certificates
+  - tls_client_certificates
+  - tls_origin_pull_certificates
+  - tls_origin_pull_hostname_certificates
+  - tls_custom_hostnames
+  - tls_hostname_settings
+test_dicts:
+  - tls_fallback_origin
+  - tls_origin_compliance_modes
+test_lasting:
+  tls_universal_ssl: {}
+  tls_total_tls: {}
+  tls_mtls_hostnames: {}
+  tls_origin_pulls: {}
+  tls_origin_key_exchange: {}
+  tls_transparency_alerts: {}

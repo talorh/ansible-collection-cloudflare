@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Pages projects
+  talorh.cloudflare.pages_project:
+    account_id: "{{ item['account_id'] | default(workers_account_id, true) | default(omit, true) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    build_config: "{{ item['build_config'] | default(omit) }}"
+    deployment_configs: "{{ item['deployment_configs'] | default(omit) }}"
+    production_branch: "{{ item['production_branch'] | default(omit) }}"
+    source: "{{ item['source'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ workers_pages_projects }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['production_branch'] | default('') }}"
+  when: item['state'] | default('present') == __workers_state
+  register: workers_pages_projects_result
+  no_log: "{{ workers_hide_secrets }}"

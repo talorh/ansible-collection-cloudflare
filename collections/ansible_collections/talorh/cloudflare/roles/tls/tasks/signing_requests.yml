@@ -1,0 +1,31 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage certificate signing requests
+  talorh.cloudflare.custom_csr:
+    account_id: >-
+      {{ item['account_id'] | default(omit if (item['zone_id'] | default(tls_zone_id)) | length > 0
+      else tls_account_id, true) | default(omit, true) }}
+    zone_id: >-
+      {{ omit if (item['account_id'] | default('')) | length > 0
+      else item['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}
+    id: "{{ item['id'] | default(omit) }}"
+    common_name: "{{ item['common_name'] | default(omit) }}"
+    country: "{{ item['country'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    key_type: "{{ item['key_type'] | default(omit) }}"
+    locality: "{{ item['locality'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    organization: "{{ item['organization'] | default(omit) }}"
+    organizational_unit: "{{ item['organizational_unit'] | default(omit) }}"
+    sans: "{{ item['sans'] | default(omit) }}"
+    province: "{{ item['province'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ tls_signing_requests }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['common_name'] | default('') }}"
+  when: item['state'] | default('present') == __tls_state
+  register: tls_signing_requests_result
+  no_log: "{{ tls_hide_secrets }}"

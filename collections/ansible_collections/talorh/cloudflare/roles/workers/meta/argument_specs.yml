@@ -1,0 +1,682 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Workers and Pages
+    description:
+      - Workers scripts, versions, routes, cron triggers, Workflows, Pages, Workers VPC, Flagship and Web3
+        gateways.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      workers_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      workers_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      workers_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      workers_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      workers_zone_id:
+        type: str
+        description:
+          - The ID or name of the zone.
+          - Falls back to C(cloudflare_zone_id).
+      workers_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      workers_dispatch_namespaces:
+        type: list
+        description:
+          - Creates namespaces that hold the Workers of your own customers.
+          - See M(talorh.cloudflare.workers_for_platforms_dispatch_namespace) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          name:
+            type: str
+            description: The name of the namespace.
+            required: true
+          trusted_workers:
+            type: bool
+            description: Whether the Workers in the namespace can share a cache and see request details they
+              normally can't.
+          state:
+            type: str
+            description: Whether the dispatch namespace should exist.
+            choices:
+              - present
+              - absent
+      workers_vpc_services:
+        type: list
+        description:
+          - Lets Workers reach a private service through a Cloudflare Tunnel, without making it public.
+          - See M(talorh.cloudflare.connectivity_directory_service) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing Workers VPC service.
+          app_protocol:
+            type: str
+            description: The app protocol.
+            choices:
+              - postgresql
+              - mysql
+          host:
+            type: dict
+            description: The private address or hostname of the service.
+          http_port:
+            type: int
+            description: The HTTP port.
+          https_port:
+            type: int
+            description: The HTTPS port.
+          name:
+            type: str
+            description: The name of the service.
+          tcp_port:
+            type: int
+            description: The TCP port.
+          tls_settings:
+            type: dict
+            description: TLS settings for a connectivity service.
+          type:
+            type: str
+            description: The type.
+            choices:
+              - tcp
+              - http
+          match_on:
+            type: list
+            description: The options that identify an existing Workers VPC service when O(id) isn't set.
+            elements: str
+            choices:
+              - app_protocol
+              - http_port
+              - https_port
+              - name
+              - tcp_port
+              - type
+          state:
+            type: str
+            description: Whether the Workers VPC service should exist.
+            choices:
+              - present
+              - absent
+      workers_flagship_apps:
+        type: list
+        description:
+          - Groups the feature flags of one application.
+          - See M(talorh.cloudflare.flagship_app) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing Flagship app.
+          name:
+            type: str
+            description: The name of the app.
+          match_on:
+            type: list
+            description: The options that identify an existing Flagship app when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the Flagship app should exist.
+            choices:
+              - present
+              - absent
+      workers_flagship_flags:
+        type: list
+        description:
+          - Turns features on or off, or gives people different variations, without a new deployment.
+          - See M(talorh.cloudflare.flagship_flag) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          app_id:
+            type: str
+            description: The ID or name of the app.
+            required: true
+          key:
+            type: str
+            description: The name of the flag in the code.
+            no_log: false
+            required: true
+          default_variation:
+            type: str
+            description: Variation served when no rule matches or the flag is disabled. Must be a key in
+              O(variations).
+          description:
+            type: str
+            description: Optional operator-facing description. It does not affect flag evaluation.
+          enabled:
+            type: bool
+            description: When false, the flag bypasses all rules and always serves O(default_variation).
+          metadata:
+            type: dict
+            description: Key-value metadata associated with the flag. V(null) or an empty object clears
+              existing metadata; omission semantics depend on the endpoint (PUT clears it, PATCH preserves
+              it).
+          rules:
+            type: list
+            description: Who gets which variation. Use an empty list to give everybody the default.
+            elements: dict
+          type:
+            type: str
+            description: Deprecated compatibility field. Omit it; the API ignores this value and infers the
+              type from the flag's variations.
+            choices:
+              - boolean
+              - string
+              - number
+              - json
+          variations:
+            type: dict
+            description: The values the flag can have, by name.
+          state:
+            type: str
+            description: Whether the feature flag should exist.
+            choices:
+              - present
+              - absent
+      workers_scripts:
+        type: list
+        description:
+          - Uploads a Worker with its code, settings, bindings and static files, and sends all traffic to the
+            new version.
+          - See M(talorh.cloudflare.workers_script) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          script_name:
+            type: str
+            description: The name of the Worker. Use lowercase letters, numbers and hyphens.
+            required: true
+          assets:
+            type: dict
+            description: Static files to serve with the Worker.
+          bindings:
+            type: list
+            description: Every binding, which gives the Worker access to other services, variables and
+              secrets. A binding that isn't in the list is removed.
+            elements: dict
+          cache_options:
+            type: dict
+            description: 'Global CacheW configuration for the Worker. When caching is on, the platform
+              provisions a V(cloudflare.app) zone for the Worker. A V(type: worker) entry in the V(exports)
+              map can override this value for a single entrypoint.'
+          code_update_strategy:
+            type: dict
+            description: Choose whether to apply Durable Object code updates immediately or defer them. When
+              omitted, the default strategy applies.
+          compatibility_date:
+            type: str
+            description: The date that decides which runtime changes the Worker gets, such as V(2026-12-01).
+          compatibility_flags:
+            type: list
+            description: Features of the runtime to turn on or off.
+            elements: str
+          limits:
+            type: dict
+            description: Limits to apply for this Worker.
+          logpush:
+            type: bool
+            description: Whether Logpush is turned on for the Worker.
+          main_module:
+            type: str
+            description: The name of the file that runs first.
+          migrations:
+            type: dict
+            description: Changes to Durable Object classes. The module skips them when V(migrations.new_tag)
+              has already been applied.
+          observability:
+            type: dict
+            description: Observability settings for the Worker.
+          placement:
+            type: dict
+            description: Configuration for L(Smart Placement,
+              https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart'
+              for Smart Placement, or mode='targeted' with one target for targeted placement. The top-level
+              region, hostname and host are not supported.
+          tail_consumers:
+            type: list
+            description: List of Workers that will consume logs from the attached Worker.
+            elements: dict
+          usage_model:
+            type: str
+            description: Usage model for the Worker invocations.
+            choices:
+              - standard
+              - bundled
+              - unbound
+          files:
+            type: list
+            description: The files of the Worker. The first one runs unless you set O(main_module).
+            elements: dict
+          force:
+            type: bool
+            description: Whether to delete the Worker even when other Workers depend on it. Only used with
+              V(state=absent).
+          message:
+            type: str
+            description: A note to save with the new version.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the Worker should exist.
+            choices:
+              - present
+              - absent
+      workers_workers:
+        type: list
+        description:
+          - Creates a Worker and its settings, without code.
+          - See M(talorh.cloudflare.worker) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing Worker.
+          logpush:
+            type: bool
+            description: Whether logpush is enabled for the Worker.
+          name:
+            type: str
+            description: The name of the Worker.
+          observability:
+            type: dict
+            description: Observability settings for the Worker.
+          previews_base_config:
+            type: dict
+            description: Template configuration used when creating new Previews for this Worker.
+          subdomain:
+            type: dict
+            description: Subdomain settings for the Worker.
+          tags:
+            type: list
+            description: Tags associated with the Worker.
+            elements: str
+          tail_consumers:
+            type: list
+            description: Other Workers that should consume logs from the Worker.
+            elements: dict
+          match_on:
+            type: list
+            description: The options that identify an existing Worker when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the Worker should exist.
+            choices:
+              - present
+              - absent
+      workers_subdomains:
+        type: list
+        description:
+          - Turns a Worker's `workers.dev` address and preview addresses on or off.
+          - See M(talorh.cloudflare.workers_script_subdomain) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          script_name:
+            type: str
+            description: The name of the Worker.
+            required: true
+          enabled:
+            type: bool
+            description: Whether the Worker should be available on the workers.dev subdomain.
+          previews_enabled:
+            type: bool
+            description: Whether the Worker's Preview URLs should be available on the workers.dev subdomain.
+          state:
+            type: str
+            description: Whether the workers.dev setting should exist.
+            choices:
+              - present
+              - absent
+      workers_cron_triggers:
+        type: list
+        description:
+          - Runs a Worker on a schedule.
+          - See M(talorh.cloudflare.workers_cron_trigger) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          script_name:
+            type: str
+            description: The name of the Worker.
+            required: true
+          schedules:
+            type: list
+            description: Every schedule. A schedule that isn't in the list is removed.
+            elements: dict
+          state:
+            type: str
+            description: Whether the list of cron triggers should exist.
+            choices:
+              - present
+              - absent
+      workers_custom_domains:
+        type: list
+        description:
+          - Serves a Worker from a hostname, without an origin server.
+          - See M(talorh.cloudflare.workers_custom_domain) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing Workers custom domain.
+          enabled:
+            type: bool
+            description: Whether the configured hostname is routable for the domain. If disabled, then
+              requests to the configured hostname will not be routed to the configured Worker. If disabled,
+              then preview routing must be enabled, and only subdomains of the configured hostname will be
+              routable.
+          hostname:
+            type: str
+            description: The hostname.
+          previews_enabled:
+            type: bool
+            description: Whether previews are routable for the domain. If enabled, previews will be routable
+              as subdomains of the configured hostname. For example, if the configured hostname is
+              V(app.example.com), then requests to V(my-feature.app.example.com) will be routed to the preview
+              with slug V(my-feature), if such a preview exists. If preview routing is disabled, then hostname
+              routing must be enabled.
+          service:
+            type: str
+            description: The name of the Worker.
+          zone_id:
+            type: str
+            description: The ID of the zone the hostname is in. Set this or O(zone_name).
+          zone_name:
+            type: str
+            description: The name of the zone the hostname is in. Set this or O(zone_id).
+          match_on:
+            type: list
+            description: The options that identify an existing Workers custom domain when O(id) isn't set.
+            elements: str
+            choices:
+              - hostname
+              - service
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the Workers custom domain should exist.
+            choices:
+              - present
+              - absent
+      workers_routes:
+        type: list
+        description:
+          - Runs a Worker for requests that match a pattern, in front of your origin server.
+          - See M(talorh.cloudflare.workers_route) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing Workers route.
+          pattern:
+            type: str
+            description: The addresses to match, such as V(www.example.com/api/*).
+          script:
+            type: str
+            description: The name of the Worker. Leave it out to stop other routes from running a Worker here.
+          match_on:
+            type: list
+            description: The options that identify an existing Workers route when O(id) isn't set.
+            elements: str
+            choices:
+              - pattern
+              - script
+          state:
+            type: str
+            description: Whether the Workers route should exist.
+            choices:
+              - present
+              - absent
+      workers_workflows:
+        type: list
+        description:
+          - Registers a class in a Worker as a Workflow, which runs jobs of many steps and retries the ones
+            that fail.
+          - See M(talorh.cloudflare.workflow) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          workflow_name:
+            type: str
+            description: The name of the Workflow.
+            required: true
+          class_name:
+            type: str
+            description: The name of the class in the Worker.
+          concurrency:
+            type: dict
+            description: The concurrency.
+          default_retention:
+            type: dict
+            description: Default retention applied to instances of this version when they do not set their own
+              retention.
+          jurisdiction:
+            type: str
+            description: Jurisdiction where instances of this workflow run and store data. Can only be set
+              when the workflow is created and cannot be changed afterwards; omit it to keep the existing
+              jurisdiction.
+            choices:
+              - eu
+              - fedramp
+              - us
+          limits:
+            type: dict
+            description: The limits.
+          schedules:
+            type: list
+            description: The schedules.
+            elements: dict
+          script_name:
+            type: str
+            description: The name of the Worker.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the Workflow should exist.
+            choices:
+              - present
+              - absent
+      workers_pages_projects:
+        type: list
+        description:
+          - Creates Pages projects, connects them to a Git repository and sets their build settings, variables
+            and bindings.
+          - See M(talorh.cloudflare.pages_project) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          name:
+            type: str
+            description: The name of the project.
+            required: true
+          build_config:
+            type: dict
+            description: Configs for the project build process.
+          deployment_configs:
+            type: dict
+            description: Configs for deployments in a project.
+          production_branch:
+            type: str
+            description: The branch that is deployed to production.
+          source:
+            type: dict
+            description: Configs for the project source control.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the Pages project should exist.
+            choices:
+              - present
+              - absent
+      workers_pages_domains:
+        type: list
+        description:
+          - Serves a Pages project from your own hostname.
+          - See M(talorh.cloudflare.pages_domain) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          name:
+            type: str
+            description: The hostname.
+            required: true
+          project_name:
+            type: str
+            description: The name of the project.
+            required: true
+          state:
+            type: str
+            description: Whether the Pages custom domain should exist.
+            choices:
+              - present
+              - absent
+      workers_web3_hostnames:
+        type: list
+        description:
+          - Serves IPFS content or the Ethereum network from your own hostname.
+          - See M(talorh.cloudflare.web3_hostname) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing Web3 gateway.
+          description:
+            type: str
+            description: Specify an optional description of the hostname.
+          dnslink:
+            type: str
+            description: Specify the DNSLink value used if the target is ipfs.
+          name:
+            type: str
+            description: The hostname.
+          target:
+            type: str
+            description: Specify the target gateway of the hostname.
+            choices:
+              - ethereum
+              - ipfs
+              - ipfs_universal_path
+          match_on:
+            type: list
+            description: The options that identify an existing Web3 gateway when O(id) isn't set.
+            elements: str
+            choices:
+              - dnslink
+              - name
+              - target
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the Web3 gateway should exist.
+            choices:
+              - present
+              - absent

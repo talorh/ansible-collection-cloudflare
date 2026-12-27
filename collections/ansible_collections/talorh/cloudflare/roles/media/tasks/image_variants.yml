@@ -1,0 +1,14 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage image variants
+  talorh.cloudflare.image_variant:
+    account_id: "{{ item['account_id'] | default(media_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    never_require_signed_urls: "{{ item['never_require_signed_urls'] | default(omit) }}"
+    options: "{{ item['options'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ media_image_variants }}"
+  loop_control:
+    label: "{{ item['id'] | default('image variant') }}"
+  when: item['state'] | default('present') == __media_state
+  register: media_image_variants_result

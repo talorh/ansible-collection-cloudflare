@@ -1,0 +1,791 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Storage and databases
+    description:
+      - R2, D1, Hyperdrive, Workers KV, Queues and Pipelines.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      storage_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      storage_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      storage_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      storage_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      storage_zone_id:
+        type: str
+        description:
+          - The ID or name of the zone.
+          - Falls back to C(cloudflare_zone_id).
+      storage_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      storage_queues:
+        type: list
+        description:
+          - Creates queues that hold messages until a Worker or your own application is ready for them.
+          - See M(talorh.cloudflare.queue) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing queue.
+          jurisdiction:
+            type: str
+            description: The jurisdiction.
+            choices:
+              - eu
+              - us
+              - fedramp
+          queue_name:
+            type: str
+            description: The name of the queue.
+          settings:
+            type: dict
+            description: Optional delivery and message retention settings for the new queue.
+          match_on:
+            type: list
+            description: The options that identify an existing queue when O(id) isn't set.
+            elements: str
+            choices:
+              - jurisdiction
+              - queue_name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the queue should exist.
+            choices:
+              - present
+              - absent
+      storage_r2_buckets:
+        type: list
+        description:
+          - Creates buckets for object storage without egress fees.
+          - See M(talorh.cloudflare.r2_bucket) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          name:
+            type: str
+            description: The name of the bucket.
+            required: true
+          jurisdiction:
+            type: str
+            description: Where the data must stay. Use the same value in every task for this bucket.
+            choices:
+              - default
+              - eu
+              - fedramp
+              - us
+              - fedramp-high
+          location:
+            type: str
+            description: Where most requests come from. Cloudflare only uses this when it creates the bucket.
+            choices:
+              - apac
+              - eeur
+              - enam
+              - weur
+              - wnam
+              - oc
+          storage_class:
+            type: str
+            description: The storage class for new objects.
+            choices:
+              - Standard
+              - InfrequentAccess
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the R2 bucket should exist.
+            choices:
+              - present
+              - absent
+      storage_r2_cors:
+        type: list
+        description:
+          - Lets web pages on other domains read from or write to a bucket.
+          - See M(talorh.cloudflare.r2_bucket_cors) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          bucket_name:
+            type: str
+            description: The name of the bucket.
+            required: true
+          rules:
+            type: list
+            description: Every CORS rule. A rule that isn't in the list is removed.
+            elements: dict
+          jurisdiction:
+            type: str
+            description: The jurisdiction the bucket is in.
+          state:
+            type: str
+            description: Whether the CORS policy should exist.
+            choices:
+              - present
+              - absent
+      storage_r2_lifecycles:
+        type: list
+        description:
+          - Deletes old objects or moves them to cheaper storage.
+          - See M(talorh.cloudflare.r2_bucket_lifecycle) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          bucket_name:
+            type: str
+            description: The name of the bucket.
+            required: true
+          rules:
+            type: list
+            description: Every lifecycle rule. A rule that isn't in the list is removed.
+            elements: dict
+          jurisdiction:
+            type: str
+            description: The jurisdiction the bucket is in.
+          state:
+            type: str
+            description: Whether the set of lifecycle rules should exist.
+            choices:
+              - present
+              - absent
+      storage_r2_locks:
+        type: list
+        description:
+          - Stops objects from being deleted or overwritten for a set time, for example to meet record-keeping
+            rules.
+          - See M(talorh.cloudflare.r2_bucket_lock) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          bucket_name:
+            type: str
+            description: The name of the bucket.
+            required: true
+          rules:
+            type: list
+            description: Every lock. A lock that isn't in the list is removed.
+            elements: dict
+          jurisdiction:
+            type: str
+            description: The jurisdiction the bucket is in.
+          state:
+            type: str
+            description: Whether the set of bucket locks should exist.
+            choices:
+              - present
+              - absent
+      storage_r2_notifications:
+        type: list
+        description:
+          - Sends a message to a queue when objects in a bucket change.
+          - See M(talorh.cloudflare.r2_bucket_event_notification) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          bucket_name:
+            type: str
+            description: The name of the bucket.
+            required: true
+          queue_id:
+            type: str
+            description: The ID or name of the queue.
+            required: true
+          rules:
+            type: list
+            description: Which changes to report.
+            elements: dict
+          jurisdiction:
+            type: str
+            description: The jurisdiction the bucket is in.
+          state:
+            type: str
+            description: Whether the event notification should exist.
+            choices:
+              - present
+              - absent
+      storage_r2_migrations:
+        type: list
+        description:
+          - Copies objects from another storage service to R2 when somebody asks for them, so you can move
+            without downtime.
+          - See M(talorh.cloudflare.r2_bucket_sippy) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          bucket_name:
+            type: str
+            description: The name of the R2 bucket.
+            required: true
+          destination:
+            type: dict
+            description: The R2 credentials to copy with.
+          source:
+            type: dict
+            description: Where to copy from.
+          jurisdiction:
+            type: str
+            description: The jurisdiction the bucket is in.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the Sippy configuration should exist.
+            choices:
+              - present
+              - absent
+      storage_r2_custom_domains:
+        type: list
+        description:
+          - Serves a public bucket from a hostname in one of your zones.
+          - See M(talorh.cloudflare.r2_custom_domain) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          bucket_name:
+            type: str
+            description: The name of the bucket.
+            required: true
+          domain:
+            type: str
+            description: The hostname.
+            required: true
+          ciphers:
+            type: list
+            description: An allowlist of ciphers for TLS termination. These ciphers must be in the BoringSSL
+              format.
+            elements: str
+          enabled:
+            type: bool
+            description: Whether people can use the hostname.
+          min_tls:
+            type: str
+            description: Minimum TLS Version the custom domain will accept for incoming connections. If not
+              set, defaults to 1.0.
+            choices:
+              - '1.0'
+              - '1.1'
+              - '1.2'
+              - '1.3'
+          zone_id:
+            type: str
+            description: The ID of the zone the hostname is in.
+          jurisdiction:
+            type: str
+            description: The jurisdiction the bucket is in.
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the R2 custom domain should exist.
+            choices:
+              - present
+              - absent
+      storage_r2_public_addresses:
+        type: list
+        description:
+          - Turns a bucket's public `r2.dev` address on or off.
+          - See M(talorh.cloudflare.r2_managed_domain) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          bucket_name:
+            type: str
+            description: The name of the bucket.
+            required: true
+          enabled:
+            type: bool
+            description: Whether anybody can read the bucket at its public address.
+          jurisdiction:
+            type: str
+            description: The jurisdiction the bucket is in.
+      storage_r2_catalogs:
+        type: list
+        description:
+          - Turns a bucket into an Apache Iceberg catalog, so query engines can read it as tables.
+          - See M(talorh.cloudflare.r2_data_catalog) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          bucket_name:
+            type: str
+            description: The name of the bucket.
+            required: true
+          credential:
+            type: dict
+            description: The credential the catalog uses to maintain its tables.
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the catalog should exist.
+            choices:
+              - present
+              - absent
+      storage_d1_databases:
+        type: list
+        description:
+          - Creates serverless SQL databases for Workers.
+          - See M(talorh.cloudflare.d1_database) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing D1 database.
+          jurisdiction:
+            type: str
+            description: Where the data must stay. It overrides the location hint.
+            choices:
+              - eu
+              - fedramp
+              - us
+          name:
+            type: str
+            description: The name of the database.
+          primary_location_hint:
+            type: str
+            description: Where to put the primary copy. Cloudflare only uses this when it creates the
+              database.
+            choices:
+              - wnam
+              - enam
+              - weur
+              - eeur
+              - apac
+              - oc
+          read_replication:
+            type: dict
+            description: Whether Cloudflare keeps read-only copies closer to your visitors.
+          match_on:
+            type: list
+            description: The options that identify an existing D1 database when O(id) isn't set.
+            elements: str
+            choices:
+              - jurisdiction
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the D1 database should exist.
+            choices:
+              - present
+              - absent
+      storage_hyperdrive_configurations:
+        type: list
+        description:
+          - Speeds up connections from Workers to a PostgreSQL or MySQL database you already have.
+          - See M(talorh.cloudflare.hyperdrive_config) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing Hyperdrive configuration.
+          caching:
+            type: dict
+            description: The caching.
+          integration:
+            type: str
+            description: Selects a PlanetScale database and provisions credentials managed by Cloudflare when
+              creating a Hyperdrive configuration. The Cloudflare account must already be linked to
+              PlanetScale in the Hyperdrive dashboard. The selection is returned as read-only metadata and
+              cannot be changed with replace or update operations.
+          mtls:
+            type: dict
+            description: MTLS configuration for the origin connection. Cannot be used with VPC Service
+              origins; TLS must be managed on the VPC Service.
+          name:
+            type: str
+            description: The name of the configuration.
+          origin:
+            type: dict
+            description: Combines database connection fields with exactly one supported network location.
+          origin_connection_limit:
+            type: int
+            description: The (soft) maximum number of connections the Hyperdrive is allowed to make to the
+              origin database.
+          match_on:
+            type: list
+            description: The options that identify an existing Hyperdrive configuration when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - origin_connection_limit
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the Hyperdrive configuration should exist.
+            choices:
+              - present
+              - absent
+      storage_kv_namespaces:
+        type: list
+        description:
+          - Creates namespaces for Workers KV, a key-value store that is fast to read everywhere.
+          - See M(talorh.cloudflare.workers_kv_namespace) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing KV namespace.
+          jurisdiction:
+            type: str
+            description: Specify the jurisdiction to restrict the KV namespace to durably store data within.
+              Can only be set at namespace creation time.
+            choices:
+              - eu
+              - fedramp
+              - us
+          mode:
+            type: str
+            description: The mode of the Workers KV namespace. Specify V(instant) when creating a namespace to
+              create a KV Instant namespace. Omit this field when creating a namespace to create a classic
+              namespace. Currently, V(instant) is the only supported explicit value.
+            choices:
+              - instant
+          title:
+            type: str
+            description: The name of the namespace.
+          match_on:
+            type: list
+            description: The options that identify an existing KV namespace when O(id) isn't set.
+            elements: str
+            choices:
+              - jurisdiction
+              - mode
+              - title
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the KV namespace should exist.
+            choices:
+              - present
+              - absent
+      storage_kv_values:
+        type: list
+        description:
+          - Sets one key in a Workers KV namespace.
+          - See M(talorh.cloudflare.workers_kv) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          key_name:
+            type: str
+            description: The name of the key.
+            no_log: false
+            required: true
+          namespace_id:
+            type: str
+            description: The ID or name of the namespace.
+            required: true
+          metadata:
+            type: dict
+            description: Extra information to store with the key.
+          value:
+            type: str
+            description: The value to store.
+          expiration:
+            type: int
+            description: When to delete the key, in seconds since 1970. It is only sent when the value
+              changes.
+          expiration_ttl:
+            type: int
+            description: How many seconds to keep the key, at least 60. It is only sent when the value
+              changes.
+          state:
+            type: str
+            description: Whether the KV value should exist.
+            choices:
+              - present
+              - absent
+      storage_pipeline_streams:
+        type: list
+        description:
+          - Accepts events from Workers or over HTTP and keeps them for a pipeline to read.
+          - See M(talorh.cloudflare.pipeline_stream) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing stream.
+          format:
+            type: dict
+            description: Defines the data format of the events.
+          http:
+            type: dict
+            description: The HTTP.
+          name:
+            type: str
+            description: The name of the stream. Use letters, numbers and underscores.
+          schema:
+            type: dict
+            description: Defines the schema of the events in the data stream.
+          worker_binding:
+            type: dict
+            description: The worker binding.
+          match_on:
+            type: list
+            description: The options that identify an existing stream when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the stream should exist.
+            choices:
+              - present
+              - absent
+      storage_pipeline_sinks:
+        type: list
+        description:
+          - Chooses the bucket or catalog a pipeline writes to.
+          - See M(talorh.cloudflare.pipeline_sink) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing sink.
+          config:
+            type: dict
+            description: Defines the configuration of the R2 Sink.
+          format:
+            type: dict
+            description: Defines the output data format of a sink.
+          name:
+            type: str
+            description: The name of the sink. Use letters, numbers and underscores.
+          schema:
+            type: dict
+            description: Defines the schema of the events in the data stream.
+          type:
+            type: str
+            description: Specifies the type of sink.
+            choices:
+              - r2
+              - r2_data_catalog
+              - basin_catalog
+          match_on:
+            type: list
+            description: The options that identify an existing sink when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - type
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the sink should exist.
+            choices:
+              - present
+              - absent
+      storage_pipelines:
+        type: list
+        description:
+          - Reads events from a stream, changes them with SQL and writes them to a sink.
+          - See M(talorh.cloudflare.pipeline) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing pipeline.
+          name:
+            type: str
+            description: The name of the pipeline. Use letters, numbers and underscores.
+          sql:
+            type: str
+            description: The SQL statement that moves the events.
+          match_on:
+            type: list
+            description: The options that identify an existing pipeline when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - sql
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the pipeline should exist.
+            choices:
+              - present
+              - absent
+      storage_queue_consumers:
+        type: list
+        description:
+          - Chooses what reads messages from a queue.
+          - See M(talorh.cloudflare.queue_consumer) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing queue consumer.
+          queue_id:
+            type: str
+            description: The ID or name of the queue.
+            required: true
+          dead_letter_queue:
+            type: str
+            description: The name of the queue for messages that keep failing.
+          script_name:
+            type: str
+            description: The Worker that reads the messages, when O(type=worker).
+          settings:
+            type: dict
+            description: The settings.
+          type:
+            type: str
+            description: The type.
+            choices:
+              - worker
+              - http_pull
+              - notification
+          match_on:
+            type: list
+            description: The options that identify an existing queue consumer when O(id) isn't set.
+            elements: str
+            choices:
+              - dead_letter_queue
+              - script_name
+              - type
+          state:
+            type: str
+            description: Whether the queue consumer should exist.
+            choices:
+              - present
+              - absent

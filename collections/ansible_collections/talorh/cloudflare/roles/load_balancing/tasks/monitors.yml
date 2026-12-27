@@ -1,0 +1,29 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage load balancing monitors
+  talorh.cloudflare.load_balancer_monitor:
+    account_id: "{{ item['account_id'] | default(load_balancing_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    allow_insecure: "{{ item['allow_insecure'] | default(omit) }}"
+    consecutive_down: "{{ item['consecutive_down'] | default(omit) }}"
+    consecutive_up: "{{ item['consecutive_up'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    expected_body: "{{ item['expected_body'] | default(omit) }}"
+    expected_codes: "{{ item['expected_codes'] | default(omit) }}"
+    follow_redirects: "{{ item['follow_redirects'] | default(omit) }}"
+    header: "{{ item['header'] | default(omit) }}"
+    interval: "{{ item['interval'] | default(omit) }}"
+    method: "{{ item['method'] | default(omit) }}"
+    path: "{{ item['path'] | default(omit) }}"
+    port: "{{ item['port'] | default(omit) }}"
+    probe_zone: "{{ item['probe_zone'] | default(omit) }}"
+    retries: "{{ item['retries'] | default(omit) }}"
+    timeout: "{{ item['timeout'] | default(omit) }}"
+    type: "{{ item['type'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ load_balancing_monitors }}"
+  loop_control:
+    label: "{{ item['description'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __load_balancing_state
+  register: load_balancing_monitors_result

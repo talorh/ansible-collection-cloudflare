@@ -152,7 +152,7 @@ EXAMPLES = r"""
 - name: Let our own application pull messages
   talorh.cloudflare.queue_consumer:
     account_id: Example Bank
-    queue_id: '{{ uploads_queue.id }}'
+    queue_id: uploads
     type: http_pull
     settings:
       batch_size: 50

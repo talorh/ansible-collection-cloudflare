@@ -118,9 +118,9 @@ EXAMPLES = r"""
     name: build-servers
     default_mode: ALLOW
     policy_set_ids:
-      - '{{ private_buckets.id }}'
+      - private-buckets
     basic_auth_credential_ids:
-      - '{{ ci_runner.id }}'
+      - ci-runner
     state: present
 """
 

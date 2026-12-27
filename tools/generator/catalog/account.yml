@@ -30,7 +30,6 @@ account:
 account_member:
   title: account members
   singular: account member
-  plural: members
   about: >-
     Invites people to an account and sets what they can do.
     Give each person either O(roles) or O(policies).
@@ -62,7 +61,6 @@ account_member:
 account_token:
   title: account API tokens
   singular: account API token
-  plural: api_tokens
   about: >-
     Creates API tokens that belong to the account rather than a person, so they keep working when someone leaves.
     The token's value is only returned when it is created, so save it to a secret store in the same play.
@@ -354,7 +352,6 @@ notification_policy:
   title: notification policies
   permissions: [Notifications Write]
   singular: notification policy
-  plural: notifications
   about: Sends an alert by email, PagerDuty or webhook when something happens in your account.
   docs: notifications/
   options:
@@ -408,7 +405,6 @@ secrets_store:
 secrets_store_secret:
   title: secrets store secrets
   singular: secret
-  plural: secrets_store_secrets
   about: >-
     Adds secrets to a secrets store.
     Cloudflare never shows a secret's value again, so changing O(value) alone isn't noticed unless O(update_secrets=always).
@@ -430,7 +426,6 @@ secrets_store_secret:
 security_insights_configuration:
   title: Security Insights scans
   singular: Security Insights configuration
-  plural: security_insights
   about: Turns on scans that look for misconfiguration and risks across the account's zones.
   docs: security/security-insights/
   plans: []

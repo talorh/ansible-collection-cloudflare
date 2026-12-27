@@ -1,0 +1,9 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage zone plans
+  talorh.cloudflare.zone_subscription:
+    zone_id: "{{ zone_subscription['zone_id'] | default(zone_zone_id, true) | default(omit, true) }}"
+    frequency: "{{ zone_subscription['frequency'] | default(omit) }}"
+    rate_plan: "{{ zone_subscription['rate_plan'] | default(omit) }}"
+  when: zone_subscription | length > 0
+  register: zone_subscription_result

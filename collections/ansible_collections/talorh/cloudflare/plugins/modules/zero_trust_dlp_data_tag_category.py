@@ -74,7 +74,6 @@ EXAMPLES = r"""
     name: Department
     description: Who owns the data
     state: present
-  register: department_tags
 """
 
 RETURN = r"""

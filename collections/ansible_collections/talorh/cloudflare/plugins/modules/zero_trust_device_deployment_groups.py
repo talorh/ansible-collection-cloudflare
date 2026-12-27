@@ -91,7 +91,7 @@ EXAMPLES = r"""
     account_id: Example Bank
     name: Early adopters
     policy_ids:
-      - '{{ it_team.id }}'
+      - IT team
     version_config:
       - target_environment: windows
         version: 2026.9.558.0

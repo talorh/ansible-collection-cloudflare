@@ -1,0 +1,20 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Cloudforce One requests
+  talorh.cloudflare.cloudforce_one_request:
+    account_id: "{{ item['account_id'] | default(security_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    content: "{{ item['content'] | default(omit) }}"
+    priority: "{{ item['priority'] | default(omit) }}"
+    request_type: "{{ item['request_type'] | default(omit) }}"
+    summary: "{{ item['summary'] | default(omit) }}"
+    tlp: "{{ item['tlp'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_cloudforce_one_requests }}"
+  loop_control:
+    label: "{{ item['summary'] | default('') }} {{ item['request_type'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_cloudforce_one_requests_result
+  no_log: "{{ security_hide_secrets }}"

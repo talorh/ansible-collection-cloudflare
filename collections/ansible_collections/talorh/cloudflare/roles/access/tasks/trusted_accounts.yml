@@ -1,0 +1,12 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Access trust between accounts
+  talorh.cloudflare.zero_trust_organization_trust_settings:
+    account_id: "{{ access_trusted_accounts['account_id'] | default(access_account_id, true) | default(omit, true) }}"
+    grant_trust_to_all_accounts_in_org: "{{ access_trusted_accounts['grant_trust_to_all_accounts_in_org'] | default(omit) }}"
+    trusting_accounts: "{{ access_trusted_accounts['trusting_accounts'] | default(omit) }}"
+    state: "{{ access_trusted_accounts['state'] | default('present') }}"
+  when:
+    - access_trusted_accounts | length > 0
+    - access_trusted_accounts['state'] | default('present') == __access_state
+  register: access_trusted_accounts_result

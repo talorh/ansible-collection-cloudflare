@@ -76,7 +76,7 @@ EXAMPLES = r"""
 - name: Create a tag for human resources
   talorh.cloudflare.zero_trust_dlp_data_tag:
     account_id: Example Bank
-    category_id: '{{ department_tags.id }}'
+    category_id: Department
     name: Human resources
     state: present
 """

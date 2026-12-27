@@ -49,10 +49,10 @@ EXAMPLES = r"""
 - name: Put the levels in order
   talorh.cloudflare.zero_trust_dlp_sensitivity_level_order:
     account_id: Example Bank
-    sensitivity_group_id: '{{ sensitivity.id }}'
+    sensitivity_group_id: Example Bank data policy
     level_ids:
-      - '{{ internal.id }}'
-      - '{{ confidential.id }}'
+      - Internal
+      - Confidential
 """
 
 RETURN = r"""

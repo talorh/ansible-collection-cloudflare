@@ -63,6 +63,7 @@ options:
     description:
       - The value of the secret. Maximum 64 KiB (65,536 bytes). Note that this is 'write only' - no API
         response will provide this value, it is only used to create/modify secrets.
+      - Needed to create or change this, because Cloudflare doesn't return it.
       - Required when the object doesn't exist yet.
     type: str
   match_on:
@@ -188,7 +189,12 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "secrets_store_secret",
-    "fields": {"comment": {}, "name": {}, "scopes": {"unordered": True, "nocase": True}, "value": {"secret": True}},
+    "fields": {
+        "comment": {},
+        "name": {},
+        "scopes": {"unordered": True, "nocase": True},
+        "value": {"secret": True, "needed": True},
+    },
     "create": ["POST", "/accounts/{account_id}/secrets_store/stores/{store_id}/secrets"],
     "read": ["GET", "/accounts/{account_id}/secrets_store/stores/{store_id}/secrets/{id}"],
     "update": ["PATCH", "/accounts/{account_id}/secrets_store/stores/{store_id}/secrets/{id}"],

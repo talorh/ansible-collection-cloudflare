@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage custom lists
+  talorh.cloudflare.list:
+    account_id: "{{ item['account_id'] | default(security_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    items: "{{ item.get('items', omit) }}"
+    kind: "{{ item['kind'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_lists }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['kind'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_lists_result

@@ -1,0 +1,23 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage custom certificates
+  talorh.cloudflare.custom_ssl:
+    zone_id: "{{ item['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    bundle_method: "{{ item['bundle_method'] | default(omit) }}"
+    certificate: "{{ item['certificate'] | default(omit) }}"
+    custom_csr_id: "{{ item['custom_csr_id'] | default(omit) }}"
+    deploy: "{{ item['deploy'] | default(omit) }}"
+    geo_restrictions: "{{ item['geo_restrictions'] | default(omit) }}"
+    policy: "{{ item['policy'] | default(omit) }}"
+    private_key: "{{ item['private_key'] | default(omit) }}"
+    type: "{{ item['type'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ tls_custom_certificates }}"
+  loop_control:
+    label: "{{ item['id'] | default('custom certificate') }}"
+  when: item['state'] | default('present') == __tls_state
+  register: tls_custom_certificates_result
+  no_log: "{{ tls_hide_secrets }}"

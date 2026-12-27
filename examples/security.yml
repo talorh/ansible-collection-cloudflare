@@ -1,0 +1,340 @@
+# Security: WAF and other rulesets, custom lists, IP access rules, bots, API Shield, Turnstile, client-side security and threat intelligence.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.security role applies them.
+---
+# Custom lists. Every option: ansible-doc talorh.cloudflare.list
+security_lists:
+  # Keep a list of office addresses
+  - name: offices
+    kind: ip
+    description: Office internet addresses
+    items:
+      - ip: 192.0.2.0/24
+        comment: Sydney
+      - ip: 198.51.100.0/24
+        comment: Melbourne
+  # Keep a list of redirects
+  - name: campaign_redirects
+    kind: redirect
+    items:
+      - redirect:
+          source_url: example.com/summer
+          target_url: https://www.example.com/campaigns/summer
+          status_code: 302
+
+# Custom list items. Every option: ansible-doc talorh.cloudflare.list_item
+security_list_items:
+  # Block an address during an incident
+  - list_id: 2c0fc9fa937b11eaa1b71c4d701ab86e
+    ip: 203.0.113.7
+    comment: INC-1042
+
+# Field extractors. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.field_extractor
+security_field_extractors:
+  # Take the tenant name from a header
+  - extractor: http_request
+    rules:
+      - ref: tenant
+        description: Tenant header
+        fields:
+          - name: tenant
+            expression: http.request.headers["x-tenant"][0]
+
+# Leaked credentials detection. Every option: ansible-doc talorh.cloudflare.leaked_credential_check
+security_leaked_credentials:
+  # Turn on leaked credentials detection
+  enabled: true
+
+# Leaked credentials detection locations. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.leaked_credential_check_rule
+security_leaked_credentials_locations:
+  # Check the fields of our JSON sign-in request
+  - username: lookup_json_string(http.request.body.raw, "user")
+    password: lookup_json_string(http.request.body.raw, "secret")
+
+# Malicious upload scanning. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.content_scanning
+security_upload_scanning:
+  # Scan uploaded files
+  value: enabled
+
+# Malicious upload scanning locations. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.content_scanning_expression
+security_upload_scanning_locations:
+  # Scan a file inside a JSON request
+  - payload: lookup_json_string(http.request.body.raw, "file")
+
+# AI Security for Apps. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.ai_security
+security_ai:
+  # Turn on AI Security for Apps
+  enabled: true
+
+# AI Security custom topics. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.ai_security_custom_topics
+security_ai_topics:
+  # Look for prompts about unreleased products
+  topics:
+    - label: unreleased
+      topic: Products that haven't been announced
+
+# Bot settings. Every option: ansible-doc talorh.cloudflare.bot_management
+security_bots:
+  # Turn on Bot Fight Mode on a Free zone
+  fight_mode: true
+  enable_js: true
+
+# Precursor. Every option: ansible-doc talorh.cloudflare.precursor
+security_precursor:
+  # Watch for automated sessions without acting on them
+  mode: monitor
+
+# WAF payload logging keys. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.waf_payload_logging_key
+security_payload_logging_key:
+  # Encrypt matched payloads
+  zone_id: example.com
+  public_key: Ycig/Zr/pZmklmFUN99nr+taURlYItL91g+NcHGYpB8=
+
+# Rulesets. Every option: ansible-doc talorh.cloudflare.ruleset
+security_rulesets:
+  # Block sign-in attempts from outside Australia and New Zealand
+  - zone_id: example.com
+    phase: http_request_firewall_custom
+    rules:
+      - ref: sign_in_geo
+        description: Sign in from Australia and New Zealand only
+        expression: (http.request.uri.path eq "/login" and not ip.src.country in {"AU" "NZ"})
+        action: block
+  # Limit how often one address can call the API
+  - zone_id: example.com
+    phase: http_ratelimit
+    rules:
+      - ref: api_limit
+        description: 100 requests a minute
+        expression: starts_with(http.request.uri.path, "/api/")
+        action: block
+        ratelimit:
+          characteristics:
+            - cf.colo.id
+            - ip.src
+          period: 60
+          requests_per_period: 100
+          mitigation_timeout: 60
+  # Turn on the Cloudflare Managed Ruleset for every Enterprise zone in the account
+  - account_id: Example Bank
+    phase: http_request_firewall_managed
+    rules:
+      - ref: managed_rules
+        description: Cloudflare Managed Ruleset
+        expression: (cf.zone.plan eq "ENT")
+        action: execute
+        action_parameters:
+          id: efb7b8c949ac4650a09736fc376e9aee
+  # Redirect the old site
+  - zone_id: example.com
+    phase: http_request_dynamic_redirect
+    rules:
+      - ref: old_site
+        description: Send old.example.com to the new site
+        expression: (http.host eq "old.example.com")
+        action: redirect
+        action_parameters:
+          from_value:
+            status_code: 301
+            preserve_query_string: true
+            target_url:
+              expression: concat("https://www.example.com", http.request.uri.path)
+
+# AI crawler payment rules. Every option: ansible-doc talorh.cloudflare.monetization_rules
+security_monetization_rules:
+  # Charge crawlers for articles
+  rules:
+    - description: Articles
+      expression: starts_with(http.request.uri.path, "/articles/")
+      scheme: exact
+      price: '0.01'
+      address: '0x0000000000000000000000000000000000000000'
+
+# IP Access rules. Every option: ansible-doc talorh.cloudflare.access_rule
+security_ip_access_rules:
+  # Always allow the monitoring service
+  - zone_id: example.com
+    configuration:
+      target: ip
+      value: 192.0.2.25
+    mode: whitelist
+    notes: Uptime monitoring
+  # Challenge a network in every zone of the account
+  - account_id: Example Bank
+    configuration:
+      target: asn
+      value: AS64496
+    mode: managed_challenge
+    notes: Scraping
+
+# Zone lockdown rules. Plans: Pro, Business, Enterprise. Every option: ansible-doc talorh.cloudflare.zone_lockdown
+security_zone_lockdowns:
+  # Only the office can reach the admin pages
+  - description: Admin pages
+    urls:
+      - example.com/admin*
+    configurations:
+      - target: ip_range
+        value: 192.0.2.0/24
+
+# User Agent Blocking rules. Every option: ansible-doc talorh.cloudflare.user_agent_blocking_rule
+security_user_agent_rules:
+  # Block an old scraper
+  - description: Old scraper
+    mode: block
+    configuration:
+      target: ua
+      value: BadBot/1.0
+
+# Page Rules. Every option: ansible-doc talorh.cloudflare.page_rule
+security_page_rules:
+  # Cache everything under images
+  - target: example.com/images/*
+    status: active
+    priority: 1
+    actions:
+      cache_level: cache_everything
+      edge_cache_ttl: 86400
+
+# Client-side security rules. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.page_shield_policy
+security_client_side_rules:
+  # Report scripts on the payment page that we don't expect
+  - description: Payment page scripts
+    action: log
+    enabled: true
+    expression: (http.request.uri.path eq "/payment")
+    value: script-src 'self' js.payments.example.com
+
+# Turnstile widgets. Every option: ansible-doc talorh.cloudflare.turnstile_widget
+security_turnstile_widgets:
+  # Protect the sign-up form
+  - name: Sign-up form
+    mode: managed
+    domains:
+      - example.com
+
+# Security.txt files. Every option: ansible-doc talorh.cloudflare.security_txt
+security_security_txt:
+  # Publish how to report a vulnerability
+  enabled: true
+  contact:
+    - mailto:security@example.com
+  expires: '2027-12-31T00:00:00Z'
+  policy:
+    - https://www.example.com/security-policy
+  preferred_languages: en
+
+# API Shield session identifiers. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.api_shield
+security_api_session_identifiers:
+  # Identify sessions by the Authorization header
+  auth_id_characteristics:
+    - type: header
+      name: authorization
+
+# API Shield endpoints. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.api_shield_operation
+security_api_endpoints:
+  # Add the account balance endpoint
+  - method: GET
+    host: api.example.com
+    endpoint: /accounts/{var1}/balance
+
+# Discovered API endpoints. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.api_shield_discovery_operation
+security_api_discovered_endpoints:
+  # Ignore an endpoint that isn't part of the API
+  - discovery_id: f174e90a-fafe-4643-bbbc-4a0ed4fc8415
+    review_state: ignored
+
+# API schemas. Every option: ansible-doc talorh.cloudflare.schema_validation_schemas
+security_api_schemas:
+  # Upload the payments API schema
+  - name: payments-api
+    kind: openapi_v3
+    source: '{{ lookup(''ansible.builtin.file'', ''files/payments-openapi.yaml'') }}'
+    validation_enabled: true
+
+# API schema validation settings. Every option: ansible-doc talorh.cloudflare.schema_validation_settings
+security_api_schema_settings:
+  # Log requests that don't match
+  validation_default_mitigation_action: log
+
+# Schema validation settings of an API endpoint. Every option: ansible-doc talorh.cloudflare.schema_validation_operation_settings
+security_api_endpoint_settings:
+  # Block bad requests to one endpoint
+  - operation_id: f174e90a-fafe-4643-bbbc-4a0ed4fc8415
+    mitigation_action: block
+
+# JWT validation configurations. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.token_validation_config
+security_jwt_configurations:
+  # Check tokens from our identity provider
+  - title: Customer identity
+    description: Keys of the customer sign-in service
+    token_type: JWT
+    token_sources:
+      - http.request.headers["authorization"][0]
+    credentials:
+      keys:
+        - alg: ES256
+          kty: EC
+          crv: P-256
+          kid: 2027-01
+          x: KVLzmVkAxiyUuvCxyUyHEOBdWMSQ0SCnjZqrmSzvPnM
+          "y": SjYJ60SrjuakBnaBUuUJzNIbZ2oUHD8PQVGA9KRPD5U
+
+# JWT validation rules. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.token_validation_rules
+security_jwt_rules:
+  # Log API calls without a valid token
+  - title: Require a customer token
+    description: Every call to the public API
+    action: log
+    enabled: true
+    expression: is_jwt_valid("52973293-cb04-4a97-8f55-e7d2ad1107dd")
+    selector:
+      include:
+        - host:
+            - api.example.com
+
+# Vulnerability scanner credential sets. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.vulnerability_scanner_credential_set
+security_scanner_credential_sets:
+  # Create a set for the first test user
+  - name: Test user A
+
+# Vulnerability scanner credentials. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.vulnerability_scanner_credential
+security_scanner_credentials:
+  # Sign the scanner in as the first test user
+  - credential_set_id: f174e90a-fafe-4643-bbbc-4a0ed4fc8415
+    name: Test user A token
+    location: header
+    location_name: Authorization
+    value: '{{ vault_scanner_token }}'
+
+# Vulnerability scanner targets. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.vulnerability_scanner_target_environment
+security_scanner_targets:
+  # Scan the staging zone
+  - name: Staging
+    target:
+      type: zone
+      zone_tag: 023e105f4ecef8ad9ca31a8372d0c353
+
+# Cloudforce One requests. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.cloudforce_one_request
+security_cloudforce_one_requests:
+  # Ask about a phishing campaign
+  - summary: Phishing campaign against our customers
+    content: What do you know about the group behind login-example.com?
+    request_type: Threat Detection and Prevention
+    priority: routine
+    tlp: amber
+
+# Cloudforce One request messages. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.cloudforce_one_request_message
+security_cloudforce_one_messages:
+  # Add more detail to a request
+  - request_id: f174e90a-fafe-4643-bbbc-4a0ed4fc8415
+    content: We have seen three more domains this morning.
+
+# Cloudforce One priority intelligence requirements. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.cloudforce_one_request_priority
+security_cloudforce_one_priorities:
+  # Follow attacks on Australian banks
+  - labels:
+      - DoS
+      - CVE
+    priority: 1
+    requirement: DoS attacks carried out against Australian banks
+    tlp: amber

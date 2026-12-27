@@ -1,0 +1,40 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+tunnels_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+tunnels_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+tunnels_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+tunnels_account_id: "{{ cloudflare_account_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+tunnels_hide_secrets: true
+
+# Private network settings. Options: talorh.cloudflare.zero_trust_connectivity_settings
+tunnels_connectivity_settings: {}
+
+# Virtual networks. Options: talorh.cloudflare.zero_trust_tunnel_cloudflared_virtual_network
+tunnels_virtual_networks: []
+
+# Cloudflare Tunnels. Options: talorh.cloudflare.zero_trust_tunnel_cloudflared
+tunnels_cloudflared: []
+
+# Cloudflare Tunnel settings. Options: talorh.cloudflare.zero_trust_tunnel_cloudflared_config
+tunnels_cloudflared_configurations: []
+
+# WARP Connector tunnels. Options: talorh.cloudflare.zero_trust_tunnel_warp_connector
+tunnels_warp_connectors: []
+
+# WARP Connector settings. Options: talorh.cloudflare.zero_trust_tunnel_warp_connector_config
+tunnels_warp_connector_configurations: []
+
+# Private network routes. Options: talorh.cloudflare.zero_trust_tunnel_cloudflared_route
+tunnels_routes: []
+
+# Private hostname routes. Options: talorh.cloudflare.zero_trust_network_hostname_route
+tunnels_hostname_routes: []
+
+# Device address ranges. Options: talorh.cloudflare.zero_trust_device_subnet
+tunnels_device_subnets: []

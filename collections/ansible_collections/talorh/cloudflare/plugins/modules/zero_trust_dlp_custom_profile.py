@@ -159,7 +159,7 @@ EXAMPLES = r"""
     confidence_threshold: medium
     shared_entries:
       - enabled: true
-        entry_id: '{{ employee_number.id }}'
+        entry_id: Employee number
         entry_type: custom
     state: present
 """

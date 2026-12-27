@@ -76,7 +76,7 @@ EXAMPLES = r"""
 - name: Share an address between two connectors
   talorh.cloudflare.zero_trust_tunnel_warp_connector_config:
     account_id: Example Bank
-    tunnel_id: '{{ melbourne_branch.id }}'
+    tunnel_id: melbourne-branch
     ha_mode: local
     config:
       vips:

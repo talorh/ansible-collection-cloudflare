@@ -1,0 +1,73 @@
+# AI: AI Gateway and AI Search.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.ai role applies them.
+---
+# AI gateways. Every option: ansible-doc talorh.cloudflare.ai_gateway
+ai_gateways:
+  # Create a gateway that caches replies and limits requests
+  - id: customer-service
+    cache_ttl: 300
+    rate_limiting_interval: 60
+    rate_limiting_limit: 500
+    rate_limiting_technique: sliding
+    authentication: true
+
+# AI Gateway dynamic routes. Every option: ansible-doc talorh.cloudflare.ai_gateway_dynamic_routing
+ai_gateway_routes:
+  # Fall back to a second model
+  - gateway_id: customer-service
+    name: chat
+    elements:
+      - id: start
+        type: start
+        outputs:
+          next:
+            element_id: first
+      - id: first
+        type: model
+        properties:
+          provider: workers-ai
+          model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
+          retries: 1
+          timeout: 10000
+        outputs:
+          success:
+            element_id: end
+          fallback:
+            element_id: second
+      - id: second
+        type: model
+        properties:
+          provider: workers-ai
+          model: '@cf/meta/llama-3.1-8b-instruct-fast'
+          retries: 1
+          timeout: 10000
+        outputs:
+          success:
+            element_id: end
+          fallback:
+            element_id: end
+      - id: end
+        type: end
+        outputs: {}
+
+# AI Search tokens. Every option: ansible-doc talorh.cloudflare.ai_search_token
+ai_search_tokens:
+  # Save the token
+  - name: support-indexing
+    cf_api_id: 023e105f4ecef8ad9ca31a8372d0c353
+    cf_api_key: '{{ vault_ai_search_token }}'
+
+# AI Search namespaces. Every option: ansible-doc talorh.cloudflare.ai_search_namespace
+ai_search_namespaces:
+  # Create a namespace for the support team
+  - name: support
+    description: Articles for the support team
+
+# AI Search instances. Every option: ansible-doc talorh.cloudflare.ai_search_instance
+ai_search_instances:
+  # Index the support articles in an R2 bucket
+  - namespace: support
+    id: support-articles
+    type: r2
+    source: support-articles
+    sync_interval: 21600

@@ -1,0 +1,22 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Workers without code
+  talorh.cloudflare.worker:
+    account_id: "{{ item['account_id'] | default(workers_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    logpush: "{{ item['logpush'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    observability: "{{ item['observability'] | default(omit) }}"
+    previews_base_config: "{{ item['previews_base_config'] | default(omit) }}"
+    subdomain: "{{ item['subdomain'] | default(omit) }}"
+    tags: "{{ item['tags'] | default(omit) }}"
+    tail_consumers: "{{ item['tail_consumers'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ workers_workers }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __workers_state
+  register: workers_workers_result
+  no_log: "{{ workers_hide_secrets }}"

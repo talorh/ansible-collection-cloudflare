@@ -1,0 +1,28 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+ai_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+ai_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+ai_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+ai_account_id: "{{ cloudflare_account_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+ai_hide_secrets: true
+
+# AI gateways. Options: talorh.cloudflare.ai_gateway
+ai_gateways: []
+
+# AI Gateway dynamic routes. Options: talorh.cloudflare.ai_gateway_dynamic_routing
+ai_gateway_routes: []
+
+# AI Search tokens. Options: talorh.cloudflare.ai_search_token
+ai_search_tokens: []
+
+# AI Search namespaces. Options: talorh.cloudflare.ai_search_namespace
+ai_search_namespaces: []
+
+# AI Search instances. Options: talorh.cloudflare.ai_search_instance
+ai_search_instances: []

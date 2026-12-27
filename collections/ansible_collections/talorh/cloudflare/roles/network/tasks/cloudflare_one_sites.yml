@@ -1,0 +1,16 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Cloudflare One sites
+  talorh.cloudflare.magic_transit_cf1_site:
+    account_id: "{{ item['account_id'] | default(network_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    location: "{{ item['location'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ network_cloudflare_one_sites }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __network_state
+  register: network_cloudflare_one_sites_result

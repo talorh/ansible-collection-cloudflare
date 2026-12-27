@@ -1,0 +1,34 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+gateway_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+gateway_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+gateway_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+gateway_account_id: "{{ cloudflare_account_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+gateway_hide_secrets: true
+
+# Gateway settings. Options: talorh.cloudflare.zero_trust_gateway_settings
+gateway_settings: {}
+
+# Gateway logging settings. Options: talorh.cloudflare.zero_trust_gateway_logging
+gateway_logging: {}
+
+# Gateway lists. Options: talorh.cloudflare.zero_trust_list
+gateway_lists: []
+
+# Gateway DNS locations. Options: talorh.cloudflare.zero_trust_dns_location
+gateway_dns_locations: []
+
+# Gateway proxy endpoints. Options: talorh.cloudflare.zero_trust_gateway_proxy_endpoint
+gateway_proxy_endpoints: []
+
+# Gateway PAC files. Options: talorh.cloudflare.zero_trust_gateway_pacfile
+gateway_pac_files: []
+
+# Gateway policies. Options: talorh.cloudflare.zero_trust_gateway_policy
+gateway_policies: []

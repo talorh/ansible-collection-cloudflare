@@ -93,7 +93,7 @@ EXAMPLES = r"""
     account_id: Example Bank
     name: No access
     type: forbidden
-    custom_html: '{{ lookup(''ansible.builtin.file'', ''no-access.html'') }}'
+    custom_html: '{{ lookup(''ansible.builtin.file'', ''files/no-access.html'') }}'
     state: present
 """
 

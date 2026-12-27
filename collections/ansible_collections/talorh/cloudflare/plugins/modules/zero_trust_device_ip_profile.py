@@ -98,7 +98,7 @@ EXAMPLES = r"""
     name: Contractors
     match: any(identity.groups.name[*] in {"Contractors"})
     precedence: 10
-    subnet_id: '{{ contractor_range.id }}'
+    subnet_id: Contractors
     state: present
 """
 

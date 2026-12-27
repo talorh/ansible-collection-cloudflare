@@ -158,3 +158,36 @@ resources:
   zero_trust_cws_deployment: {basic_auth_credential_ids: cws_credential, domain_acl_id: cws_domain_acl, policy_set_ids: cws_policy_set}
   zero_trust_cws_policy_set: {exclude_workload_ids: cws_workload, include_workload_ids: cws_workload, policies.policy_id: cws_policy}
   zero_trust_cws_tenant_structure_node: {structure_id: cws_structure}
+
+# Options in a path that aren't the ID of another object, and where to find every value. resource_info uses these to
+# read every object when the user doesn't say which one. "id" is the object's own ID.
+values:
+  everywhere:
+    bucket_name: {label: bucket, list: "/accounts/{account_id}/r2/buckets", id: name}
+    script_name: {label: Worker, list: "/accounts/{account_id}/workers/scripts", id: id}
+    project_name: {label: Pages project, list: "/accounts/{account_id}/pages/projects", id: name}
+    identifier: {label: video, list: "/accounts/{account_id}/stream", id: uid}
+    ruleset_id: {label: site, list: "/accounts/{account_id}/rum/site_info/list", id: ruleset.id}
+  resources:
+    ai_search_instance: {namespace: {label: namespace, list: "/accounts/{account_id}/ai-search/namespaces", id: name}}
+    ai_gateway_dynamic_routing: {gateway_id: {label: gateway, list: "/accounts/{account_id}/ai-gateway/gateways", id: id}}
+    custom_pages: {identifier: {label: page, list: "/{scope}/custom_pages", id: id}}
+    custom_page_asset: {name: {label: asset, list: "/{scope}/custom_pages/assets", id: name}}
+    flagship_flag: {key: {label: flag, list: "/accounts/{account_id}/flagship/apps/{app_id}/flags", id: key}}
+    hostname_tls_setting:
+      setting_id: {values: [ciphers, http2, min_tls_version]}
+      hostname: {label: hostname, list: "/zones/{zone_id}/hostnames/settings/{setting_id}", id: hostname}
+    image_variant: {id: {label: variant, list: "/accounts/{account_id}/images/v1/variants", id: id}}
+    origin_cloud_region: {origin_ip: {label: address, list: "/zones/{zone_id}/origin/cloud_regions", id: origin-ip}}
+    pages_domain: {name: {label: domain, list: "/accounts/{account_id}/pages/projects/{project_name}/domains", id: name}}
+    pages_project: {name: {label: Pages project, list: "/accounts/{account_id}/pages/projects", id: name}}
+    r2_bucket: {name: {label: bucket, list: "/accounts/{account_id}/r2/buckets", id: name}}
+    r2_custom_domain: {domain: {label: domain, list: "/accounts/{account_id}/r2/buckets/{bucket_name}/domains/custom", id: domain}}
+    regional_hostname: {hostname: {label: hostname, list: "/zones/{zone_id}/addressing/regional_hostnames", id: hostname}}
+    schema_validation_operation_settings: {operation_id: {label: operation, list: "/zones/{zone_id}/schema_validation/settings/operations", id: operation_id}}
+    snippet: {snippet_name: {label: snippet, list: "/zones/{zone_id}/snippets", id: snippet_name}}
+    stream_caption_language: {language: {label: language, list: "/accounts/{account_id}/stream/{identifier}/captions", id: language}}
+    workers_kv: {key_name: {label: key, list: "/accounts/{account_id}/storage/kv/namespaces/{namespace_id}/keys", id: name}}
+    workflow: {workflow_name: {label: workflow, list: "/accounts/{account_id}/workflows", id: name}}
+    zero_trust_access_tag: {name: {label: tag, list: "/accounts/{account_id}/access/tags", id: name}}
+    zone_setting: {setting_id: {label: setting, list: "/zones/{zone_id}/settings", id: id}}

@@ -1,0 +1,15 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage account subscriptions
+  talorh.cloudflare.account_subscription:
+    account_id: "{{ item['account_id'] | default(account_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    frequency: "{{ item['frequency'] | default(omit) }}"
+    rate_plan: "{{ item['rate_plan'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ account_subscriptions }}"
+  loop_control:
+    label: "{{ item['id'] | default('account subscription') }}"
+  when: item['state'] | default('present') == __account_state
+  register: account_subscriptions_result

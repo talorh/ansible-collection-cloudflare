@@ -766,9 +766,9 @@ EXAMPLES = r"""
     proxied: true
     steering_policy: "off"
     default_pools:
-      - '{{ sydney_pool.id }}'
-      - '{{ melbourne_pool.id }}'
-    fallback_pool: '{{ melbourne_pool.id }}'
+      - sydney
+      - melbourne
+    fallback_pool: melbourne
     session_affinity: cookie
     state: present
 """

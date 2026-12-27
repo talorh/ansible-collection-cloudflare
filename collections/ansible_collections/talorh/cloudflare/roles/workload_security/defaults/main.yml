@@ -1,0 +1,46 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+workload_security_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+workload_security_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+workload_security_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+workload_security_account_id: "{{ cloudflare_account_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+workload_security_hide_secrets: true
+
+# Cloud Workload Security credentials. Options: talorh.cloudflare.zero_trust_cws_basic_auth_credential
+workload_security_credentials: []
+
+# Cloud Workload Security passwords. Options: talorh.cloudflare.zero_trust_cws_basic_auth_secret
+workload_security_passwords: []
+
+# Cloud Workload Security domain lists. Options: talorh.cloudflare.zero_trust_cws_domain_acl
+workload_security_domain_lists: []
+
+# Cloud Workload Security Rego modules. Options: talorh.cloudflare.zero_trust_cws_rego_module
+workload_security_rego_modules: []
+
+# Cloud Workload Security metadata. Options: talorh.cloudflare.zero_trust_cws_rego_metadata
+workload_security_rego_metadata: []
+
+# Cloud Workload Security workloads. Options: talorh.cloudflare.zero_trust_cws_workload
+workload_security_workloads: []
+
+# Cloud Workload Security policies. Options: talorh.cloudflare.zero_trust_cws_policy
+workload_security_policies: []
+
+# Cloud Workload Security policy sets. Options: talorh.cloudflare.zero_trust_cws_policy_set
+workload_security_policy_sets: []
+
+# Cloud Workload Security deployments. Options: talorh.cloudflare.zero_trust_cws_deployment
+workload_security_deployments: []
+
+# Cloud Workload Security tenant structures. Options: talorh.cloudflare.zero_trust_cws_tenant_structure
+workload_security_tenant_structures: []
+
+# Cloud Workload Security tenant structure nodes. Options: talorh.cloudflare.zero_trust_cws_tenant_structure_node
+workload_security_tenant_structure_nodes: []

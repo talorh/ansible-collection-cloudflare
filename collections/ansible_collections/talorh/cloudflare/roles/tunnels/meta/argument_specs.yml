@@ -1,0 +1,365 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Tunnels and private networks
+    description:
+      - Cloudflare Tunnel, WARP Connector, private network routes and virtual networks.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      tunnels_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      tunnels_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      tunnels_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      tunnels_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      tunnels_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      tunnels_connectivity_settings:
+        type: dict
+        description:
+          - Lets devices reach each other, and lets ping work through tunnels.
+          - See M(talorh.cloudflare.zero_trust_connectivity_settings) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          icmp_proxy_enabled:
+            type: bool
+            description: Whether ping and other ICMP traffic works through tunnels.
+          offramp_warp_enabled:
+            type: bool
+            description: Whether devices with the Cloudflare One Client can reach each other.
+      tunnels_virtual_networks:
+        type: list
+        description:
+          - Creates virtual networks, which keep private networks with the same addresses apart.
+          - See M(talorh.cloudflare.zero_trust_tunnel_cloudflared_virtual_network) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing virtual network.
+          comment:
+            type: str
+            description: Optional remark describing the virtual network.
+          is_default_network:
+            type: bool
+            description: Whether routes use this virtual network when they don't name one.
+          name:
+            type: str
+            description: The name of the virtual network.
+          match_on:
+            type: list
+            description: The options that identify an existing virtual network when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the virtual network should exist.
+            choices:
+              - present
+              - absent
+      tunnels_cloudflared:
+        type: list
+        description:
+          - Creates tunnels, which connect your servers to Cloudflare without opening a port in your firewall.
+          - See M(talorh.cloudflare.zero_trust_tunnel_cloudflared) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing tunnel.
+          config_src:
+            type: str
+            description: Where the tunnel's settings are kept. Use V(cloudflare) to manage them with
+              V(talorh.cloudflare.zero_trust_tunnel_cloudflared_config), or V(local) to keep them in a file on
+              the server. The default is V(cloudflare).
+            choices:
+              - local
+              - cloudflare
+          name:
+            type: str
+            description: The name of the tunnel.
+          tunnel_secret:
+            type: str
+            description: The secret of the tunnel, at least 32 bytes in Base64. Cloudflare makes one when you
+              leave it out, which is what you normally want.
+            no_log: true
+          include_token:
+            type: bool
+            description: Whether to return the token that V(cloudflared) starts with. Set V(no_log=true) on
+              the task, because anybody with the token can run the tunnel.
+          match_on:
+            type: list
+            description: The options that identify an existing tunnel when O(id) isn't set.
+            elements: str
+            choices:
+              - config_src
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the tunnel should exist.
+            choices:
+              - present
+              - absent
+      tunnels_cloudflared_configurations:
+        type: list
+        description:
+          - Chooses which hostnames a tunnel serves, and where it sends the requests.
+          - See M(talorh.cloudflare.zero_trust_tunnel_cloudflared_config) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          tunnel_id:
+            type: str
+            description: The ID or name of the tunnel.
+            required: true
+          config:
+            type: dict
+            description: The tunnel configuration and ingress rules.
+      tunnels_warp_connectors:
+        type: list
+        description:
+          - Creates tunnels for WARP Connector, which joins whole networks together in both directions.
+          - See M(talorh.cloudflare.zero_trust_tunnel_warp_connector) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing WARP Connector tunnel.
+          ha:
+            type: bool
+            description: Whether several connectors share the tunnel.
+          name:
+            type: str
+            description: The name of the tunnel.
+          tunnel_secret:
+            type: str
+            description: The secret of the tunnel, at least 32 bytes in Base64. Cloudflare makes one when you
+              leave it out.
+            no_log: true
+          include_token:
+            type: bool
+            description: Whether to return the token that the connector starts with. Set V(no_log=true) on the
+              task.
+          match_on:
+            type: list
+            description: The options that identify an existing WARP Connector tunnel when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the WARP Connector tunnel should exist.
+            choices:
+              - present
+              - absent
+      tunnels_warp_connector_configurations:
+        type: list
+        description:
+          - Sets up high availability for WARP Connector.
+          - See M(talorh.cloudflare.zero_trust_tunnel_warp_connector_config) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          tunnel_id:
+            type: str
+            description: The ID or name of the tunnel.
+            required: true
+          config:
+            type: dict
+            description: Provider-specific configuration. Required shape depends on ha_mode. For V(aws), must
+              contain V(fnr_id). For V(local), must contain V(vips). For V(none) and V(disabled), must be
+              empty or omitted.
+          ha_mode:
+            type: str
+            description: High-availability mode for the Mesh node. V(none) means HA is enabled but no provider
+              is configured yet (newly created nodes default to this). V(disabled) means HA is explicitly
+              turned off. V(aws) uses AWS ENI move for failover. V(local) uses virtual IPs (VIPs) on the local
+              interface.
+            choices:
+              - none
+              - disabled
+              - aws
+              - local
+      tunnels_routes:
+        type: list
+        description:
+          - Sends traffic for a private network through a tunnel, for people who use the Cloudflare One
+            Client.
+          - See M(talorh.cloudflare.zero_trust_tunnel_cloudflared_route) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing route.
+          comment:
+            type: str
+            description: Optional remark describing the route.
+          network:
+            type: str
+            description: The private network, such as V(10.20.0.0/16).
+          tunnel_id:
+            type: str
+            description: The ID or name of the tunnel.
+          virtual_network_id:
+            type: str
+            description: The ID or name of the virtual network. The default is your default virtual network.
+          match_on:
+            type: list
+            description: The options that identify an existing route when O(id) isn't set.
+            elements: str
+            choices:
+              - network
+              - tunnel_id
+              - virtual_network_id
+          state:
+            type: str
+            description: Whether the route should exist.
+            choices:
+              - present
+              - absent
+      tunnels_hostname_routes:
+        type: list
+        description:
+          - Sends traffic for a private hostname through a tunnel, whatever its address is.
+          - See M(talorh.cloudflare.zero_trust_network_hostname_route) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing hostname route.
+          comment:
+            type: str
+            description: An optional description of the hostname route.
+          hostname:
+            type: str
+            description: The private hostname.
+          tunnel_id:
+            type: str
+            description: The ID or name of the tunnel.
+          match_on:
+            type: list
+            description: The options that identify an existing hostname route when O(id) isn't set.
+            elements: str
+            choices:
+              - hostname
+              - tunnel_id
+          state:
+            type: str
+            description: Whether the hostname route should exist.
+            choices:
+              - present
+              - absent
+      tunnels_device_subnets:
+        type: list
+        description:
+          - Chooses the private addresses that devices with the Cloudflare One Client get.
+          - See M(talorh.cloudflare.zero_trust_device_subnet) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing address range.
+          comment:
+            type: str
+            description: An optional description of the subnet.
+          is_default_network:
+            type: bool
+            description: If V(true), this is the default subnet for the account. There can only be one default
+              subnet per account.
+          name:
+            type: str
+            description: The name of the range.
+          network:
+            type: str
+            description: The range, such as V(100.96.0.0/12).
+          match_on:
+            type: list
+            description: The options that identify an existing address range when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - network
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the address range should exist.
+            choices:
+              - present
+              - absent

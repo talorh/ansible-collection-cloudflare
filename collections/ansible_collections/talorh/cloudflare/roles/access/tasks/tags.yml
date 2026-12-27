@@ -1,0 +1,13 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Access tags
+  talorh.cloudflare.zero_trust_access_tag:
+    account_id: "{{ item['account_id'] | default(access_account_id, true) | default(omit, true) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ access_tags }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }}"
+  when: item['state'] | default('present') == __access_state
+  register: access_tags_result

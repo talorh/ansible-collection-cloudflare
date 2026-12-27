@@ -1,0 +1,16 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage DLP data tags
+  talorh.cloudflare.zero_trust_dlp_data_tag:
+    account_id: "{{ item['account_id'] | default(data_protection_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    category_id: "{{ item['category_id'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ data_protection_dlp_tags }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['category_id'] | default('') }}"
+  when: item['state'] | default('present') == __data_protection_state
+  register: data_protection_dlp_tags_result

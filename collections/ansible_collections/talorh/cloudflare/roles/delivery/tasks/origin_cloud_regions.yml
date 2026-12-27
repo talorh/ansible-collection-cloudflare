@@ -1,0 +1,14 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage origin cloud regions
+  talorh.cloudflare.origin_cloud_region:
+    zone_id: "{{ item['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
+    origin_ip: "{{ item['origin_ip'] | default(omit) }}"
+    region: "{{ item['region'] | default(omit) }}"
+    vendor: "{{ item['vendor'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ delivery_origin_cloud_regions }}"
+  loop_control:
+    label: "{{ item['origin_ip'] | default('') }} {{ item['region'] | default('') }}"
+  when: item['state'] | default('present') == __delivery_state
+  register: delivery_origin_cloud_regions_result

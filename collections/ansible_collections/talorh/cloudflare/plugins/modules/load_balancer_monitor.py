@@ -167,7 +167,6 @@ EXAMPLES = r"""
       Host:
         - www.example.com
     state: present
-  register: https_monitor
 """
 
 RETURN = r"""

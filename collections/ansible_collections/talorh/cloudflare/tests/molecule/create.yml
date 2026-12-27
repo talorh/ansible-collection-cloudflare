@@ -1,0 +1,30 @@
+---
+- name: Start a stand-in for the Cloudflare API
+  hosts: all
+  gather_facts: false
+  vars_files:
+    - settings.yml
+  tasks:
+    - name: Put the examples' files beside these playbooks
+      ansible.builtin.file:
+        src: "{{ test_examples | realpath }}/files"
+        dest: "{{ playbook_dir }}/files"
+        state: link
+        mode: "0755"
+
+    - name: Start the server
+      ansible.builtin.command:
+        argv:
+          - "{{ ansible_playbook_python }}"
+          - "{{ test_server }}"
+          - "{{ test_port }}"
+          - "{{ test_scenario }}/seeds.json"
+      async: 1800
+      poll: 0
+      changed_when: true
+
+    - name: Wait until it answers
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: "{{ test_port }}"
+        timeout: 30

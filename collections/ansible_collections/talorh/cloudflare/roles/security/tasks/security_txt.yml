@@ -1,0 +1,19 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage security.txt files
+  talorh.cloudflare.security_txt:
+    zone_id: "{{ security_security_txt['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    acknowledgments: "{{ security_security_txt['acknowledgments'] | default(omit) }}"
+    canonical: "{{ security_security_txt['canonical'] | default(omit) }}"
+    contact: "{{ security_security_txt['contact'] | default(omit) }}"
+    enabled: "{{ security_security_txt['enabled'] | default(omit) }}"
+    encryption: "{{ security_security_txt['encryption'] | default(omit) }}"
+    expires: "{{ security_security_txt['expires'] | default(omit) }}"
+    hiring: "{{ security_security_txt['hiring'] | default(omit) }}"
+    policy: "{{ security_security_txt['policy'] | default(omit) }}"
+    preferred_languages: "{{ security_security_txt['preferred_languages'] | default(omit) }}"
+    state: "{{ security_security_txt['state'] | default('present') }}"
+  when:
+    - security_security_txt | length > 0
+    - security_security_txt['state'] | default('present') == __security_state
+  register: security_security_txt_result

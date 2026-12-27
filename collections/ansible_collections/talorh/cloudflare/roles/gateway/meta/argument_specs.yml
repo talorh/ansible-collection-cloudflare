@@ -1,0 +1,369 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Gateway
+    description:
+      - Cloudflare Gateway policies, lists, DNS locations, certificates and settings.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      gateway_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      gateway_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      gateway_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      gateway_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      gateway_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      gateway_settings:
+        type: dict
+        description:
+          - Changes account-wide Gateway settings, such as TLS inspection, antivirus scanning and the block
+            page.
+          - See M(talorh.cloudflare.zero_trust_gateway_settings) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          settings:
+            type: dict
+            description: The settings to change.
+      gateway_logging:
+        type: dict
+        description:
+          - Chooses which Gateway activity Cloudflare keeps in its logs.
+          - See M(talorh.cloudflare.zero_trust_gateway_logging) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          redact_pii:
+            type: bool
+            description: Whether to leave personal details, such as names and email addresses, out of the
+              logs.
+          settings_by_rule_type:
+            type: dict
+            description: Configure logging settings for each rule type.
+      gateway_lists:
+        type: list
+        description:
+          - Creates lists of domains, addresses, device serial numbers and more, to use in Gateway and Access
+            policies.
+          - See M(talorh.cloudflare.zero_trust_list) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing list.
+          description:
+            type: str
+            description: Provide the list description.
+          items:
+            type: list
+            description: Every item. An item that isn't in the list is removed.
+            elements: dict
+          name:
+            type: str
+            description: The name of the list.
+          type:
+            type: str
+            description: What the list holds.
+            choices:
+              - SERIAL
+              - URL
+              - DOMAIN
+              - EMAIL
+              - IP
+              - CATEGORY
+              - LOCATION
+              - DEVICE
+              - AAGUID
+          match_on:
+            type: list
+            description: The options that identify an existing list when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - type
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the list should exist.
+            choices:
+              - present
+              - absent
+      gateway_dns_locations:
+        type: list
+        description:
+          - Creates DNS endpoints for your offices, so Gateway can filter their DNS queries.
+          - See M(talorh.cloudflare.zero_trust_dns_location) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing DNS location.
+          client_default:
+            type: bool
+            description: Whether devices with the Cloudflare One Client use this location. An account has one
+              default location.
+          dns64_enabled:
+            type: bool
+            description: Enable DNS64 synthesis for DNS queries matched to this location. When updating a
+              location, omitting this field resets it to false.
+          dns_destination_ips_id:
+            type: str
+            description: Specify the identifier of the pair of IPv4 addresses assigned to this location. When
+              creating a location, if this field is absent or set to null, the pair of shared IPv4 addresses
+              (0e4a32c6-6fb8-4858-9296-98f51631e8e6) is auto-assigned. When updating a location, if this field
+              is absent or set to null, the pre-assigned pair remains unchanged.
+          ecs_support:
+            type: bool
+            description: Indicate whether the location must resolve EDNS queries.
+          endpoints:
+            type: dict
+            description: Configure the destination endpoints for this location.
+          max_ttl:
+            type: dict
+            description: Controls how DNS response TTLs are capped for this location relative to the account
+              V(max_ttl_secs) setting. Omitting O(max_ttl) on update resets it to V(inherit).
+          name:
+            type: str
+            description: The name of the location.
+          networks:
+            type: list
+            description: The public addresses that queries come from.
+            elements: dict
+          match_on:
+            type: list
+            description: The options that identify an existing DNS location when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the DNS location should exist.
+            choices:
+              - present
+              - absent
+      gateway_proxy_endpoints:
+        type: list
+        description:
+          - Creates proxy servers for browsers on devices without the Cloudflare One Client.
+          - See M(talorh.cloudflare.zero_trust_gateway_proxy_endpoint) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing proxy endpoint.
+          ips:
+            type: list
+            description: The addresses that can use the endpoint.
+            elements: str
+          kind:
+            type: str
+            description: The proxy endpoint kind.
+            choices:
+              - ip
+              - identity
+          name:
+            type: str
+            description: The name of the endpoint.
+          match_on:
+            type: list
+            description: The options that identify an existing proxy endpoint when O(id) isn't set.
+            elements: str
+            choices:
+              - kind
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the proxy endpoint should exist.
+            choices:
+              - present
+              - absent
+      gateway_pac_files:
+        type: list
+        description:
+          - Hosts PAC files, which tell browsers when to use a Gateway proxy endpoint.
+          - See M(talorh.cloudflare.zero_trust_gateway_pacfile) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing PAC file.
+          contents:
+            type: str
+            description: The JavaScript of the PAC file.
+          description:
+            type: str
+            description: Detailed description of the PAC file.
+          name:
+            type: str
+            description: The name of the file.
+          slug:
+            type: str
+            description: The name of the file in its address.
+          match_on:
+            type: list
+            description: The options that identify an existing PAC file when O(id) isn't set.
+            elements: str
+            choices:
+              - contents
+              - name
+              - slug
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the PAC file should exist.
+            choices:
+              - present
+              - absent
+      gateway_policies:
+        type: list
+        description:
+          - Creates DNS, network, HTTP, egress and resolver policies.
+          - See M(talorh.cloudflare.zero_trust_gateway_policy) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing Gateway policy.
+          action:
+            type: str
+            description: What to do with the traffic that matches. Each kind of policy allows different
+              actions.
+            choices:
+              - "on"
+              - "off"
+              - allow
+              - block
+              - scan
+              - noscan
+              - safesearch
+              - ytrestricted
+              - isolate
+              - noisolate
+              - override
+              - l4_override
+              - egress
+              - resolve
+              - quarantine
+              - redirect
+              - forward
+          description:
+            type: str
+            description: Specify the rule description.
+          device_posture:
+            type: str
+            description: The expression for the device.
+          enabled:
+            type: bool
+            description: Whether the policy is on.
+          expiration:
+            type: dict
+            description: Defines the expiration time stamp and default duration of a DNS policy. Takes
+              precedence over the policy's O(schedule) configuration, if any. This does not apply to HTTP or
+              network policies. Settable only for V(dns) rules.
+          filters:
+            type: list
+            description: The kind of policy. Use one of V(dns), V(http), V(l4), V(egress) or V(dns_resolver).
+            elements: str
+            choices:
+              - http
+              - dns
+              - l4
+              - egress
+              - dns_resolver
+          identity:
+            type: str
+            description: The expression for the person, such as "any(identity.groups.name[*] in {"Finance"})".
+          name:
+            type: str
+            description: The name of the policy.
+          precedence:
+            type: int
+            description: The place of the policy in the order. Lower numbers are checked first.
+          rule_settings:
+            type: dict
+            description: More settings for some of the actions.
+          schedule:
+            type: dict
+            description: Defines the schedule for activating DNS policies. Settable only for V(dns) and
+              V(dns_resolver) rules.
+          traffic:
+            type: str
+            description: The expression for the traffic, such as "any(dns.content_category[*] in {68 178})".
+          match_on:
+            type: list
+            description: The options that identify an existing Gateway policy when O(id) isn't set.
+            elements: str
+            choices:
+              - action
+              - device_posture
+              - identity
+              - name
+              - precedence
+              - traffic
+          state:
+            type: str
+            description: Whether the Gateway policy should exist.
+            choices:
+              - present
+              - absent

@@ -1,0 +1,31 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Remove Gateway policies
+  ansible.builtin.import_tasks: policies.yml
+  tags:
+    - gateway
+    - gateway_policies
+
+- name: Remove Gateway PAC files
+  ansible.builtin.import_tasks: pac_files.yml
+  tags:
+    - gateway
+    - gateway_pac_files
+
+- name: Remove Gateway proxy endpoints
+  ansible.builtin.import_tasks: proxy_endpoints.yml
+  tags:
+    - gateway
+    - gateway_proxy_endpoints
+
+- name: Remove Gateway DNS locations
+  ansible.builtin.import_tasks: dns_locations.yml
+  tags:
+    - gateway
+    - gateway_dns_locations
+
+- name: Remove Gateway lists
+  ansible.builtin.import_tasks: lists.yml
+  tags:
+    - gateway
+    - gateway_lists

@@ -1092,7 +1092,7 @@ EXAMPLES = r"""
     include:
       - azure_ad:
           id: 86773093-5feb-48dd-814b-7ccd3676ff50
-          identity_provider_id: '{{ entra_id.id }}'
+          identity_provider_id: Entra ID
     require:
       - geo:
           country_code: AU

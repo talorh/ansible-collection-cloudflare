@@ -9,7 +9,6 @@ examples   list of {name, options, state, task} shown in the module's documentat
            object that must already exist, and "raw" holds a whole task that uses another module
 match      options that identify an existing object
 notes      extra documentation notes
-plural     name of the role variable, without the role's prefix
 exclude    why the resource has no module
 rename     {option: new name}, for options that clash with Ansible's own
 drop       options to leave out
@@ -19,6 +18,10 @@ gone       values that mean a setting is already off, as {API field: [value, ...
 scopes     account_id or zone_id, when the module needs one that isn't in its paths
 identity   how the handler finds an existing object, for a module without a match_on option
 permissions  token permissions, when the API schema doesn't list them
+only       values an object must have for this module to manage it, as {API field: [value, ...]}, when a list has
+           other kinds of object too
+builtin    values that mark objects Cloudflare makes itself, as {API field: [value, ...]}. resource_info leaves them
+           out when it returns options
 handler    file.Class in plugins/module_utils, for a resource the shared engine can't manage alone
 
 The keys whole, dead, list_query, read_query, partial, body, query, headers and option_headers are copied to the
@@ -33,11 +36,11 @@ from pathlib import Path
 import yaml
 
 KNOWN = {
-    "title", "about", "docs", "examples", "match", "notes", "plural", "exclude", "rename", "drop", "options",
+    "title", "about", "docs", "examples", "match", "notes", "exclude", "rename", "drop", "options",
     "endpoints", "id_field", "query", "headers", "option_headers", "handler", "mutable", "body", "required",
     "defaults", "list_path", "returns", "singular", "tolerate", "deprecated", "plans", "gone", "label", "order",
     "whole", "dead", "list_query", "read_query", "partial", "missing", "scopes", "permissions", "identity", "embedded",
-    "slow_list",
+    "slow_list", "builtin", "only",
 }  # fmt: skip
 
 

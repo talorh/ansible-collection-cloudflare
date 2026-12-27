@@ -1,0 +1,22 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.network
+test_lists:
+  - network_bgp_filter_profiles
+  - network_gre_tunnels
+  - network_ipsec_tunnels
+  - network_static_routes
+  - network_appliances
+  - network_sites
+  - network_site_wans
+  - network_site_lans
+  - network_site_policies
+  - network_cloudflare_one_sites
+  - network_flow_rules
+  - network_ip_prefixes
+  - network_regional_prefixes
+  - network_address_maps
+  - network_spectrum_applications
+test_dicts:
+  - network_flow_configuration
+test_lasting: {}

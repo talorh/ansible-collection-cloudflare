@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage TSIG keys
+  talorh.cloudflare.dns_zone_transfers_tsig:
+    account_id: "{{ item['account_id'] | default(dns_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    algo: "{{ item['algo'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    secret: "{{ item['secret'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ dns_transfer_tsigs }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['algo'] | default('') }}"
+  when: item['state'] | default('present') == __dns_state
+  register: dns_transfer_tsigs_result
+  no_log: "{{ dns_hide_secrets }}"

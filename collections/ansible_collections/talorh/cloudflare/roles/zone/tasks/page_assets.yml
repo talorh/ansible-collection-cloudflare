@@ -1,0 +1,19 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage custom error assets
+  talorh.cloudflare.custom_page_asset:
+    account_id: >-
+      {{ item['account_id'] | default(omit if (item['zone_id'] | default(zone_zone_id)) | length > 0
+      else zone_account_id, true) | default(omit, true) }}
+    zone_id: >-
+      {{ omit if (item['account_id'] | default('')) | length > 0
+      else item['zone_id'] | default(zone_zone_id, true) | default(omit, true) }}
+    name: "{{ item['name'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    url: "{{ item['url'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ zone_page_assets }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['description'] | default('') }}"
+  when: item['state'] | default('present') == __zone_state
+  register: zone_page_assets_result

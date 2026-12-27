@@ -29,6 +29,8 @@ PREFIX = "ansible-test-"
 
 sys.path.insert(0, str(ROOT / "collections"))
 
+from ansible_collections.talorh.cloudflare.plugins.module_utils.registry import REGISTRY  # noqa: E402
+
 
 class Failed(Exception):
     pass
@@ -82,6 +84,13 @@ def signing_request() -> str:
     return subprocess.run(command.split(), capture_output=True, text=True, check=True).stdout
 
 
+def difference(diff: dict) -> str:
+    """Show only the values that differ."""
+    before, after = diff.get("before") or {}, diff.get("after") or {}
+    names = [n for n in {**before, **after} if before.get(n) != after.get(n)]
+    return "; ".join(f"{n}: {json.dumps(before.get(n))[:400]} -> {json.dumps(after.get(n))[:400]}" for n in names)
+
+
 def expect(result: dict, changed: bool, what: str, not_entitled: tuple = ()) -> dict:
     if result.get("failed"):
         codes = {error.get("code") for error in result.get("errors") or []}
@@ -89,21 +98,34 @@ def expect(result: dict, changed: bool, what: str, not_entitled: tuple = ()) -> 
         refused = refused and what in ("preview", "preview of the create", "create")
         raise (NotAllowed if refused else Failed)(f"{what}: {result.get('msg')}")
     if result["changed"] is not changed:
-        raise Failed(f"{what}: changed={result['changed']}, diff={json.dumps(result.get('diff'))[:1500]}")
+        raise Failed(f"{what}: changed={result['changed']}, {difference(result.get('diff') or {})}")
     return result
+
+
+def already_there(module: str, before) -> bool:
+    """Say whether a preview found something, apart from a setting that is off or a list that is empty."""
+    if not isinstance(before, dict):
+        return bool(before)
+    definition = REGISTRY[module]["definition"]
+    fields = {rules.get("wire", name): name for name, rules in definition["fields"].items()}
+    off = definition.get("gone") or {}
+    if off and all(before.get(fields.get(name, name)) in values for name, values in off.items()):
+        return False
+    whole = definition.get("whole")
+    return bool(before.get(fields.get(whole, whole)) if whole else before)
 
 
 def run_object(module: str, step: dict, saved: dict, cleanup: list) -> None:
     options = fill(step["options"], saved)
     no_plan = step.get("not_entitled", ())
     preview = expect(run(module, options, check=True), True, "preview of the create", no_plan)
-    if preview["diff"]["before"]:
+    if already_there(module, preview["diff"]["before"]) and not step.get("inside_our_object"):
         # Never go on: the next step would change, and then delete, something that isn't ours.
         raise Failed(f"this would change an object that already exists: {preview['diff']['before']}")
     made = run(module, options)
     keeps_history = "state" not in argument_spec(module)  # versions and deployments go away with their Worker
     if not keeps_history and (made.get("id") or not made.get("failed")):
-        cleanup.append((module, {**options, "state": "absent"}, made.get("id")))
+        cleanup.append((module, {**options, "state": "absent"}, made.get("id"), options))
     expect(made, True, "create", no_plan)
     saved[step.get("save", module)] = made["resource"]
     time.sleep(step.get("settle", 0))
@@ -125,7 +147,8 @@ def run_object(module: str, step: dict, saved: dict, cleanup: list) -> None:
         time.sleep(step.get("settle", 0))
         expect(run(module, changed), False, "second run of the change")
         if not keeps_history:
-            cleanup[-1] = (module, {**changed, "state": "absent"}, after.get("id"))
+            gone = {**changed, **step.get("remove", {}), "state": "absent"}
+            cleanup[-1] = (module, gone, after.get("id"), options)
 
 
 def run_setting(module: str, step: dict, saved: dict, cleanup: list) -> None:
@@ -140,7 +163,8 @@ def run_setting(module: str, step: dict, saved: dict, cleanup: list) -> None:
             before = accepted(argument_spec(module), first["diff"]["before"])
             if not restored:
                 names = {name for change in changes for name in change}
-                cleanup.append((module, {**options, **{k: v for k, v in before.items() if k in names}}, "restore"))
+                old = {**options, **{k: v for k, v in before.items() if k in names}}
+                cleanup.append((module, old, "restore", None))
                 restored = True
             expect(run(module, wanted), True, "change")
         expect(run(module, wanted), False, "second run")
@@ -153,7 +177,10 @@ def run_check_only(module: str, step: dict, saved: dict, cleanup: list) -> None:
     preview = expect(run(module, options, check=True), True, "preview")
     before = accepted(argument_spec(module), preview["diff"]["before"])
     never_set = set(argument_spec(module)) & set(preview["diff"]["after"]) - set(before)
-    same = {**{k: v for k, v in options.items() if k not in never_set}, **{k: before[k] for k in options if k in before}}
+    same = {
+        **{k: v for k, v in options.items() if k not in never_set},
+        **{k: before[k] for k in options if k in before},
+    }
     expect(run(module, same, check=True), False, "preview of the values it has now")
 
 
@@ -165,7 +192,7 @@ def run_unchanged(module: str, step: dict, saved: dict, cleanup: list) -> None:
 
 def clean(cleanup: list) -> list[str]:
     problems = []
-    for module, options, object_id in reversed(cleanup):
+    for module, options, object_id, first in reversed(cleanup):
         if object_id == "restore":
             result = run(module, options)
             if result.get("failed") or run(module, options, check=True).get("changed") is not False:
@@ -180,6 +207,9 @@ def clean(cleanup: list) -> list[str]:
         again = run(module, options)
         if again.get("failed") or again["changed"]:
             problems.append(f"{module}: deleting twice: {again.get('msg', 'reported a change')}")
+        there = run(module, first, check=True)
+        if not there.get("failed") and already_there(module, (there.get("diff") or {"before": True})["before"]):
+            problems.append(f"{module} {object_id} LEFT SOMETHING BEHIND: {there.get('diff')}")
     return problems
 
 
@@ -205,6 +235,7 @@ def accepted(spec: dict, value: dict) -> dict:
 def run_case(name: str, steps: list[dict]) -> tuple[str, list[str]]:
     """Run one case and return its outcome, with anything that went wrong."""
     saved = {"env": {"zone": os.environ["CLOUDFLARE_ZONE_ID"], "account": os.environ["CLOUDFLARE_ACCOUNT_ID"]}}
+    saved["env"]["run"] = f"{int(time.time()):x}"  # for names that can't be used twice
     saved["env"]["files"] = str(HERE / "files")
     if "env.csr" in str(steps):
         saved["env"]["csr"] = signing_request()

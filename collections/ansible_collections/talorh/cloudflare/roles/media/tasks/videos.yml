@@ -1,0 +1,22 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Stream videos
+  talorh.cloudflare.stream:
+    account_id: "{{ item['account_id'] | default(media_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    allowed_origins: "{{ item['allowed_origins'] | default(omit) }}"
+    creator: "{{ item['creator'] | default(omit) }}"
+    meta: "{{ item['meta'] | default(omit) }}"
+    public_details: "{{ item['public_details'] | default(omit) }}"
+    require_signed_urls: "{{ item['require_signed_urls'] | default(omit) }}"
+    scheduled_deletion: "{{ item['scheduled_deletion'] | default(omit) }}"
+    thumbnail_timestamp_pct: "{{ item['thumbnail_timestamp_pct'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    url: "{{ item['url'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ media_videos }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['url'] | default('') }}"
+  when: item['state'] | default('present') == __media_state
+  register: media_videos_result

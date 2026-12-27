@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage queue consumers
+  talorh.cloudflare.queue_consumer:
+    account_id: "{{ item['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    queue_id: "{{ item['queue_id'] | default(omit) }}"
+    dead_letter_queue: "{{ item['dead_letter_queue'] | default(omit) }}"
+    script_name: "{{ item['script_name'] | default(omit) }}"
+    settings: "{{ item['settings'] | default(omit) }}"
+    type: "{{ item['type'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ storage_queue_consumers }}"
+  loop_control:
+    label: "{{ item['type'] | default('') }} {{ item['script_name'] | default('') }}"
+  when: item['state'] | default('present') == __storage_state
+  register: storage_queue_consumers_result

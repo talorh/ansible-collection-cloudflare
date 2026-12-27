@@ -1,0 +1,15 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage malicious upload scanning locations
+  talorh.cloudflare.content_scanning_expression:
+    zone_id: "{{ item['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    payload: "{{ item['payload'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_upload_scanning_locations }}"
+  loop_control:
+    label: "{{ item['payload'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_upload_scanning_locations_result

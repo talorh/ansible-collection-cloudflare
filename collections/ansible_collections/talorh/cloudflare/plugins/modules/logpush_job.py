@@ -84,6 +84,7 @@ options:
     description:
       - Where to send the logs, as a URL that includes any credentials. For example
         V(r2://logs/http?account-id=...).
+      - Needed to create or change this, because Cloudflare doesn't return it.
       - Required when the object doesn't exist yet.
     type: str
   enabled:
@@ -529,7 +530,7 @@ DEFINITION = {
     "name": "logpush_job",
     "fields": {
         "dataset": {"nocase": True},
-        "destination_conf": {"secret": True},
+        "destination_conf": {"secret": True, "needed": True},
         "enabled": {},
         "filter": {},
         "filter_attack_traffic": {},

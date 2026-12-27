@@ -1,0 +1,1030 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Account
+    description:
+      - Accounts, members, groups, API tokens, single sign-on, notifications, shared configuration and
+        secrets.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      account_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      account_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      account_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      account_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      account_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      account_accounts:
+        type: list
+        description:
+          - Creates and changes Cloudflare accounts.
+          - See M(talorh.cloudflare.account) for details.
+        elements: dict
+        default: []
+        options:
+          id:
+            type: str
+            description: The ID of an existing account.
+          name:
+            type: str
+            description: The name of the account.
+          settings:
+            type: dict
+            description: Account settings.
+          standalone:
+            type: bool
+            description: Set to V(true) to create an account that isn't part of an organization or tenant.
+          type:
+            type: str
+            description: The type of account being created. For self-serve customers, use standard. for
+              enterprise customers, use enterprise.
+            choices:
+              - standard
+              - enterprise
+          unit:
+            type: dict
+            description: The tenant unit to create the account in.
+          match_on:
+            type: list
+            description: The options that identify an existing account when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - type
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the account should exist.
+            choices:
+              - present
+              - absent
+      account_subscriptions:
+        type: list
+        description:
+          - Adds, changes and cancels paid subscriptions on an account.
+          - See M(talorh.cloudflare.account_subscription) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing account subscription.
+          frequency:
+            type: str
+            description: How often the subscription is renewed automatically.
+            choices:
+              - weekly
+              - monthly
+              - quarterly
+              - yearly
+              - not-applicable
+          rate_plan:
+            type: dict
+            description: The plan to subscribe to.
+          match_on:
+            type: list
+            description: The options that identify an existing account subscription when O(id) isn't set.
+            elements: str
+            choices:
+              - frequency
+              - rate_plan
+          state:
+            type: str
+            description: Whether the account subscription should exist.
+            choices:
+              - present
+              - absent
+      account_organizations:
+        type: list
+        description:
+          - Groups Enterprise accounts under one organization so they can be managed together.
+          - See M(talorh.cloudflare.organization) for details.
+        elements: dict
+        default: []
+        options:
+          id:
+            type: str
+            description: The ID of an existing organization.
+          name:
+            type: str
+            description: The Organization name, limited to 65 UTF-8 bytes.
+          parent:
+            type: dict
+            description: The organization to create this one inside.
+          profile:
+            type: dict
+            description: Contact details for the business.
+          match_on:
+            type: list
+            description: The options that identify an existing organization when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the organization should exist.
+            choices:
+              - present
+              - absent
+      account_organization_profiles:
+        type: list
+        description:
+          - Changes the contact details of an organization.
+          - See M(talorh.cloudflare.organization_profile) for details.
+        elements: dict
+        default: []
+        options:
+          organization_id:
+            type: str
+            description: The organization ID.
+            required: true
+          business_address:
+            type: str
+            description: The business address.
+          business_email:
+            type: str
+            description: The business email.
+          business_name:
+            type: str
+            description: The business name.
+          business_phone:
+            type: str
+            description: The business phone.
+          external_metadata:
+            type: str
+            description: The external metadata.
+      account_user:
+        type: dict
+        description:
+          - Changes the profile of the user whose credentials the module uses.
+          - See M(talorh.cloudflare.user) for details.
+        default: {}
+        options:
+          country:
+            type: str
+            description: The country in which the user lives.
+          first_name:
+            type: str
+            description: User's first name.
+          last_name:
+            type: str
+            description: User's last name.
+          telephone:
+            type: str
+            description: User's telephone number.
+          zipcode:
+            type: str
+            description: The user's postcode or ZIP code.
+      account_user_groups:
+        type: list
+        description:
+          - Creates groups of account members that share the same access.
+          - See M(talorh.cloudflare.user_group) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing user group.
+          name:
+            type: str
+            description: Name of the User group.
+          policies:
+            type: list
+            description: What members of the group can do.
+            elements: dict
+          match_on:
+            type: list
+            description: The options that identify an existing user group when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the user group should exist.
+            choices:
+              - present
+              - absent
+      account_members:
+        type: list
+        description:
+          - Invites people to an account and sets what they can do.
+          - See M(talorh.cloudflare.account_member) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing account member.
+          email:
+            type: str
+            description: The person's email address.
+          policies:
+            type: list
+            description: Access rules that are limited to part of the account.
+            elements: dict
+          roles:
+            type: list
+            description: The roles to give the person, as names or IDs. For example V(DNS) or V(Administrator
+              Read Only).
+            elements: str
+          status:
+            type: str
+            description: Whether to add the person straight away with V(accepted), or send an invitation with
+              V(pending). Only used when the member is created.
+            choices:
+              - accepted
+              - pending
+          match_on:
+            type: list
+            description: The options that identify an existing account member when O(id) isn't set.
+            elements: str
+            choices:
+              - email
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the account member should exist.
+            choices:
+              - present
+              - absent
+      account_user_group_members:
+        type: list
+        description:
+          - Sets the complete list of members in a user group.
+          - See M(talorh.cloudflare.user_group_members) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          user_group_id:
+            type: str
+            description: The ID or name of the user group.
+            required: true
+          members:
+            type: list
+            description: Every member the group should have.
+            elements: dict
+          state:
+            type: str
+            description: Whether the list of group members should exist.
+            choices:
+              - present
+              - absent
+      account_tokens:
+        type: list
+        description:
+          - Creates API tokens that belong to the account rather than a person, so they keep working when
+            someone leaves.
+          - See M(talorh.cloudflare.account_token) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing account API token.
+          condition:
+            type: dict
+            description: Limits on where the token can be used from.
+          expires_on:
+            type: str
+            description: When the token stops working, such as V(2027-06-30T00:00:00Z).
+          name:
+            type: str
+            description: The name of the token.
+          not_before:
+            type: str
+            description: When the token starts working, such as V(2027-01-01T00:00:00Z).
+          policies:
+            type: list
+            description: What the token can do.
+            elements: dict
+          status:
+            type: str
+            description: Whether the token works.
+            choices:
+              - active
+              - disabled
+              - expired
+          match_on:
+            type: list
+            description: The options that identify an existing account API token when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the account API token should exist.
+            choices:
+              - present
+              - absent
+      account_user_tokens:
+        type: list
+        description:
+          - Creates API tokens that belong to the user who runs the module.
+          - See M(talorh.cloudflare.api_token) for details.
+        elements: dict
+        default: []
+        options:
+          id:
+            type: str
+            description: The ID of an existing user API token.
+          condition:
+            type: dict
+            description: Limits on where the token can be used from.
+          expires_on:
+            type: str
+            description: When the token stops working, such as V(2027-06-30T00:00:00Z).
+          name:
+            type: str
+            description: The name of the token.
+          not_before:
+            type: str
+            description: When the token starts working, such as V(2027-01-01T00:00:00Z).
+          policies:
+            type: list
+            description: What the token can do.
+            elements: dict
+          status:
+            type: str
+            description: Whether the token works.
+            choices:
+              - active
+              - disabled
+              - expired
+          match_on:
+            type: list
+            description: The options that identify an existing user API token when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the user API token should exist.
+            choices:
+              - present
+              - absent
+      account_oauth_clients:
+        type: list
+        description:
+          - Registers applications that people can sign in to with their Cloudflare account.
+          - See M(talorh.cloudflare.oauth_client) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing OAuth client.
+          allowed_cors_origins:
+            type: list
+            description: Array of allowed CORS origins.
+            elements: str
+          client_name:
+            type: str
+            description: The name people see when they sign in.
+          client_uri:
+            type: str
+            description: URL of the home page of the client.
+          grant_types:
+            type: list
+            description: Array of OAuth grant types the client is allowed to use. V(authorization_code) is
+              required; V(refresh_token) may be included optionally.
+            elements: str
+            choices:
+              - authorization_code
+              - refresh_token
+          logo_uri:
+            type: str
+            description: URL of the client's logo.
+          optional_scopes:
+            type: list
+            description: Scopes that the authorizing user may decline during consent. Each value must also
+              appear in O(scopes). The scopes V(openid), V(offline), and V(offline_access) cannot be optional.
+            elements: str
+          policy_uri:
+            type: str
+            description: URL that points to a privacy policy document.
+          post_logout_redirect_uris:
+            type: list
+            description: Array of allowed post-logout redirect URIs.
+            elements: str
+          redirect_uris:
+            type: list
+            description: Array of allowed redirect URIs for the client.
+            elements: str
+          response_types:
+            type: list
+            description: Array of OAuth response types the client is allowed to use.
+            elements: str
+            choices:
+              - token
+              - id_token
+              - code
+          scopes:
+            type: list
+            description: Array of OAuth scopes the client is allowed to request. Colon-delimited scopes are
+              not accepted. Dot-delimited scopes are validated against available OAuth API scopes; simple
+              identity scopes are allowed. Protocol scopes V(offline_access) and V(openid) are added or
+              removed automatically based on O(grant_types) and O(response_types).
+            elements: str
+          token_endpoint_auth_method:
+            type: str
+            description: The authentication method the client uses at the token endpoint.
+            choices:
+              - none
+              - client_secret_basic
+              - client_secret_post
+          tos_uri:
+            type: str
+            description: URL that points to a terms of service document.
+          visibility:
+            type: str
+            description: Promote the OAuth client from private to public visibility. Only V(public) is
+              accepted; demotion to V(private) is not supported. Promotion requires a non-empty client name,
+              logo URI, verified client URI host, and at least one non-identity scope.
+            choices:
+              - public
+          match_on:
+            type: list
+            description: The options that identify an existing OAuth client when O(id) isn't set.
+            elements: str
+            choices:
+              - client_name
+              - client_uri
+              - logo_uri
+              - policy_uri
+              - token_endpoint_auth_method
+              - tos_uri
+              - visibility
+          state:
+            type: str
+            description: Whether the OAuth client should exist.
+            choices:
+              - present
+              - absent
+      account_sso_connectors:
+        type: list
+        description:
+          - Makes everyone with an email address in your domain sign in to the Cloudflare dashboard through
+            your identity provider.
+          - See M(talorh.cloudflare.sso_connector) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing single sign-on connector.
+          begin_verification:
+            type: bool
+            description: Begin the verification process after creation.
+          email_domain:
+            type: str
+            description: Email domain of the new SSO connector.
+          enabled:
+            type: bool
+            description: SSO Connector enabled state.
+          use_fedramp_language:
+            type: bool
+            description: Controls the display of FedRAMP language to the user during SSO login.
+          match_on:
+            type: list
+            description: The options that identify an existing single sign-on connector when O(id) isn't set.
+            elements: str
+            choices:
+              - email_domain
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the single sign-on connector should exist.
+            choices:
+              - present
+              - absent
+      account_notification_webhooks:
+        type: list
+        description:
+          - Adds a webhook, such as a Slack or Microsoft Teams channel, that notification policies can send
+            alerts to.
+          - See M(talorh.cloudflare.notification_policy_webhooks) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing notification webhook.
+          name:
+            type: str
+            description: The name of the webhook destination. This will be included in the request body when
+              you receive a webhook notification.
+          secret:
+            type: str
+            description: Sent in the V(cf-webhook-auth) header so the receiver can check that a call came from
+              Cloudflare.
+            no_log: true
+          url:
+            type: str
+            description: The POST endpoint to call when dispatching a notification.
+          match_on:
+            type: list
+            description: The options that identify an existing notification webhook when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - url
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the notification webhook should exist.
+            choices:
+              - present
+              - absent
+      account_notifications:
+        type: list
+        description:
+          - Sends an alert by email, PagerDuty or webhook when something happens in your account.
+          - See M(talorh.cloudflare.notification_policy) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing notification policy.
+          alert_interval:
+            type: str
+            description: Optional specification of how often to re-alert from the same incident, not support
+              on all alert types.
+          alert_type:
+            type: str
+            description: The event to be told about. Each type accepts different O(filters).
+            choices:
+              - abuse_report_alert
+              - access_custom_certificate_expiration_type
+              - advanced_ddos_attack_l4_alert
+              - advanced_ddos_attack_l7_alert
+              - advanced_http_alert_error
+              - attack_lifecycle
+              - bgp_advertisement_change
+              - bgp_hijack_notification
+              - billing_budget_alert
+              - billing_usage_alert
+              - block_notification_block_removed
+              - block_notification_new_block
+              - block_notification_review_rejected
+              - bot_traffic_basic_alert
+              - brand_protection_alert
+              - brand_protection_digest
+              - casb_weekly_digest
+              - clickhouse_alert_fw_anomaly
+              - clickhouse_alert_fw_ent_anomaly
+              - closed_port_scan_alert
+              - cloudforce_one_request_notification
+              - cmd_managed_defense_notification
+              - cni_maintenance_notification
+              - containers_security_alert
+              - custom_analytics
+              - custom_bot_detection_alert
+              - custom_ssl_certificate_event_type
+              - dedicated_ssl_certificate_event_type
+              - device_connectivity_anomaly_alert
+              - dex_device_connectivity_alert
+              - dex_synthetic_test_availability_alert
+              - dex_synthetic_test_latency_alert
+              - dos_attack_l4
+              - dos_attack_l7
+              - executive_communications
+              - expiring_service_token_alert
+              - failing_logpush_job_disabled_alert
+              - fbm_auto_advertisement
+              - fbm_dosd_attack
+              - fbm_volumetric_attack
+              - health_check_status_notification
+              - hostname_aop_custom_certificate_expiration_type
+              - http_alert_edge_error
+              - http_alert_origin_error
+              - image_notification
+              - image_resizing_notification
+              - incident_alert
+              - leaked_service_token_alert
+              - load_balancing_health_alert
+              - load_balancing_pool_enablement_alert
+              - log_explorer_ingest_rate_limit
+              - log_explorer_scheduled_query_results_alert
+              - logo_match_alert
+              - magic_endpoint_healthcheck_alert
+              - magic_tunnel_health_check_event
+              - magic_wan_tunnel_health
+              - maintenance_event_notification
+              - mtls_certificate_store_certificate_expiration_type
+              - open_port_scan_alert
+              - pages_event_alert
+              - radar_notification
+              - real_origin_monitoring
+              - scriptmonitor_alert_new_code_change_detections
+              - scriptmonitor_alert_new_hosts
+              - scriptmonitor_alert_new_malicious_hosts
+              - scriptmonitor_alert_new_malicious_scripts
+              - scriptmonitor_alert_new_malicious_url
+              - scriptmonitor_alert_new_max_length_resource_url
+              - scriptmonitor_alert_new_resources
+              - secondary_dns_all_primaries_failing
+              - secondary_dns_primaries_failing
+              - secondary_dns_warning
+              - secondary_dns_zone_successfully_updated
+              - secondary_dns_zone_validation_warning
+              - security_insights_alert
+              - sentinel_alert
+              - stakeout_credential_leak_alert
+              - stakeout_saved_query_daily_digest_alert
+              - stakeout_saved_query_immediate_alert
+              - stream_live_notifications
+              - synthetic_test_latency_alert
+              - synthetic_test_low_availability_alert
+              - traffic_anomalies_alert
+              - tunnel_health_event
+              - tunnel_update_event
+              - universal_ssl_event_type
+              - web_analytics_metrics_update
+              - workers_for_platforms_security_alert
+              - workers_observability_alert
+              - workers_observability_real_time_issue
+              - zone_aop_custom_certificate_expiration_type
+          description:
+            type: str
+            description: Optional description for the Notification policy.
+          enabled:
+            type: bool
+            description: Whether the policy sends alerts.
+          filters:
+            type: dict
+            description: Limits which events send an alert. The filters you can use depend on O(alert_type).
+          mechanisms:
+            type: dict
+            description: Where to send the alert. Set at least one.
+          name:
+            type: str
+            description: Name of the policy.
+          match_on:
+            type: list
+            description: The options that identify an existing notification policy when O(id) isn't set.
+            elements: str
+            choices:
+              - alert_interval
+              - alert_type
+              - name
+          state:
+            type: str
+            description: Whether the notification policy should exist.
+            choices:
+              - present
+              - absent
+      account_secrets_stores:
+        type: list
+        description:
+          - Creates a store that holds secrets for Workers, AI Gateway and other services in the account.
+          - See M(talorh.cloudflare.secrets_store) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing secrets store.
+          name:
+            type: str
+            description: The name of the store.
+          match_on:
+            type: list
+            description: The options that identify an existing secrets store when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the secrets store should exist.
+            choices:
+              - present
+              - absent
+      account_secrets:
+        type: list
+        description:
+          - Adds secrets to a secrets store.
+          - See M(talorh.cloudflare.secrets_store_secret) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing secret.
+          store_id:
+            type: str
+            description: The ID or name of the secrets store.
+            required: true
+          comment:
+            type: str
+            description: Freeform text describing the secret.
+          name:
+            type: str
+            description: The name of the secret.
+          scopes:
+            type: list
+            description: The services that can read the secret.
+            elements: str
+            choices:
+              - workers
+              - ai_gateway
+              - dex
+              - access
+              - containers
+              - websearch
+              - agents
+          value:
+            type: str
+            description: The value of the secret. Maximum 64 KiB (65,536 bytes). Note that this is 'write
+              only' - no API response will provide this value, it is only used to create/modify secrets.
+            no_log: true
+          match_on:
+            type: list
+            description: The options that identify an existing secret when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the secret should exist.
+            choices:
+              - present
+              - absent
+      account_shares:
+        type: list
+        description:
+          - Shares configuration, such as Gateway policies and WAF rulesets, with other accounts in your
+            organization.
+          - See M(talorh.cloudflare.share) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing resource share.
+          excluded_recipients:
+            type: list
+            description: Accounts to exclude from an organization-targeted share. Only allowed when
+              O(recipients) contains no account entries. The share owner cannot be excluded. Duplicate entries
+              are ignored.
+            elements: dict
+          name:
+            type: str
+            description: The name of the share.
+          recipients:
+            type: list
+            description: The recipients.
+            elements: dict
+          resources:
+            type: list
+            description: The resources.
+            elements: dict
+          tags:
+            type: dict
+            description: Tags associated with the share.
+          match_on:
+            type: list
+            description: The options that identify an existing resource share when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the resource share should exist.
+            choices:
+              - present
+              - absent
+      account_share_recipients:
+        type: list
+        description:
+          - Adds another account to an existing share.
+          - See M(talorh.cloudflare.share_recipient) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing share recipient.
+          share_id:
+            type: str
+            description: The ID or name of the share.
+            required: true
+          recipient_account_id:
+            type: str
+            description: The ID of the account that receives the share.
+          match_on:
+            type: list
+            description: The options that identify an existing share recipient when O(id) isn't set.
+            elements: str
+            choices:
+              - recipient_account_id
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the share recipient should exist.
+            choices:
+              - present
+              - absent
+      account_share_resources:
+        type: list
+        description:
+          - Adds another resource to an existing share.
+          - See M(talorh.cloudflare.share_resource) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing shared resource.
+          share_id:
+            type: str
+            description: The ID or name of the share.
+            required: true
+          meta:
+            type: dict
+            description: Settings for the shared resource. Use an empty dictionary if there are none.
+          resource_account_id:
+            type: str
+            description: The account that owns the resource. Must match the O(account_id) in the path.
+          resource_id:
+            type: str
+            description: Identifier assigned by the service that owns the shared resource.
+          resource_type:
+            type: str
+            description: Resource Type.
+            choices:
+              - custom-ruleset
+              - gateway-policy
+              - gateway-destination-ip
+              - gateway-block-page-settings
+              - gateway-extended-email-matching
+              - idp-federation-grant
+              - trust-grant
+          match_on:
+            type: list
+            description: The options that identify an existing shared resource when O(id) isn't set.
+            elements: str
+            choices:
+              - resource_account_id
+              - resource_id
+              - resource_type
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the shared resource should exist.
+            choices:
+              - present
+              - absent
+      account_security_insights:
+        type: dict
+        description:
+          - Turns on scans that look for misconfiguration and risks across the account's zones.
+          - See M(talorh.cloudflare.security_insights_configuration) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          scans_enabled:
+            type: bool
+            description: Enable or disable scans for the account.

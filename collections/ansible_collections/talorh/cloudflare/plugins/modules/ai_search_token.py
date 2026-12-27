@@ -37,6 +37,7 @@ options:
   cf_api_key:
     description:
       - The API token. Cloudflare never returns it.
+      - Needed to create or change this, because Cloudflare doesn't return it.
       - Required when the object doesn't exist yet.
     type: str
   legacy:
@@ -172,7 +173,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "ai_search_token",
-    "fields": {"cf_api_id": {}, "cf_api_key": {"secret": True}, "legacy": {}, "name": {}},
+    "fields": {"cf_api_id": {}, "cf_api_key": {"secret": True, "needed": True}, "legacy": {}, "name": {}},
     "create": ["POST", "/accounts/{account_id}/ai-search/tokens"],
     "read": ["GET", "/accounts/{account_id}/ai-search/tokens/{id}"],
     "update": ["PUT", "/accounts/{account_id}/ai-search/tokens/{id}"],

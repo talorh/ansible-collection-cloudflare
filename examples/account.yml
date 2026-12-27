@@ -1,0 +1,201 @@
+# Account: Accounts, members, groups, API tokens, single sign-on, notifications, shared configuration and secrets.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.account role applies them.
+---
+# Accounts. Every option: ansible-doc talorh.cloudflare.account
+account_accounts:
+  # Require two-factor authentication for every member
+  - name: Example Bank
+    settings:
+      enforce_twofactor: true
+      abuse_contact_email: abuse@example.com
+  # Create an account for a new business unit
+  - name: Example Bank - Payments
+    type: enterprise
+    unit:
+      id: 1f8ab4c2d3e5f60718293a4b5c6d7e8f
+
+# Account subscriptions. Every option: ansible-doc talorh.cloudflare.account_subscription
+account_subscriptions:
+  # Pay for a subscription monthly
+  - rate_plan:
+      id: teams_standard
+    frequency: monthly
+
+# Organizations. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.organization
+account_organizations:
+  # Create an organization for the group's accounts
+  - name: Example Bank Group
+    profile:
+      business_name: Example Bank
+      business_email: cloud@example.com
+      business_phone: '+61255500100'
+      business_address: 1 Example St Sydney
+      external_metadata: ''
+
+# Organization profiles. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.organization_profile
+account_organization_profiles:
+  # Update the contact email
+  - organization_id: a7b9c3d2e8f4e2f1a1b2c3d4e5f60718
+    business_name: Example Bank
+    business_email: cloud@example.com
+    business_phone: '+61255500100'
+    business_address: 1 Example St Sydney
+    external_metadata: ''
+
+# User profiles. Every option: ansible-doc talorh.cloudflare.user
+account_user:
+  # Set the name on the automation user
+  first_name: Ansible
+  last_name: Automation
+  country: AU
+
+# User groups. Every option: ansible-doc talorh.cloudflare.user_group
+account_user_groups:
+  # Create a group for the network team
+  - name: Network team
+    policies:
+      - access: allow
+        permission_groups:
+          - id: c8fed203ed3043cba015a93ad1616f1f
+        resource_groups:
+          - id: 6d7f2f5f5b1d4a0e9081fdc98d432fd1
+
+# Account members. Every option: ansible-doc talorh.cloudflare.account_member
+account_members:
+  # Give an auditor read-only access
+  - email: auditor@example.com
+    roles:
+      - Administrator Read Only
+  # Give the network team access to DNS and the firewall
+  - email: netops@example.com
+    roles:
+      - DNS
+      - Firewall
+
+# User group members. Every option: ansible-doc talorh.cloudflare.user_group_members
+account_user_group_members:
+  # Set who is in the network team
+  - user_group_id: 023e105f4ecef8ad9ca31a8372d0c353
+    members:
+      - id: 4536bcfad5faccb111b47003c79917fa
+
+# Account API tokens. Every option: ansible-doc talorh.cloudflare.account_token
+account_tokens:
+  # Create a token that can only change DNS in one zone
+  - name: ansible-dns
+    expires_on: '2027-06-30T00:00:00Z'
+    condition:
+      request_ip:
+        in:
+          - 192.0.2.0/24
+    policies:
+      - effect: allow
+        permission_groups:
+          - name: DNS Write
+          - name: Zone Read
+        resources:
+          com.cloudflare.api.account.zone.0b1c2d3e4f5061728394a5b6c7d8e9f0: '*'
+
+# User API tokens. Every option: ansible-doc talorh.cloudflare.api_token
+account_user_tokens:
+  # Create a read-only token for every zone in an account
+  - name: read-zones
+    policies:
+      - effect: allow
+        permission_groups:
+          - name: Zone Read
+        resources:
+          com.cloudflare.api.account.9a7806061c88ada191ed06f989cc3dac:
+            com.cloudflare.api.account.zone.*: '*'
+
+# OAuth clients. Every option: ansible-doc talorh.cloudflare.oauth_client
+account_oauth_clients:
+  # Register the internal developer portal
+  - client_name: Developer portal
+    grant_types:
+      - authorization_code
+      - refresh_token
+    response_types:
+      - code
+    redirect_uris:
+      - https://portal.example.com/oauth/callback
+    scopes:
+      - account:read
+    token_endpoint_auth_method: client_secret_basic
+
+# Dashboard single sign-on connectors. Every option: ansible-doc talorh.cloudflare.sso_connector
+account_sso_connectors:
+  # Prepare single sign-on without turning it on
+  - email_domain: example.com
+    enabled: false
+
+# Notification webhooks. Plans: Pro, Business, Enterprise. Every option: ansible-doc talorh.cloudflare.notification_policy_webhooks
+account_notification_webhooks:
+  # Send alerts to the operations channel
+  - name: Operations channel
+    url: https://hooks.example.com/cloudflare
+    secret: '{{ vault_webhook_secret }}'
+
+# Notification policies. Every option: ansible-doc talorh.cloudflare.notification_policy
+account_notifications:
+  # Email the network team when a tunnel changes health
+  - name: Tunnel health
+    alert_type: tunnel_health_event
+    enabled: true
+    mechanisms:
+      email:
+        - id: netops@example.com
+  # Alert the on-call team about large HTTP DDoS attacks
+  - name: HTTP DDoS attack
+    alert_type: advanced_ddos_attack_l7_alert
+    enabled: true
+    mechanisms:
+      webhooks:
+        - id: b115d5ec15c641ee8b7692c449b5227b
+
+# Secrets stores. Every option: ansible-doc talorh.cloudflare.secrets_store
+account_secrets_stores:
+  # Create the account's secrets store
+  - name: default_secrets_store
+
+# Secrets store secrets. Every option: ansible-doc talorh.cloudflare.secrets_store_secret
+account_secrets:
+  # Store a database password for Workers
+  - store_id: 0123456789abcdef0123456789abcdef
+    name: payments_db_password
+    value: '{{ vault_payments_db_password }}'
+    scopes:
+      - workers
+    comment: Managed by Ansible
+
+# Resource shares. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.share
+account_shares:
+  # Share a Gateway policy with the payments account
+  - name: baseline-dns-policy
+    recipients:
+      - recipient_account_id: 023e105f4ecef8ad9ca31a8372d0c353
+    resources:
+      - resource_type: gateway-policy
+        resource_account_id: 9a7806061c88ada191ed06f989cc3dac
+        resource_id: f174e90a-fafe-4643-bbbc-4a0ed4fc8415
+        meta: {}
+
+# Share recipients. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.share_recipient
+account_share_recipients:
+  # Also share with the insurance account
+  - share_id: 3fd85f74b32742f1bff64a85009dda07
+    recipient_account_id: 023e105f4ecef8ad9ca31a8372d0c353
+
+# Shared resources. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.share_resource
+account_share_resources:
+  # Add a ruleset to the share
+  - share_id: 3fd85f74b32742f1bff64a85009dda07
+    resource_type: custom-ruleset
+    resource_account_id: 9a7806061c88ada191ed06f989cc3dac
+    resource_id: 2f2feab2026849078ba485f918791bdc
+    meta: {}
+
+# Security Insights scans. Every option: ansible-doc talorh.cloudflare.security_insights_configuration
+account_security_insights:
+  # Turn on Security Insights scans
+  scans_enabled: true

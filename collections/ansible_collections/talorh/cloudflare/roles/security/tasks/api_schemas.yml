@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage API schemas
+  talorh.cloudflare.schema_validation_schemas:
+    zone_id: "{{ item['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    kind: "{{ item['kind'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    source: "{{ item['source'] | default(omit) }}"
+    validation_enabled: "{{ item['validation_enabled'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_api_schemas }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['kind'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_api_schemas_result

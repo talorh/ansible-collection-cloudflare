@@ -1,0 +1,1483 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Security
+    description:
+      - WAF and other rulesets, custom lists, IP access rules, bots, API Shield, Turnstile, client-side
+        security and threat intelligence.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      security_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      security_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      security_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      security_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      security_zone_id:
+        type: str
+        description:
+          - The ID or name of the zone.
+          - Falls back to C(cloudflare_zone_id).
+      security_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      security_lists:
+        type: list
+        description:
+          - Creates lists of IP addresses, hostnames, ASNs or redirects that rules can refer to by name.
+          - See M(talorh.cloudflare.list) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing custom list.
+          description:
+            type: str
+            description: What the list is for.
+          items:
+            type: list
+            description: Every item in the list. Leave it out to leave the items alone, or use an empty list
+              to remove them all.
+            elements: dict
+          kind:
+            type: str
+            description: What the list holds.
+            choices:
+              - ip
+              - redirect
+              - hostname
+              - asn
+          name:
+            type: str
+            description: The name of the list. Rules refer to it as V($name).
+          match_on:
+            type: list
+            description: The options that identify an existing custom list when O(id) isn't set.
+            elements: str
+            choices:
+              - kind
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the custom list should exist.
+            choices:
+              - present
+              - absent
+      security_list_items:
+        type: list
+        description:
+          - Adds, changes or removes one item in a custom list and leaves the others alone.
+          - See M(talorh.cloudflare.list_item) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing list item.
+          list_id:
+            type: str
+            description: The ID or name of the list.
+            required: true
+          asn:
+            type: int
+            description: An autonomous system number.
+          comment:
+            type: str
+            description: A note about the item.
+          hostname:
+            type: dict
+            description: A hostname.
+          ip:
+            type: str
+            description: An IPv4 or IPv6 address, or a CIDR range.
+          redirect:
+            type: dict
+            description: A redirect from one URL to another.
+          state:
+            type: str
+            description: Whether the list item should exist.
+            choices:
+              - present
+              - absent
+      security_field_extractors:
+        type: list
+        description:
+          - Defines custom fields that Cloudflare takes from requests, so your rules can use them by name.
+          - See M(talorh.cloudflare.field_extractor) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          extractor:
+            type: str
+            description: The name of the extractor.
+            required: true
+          rules:
+            type: list
+            description: The rules.
+            elements: dict
+          state:
+            type: str
+            description: Whether the field extractor should exist.
+            choices:
+              - present
+              - absent
+      security_leaked_credentials:
+        type: dict
+        description:
+          - Checks sign-in requests for usernames and passwords that are known to have leaked.
+          - See M(talorh.cloudflare.leaked_credential_check) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          enabled:
+            type: bool
+            description: Determines whether or not Leaked Credential Checks are enabled.
+      security_leaked_credentials_locations:
+        type: list
+        description:
+          - Tells Cloudflare where your sign-in requests hold the username and password, when it can't find
+            them by itself.
+          - See M(talorh.cloudflare.leaked_credential_check_rule) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing detection location.
+          password:
+            type: str
+            description: The expression that finds the password.
+            no_log: false
+          username:
+            type: str
+            description: The expression that finds the username.
+          match_on:
+            type: list
+            description: The options that identify an existing detection location when O(id) isn't set.
+            elements: str
+            choices:
+              - password
+              - username
+          state:
+            type: str
+            description: Whether the detection location should exist.
+            choices:
+              - present
+              - absent
+      security_upload_scanning:
+        type: dict
+        description:
+          - Scans files that people upload to your site, so WAF rules can act on the malicious ones.
+          - See M(talorh.cloudflare.content_scanning) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          value:
+            type: str
+            description: The status value for Content Scanning.
+            choices:
+              - enabled
+              - disabled
+      security_upload_scanning_locations:
+        type: list
+        description:
+          - Tells Cloudflare where your requests hold uploaded files, when it can't find them by itself.
+          - See M(talorh.cloudflare.content_scanning_expression) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing scanning location.
+          payload:
+            type: str
+            description: The expression that finds the file.
+          match_on:
+            type: list
+            description: The options that identify an existing scanning location when O(id) isn't set.
+            elements: str
+            choices:
+              - payload
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the scanning location should exist.
+            choices:
+              - present
+              - absent
+      security_ai:
+        type: dict
+        description:
+          - Turns on the detection of personal data, unsafe topics and prompt injection in requests to your AI
+            applications.
+          - See M(talorh.cloudflare.ai_security) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          enabled:
+            type: bool
+            description: Whether AI Security for Apps is enabled on the zone.
+      security_ai_topics:
+        type: dict
+        description:
+          - Sets the topics of your own that AI Security for Apps looks for in prompts.
+          - See M(talorh.cloudflare.ai_security_custom_topics) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          topics:
+            type: list
+            description: Every custom topic. A topic that isn't in the list is removed.
+            elements: dict
+      security_bots:
+        type: dict
+        description:
+          - Sets how Cloudflare finds and handles bots, including AI crawlers.
+          - See M(talorh.cloudflare.bot_management) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          ai_agents:
+            type: dict
+            description: What to do with AI agents that act for a person.
+          ai_bots_migration_opt_out:
+            type: bool
+            description: Temporary migration flag tracking zones opted out of AI bots managed-rule updates.
+          ai_bots_protection:
+            type: str
+            description: Enable rule to block AI Scrapers and Crawlers.
+            choices:
+              - block
+              - disabled
+              - only_on_ad_pages
+          ai_training:
+            type: str
+            description: Configure robots.txt policy for AI model training bots.
+            choices:
+              - disabled
+              - disallow
+              - block
+              - only_on_ad_pages
+          ai_user:
+            type: str
+            description: Configure robots.txt policy for AI assistant and agent bots.
+            choices:
+              - disabled
+              - block
+              - only_on_ad_pages
+          aisearch:
+            type: str
+            description: Configure robots.txt policy for AI search bots.
+            choices:
+              - disabled
+              - block
+              - only_on_ad_pages
+          auto_update_model:
+            type: bool
+            description: Automatically update to the newest bot detection models created by Cloudflare as they
+              are released. L(Learn more.,
+              https://developers.cloudflare.com/bots/reference/machine-learning-models#model-versions-and-release-notes).
+          bm_cookie_enabled:
+            type: bool
+            description: Indicates that the bot management cookie can be placed on end user devices accessing
+              the site. Defaults to true.
+          bot_preference_sync_enabled:
+            type: bool
+            description: Enable Bot Preference Sync for this zone. When enabled, Cloudflare can serve
+              robots.txt content derived from the zone's AI Search, AI User, and AI Training preferences.
+          cf_robots_variant:
+            type: str
+            description: Specifies the Robots Access Control License variant to use.
+            choices:
+              - "off"
+              - policy_only
+          content_bots_protection:
+            type: str
+            description: Enable rule to block content bots. When enabled, blocks automated traffic with low
+              bot scores, excluding safe verified bot categories. Exceptions should be managed via skip rules.
+            choices:
+              - block
+              - disabled
+          crawler_protection:
+            type: str
+            description: Enable rule to punish AI Scrapers and Crawlers via a link maze.
+            choices:
+              - enabled
+              - disabled
+          enable_js:
+            type: bool
+            description: Use lightweight, invisible JavaScript detections to improve Bot Management. L(Learn
+              more about JavaScript Detections,
+              https://developers.cloudflare.com/bots/reference/javascript-detections/).
+          fight_mode:
+            type: bool
+            description: Whether to enable Bot Fight Mode.
+          is_robots_txt_managed:
+            type: bool
+            description: Enable cloudflare managed robots.txt. If an existing robots.txt is detected, then
+              managed robots.txt will be prepended to the existing robots.txt.
+          jsd_api_results_enabled:
+            type: bool
+            description: Whether to use JavaScript Detection results submitted through the API for this zone.
+          optimize_wordpress:
+            type: bool
+            description: Whether to optimize Super Bot Fight Mode protections for Wordpress.
+          sbfm_definitely_automated:
+            type: str
+            description: Super Bot Fight Mode (SBFM) action to take on definitely automated requests.
+            choices:
+              - allow
+              - block
+              - managed_challenge
+          sbfm_likely_automated:
+            type: str
+            description: Super Bot Fight Mode (SBFM) action to take on likely automated requests.
+            choices:
+              - allow
+              - block
+              - managed_challenge
+          sbfm_static_resource_protection:
+            type: bool
+            description: 'Super Bot Fight Mode (SBFM) to enable static resource protection. Enable if static
+              resources on your application need bot protection. Note: Static resource protection can also
+              result in legitimate traffic being blocked.'
+          sbfm_verified_bots:
+            type: str
+            description: Super Bot Fight Mode (SBFM) action to take on verified bots requests.
+            choices:
+              - allow
+              - block
+          suppress_session_score:
+            type: bool
+            description: Whether to disable tracking the highest bot score for a session in the Bot Management
+              cookie.
+      security_precursor:
+        type: dict
+        description:
+          - Sets how Precursor, which looks for bots in a visitor's behaviour over a session, runs in a zone.
+          - See M(talorh.cloudflare.precursor) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          mode:
+            type: str
+            description: Controls Precursor detection for the zone. V(off) disables detection, V(monitor)
+              records detections without affecting bot scores, and V(arm) allows detections to affect bot
+              scores.
+            choices:
+              - "off"
+              - monitor
+              - arm
+          rules:
+            type: list
+            description: The ordered list of Precursor rules for the zone.
+            elements: dict
+          show_interstitial:
+            type: bool
+            description: Whether Precursor shows an interstitial when it takes action on a request.
+      security_payload_logging_key:
+        type: dict
+        description:
+          - Sets the public key that encrypts the part of a request that a managed rule matched, so only you
+            can read it.
+          - See M(talorh.cloudflare.waf_payload_logging_key) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          public_key:
+            type: str
+            description: The public key.
+            no_log: false
+          state:
+            type: str
+            description: Whether the payload logging key should exist.
+            choices:
+              - present
+              - absent
+      security_rulesets:
+        type: list
+        description:
+          - Manages every kind of rule that runs on the Ruleset Engine.
+          - See M(talorh.cloudflare.ruleset) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing ruleset.
+          description:
+            type: str
+            description: What the ruleset is for.
+          kind:
+            type: str
+            description: V(zone) is the main ruleset of a zone and V(root) is the main ruleset of an account.
+              These are the defaults. V(custom) is a ruleset that a rule in the V(root) ruleset has to run.
+            choices:
+              - managed
+              - custom
+              - root
+              - zone
+          name:
+            type: str
+            description: The name of the ruleset. Only needed for a custom ruleset, because Cloudflare names
+              the others.
+          phase:
+            type: str
+            description: When the rules run, which also decides what they can do. For example
+              V(http_request_firewall_custom) holds WAF custom rules, and V(http_ratelimit) holds rate
+              limiting rules.
+            choices:
+              - ddos_l4
+              - ddos_l7
+              - http_config_settings
+              - http_custom_errors
+              - http_log_custom_fields
+              - http_ratelimit
+              - http_request_cache_settings
+              - http_request_dynamic_redirect
+              - http_request_firewall_custom
+              - http_request_firewall_managed
+              - http_request_late_transform
+              - http_request_origin
+              - http_request_redirect
+              - http_request_sanitize
+              - http_request_sbfm
+              - http_request_transform
+              - http_response_cache_settings
+              - http_response_compression
+              - http_response_firewall_managed
+              - http_response_headers_transform
+              - magic_transit
+              - magic_transit_ids_managed
+              - magic_transit_managed
+              - magic_transit_ratelimit
+          rules:
+            type: list
+            description: Every rule in the ruleset, in the order they run.
+            elements: dict
+          keep_other_rules:
+            type: bool
+            description: Whether to keep rules that aren't in O(rules). Rules with the same V(ref) are
+              replaced, and new ones are added at the end. With V(state=absent) only the rules you list are
+              removed. Use it when several teams share a ruleset.
+          validate_rules:
+            type: bool
+            description: Whether check mode also asks Cloudflare to validate the rules, so a wrong expression
+              fails before you apply it. Cloudflare doesn't save anything.
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the ruleset should exist.
+            choices:
+              - present
+              - absent
+      security_monetization_rules:
+        type: dict
+        description:
+          - Sets what AI crawlers pay to use your content.
+          - See M(talorh.cloudflare.monetization_rules) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          rules:
+            type: list
+            description: Every payment rule. A rule that isn't in the list is removed.
+            elements: dict
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the list of payment rules should exist.
+            choices:
+              - present
+              - absent
+      security_ip_access_rules:
+        type: list
+        description:
+          - Allows, blocks or challenges an address, range, network or country.
+          - See M(talorh.cloudflare.access_rule) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing IP Access rule.
+          configuration:
+            type: dict
+            description: What the rule applies to.
+          mode:
+            type: str
+            description: What to do. V(whitelist) lets the traffic through without further checks.
+            choices:
+              - block
+              - challenge
+              - whitelist
+              - js_challenge
+              - managed_challenge
+          notes:
+            type: str
+            description: Why the rule exists.
+          match_on:
+            type: list
+            description: The options that identify an existing IP Access rule when O(id) isn't set.
+            elements: str
+            choices:
+              - configuration
+              - mode
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the IP Access rule should exist.
+            choices:
+              - present
+              - absent
+      security_zone_lockdowns:
+        type: list
+        description:
+          - Limits URLs to a set of addresses.
+          - See M(talorh.cloudflare.zone_lockdown) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing zone lockdown rule.
+          configurations:
+            type: list
+            description: Who can still reach the URLs.
+            elements: dict
+          description:
+            type: str
+            description: What the rule is for.
+          paused:
+            type: bool
+            description: Whether the rule is turned off.
+          priority:
+            type: int
+            description: The order the rules run in. Rules with a lower number run first.
+          urls:
+            type: list
+            description: The URLs to protect. You can use wildcards.
+            elements: str
+          match_on:
+            type: list
+            description: The options that identify an existing zone lockdown rule when O(id) isn't set.
+            elements: str
+            choices:
+              - urls
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the zone lockdown rule should exist.
+            choices:
+              - present
+              - absent
+      security_user_agent_rules:
+        type: list
+        description:
+          - Blocks or challenges requests by their User-Agent header.
+          - See M(talorh.cloudflare.user_agent_blocking_rule) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing User Agent Blocking rule.
+          configuration:
+            type: dict
+            description: What the rule applies to.
+          description:
+            type: str
+            description: What the rule is for.
+          mode:
+            type: str
+            description: What to do with matching requests.
+            choices:
+              - block
+              - challenge
+              - whitelist
+              - js_challenge
+              - managed_challenge
+          paused:
+            type: bool
+            description: Whether the rule is turned off.
+          match_on:
+            type: list
+            description: The options that identify an existing User Agent Blocking rule when O(id) isn't set.
+            elements: str
+            choices:
+              - configuration
+              - mode
+          state:
+            type: str
+            description: Whether the User Agent Blocking rule should exist.
+            choices:
+              - present
+              - absent
+      security_page_rules:
+        type: list
+        description:
+          - Changes how Cloudflare handles URLs that match a pattern.
+          - See M(talorh.cloudflare.page_rule) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing Page Rule.
+          actions:
+            type: dict
+            description: What to do with matching requests.
+          priority:
+            type: int
+            description: Rules with a higher number run first.
+          status:
+            type: str
+            description: Whether the rule runs.
+            choices:
+              - active
+              - disabled
+          target:
+            type: str
+            description: The URL pattern to match, such as V(example.com/images/*).
+          match_on:
+            type: list
+            description: The options that identify an existing Page Rule when O(id) isn't set.
+            elements: str
+            choices:
+              - priority
+              - target
+          state:
+            type: str
+            description: Whether the Page Rule should exist.
+            choices:
+              - present
+              - absent
+      security_client_side_rules:
+        type: list
+        description:
+          - Limits the scripts and connections that browsers can load on your pages, by adding a Content
+            Security Policy header.
+          - See M(talorh.cloudflare.page_shield_policy) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing client-side security rule.
+          action:
+            type: str
+            description: V(log) only reports a violation. V(allow) blocks everything that O(value) doesn't
+              list.
+            choices:
+              - allow
+              - log
+              - add_reporting_directives
+          description:
+            type: str
+            description: What the rule is for. The module uses it to find the rule again.
+          enabled:
+            type: bool
+            description: Whether the rule runs.
+          expression:
+            type: str
+            description: Which requests the rule applies to, in the Rules language.
+          value:
+            type: str
+            description: The Content Security Policy to apply.
+          match_on:
+            type: list
+            description: The options that identify an existing client-side security rule when O(id) isn't set.
+            elements: str
+            choices:
+              - action
+              - description
+              - expression
+              - value
+          state:
+            type: str
+            description: Whether the client-side security rule should exist.
+            choices:
+              - present
+              - absent
+      security_turnstile_widgets:
+        type: list
+        description:
+          - Creates widgets that check visitors are human without a puzzle.
+          - See M(talorh.cloudflare.turnstile_widget) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing Turnstile widget.
+          bot_fight_mode:
+            type: bool
+            description: If bot_fight_mode is set to V(true), Cloudflare issues computationally expensive
+              challenges in response to malicious bots (ENT only).
+          clearance_level:
+            type: str
+            description: If Turnstile is embedded on a Cloudflare site and the widget should grant challenge
+              clearance, this setting can determine the clearance level to be set.
+            choices:
+              - no_clearance
+              - jschallenge
+              - managed
+              - interactive
+          domains:
+            type: list
+            description: The domains that can show the widget.
+            elements: str
+          ephemeral_id:
+            type: bool
+            description: Return the Ephemeral ID in /siteverify (ENT only).
+          mode:
+            type: str
+            description: Widget Mode.
+            choices:
+              - non-interactive
+              - invisible
+              - managed
+          name:
+            type: str
+            description: A name for the widget.
+          offlabel:
+            type: bool
+            description: Do not show any Cloudflare branding on the widget (ENT only).
+          region:
+            type: str
+            description: Region where this widget can be used. This cannot be changed after creation.
+            choices:
+              - world
+              - china
+          match_on:
+            type: list
+            description: The options that identify an existing Turnstile widget when O(id) isn't set.
+            elements: str
+            choices:
+              - clearance_level
+              - mode
+              - name
+              - region
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the Turnstile widget should exist.
+            choices:
+              - present
+              - absent
+      security_security_txt:
+        type: dict
+        description:
+          - Publishes a security.txt file, which tells researchers how to report a vulnerability.
+          - See M(talorh.cloudflare.security_txt) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          acknowledgments:
+            type: list
+            description: Link(s) to a page where security researchers are recognised for their reports.
+            elements: str
+          canonical:
+            type: list
+            description: Canonical URI where the security.txt file is located.
+            elements: str
+          contact:
+            type: list
+            description: How to report a problem, as URLs such as V(mailto:security@example.com).
+            elements: str
+          enabled:
+            type: bool
+            description: Whether to publish the file.
+          encryption:
+            type: list
+            description: URI(s) pointing to a location where an encryption key that researchers should use for
+              encrypted communications can be retrieved. The key itself must not appear in this field.
+            elements: str
+          expires:
+            type: str
+            description: When the file goes out of date, such as V(2027-12-31T00:00:00Z).
+          hiring:
+            type: list
+            description: Link(s) to any security-related job positions.
+            elements: str
+          policy:
+            type: list
+            description: Link(s) to where a vulnerability disclosure policy is located.
+            elements: str
+          preferred_languages:
+            type: str
+            description: Comma-separated list of natural languages that are preferred when submitting security
+              reports. Language codes should be as defined in RFC5646.
+          state:
+            type: str
+            description: Whether the security.txt file should exist.
+            choices:
+              - present
+              - absent
+      security_api_session_identifiers:
+        type: dict
+        description:
+          - Tells API Shield which header, cookie or token claim identifies a session, so it can group
+            requests by user.
+          - See M(talorh.cloudflare.api_shield) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          auth_id_characteristics:
+            type: list
+            description: What identifies a session.
+            elements: dict
+      security_api_endpoints:
+        type: list
+        description:
+          - Adds the endpoints of your API to API Shield, so it can protect and measure them.
+          - See M(talorh.cloudflare.api_shield_operation) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing API endpoint.
+          endpoint:
+            type: str
+            description: The path. Put variables in braces, such as V(/accounts/{account_number}/balance).
+          host:
+            type: str
+            description: The hostname of the API.
+          method:
+            type: str
+            description: The HTTP method.
+            choices:
+              - GET
+              - POST
+              - HEAD
+              - OPTIONS
+              - PUT
+              - DELETE
+              - CONNECT
+              - PATCH
+              - TRACE
+          match_on:
+            type: list
+            description: The options that identify an existing API endpoint when O(id) isn't set.
+            elements: str
+            choices:
+              - endpoint
+              - host
+              - method
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the API endpoint should exist.
+            choices:
+              - present
+              - absent
+      security_api_discovered_endpoints:
+        type: list
+        description:
+          - Marks an endpoint that API Discovery found as ignored, or puts it back up for review.
+          - See M(talorh.cloudflare.api_shield_discovery_operation) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          discovery_id:
+            type: str
+            description: The ID of the discovered endpoint.
+            required: true
+          review_state:
+            type: str
+            description: Whether to review or ignore the endpoint.
+            choices:
+              - review
+              - ignored
+      security_api_schemas:
+        type: list
+        description:
+          - Uploads an OpenAPI schema, so Cloudflare can check that requests to your API match it.
+          - See M(talorh.cloudflare.schema_validation_schemas) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing API schema.
+          kind:
+            type: str
+            description: The kind of schema.
+            choices:
+              - openapi_v3
+          name:
+            type: str
+            description: The name of the schema.
+          source:
+            type: str
+            description: The schema itself as text.
+          validation_enabled:
+            type: bool
+            description: Whether requests are checked against this schema.
+          match_on:
+            type: list
+            description: The options that identify an existing API schema when O(id) isn't set.
+            elements: str
+            choices:
+              - kind
+              - name
+              - source
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the API schema should exist.
+            choices:
+              - present
+              - absent
+      security_api_schema_settings:
+        type: dict
+        description:
+          - Sets what happens to requests that don't match an API schema.
+          - See M(talorh.cloudflare.schema_validation_settings) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          validation_default_mitigation_action:
+            type: str
+            description: 'The default mitigation action used Mitigation actions are as follows:'
+            choices:
+              - none
+              - log
+              - block
+          validation_override_mitigation_action:
+            type: str
+            description: When set, this overrides both zone level and operation level mitigation actions.
+            choices:
+              - none
+      security_api_endpoint_settings:
+        type: list
+        description:
+          - Overrides what happens to requests that don't match the schema, for one endpoint.
+          - See M(talorh.cloudflare.schema_validation_operation_settings) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          operation_id:
+            type: str
+            description: The ID of the endpoint from V(api_shield_operation).
+            required: true
+          mitigation_action:
+            type: str
+            description: When set, this applies a mitigation action to this operation.
+            choices:
+              - log
+              - block
+              - none
+          state:
+            type: str
+            description: Whether the endpoint schema validation setting should exist.
+            choices:
+              - present
+              - absent
+      security_jwt_configurations:
+        type: list
+        description:
+          - Uploads the public keys that Cloudflare uses to check the JSON Web Tokens sent to your API.
+          - See M(talorh.cloudflare.token_validation_config) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing JWT validation configuration.
+          credentials:
+            type: dict
+            description: The keys that sign your tokens.
+          description:
+            type: str
+            description: What the configuration is for.
+          title:
+            type: str
+            description: The name of the configuration.
+          token_sources:
+            type: list
+            description: Where to find the token, as Rules language fields.
+            elements: str
+            no_log: false
+          token_type:
+            type: str
+            description: The token type.
+            choices:
+              - JWT
+          match_on:
+            type: list
+            description: The options that identify an existing JWT validation configuration when O(id) isn't
+              set.
+            elements: str
+            choices:
+              - title
+              - token_type
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the JWT validation configuration should exist.
+            choices:
+              - present
+              - absent
+      security_jwt_rules:
+        type: list
+        description:
+          - Sets which API endpoints need a valid token, and what happens when it is missing or wrong.
+          - See M(talorh.cloudflare.token_validation_rules) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing JWT validation rule.
+          action:
+            type: str
+            description: Action to take on requests that match operations included in O(selector) and fail
+              O(expression).
+            choices:
+              - log
+              - block
+          description:
+            type: str
+            description: What the rule is for.
+          enabled:
+            type: bool
+            description: Whether the rule runs.
+          expression:
+            type: str
+            description: The tokens to require, such as "is_jwt_valid("<configuration ID>")".
+          position:
+            type: dict
+            description: Where to put the rule among the others.
+          selector:
+            type: dict
+            description: Which endpoints the rule covers.
+          title:
+            type: str
+            description: The name of the rule.
+          match_on:
+            type: list
+            description: The options that identify an existing JWT validation rule when O(id) isn't set.
+            elements: str
+            choices:
+              - action
+              - expression
+              - title
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the JWT validation rule should exist.
+            choices:
+              - present
+              - absent
+      security_scanner_credential_sets:
+        type: list
+        description:
+          - Groups the credentials that the API vulnerability scanner uses to sign in as one user.
+          - See M(talorh.cloudflare.vulnerability_scanner_credential_set) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing credential set.
+          name:
+            type: str
+            description: Human-readable name.
+          match_on:
+            type: list
+            description: The options that identify an existing credential set when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the credential set should exist.
+            choices:
+              - present
+              - absent
+      security_scanner_credentials:
+        type: list
+        description:
+          - Stores a header or cookie that the API vulnerability scanner sends to sign in.
+          - See M(talorh.cloudflare.vulnerability_scanner_credential) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing scanner credential.
+          credential_set_id:
+            type: str
+            description: The ID or name of the credential set.
+            required: true
+          location:
+            type: str
+            description: Where the credential is attached in outgoing requests.
+            choices:
+              - header
+              - cookie
+          location_name:
+            type: str
+            description: Name of the header or cookie where the credential is attached.
+          name:
+            type: str
+            description: Human-readable name.
+          value:
+            type: str
+            description: The value to send.
+            no_log: true
+          match_on:
+            type: list
+            description: The options that identify an existing scanner credential when O(id) isn't set.
+            elements: str
+            choices:
+              - location
+              - location_name
+              - name
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the scanner credential should exist.
+            choices:
+              - present
+              - absent
+      security_scanner_targets:
+        type: list
+        description:
+          - Sets which zone the API vulnerability scanner tests.
+          - See M(talorh.cloudflare.vulnerability_scanner_target_environment) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing scanner target.
+          description:
+            type: str
+            description: Optional description.
+          name:
+            type: str
+            description: Human-readable name.
+          target:
+            type: dict
+            description: What to scan.
+          match_on:
+            type: list
+            description: The options that identify an existing scanner target when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the scanner target should exist.
+            choices:
+              - present
+              - absent
+      security_cloudforce_one_requests:
+        type: list
+        description:
+          - Asks Cloudflare's threat research team a question.
+          - See M(talorh.cloudflare.cloudforce_one_request) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing request for information.
+          content:
+            type: str
+            description: The question in full.
+          priority:
+            type: str
+            description: How urgent the request is, such as V(routine), V(high) or V(urgent).
+          request_type:
+            type: str
+            description: The kind of request, such as V(Victomology). The API lists the kinds you can use.
+          summary:
+            type: str
+            description: A short title. The module uses it to find the request again.
+          tlp:
+            type: str
+            description: Who the answer can be shared with.
+            choices:
+              - clear
+              - amber
+              - amber-strict
+              - green
+              - red
+          match_on:
+            type: list
+            description: The options that identify an existing request for information when O(id) isn't set.
+            elements: str
+            choices:
+              - content
+              - summary
+              - tlp
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the request for information should exist.
+            choices:
+              - present
+              - absent
+      security_cloudforce_one_messages:
+        type: list
+        description:
+          - Adds a message to a Cloudforce One request.
+          - See M(talorh.cloudflare.cloudforce_one_request_message) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing request message.
+          request_id:
+            type: str
+            description: The ID of the request.
+            required: true
+          content:
+            type: str
+            description: The text of the message.
+          match_on:
+            type: list
+            description: The options that identify an existing request message when O(id) isn't set.
+            elements: str
+            choices:
+              - content
+          state:
+            type: str
+            description: Whether the request message should exist.
+            choices:
+              - present
+              - absent
+      security_cloudforce_one_priorities:
+        type: list
+        description:
+          - Tells Cloudflare's threat research team what matters most to you.
+          - See M(talorh.cloudflare.cloudforce_one_request_priority) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing priority intelligence requirement.
+          labels:
+            type: list
+            description: Words that describe the requirement.
+            elements: str
+          priority:
+            type: int
+            description: How important it is, where 1 is the most important.
+          requirement:
+            type: str
+            description: What you want to know about. The module uses it to find the requirement again.
+          tlp:
+            type: str
+            description: Who the answer can be shared with.
+            choices:
+              - clear
+              - amber
+              - amber-strict
+              - green
+              - red
+          match_on:
+            type: list
+            description: The options that identify an existing priority intelligence requirement when O(id)
+              isn't set.
+            elements: str
+            choices:
+              - requirement
+              - tlp
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the priority intelligence requirement should exist.
+            choices:
+              - present
+              - absent

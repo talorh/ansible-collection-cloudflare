@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage custom list items
+  talorh.cloudflare.list_item:
+    account_id: "{{ item['account_id'] | default(security_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    list_id: "{{ item['list_id'] | default(omit) }}"
+    asn: "{{ item['asn'] | default(omit) }}"
+    comment: "{{ item['comment'] | default(omit) }}"
+    hostname: "{{ item['hostname'] | default(omit) }}"
+    ip: "{{ item['ip'] | default(omit) }}"
+    redirect: "{{ item['redirect'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_list_items }}"
+  loop_control:
+    label: "{{ item['ip'] | default('') }} {{ item['list_id'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_list_items_result

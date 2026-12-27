@@ -104,7 +104,6 @@ EXAMPLES = r"""
     settings:
       message_retention_period: 86400
     state: present
-  register: uploads_queue
 """
 
 RETURN = r"""

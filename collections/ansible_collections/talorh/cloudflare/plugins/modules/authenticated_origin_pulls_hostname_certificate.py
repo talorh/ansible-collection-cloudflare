@@ -38,6 +38,7 @@ options:
   private_key:
     description:
       - The private key in PEM format.
+      - Needed to create or change this, because Cloudflare doesn't return it.
       - Required when the object doesn't exist yet.
       - Can't be changed on an existing object. See O(recreate).
     type: str
@@ -194,7 +195,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "authenticated_origin_pulls_hostname_certificate",
-    "fields": {"certificate": {}, "private_key": {"secret": True}},
+    "fields": {"certificate": {}, "private_key": {"secret": True, "needed": True}},
     "create": ["POST", "/zones/{zone_id}/origin_tls_client_auth/hostnames/certificates"],
     "read": ["GET", "/zones/{zone_id}/origin_tls_client_auth/hostnames/certificates/{id}"],
     "delete": ["DELETE", "/zones/{zone_id}/origin_tls_client_auth/hostnames/certificates/{id}"],

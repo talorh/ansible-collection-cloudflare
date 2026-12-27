@@ -6,7 +6,6 @@ _area:
 zero_trust_organization:
   title: the Zero Trust organisation
   singular: organisation
-  plural: access_organizations
   permissions: ["Access: Organizations, Identity Providers, and Groups Write"]
   about: Changes the settings of your Zero Trust organisation, such as its name, sign-in page and session length.
   docs: cloudflare-one/access-controls/access-settings/
@@ -29,7 +28,6 @@ zero_trust_organization:
 zero_trust_organization_trust_settings:
   title: Access trust between accounts
   singular: trust setting
-  plural: access_trust_settings
   permissions: ["Access: Organizations, Identity Providers, and Groups Write"]
   about: Chooses which other accounts of your organisation can use this account's Access policies.
   docs: cloudflare-one/access-controls/access-settings/
@@ -44,7 +42,6 @@ zero_trust_organization_trust_settings:
 zero_trust_access_identity_provider:
   title: Access identity providers
   singular: identity provider
-  plural: access_identity_providers
   permissions: ["Access: Organizations, Identity Providers, and Groups Write"]
   about: Connects Access to the service your people sign in with, such as Microsoft Entra ID or Okta.
   docs: cloudflare-one/integrations/identity-providers/
@@ -71,6 +68,14 @@ zero_trust_access_identity_provider:
           directory_id: 0d2a1f0a-7a7c-4b5e-a7d0-4e0d5a0c1f11
           support_groups: true
         scim_config: {enabled: true, user_deprovision: true, identity_update_behavior: automatic}
+    - name: Sign in with Okta
+      options:
+        name: Okta
+        type: okta
+        config:
+          client_id: 0oa1example2client3id
+          client_secret: "{{ vault_okta_client_secret }}"
+          okta_account: https://example.okta.com
     - name: Let people sign in with a code sent by email
       options: {name: Email code, type: onetimepin, config: {}}
 
@@ -94,7 +99,7 @@ zero_trust_access_group:
       options:
         name: Operations
         include:
-          - {azure_ad: {id: 86773093-5feb-48dd-814b-7ccd3676ff50, identity_provider_id: "{{ entra_id.id }}"}}
+          - {azure_ad: {id: 86773093-5feb-48dd-814b-7ccd3676ff50, identity_provider_id: Entra ID}}
         require:
           - {geo: {country_code: AU}}
 
@@ -122,14 +127,14 @@ zero_trust_access_policy:
       options:
         name: Operations on managed laptops
         decision: allow
-        include: [{group: {id: "{{ operations.id }}"}}]
-        require: [{device_posture: {integration_uid: "{{ managed_laptop.id }}"}}]
+        include: [{group: {id: Operations}}]
+        require: [{device_posture: {integration_uid: Disk encryption}}]
         session_duration: 8h
     - name: Let the monitoring service in with its token
       options:
         name: Monitoring
         decision: non_identity
-        include: [{service_token: {token_id: "{{ monitoring_token.id }}"}}]
+        include: [{service_token: {token_id: monitoring}}]
 
 zero_trust_access_application:
   title: Access applications
@@ -173,14 +178,14 @@ zero_trust_access_application:
         type: self_hosted
         domain: intranet.example.com
         session_duration: 12h
-        policies: [{id: "{{ operations_policy.id }}"}]
+        policies: [{id: Operations on managed laptops}]
       task: {register: intranet}
     - name: Protect a private server that people reach with the Cloudflare One Client
       options:
         name: Payments database console
         type: self_hosted
         destinations: [{type: private, cidr: 10.20.0.15/32, port_range: "443"}]
-        policies: [{id: "{{ operations_policy.id }}"}]
+        policies: [{id: Operations on managed laptops}]
     - name: Sign in to a SaaS application with SAML
       options:
         name: Example CRM
@@ -190,7 +195,7 @@ zero_trust_access_application:
           sp_entity_id: https://crm.example.net/saml/metadata
           consumer_service_url: https://crm.example.net/saml/acs
           name_id_format: email
-        policies: [{id: "{{ operations_policy.id }}"}]
+        policies: [{id: Operations on managed laptops}]
 
 zero_trust_access_service_token:
   title: Access service tokens
@@ -221,7 +226,6 @@ zero_trust_access_service_token:
 zero_trust_access_key_configuration:
   title: Access signing key rotation
   singular: rotation setting
-  plural: access_key_rotation
   permissions: ["Access: Keys Write"]
   about: Sets how often Access replaces the keys that sign its tokens.
   docs: cloudflare-one/access-controls/
@@ -235,7 +239,6 @@ zero_trust_access_key_configuration:
 zero_trust_access_mtls_certificate:
   title: Access mTLS certificates
   singular: CA certificate
-  plural: access_mtls_certificates
   permissions: ["Access: Mutual TLS Certificates Write"]
   about: Adds the CA certificates that sign your client certificates, so Access can check them.
   docs: cloudflare-one/access-controls/service-credentials/mutual-tls-authentication/
@@ -251,13 +254,12 @@ zero_trust_access_mtls_certificate:
     - name: Ask partners for a client certificate
       options:
         name: Partner CA
-        certificate: "{{ lookup('ansible.builtin.file', 'partner-ca.pem') }}"
+        certificate: "{{ lookup('ansible.builtin.file', 'files/partner-ca.pem') }}"
         associated_hostnames: [partners.example.com]
 
 zero_trust_access_mtls_hostname_settings:
   title: Access mTLS hostname settings
   singular: list of hostname settings
-  plural: access_mtls_hostname_settings
   permissions: ["Access: Mutual TLS Certificates Write"]
   about: Chooses what Access does with client certificates for each hostname.
   docs: cloudflare-one/access-controls/service-credentials/mutual-tls-authentication/
@@ -275,7 +277,6 @@ zero_trust_access_mtls_hostname_settings:
 zero_trust_access_short_lived_certificate:
   title: Access SSH certificates
   singular: SSH certificate authority
-  plural: access_ssh_certificates
   permissions: ["Access: Apps and Policies Write"]
   about: Creates the certificate authority that signs short-lived SSH certificates for an application.
   docs: cloudflare-one/access-controls/applications/non-http/
@@ -284,13 +285,12 @@ zero_trust_access_short_lived_certificate:
     app_id: {description: "The ID of the Access application."}
   examples:
     - name: Create a certificate authority for the SSH application
-      options: {app_id: "{{ ssh_application.id }}"}
+      options: {app_id: Payments database console}
       task: {register: ssh_ca}
 
 zero_trust_access_tag:
   title: Access tags
   singular: tag
-  plural: access_tags
   permissions: ["Access: Tags Write"]
   about: Creates tags that group applications in the App Launcher.
   docs: cloudflare-one/access-controls/applications/
@@ -309,7 +309,6 @@ zero_trust_access_tag:
 zero_trust_access_custom_page:
   title: Access custom pages
   singular: Access page
-  plural: access_custom_pages
   permissions: ["Access: Custom Pages Write"]
   about: Uploads your own version of the page people see when Access refuses them.
   docs: cloudflare-one/reusable-components/custom-pages/
@@ -323,12 +322,11 @@ zero_trust_access_custom_page:
     custom_html: {description: "The HTML of the page."}
   examples:
     - name: Show our own page to people without access
-      options: {name: No access, type: forbidden, custom_html: "{{ lookup('ansible.builtin.file', 'no-access.html') }}"}
+      options: {name: No access, type: forbidden, custom_html: "{{ lookup('ansible.builtin.file', 'files/no-access.html') }}"}
 
 zero_trust_access_infrastructure_target:
   title: Access infrastructure targets
   singular: target
-  plural: access_targets
   permissions: ["Zero Trust Write"]
   about: Describes the private servers that infrastructure applications connect to.
   docs: cloudflare-one/access-controls/applications/non-http/
@@ -345,7 +343,6 @@ zero_trust_access_infrastructure_target:
 zero_trust_access_ai_controls_mcp_server:
   title: Access MCP servers
   singular: MCP server
-  plural: access_mcp_servers
   permissions: ["Access: Apps and Policies Write"]
   about: Adds the MCP servers that people can use through a portal.
   docs: cloudflare-one/access-controls/ai-controls/secure-mcp-servers/
@@ -368,7 +365,6 @@ zero_trust_access_ai_controls_mcp_server:
 zero_trust_access_ai_controls_mcp_portal:
   title: Access MCP portals
   singular: MCP portal
-  plural: access_mcp_portals
   permissions: ["Access: Apps and Policies Write"]
   about: Gives people one address for all the MCP servers they can use.
   docs: cloudflare-one/access-controls/ai-controls/mcp-portals/

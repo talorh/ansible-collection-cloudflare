@@ -1,0 +1,25 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage rulesets
+  talorh.cloudflare.ruleset:
+    account_id: >-
+      {{ item['account_id'] | default(omit if (item['zone_id'] | default(security_zone_id)) | length > 0
+      else security_account_id, true) | default(omit, true) }}
+    zone_id: >-
+      {{ omit if (item['account_id'] | default('')) | length > 0
+      else item['zone_id'] | default(security_zone_id, true) | default(omit, true) }}
+    id: "{{ item['id'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    kind: "{{ item['kind'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    phase: "{{ item['phase'] | default(omit) }}"
+    rules: "{{ item['rules'] | default(omit) }}"
+    keep_other_rules: "{{ item['keep_other_rules'] | default(omit) }}"
+    validate_rules: "{{ item['validate_rules'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_rulesets }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['phase'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_rulesets_result

@@ -1,0 +1,27 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage IPsec tunnels
+  talorh.cloudflare.magic_wan_ipsec_tunnel:
+    account_id: "{{ item['account_id'] | default(network_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    automatic_return_routing: "{{ item['automatic_return_routing'] | default(omit) }}"
+    bgp: "{{ item['bgp'] | default(omit) }}"
+    cloudflare_endpoint: "{{ item['cloudflare_endpoint'] | default(omit) }}"
+    custom_remote_identities: "{{ item['custom_remote_identities'] | default(omit) }}"
+    customer_endpoint: "{{ item['customer_endpoint'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    health_check: "{{ item['health_check'] | default(omit) }}"
+    interface_address: "{{ item['interface_address'] | default(omit) }}"
+    interface_address6: "{{ item['interface_address6'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    psk: "{{ item['psk'] | default(omit) }}"
+    replay_protection: "{{ item['replay_protection'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ network_ipsec_tunnels }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['cloudflare_endpoint'] | default('') }}"
+  when: item['state'] | default('present') == __network_state
+  register: network_ipsec_tunnels_result
+  no_log: "{{ network_hide_secrets }}"

@@ -137,7 +137,7 @@ EXAMPLES = r"""
 - name: Set up the main internet connection
   talorh.cloudflare.magic_transit_site_wan:
     account_id: Example Bank
-    site_id: '{{ brisbane.id }}'
+    site_id: brisbane-branch
     name: primary
     physport: 1
     vlan_tag: 0

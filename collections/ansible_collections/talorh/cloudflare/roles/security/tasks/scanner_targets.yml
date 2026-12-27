@@ -1,0 +1,16 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage vulnerability scanner targets
+  talorh.cloudflare.vulnerability_scanner_target_environment:
+    account_id: "{{ item['account_id'] | default(security_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    target: "{{ item['target'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_scanner_targets }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_scanner_targets_result

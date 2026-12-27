@@ -1,0 +1,12 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Google tag gateway
+  talorh.cloudflare.google_tag_gateway:
+    zone_id: "{{ delivery_google_tag_gateway['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
+    enabled: "{{ delivery_google_tag_gateway['enabled'] | default(omit) }}"
+    endpoint: "{{ delivery_google_tag_gateway['endpoint'] | default(omit) }}"
+    hide_original_ip: "{{ delivery_google_tag_gateway['hide_original_ip'] | default(omit) }}"
+    measurement_id: "{{ delivery_google_tag_gateway['measurement_id'] | default(omit) }}"
+    set_up_tag: "{{ delivery_google_tag_gateway['set_up_tag'] | default(omit) }}"
+  when: delivery_google_tag_gateway | length > 0
+  register: delivery_google_tag_gateway_result

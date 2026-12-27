@@ -666,7 +666,7 @@ EXAMPLES = r"""
 - name: Upload a new version
   talorh.cloudflare.worker_version:
     account_id: Example Bank
-    worker_id: '{{ orders_worker.id }}'
+    worker_id: orders-api
     modules:
       - name: index.js
         src: '{{ playbook_dir }}/files/orders-api/index.js'

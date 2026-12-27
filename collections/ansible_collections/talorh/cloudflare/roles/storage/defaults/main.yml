@@ -1,0 +1,69 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+storage_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+storage_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+storage_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+storage_account_id: "{{ cloudflare_account_id | default('') }}"
+# The ID or name of the zone.
+storage_zone_id: "{{ cloudflare_zone_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+storage_hide_secrets: true
+
+# Queues. Options: talorh.cloudflare.queue
+storage_queues: []
+
+# R2 buckets. Options: talorh.cloudflare.r2_bucket
+storage_r2_buckets: []
+
+# R2 CORS policies. Options: talorh.cloudflare.r2_bucket_cors
+storage_r2_cors: []
+
+# R2 lifecycle rules. Options: talorh.cloudflare.r2_bucket_lifecycle
+storage_r2_lifecycles: []
+
+# R2 bucket locks. Options: talorh.cloudflare.r2_bucket_lock
+storage_r2_locks: []
+
+# R2 event notifications. Options: talorh.cloudflare.r2_bucket_event_notification
+storage_r2_notifications: []
+
+# R2 incremental migration (Sippy). Options: talorh.cloudflare.r2_bucket_sippy
+storage_r2_migrations: []
+
+# R2 custom domains. Options: talorh.cloudflare.r2_custom_domain
+storage_r2_custom_domains: []
+
+# The public r2.dev address of a bucket. Options: talorh.cloudflare.r2_managed_domain
+storage_r2_public_addresses: []
+
+# Basin Catalog. Options: talorh.cloudflare.r2_data_catalog
+storage_r2_catalogs: []
+
+# D1 databases. Options: talorh.cloudflare.d1_database
+storage_d1_databases: []
+
+# Hyperdrive configurations. Options: talorh.cloudflare.hyperdrive_config
+storage_hyperdrive_configurations: []
+
+# Workers KV namespaces. Options: talorh.cloudflare.workers_kv_namespace
+storage_kv_namespaces: []
+
+# Workers KV values. Options: talorh.cloudflare.workers_kv
+storage_kv_values: []
+
+# Pipelines streams. Options: talorh.cloudflare.pipeline_stream
+storage_pipeline_streams: []
+
+# Pipelines sinks. Options: talorh.cloudflare.pipeline_sink
+storage_pipeline_sinks: []
+
+# Pipelines. Options: talorh.cloudflare.pipeline
+storage_pipelines: []
+
+# Queue consumers. Options: talorh.cloudflare.queue_consumer
+storage_queue_consumers: []

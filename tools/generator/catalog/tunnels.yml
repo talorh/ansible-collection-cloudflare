@@ -6,7 +6,6 @@ _area:
 zero_trust_tunnel_cloudflared:
   title: Cloudflare Tunnels
   singular: tunnel
-  plural: tunnels
   permissions: [Cloudflare Tunnel Write]
   about: Creates tunnels, which connect your servers to Cloudflare without opening a port in your firewall.
   docs: cloudflare-one/networks/connectors/cloudflare-tunnel/
@@ -32,7 +31,6 @@ zero_trust_tunnel_cloudflared:
 zero_trust_tunnel_cloudflared_config:
   title: Cloudflare Tunnel settings
   singular: tunnel configuration
-  plural: tunnel_configs
   permissions: [Cloudflare Tunnel Write]
   about: Chooses which hostnames a tunnel serves, and where it sends the requests.
   docs: cloudflare-one/networks/connectors/cloudflare-tunnel/
@@ -50,7 +48,7 @@ zero_trust_tunnel_cloudflared_config:
   examples:
     - name: Serve the intranet through the tunnel
       options:
-        tunnel_id: "{{ sydney_tunnel.id }}"
+        tunnel_id: sydney-dc1
         config:
           ingress:
             - {hostname: intranet.example.com, service: "https://10.20.0.5:8443", origin_request: {origin_server_name: intranet.example.internal}}
@@ -59,7 +57,6 @@ zero_trust_tunnel_cloudflared_config:
 zero_trust_tunnel_cloudflared_route:
   title: private network routes
   singular: route
-  plural: tunnel_routes
   permissions: [Cloudflare Tunnel Write]
   about: Sends traffic for a private network through a tunnel, for people who use the Cloudflare One Client.
   docs: cloudflare-one/networks/routes/add-routes/
@@ -74,12 +71,11 @@ zero_trust_tunnel_cloudflared_route:
     virtual_network_id: {description: "The ID of the virtual network. The default is your default virtual network."}
   examples:
     - name: Reach the data centre through the tunnel
-      options: {network: 10.20.0.0/16, tunnel_id: "{{ sydney_tunnel.id }}", comment: Sydney data centre}
+      options: {network: 10.20.0.0/16, tunnel_id: sydney-dc1, comment: Sydney data centre}
 
 zero_trust_tunnel_cloudflared_virtual_network:
   title: virtual networks
   singular: virtual network
-  plural: virtual_networks
   permissions: [Cloudflare Tunnel Write]
   about: Creates virtual networks, which keep private networks with the same addresses apart.
   docs: cloudflare-one/networks/virtual-networks/
@@ -99,7 +95,6 @@ zero_trust_tunnel_cloudflared_virtual_network:
 zero_trust_tunnel_warp_connector:
   title: WARP Connector tunnels
   singular: WARP Connector tunnel
-  plural: warp_connectors
   permissions: ["Cloudflare One Connector: WARP Write"]
   about: Creates tunnels for WARP Connector, which joins whole networks together in both directions.
   docs: cloudflare-one/networks/connectors/cloudflare-mesh/
@@ -122,7 +117,6 @@ zero_trust_tunnel_warp_connector:
 zero_trust_tunnel_warp_connector_config:
   title: WARP Connector settings
   singular: WARP Connector configuration
-  plural: warp_connector_configs
   permissions: ["Cloudflare One Connector: WARP Write"]
   about: Sets up high availability for WARP Connector.
   docs: cloudflare-one/networks/connectors/cloudflare-mesh/
@@ -132,12 +126,11 @@ zero_trust_tunnel_warp_connector_config:
     tunnel_id: {description: "The ID of the tunnel."}
   examples:
     - name: Share an address between two connectors
-      options: {tunnel_id: "{{ melbourne_branch.id }}", ha_mode: local, config: {vips: [{address: 10.30.0.1/24}]}}
+      options: {tunnel_id: melbourne-branch, ha_mode: local, config: {vips: [{address: 10.30.0.1/24}]}}
 
 zero_trust_network_hostname_route:
   title: private hostname routes
   singular: hostname route
-  plural: hostname_routes
   permissions: [Cloudflare Tunnel Write]
   about: Sends traffic for a private hostname through a tunnel, whatever its address is.
   docs: cloudflare-one/networks/routes/add-routes/
@@ -152,12 +145,11 @@ zero_trust_network_hostname_route:
     tunnel_id: {description: "The ID of the tunnel."}
   examples:
     - name: Reach the wiki by name
-      options: {hostname: wiki.example.internal, tunnel_id: "{{ sydney_tunnel.id }}"}
+      options: {hostname: wiki.example.internal, tunnel_id: sydney-dc1}
 
 zero_trust_device_subnet:
   title: device address ranges
   singular: address range
-  plural: device_subnets
   permissions: [Cloudflare Tunnel Write]
   about: Chooses the private addresses that devices with the Cloudflare One Client get.
   docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
@@ -165,6 +157,7 @@ zero_trust_device_subnet:
   match: [name]
   query: {}
   list_path: /accounts/{account_id}/zerotrust/subnets
+  only: {subnet_type: [warp]}
   list_query: {is_deleted: false}
   dead: {deleted_at: ["*"]}
   options:
@@ -177,7 +170,6 @@ zero_trust_device_subnet:
 zero_trust_connectivity_settings:
   title: private network settings
   singular: connectivity setting
-  plural: connectivity_settings
   permissions: [Zero Trust Write]
   about: Lets devices reach each other, and lets ping work through tunnels.
   docs: cloudflare-one/networks/

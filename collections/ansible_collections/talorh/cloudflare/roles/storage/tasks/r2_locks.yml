@@ -1,0 +1,14 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage R2 bucket locks
+  talorh.cloudflare.r2_bucket_lock:
+    account_id: "{{ item['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
+    bucket_name: "{{ item['bucket_name'] | default(omit) }}"
+    rules: "{{ item['rules'] | default(omit) }}"
+    jurisdiction: "{{ item['jurisdiction'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ storage_r2_locks }}"
+  loop_control:
+    label: "{{ item['bucket_name'] | default('') }}"
+  when: item['state'] | default('present') == __storage_state
+  register: storage_r2_locks_result

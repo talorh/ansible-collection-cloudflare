@@ -1,0 +1,9 @@
+---
+# Settings that every role's Molecule scenario shares.
+test_scenario: "{{ lookup('ansible.builtin.env', 'MOLECULE_SCENARIO_DIRECTORY') }}"
+test_server: "{{ test_scenario }}/../../../../tests/fake_cloudflare/server.py"
+# The checksum of the role's path gives each role its own port, so scenarios can run side by side.
+test_port: "{{ 20000 + (test_scenario | checksum)[:3] | int(base=16) }}"
+test_api: http://127.0.0.1:{{ test_port }}/client/v4
+test_examples: "{{ test_scenario }}/../../../../../../../../examples"
+test_exported: "{{ lookup('ansible.builtin.env', 'MOLECULE_EPHEMERAL_DIRECTORY') }}/exported"

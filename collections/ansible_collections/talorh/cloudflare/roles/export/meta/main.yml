@@ -1,0 +1,14 @@
+---
+galaxy_info:
+  author: Talor Holloway
+  description: Reads an existing Cloudflare account or zone and writes vars files for the other roles.
+  license: GPL-3.0-or-later
+  min_ansible_version: "2.16"
+  platforms:
+    - name: GenericLinux
+      versions:
+        - all
+  galaxy_tags:
+    - cloudflare
+    - export
+dependencies: []

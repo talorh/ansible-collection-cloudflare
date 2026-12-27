@@ -26,13 +26,14 @@ SETTINGS = ("description", "comment", "notes", "expires_on", "not_before", "stat
 SCOPED = ("account_id", "zone_id")
 DOCS_SITE = "https://developers.cloudflare.com/"
 
-HEADER = '''#!/usr/bin/python
-# -*- coding: utf-8 -*-
+LICENCE = """# -*- coding: utf-8 -*-
 # Copyright: (c) 2026, Talor Holloway (@talorh)
 # GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Written by tools/generator in the source repository. Change the generator, not this file.
+"""
 
+MODULE = '''
 from __future__ import annotations
 
 DOCUMENTATION = r"""
@@ -506,16 +507,20 @@ class Module:
         call = f"run_module(DEFINITION, ARGUMENT_SPEC{extra}{self._rules()})"
         imports = f"from ansible_collections.{NAMESPACE}.plugins.module_utils.resource import (\n"
         needed = sorted({"run_module", *names} - ({handler_import} if handler else set()))
-        text = HEADER.format(
-            documentation=dump(self.documentation()),
-            examples=dump(self.examples()),
-            returns=dump(self.returns()),
-            collection=f"ansible_collections.{NAMESPACE}",
-            handler_file=handler_file,
-            handler_import=handler_import if handler else ", ".join(needed),
-            definition=pprint.pformat(self.definition(), width=110, sort_dicts=False),
-            argument_spec=spec_text(self.argument_spec()),
-            call=call,
+        text = (
+            "#!/usr/bin/python\n"
+            + LICENCE
+            + MODULE.format(
+                documentation=dump(self.documentation()),
+                examples=dump(self.examples()),
+                returns=dump(self.returns()),
+                collection=f"ansible_collections.{NAMESPACE}",
+                handler_file=handler_file,
+                handler_import=handler_import if handler else ", ".join(needed),
+                definition=pprint.pformat(self.definition(), width=110, sort_dicts=False),
+                argument_spec=spec_text(self.argument_spec()),
+                call=call,
+            )
         )
         if handler:
             line = f"from ansible_collections.{NAMESPACE}.plugins.module_utils.{handler_file} import {handler_import}\n"
@@ -552,9 +557,11 @@ def tree(fields: dict[str, Field], item: bool = False) -> dict:
         if field.wire != name:
             settings["wire"] = field.wire
         for key, attr in (("map", "is_map"), ("unordered", "unordered"), ("secret", "secret"), ("hidden", "hidden"),
-                          ("nocase", "nocase"), ("duration", "duration"), ("txt", "txt"), ("quiet", "quiet"), ("replace", "replace")):  # fmt: skip
+                          ("nocase", "nocase"), ("lower", "lower"), ("duration", "duration"), ("txt", "txt"), ("quiet", "quiet"), ("replace", "replace")):  # fmt: skip
             if getattr(field, attr) and not (key == "hidden" and field.secret):
                 settings[key] = True
+        if field.secret and field.required:
+            settings["needed"] = True
         if field.accepts:
             settings["accepts"] = field.accepts
         if field.pick:
@@ -580,8 +587,8 @@ def option_spec(name: str, field: Field) -> dict:
         spec["elements"] = field.elements
     if field.choices:
         spec["choices"] = field.choices
-    if field.required:
-        spec["required"] = True
+    if field.required and not field.secret:
+        spec["required"] = True  # a secret is only needed to create or change something, so the engine checks those
     if field.where == "local" and field.default is not None:
         spec["default"] = field.default
     if field.fields is not None and not field.is_map:
@@ -614,6 +621,8 @@ def option_doc(name: str, field: Field, rules: dict) -> dict:
         lines.append(
             f"Cloudflare uses V({str(field.default).lower() if isinstance(field.default, bool) else field.default}) if you never set it."
         )
+    if field.required and field.secret:
+        lines.append("Needed to create or change this, because Cloudflare doesn't return it.")
     if field.ref:
         lines = or_name(lines)
     if field.is_map and field.fields:

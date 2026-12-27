@@ -60,7 +60,6 @@ magic_wan_ipsec_tunnel:
 magic_wan_static_route:
   title: static routes
   singular: static route
-  plural: static_routes
   permissions: [Magic Transit Write, Magic WAN Write]
   about: Tells Cloudflare which tunnel leads to a network of yours.
   docs: cloudflare-wan/configuration/how-to/configure-routes/
@@ -82,7 +81,6 @@ magic_wan_static_route:
 magic_wan_bgp_filter_profile:
   title: BGP filter profiles
   singular: BGP filter profile
-  plural: bgp_filter_profiles
   permissions: [Magic Transit Write, Magic WAN Write]
   about: Chooses which routes a tunnel accepts or announces over BGP.
   docs: cloudflare-wan/configuration/how-to/configure-routes/
@@ -96,7 +94,6 @@ magic_wan_bgp_filter_profile:
 magic_transit_site:
   title: Cloudflare WAN sites
   singular: site
-  plural: sites
   permissions: [Magic WAN Write]
   about: Describes a branch office or data centre that uses a Cloudflare One Appliance.
   docs: cloudflare-wan/configuration/appliance/
@@ -113,12 +110,10 @@ magic_transit_site:
         name: brisbane-branch
         description: 1 Example Street
         location: {lat: "-27.4698", lon: "153.0251"}
-      task: {register: brisbane}
 
 magic_transit_site_lan:
   title: site LANs
   singular: LAN
-  plural: site_lans
   permissions: [Magic WAN Write]
   about: Sets up a local network at a Cloudflare WAN site.
   docs: cloudflare-wan/configuration/appliance/
@@ -134,16 +129,17 @@ magic_transit_site_lan:
   examples:
     - name: Set up the office LAN
       options:
-        site_id: "{{ brisbane.id }}"
+        site_id: brisbane-branch
         name: office
         physport: 2
         vlan_tag: 0
         static_addressing: {address: 10.30.0.1/24, dhcp_server: {dhcp_pool_start: 10.30.0.100, dhcp_pool_end: 10.30.0.200, dns_servers: [10.30.0.1]}}
+    - name: Set up a separate LAN for printers
+      options: {site_id: brisbane-branch, name: printers, physport: 3, vlan_tag: 20, static_addressing: {address: 10.30.20.1/24}}
 
 magic_transit_site_wan:
   title: site WANs
   singular: WAN
-  plural: site_wans
   permissions: [Magic WAN Write]
   about: Sets up an internet connection at a Cloudflare WAN site.
   docs: cloudflare-wan/configuration/appliance/
@@ -157,7 +153,7 @@ magic_transit_site_wan:
   examples:
     - name: Set up the main internet connection
       options:
-        site_id: "{{ brisbane.id }}"
+        site_id: brisbane-branch
         name: primary
         physport: 1
         vlan_tag: 0
@@ -166,7 +162,6 @@ magic_transit_site_wan:
 magic_transit_site_acl:
   title: site network policies
   singular: network policy
-  plural: site_acls
   permissions: [Magic WAN Write]
   about: Lets two LANs at the same site reach each other. They can't by default.
   docs: cloudflare-wan/configuration/appliance/network-options/network-segmentation/
@@ -179,17 +174,16 @@ magic_transit_site_acl:
   examples:
     - name: Let the office reach the printers
       options:
-        site_id: "{{ brisbane.id }}"
+        site_id: brisbane-branch
         name: office-to-printers
-        lan_1: {lan_id: "{{ office_lan.id }}"}
-        lan_2: {lan_id: "{{ printer_lan.id }}", ports: [631, 9100]}
+        lan_1: {lan_id: office}
+        lan_2: {lan_id: printers, ports: [631, 9100]}
         protocols: [tcp]
         forward_locally: true
 
 magic_transit_connector:
   title: Cloudflare One Appliances
   singular: appliance
-  plural: appliances
   permissions: [Magic WAN Write]
   about: Registers and activates a Cloudflare One Appliance, and sets when it can restart for updates.
   docs: cloudflare-wan/configuration/appliance/
@@ -225,7 +219,6 @@ magic_transit_connector:
 magic_transit_cf1_site:
   title: Cloudflare One sites
   singular: Cloudflare One site
-  plural: cloudflare_one_sites
   permissions: [Magic WAN Write]
   about: Groups the tunnels and connectors of one location, so you can see its health in one place.
   docs: cloudflare-wan/configuration/common-settings/sites/
@@ -244,7 +237,6 @@ magic_transit_cf1_site:
 magic_network_monitoring_configuration:
   title: Network Flow configuration
   singular: Network Flow configuration
-  plural: network_flow_configuration
   permissions: [Magic Network Monitoring Config Write, Magic Network Monitoring Admin]
   about: Tells Network Flow, which used to be called Magic Network Monitoring, which routers send it flow data.
   docs: network-flow/
@@ -261,7 +253,6 @@ magic_network_monitoring_configuration:
 magic_network_monitoring_rule:
   title: Network Flow rules
   singular: Network Flow rule
-  plural: network_flow_rules
   endpoints: {update: [PATCH, "/accounts/{account_id}/mnm/rules/{id}"]}
   permissions: [Magic Network Monitoring Config Write, Magic Network Monitoring Admin]
   about: Tells you when traffic to your networks goes over a limit, and can start Magic Transit automatically.
@@ -309,7 +300,6 @@ address_map:
 byo_ip_prefix:
   title: bring your own IP prefixes
   singular: IP prefix
-  plural: ip_prefixes
   permissions: ["IP Prefixes: Write"]
   about: Adds a network you own to Cloudflare, so Cloudflare can announce it. Cloudflare approves each prefix before you can use it.
   docs: byoip/

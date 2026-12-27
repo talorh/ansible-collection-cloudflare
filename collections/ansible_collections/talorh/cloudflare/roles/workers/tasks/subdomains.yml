@@ -1,0 +1,14 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage the workers.dev address of a Worker
+  talorh.cloudflare.workers_script_subdomain:
+    account_id: "{{ item['account_id'] | default(workers_account_id, true) | default(omit, true) }}"
+    script_name: "{{ item['script_name'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    previews_enabled: "{{ item['previews_enabled'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ workers_subdomains }}"
+  loop_control:
+    label: "{{ item['script_name'] | default('') }}"
+  when: item['state'] | default('present') == __workers_state
+  register: workers_subdomains_result

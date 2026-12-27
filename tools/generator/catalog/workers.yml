@@ -6,7 +6,6 @@ _area:
 workers_script:
   title: Workers
   singular: Worker
-  plural: worker_scripts
   permissions: [Workers Scripts Write]
   about: >-
     Uploads a Worker with its code, settings, bindings and static files, and sends all traffic to the new version.
@@ -61,7 +60,7 @@ workers_script:
         bindings:
           - {type: plain_text, name: ENVIRONMENT, text: production}
           - {type: secret_text, name: PAYMENT_KEY, secret: "{{ vault_payment_key }}"}
-          - {type: kv_namespace, name: SETTINGS, namespace_id: "{{ settings_namespace.id }}"}
+          - {type: kv_namespace, name: SETTINGS, namespace_id: app-settings}
         message: "Deployed by Ansible"
     - name: Upload a static website
       options:
@@ -74,7 +73,6 @@ workers_script:
 workers_script_subdomain:
   title: the workers.dev address of a Worker
   singular: workers.dev setting
-  plural: worker_subdomains
   permissions: [Workers Scripts Write]
   about: Turns a Worker's `workers.dev` address and preview addresses on or off.
   docs: workers/configuration/routing/workers-dev/
@@ -143,7 +141,6 @@ workers_route:
 worker:
   title: Workers without code
   singular: Worker
-  plural: workers
   permissions: [Workers Scripts Write]
   about: >-
     Creates a Worker and its settings, without code. Add code with M(talorh.cloudflare.worker_version) and send it traffic
@@ -162,7 +159,6 @@ worker:
   examples:
     - name: Create the Worker
       options: {name: orders-api, observability: {enabled: true}, tags: [orders]}
-      task: {register: orders_worker}
 
 worker_version:
   title: Workers versions
@@ -195,7 +191,7 @@ worker_version:
   examples:
     - name: Upload a new version
       options:
-        worker_id: "{{ orders_worker.id }}"
+        worker_id: orders-api
         modules: [{name: index.js, src: "{{ playbook_dir }}/files/orders-api/index.js"}]
         compatibility_date: "2026-12-01"
       task: {register: orders_version}
@@ -361,7 +357,6 @@ flagship_app:
   examples:
     - name: Create an app for the shop
       options: {name: shop}
-      task: {register: shop_app}
 
 flagship_flag:
   title: Flagship feature flags
@@ -384,7 +379,7 @@ flagship_flag:
   examples:
     - name: Try the new checkout with a tenth of the visitors
       options:
-        app_id: "{{ shop_app.id }}"
+        app_id: shop
         key: new-checkout
         enabled: true
         variations: {"on": true, "off": false}

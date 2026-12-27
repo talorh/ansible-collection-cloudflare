@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Workers and Pages
+  module_defaults:
+    group/talorh.cloudflare.all:
+      api_token: "{{ workers_api_token | default(omit, true) }}"
+      api_base_url: "{{ workers_api_base_url | default(omit, true) }}"
+      ca_path: "{{ workers_ca_path | default(omit, true) }}"
+  block:
+    - name: Create and update objects
+      ansible.builtin.import_tasks: create.yml
+      vars:
+        __workers_state: present
+
+    - name: Remove objects
+      ansible.builtin.import_tasks: remove.yml
+      vars:
+        __workers_state: absent

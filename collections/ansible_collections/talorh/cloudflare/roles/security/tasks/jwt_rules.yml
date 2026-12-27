@@ -1,0 +1,22 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage JWT validation rules
+  talorh.cloudflare.token_validation_rules:
+    zone_id: "{{ item['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    action: "{{ item['action'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    expression: "{{ item['expression'] | default(omit) }}"
+    position: "{{ item['position'] | default(omit) }}"
+    selector: "{{ item['selector'] | default(omit) }}"
+    title: "{{ item['title'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_jwt_rules }}"
+  loop_control:
+    label: "{{ item['title'] | default('') }} {{ item['action'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_jwt_rules_result
+  no_log: "{{ security_hide_secrets }}"

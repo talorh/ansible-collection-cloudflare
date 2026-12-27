@@ -1,0 +1,10 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage DLP settings
+  talorh.cloudflare.zero_trust_dlp_settings:
+    account_id: "{{ data_protection_dlp_settings['account_id'] | default(data_protection_account_id, true) | default(omit, true) }}"
+    ai_context_analysis: "{{ data_protection_dlp_settings['ai_context_analysis'] | default(omit) }}"
+    ocr: "{{ data_protection_dlp_settings['ocr'] | default(omit) }}"
+    payload_logging: "{{ data_protection_dlp_settings['payload_logging'] | default(omit) }}"
+  when: data_protection_dlp_settings | length > 0
+  register: data_protection_dlp_settings_result

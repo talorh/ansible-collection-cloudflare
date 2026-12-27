@@ -1,0 +1,8 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Email Routing settings
+  talorh.cloudflare.email_routing_settings:
+    zone_id: "{{ email_routing_settings['zone_id'] | default(email_zone_id, true) | default(omit, true) }}"
+    support_subaddress: "{{ email_routing_settings['support_subaddress'] | default(omit) }}"
+  when: email_routing_settings | length > 0
+  register: email_routing_settings_result

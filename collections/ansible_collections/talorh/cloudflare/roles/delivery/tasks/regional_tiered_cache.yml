@@ -1,0 +1,8 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Regional Tiered Cache
+  talorh.cloudflare.regional_tiered_cache:
+    zone_id: "{{ delivery_regional_tiered_cache['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
+    value: "{{ delivery_regional_tiered_cache['value'] | default(omit) }}"
+  when: delivery_regional_tiered_cache | length > 0
+  register: delivery_regional_tiered_cache_result

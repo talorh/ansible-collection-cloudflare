@@ -1,0 +1,31 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Create and update AI gateways
+  ansible.builtin.import_tasks: gateways.yml
+  tags:
+    - ai
+    - ai_gateways
+
+- name: Create and update AI Gateway dynamic routes
+  ansible.builtin.import_tasks: gateway_routes.yml
+  tags:
+    - ai
+    - ai_gateway_routes
+
+- name: Create and update AI Search tokens
+  ansible.builtin.import_tasks: search_tokens.yml
+  tags:
+    - ai
+    - ai_search_tokens
+
+- name: Create and update AI Search namespaces
+  ansible.builtin.import_tasks: search_namespaces.yml
+  tags:
+    - ai
+    - ai_search_namespaces
+
+- name: Create and update AI Search instances
+  ansible.builtin.import_tasks: search_instances.yml
+  tags:
+    - ai
+    - ai_search_instances

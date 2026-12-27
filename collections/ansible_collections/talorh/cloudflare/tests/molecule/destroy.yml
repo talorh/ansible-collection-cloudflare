@@ -1,0 +1,13 @@
+---
+- name: Stop the stand-in API
+  hosts: all
+  gather_facts: false
+  vars_files:
+    - settings.yml
+  tasks:
+    - name: Stop the server
+      ansible.builtin.command:
+        argv: [pkill, -f, "{{ test_server | basename }} {{ test_port }}"]
+      register: stopped
+      changed_when: stopped.rc == 0
+      failed_when: stopped.rc > 1

@@ -1,0 +1,73 @@
+---
+argument_specs:
+  main:
+    short_description: Write an existing Cloudflare account or zone to vars files
+    description:
+      - Reads what is already in an account or a zone, and writes one vars file for each of the other roles.
+      - It only reads from Cloudflare.
+    author: Talor Holloway (@talorh)
+    options:
+      export_api_token:
+        type: str
+        description:
+          - A Cloudflare API token. It only needs to read.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      export_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      export_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      export_account_id:
+        type: str
+        description:
+          - The ID or name of the account. The role exports it when there is no zone.
+          - Falls back to C(cloudflare_account_id).
+      export_zone_id:
+        type: str
+        description:
+          - The ID or name of the zone. When it is set, the role exports the zone and not its account.
+          - Falls back to C(cloudflare_zone_id).
+      export_directory:
+        type: path
+        default: "{{ playbook_dir }}/host_vars/{{ inventory_hostname }}"
+        description:
+          - The folder to write the vars files to, one for each role.
+          - Existing files with the same names are replaced.
+      export_roles:
+        type: list
+        elements: str
+        default: []
+        description:
+          - The roles to write vars files for, such as V(dns). Leave it empty for all of them.
+        choices:
+          - access
+          - account
+          - ai
+          - data_protection
+          - delivery
+          - devices
+          - dns
+          - email
+          - gateway
+          - load_balancing
+          - logs
+          - media
+          - network
+          - security
+          - storage
+          - tls
+          - tunnels
+          - workers
+          - workload_security
+          - zone
+      export_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of reading.

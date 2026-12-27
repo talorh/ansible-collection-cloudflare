@@ -30,6 +30,6 @@ ai.search:
     options: {account_id: "{{ env.account }}", name: ansible-test-search, description: One}
     change: {description: Two}
   - module: ai_search_instance
-    settle: 15
+    settle: 45
     options: {account_id: "{{ env.account }}", namespace: ansible-test-search, id: ansible-test-index, max_num_results: 5}
     change: {max_num_results: 8}

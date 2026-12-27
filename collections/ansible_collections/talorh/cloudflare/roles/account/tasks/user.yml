@@ -1,0 +1,11 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage user profiles
+  talorh.cloudflare.user:
+    country: "{{ account_user['country'] | default(omit) }}"
+    first_name: "{{ account_user['first_name'] | default(omit) }}"
+    last_name: "{{ account_user['last_name'] | default(omit) }}"
+    telephone: "{{ account_user['telephone'] | default(omit) }}"
+    zipcode: "{{ account_user['zipcode'] | default(omit) }}"
+  when: account_user | length > 0
+  register: account_user_result

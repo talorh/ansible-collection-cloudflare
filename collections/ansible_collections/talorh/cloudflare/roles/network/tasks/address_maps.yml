@@ -1,0 +1,20 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage address maps
+  talorh.cloudflare.address_map:
+    account_id: "{{ item['account_id'] | default(network_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    default_sni: "{{ item['default_sni'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    ips: "{{ item['ips'] | default(omit) }}"
+    memberships: "{{ item['memberships'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ network_address_maps }}"
+  loop_control:
+    label: "{{ item['description'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __network_state
+  register: network_address_maps_result
+  no_log: "{{ network_hide_secrets }}"

@@ -1,0 +1,22 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Email security allow policies
+  talorh.cloudflare.email_security_allow_policy:
+    account_id: "{{ item['account_id'] | default(email_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    comments: "{{ item['comments'] | default(omit) }}"
+    expires_at: "{{ item['expires_at'] | default(omit) }}"
+    is_acceptable_sender: "{{ item['is_acceptable_sender'] | default(omit) }}"
+    is_exempt_recipient: "{{ item['is_exempt_recipient'] | default(omit) }}"
+    is_regex: "{{ item['is_regex'] | default(omit) }}"
+    is_trusted_sender: "{{ item['is_trusted_sender'] | default(omit) }}"
+    pattern: "{{ item['pattern'] | default(omit) }}"
+    pattern_type: "{{ item['pattern_type'] | default(omit) }}"
+    verify_sender: "{{ item['verify_sender'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ email_security_allow_policies }}"
+  loop_control:
+    label: "{{ item['pattern'] | default('') }} {{ item['pattern_type'] | default('') }}"
+  when: item['state'] | default('present') == __email_state
+  register: email_security_allow_policies_result

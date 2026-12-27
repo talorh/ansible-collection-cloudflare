@@ -1,0 +1,55 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Create and update load balancing monitors
+  ansible.builtin.import_tasks: monitors.yml
+  tags:
+    - load_balancing
+    - load_balancing_monitors
+
+- name: Create and update load balancing monitor groups
+  ansible.builtin.import_tasks: monitor_groups.yml
+  tags:
+    - load_balancing
+    - load_balancing_monitor_groups
+
+- name: Create and update load balancing pools
+  ansible.builtin.import_tasks: pools.yml
+  tags:
+    - load_balancing
+    - load_balancing_pools
+
+- name: Create and update load balancers
+  ansible.builtin.import_tasks: load_balancers.yml
+  tags:
+    - load_balancing
+    - load_balancing_load_balancers
+
+- name: Create and update standalone health checks
+  ansible.builtin.import_tasks: health_checks.yml
+  tags:
+    - load_balancing
+    - load_balancing_health_checks
+
+- name: Create and update waiting room settings
+  ansible.builtin.import_tasks: waiting_room_settings.yml
+  tags:
+    - load_balancing
+    - load_balancing_waiting_room_settings
+
+- name: Create and update waiting rooms
+  ansible.builtin.import_tasks: waiting_rooms.yml
+  tags:
+    - load_balancing
+    - load_balancing_waiting_rooms
+
+- name: Create and update waiting room events
+  ansible.builtin.import_tasks: waiting_room_events.yml
+  tags:
+    - load_balancing
+    - load_balancing_waiting_room_events
+
+- name: Create and update waiting room bypass rules
+  ansible.builtin.import_tasks: waiting_room_rules.yml
+  tags:
+    - load_balancing
+    - load_balancing_waiting_room_rules

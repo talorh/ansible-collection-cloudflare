@@ -1,0 +1,33 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+zone_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+zone_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+zone_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+zone_account_id: "{{ cloudflare_account_id | default('') }}"
+# The ID or name of the zone.
+zone_zone_id: "{{ cloudflare_zone_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+zone_hide_secrets: true
+
+# Zones. Options: talorh.cloudflare.zone
+zone_zones: []
+
+# Zone plans. Options: talorh.cloudflare.zone_subscription
+zone_subscription: {}
+
+# Zone settings. Options: talorh.cloudflare.zone_setting
+zone_settings: {}
+
+# Zone holds. Options: talorh.cloudflare.zone_hold
+zone_hold: {}
+
+# Custom error assets. Options: talorh.cloudflare.custom_page_asset
+zone_page_assets: []
+
+# Custom error and challenge pages. Options: talorh.cloudflare.custom_pages
+zone_pages: []

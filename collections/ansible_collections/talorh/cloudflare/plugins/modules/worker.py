@@ -449,7 +449,6 @@ EXAMPLES = r"""
     tags:
       - orders
     state: present
-  register: orders_worker
 """
 
 RETURN = r"""

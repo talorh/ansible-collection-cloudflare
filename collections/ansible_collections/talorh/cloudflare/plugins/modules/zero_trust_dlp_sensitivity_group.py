@@ -73,7 +73,6 @@ EXAMPLES = r"""
     account_id: Example Bank
     name: Example Bank data policy
     state: present
-  register: sensitivity
 """
 
 RETURN = r"""

@@ -1,0 +1,95 @@
+# Email: Email Routing, Email Sending and Email security.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.email role applies them.
+---
+# Email Routing. Every option: ansible-doc talorh.cloudflare.email_routing_dns
+email_routing:
+  # Turn on Email Routing
+  zone_id: example.com
+
+# Email Routing settings. Every option: ansible-doc talorh.cloudflare.email_routing_settings
+email_routing_settings:
+  # Accept addresses with a plus sign
+  support_subaddress: true
+
+# Email Routing destination addresses. Every option: ansible-doc talorh.cloudflare.email_routing_address
+email_routing_addresses:
+  # Add the service desk's address
+  - account_id: Example Bank
+    email: servicedesk@example.net
+
+# Email Routing rules. Every option: ansible-doc talorh.cloudflare.email_routing_rule
+email_routing_rules:
+  # Forward support mail to the service desk
+  - name: support
+    enabled: true
+    matchers:
+      - type: literal
+        field: to
+        value: support@example.com
+    actions:
+      - type: forward
+        value:
+          - servicedesk@example.net
+
+# The Email Routing catch-all rule. Every option: ansible-doc talorh.cloudflare.email_routing_catch_all
+email_routing_catch_all:
+  # Drop mail for unknown addresses
+  enabled: true
+  matchers:
+    - type: all
+  actions:
+    - type: drop
+
+# Email Sending domains. Every option: ansible-doc talorh.cloudflare.email_sending_subdomain
+email_sending_domains:
+  # Send notifications from a subdomain
+  - name: notify.example.com
+
+# Email security domains. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.email_security_domain
+email_security_domains:
+  # Protect the company's mail
+  - domain: example.com
+    allowed_delivery_modes:
+      - DIRECT
+    drop_dispositions:
+      - MALICIOUS
+      - SPAM
+    ip_restrictions: []
+    regions:
+      - GLOBAL
+    lookback_hops: 2
+    transport: example-com.mail.protection.outlook.com
+
+# Email security allow policies. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.email_security_allow_policy
+email_security_allow_policies:
+  # Accept messages from the payroll provider
+  - pattern: payroll.example.org
+    pattern_type: DOMAIN
+    is_regex: false
+    is_acceptable_sender: true
+    is_exempt_recipient: false
+    is_trusted_sender: false
+    verify_sender: true
+    comments: Approved by the security team
+
+# Email security blocked senders. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.email_security_block_sender
+email_security_blocked_senders:
+  # Block a domain that sends phishing
+  - pattern: bad.example.org
+    pattern_type: DOMAIN
+    is_regex: false
+
+# Email security trusted domains. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.email_security_trusted_domains
+email_security_trusted_domains:
+  # Trust our new brand
+  - pattern: example-payments.com
+    is_recent: true
+    is_regex: false
+    is_similarity: true
+
+# The Email security impersonation registry. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.email_security_impersonation_registry
+email_security_impersonation_registry:
+  # Watch for messages that pretend to be the chief executive
+  - name: Alex Example
+    email: alex@example.com
+    is_email_regex: false

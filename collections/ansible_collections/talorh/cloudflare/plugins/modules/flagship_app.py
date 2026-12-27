@@ -69,7 +69,6 @@ EXAMPLES = r"""
     account_id: Example Bank
     name: shop
     state: present
-  register: shop_app
 """
 
 RETURN = r"""

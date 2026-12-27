@@ -97,7 +97,7 @@ EXAMPLES = r"""
 - name: Add the password for the first half of the year
   talorh.cloudflare.zero_trust_cws_basic_auth_secret:
     account_id: Example Bank
-    credential_id: '{{ ci_runner.id }}'
+    credential_id: ci-runner
     password: '{{ vault_ci_runner_password }}'
     expires_at: '2027-07-01T00:00:00Z'
     state: present

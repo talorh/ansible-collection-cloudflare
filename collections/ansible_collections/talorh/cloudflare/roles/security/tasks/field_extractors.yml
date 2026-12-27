@@ -1,0 +1,13 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage field extractors
+  talorh.cloudflare.field_extractor:
+    account_id: "{{ item['account_id'] | default(security_account_id, true) | default(omit, true) }}"
+    extractor: "{{ item['extractor'] | default(omit) }}"
+    rules: "{{ item['rules'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_field_extractors }}"
+  loop_control:
+    label: "{{ item['extractor'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_field_extractors_result

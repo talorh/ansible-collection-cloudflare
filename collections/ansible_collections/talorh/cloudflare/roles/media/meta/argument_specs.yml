@@ -1,0 +1,506 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Media
+    description:
+      - Cloudflare Stream videos and live inputs, Cloudflare Images, Realtime and Media over QUIC.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      media_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      media_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      media_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      media_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      media_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      media_watermarks:
+        type: list
+        description:
+          - Saves a picture to put on videos.
+          - See M(talorh.cloudflare.stream_watermark) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing watermark.
+          name:
+            type: str
+            description: The name of the watermark.
+          opacity:
+            type: float
+            description: The translucency of the image. A value of V(0.0) makes the image completely
+              transparent, and V(1.0) makes the image completely opaque. Note that if the image is already
+              semi-transparent, setting this to V(1.0) will not make the image completely opaque.
+          padding:
+            type: float
+            description: The whitespace between the adjacent edges (determined by position) of the video and
+              the image. V(0.0) indicates no padding, and V(1.0) indicates a fully padded video width or
+              length, as determined by the algorithm.
+          position:
+            type: str
+            description: 'The location of the image. Valid positions are: V(upperRight), V(upperLeft),
+              V(lowerLeft), V(lowerRight), and V(center). Note that V(center) ignores the O(padding)
+              parameter.'
+          scale:
+            type: float
+            description: The size of the image relative to the overall size of the video. This parameter will
+              adapt to horizontal and vertical videos automatically. V(0.0) indicates no scaling (use the size
+              of the image as-is), and V(1.0)fills the entire video.
+          url:
+            type: str
+            description: The address to copy the picture from. Set this or O(src) to create a watermark.
+          src:
+            type: path
+            description: The path of a PNG file to upload. The module doesn't notice when only the picture
+              changes.
+          match_on:
+            type: list
+            description: The options that identify an existing watermark when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - opacity
+              - padding
+              - position
+              - scale
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the watermark should exist.
+            choices:
+              - present
+              - absent
+      media_stream_webhook:
+        type: dict
+        description:
+          - Sets the address that Cloudflare Stream calls when a video is ready or has failed.
+          - See M(talorh.cloudflare.stream_webhook) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          notification_url:
+            type: str
+            description: The address to call.
+          state:
+            type: str
+            description: Whether the webhook should exist.
+            choices:
+              - present
+              - absent
+      media_videos:
+        type: list
+        description:
+          - Copies videos from a web address into Cloudflare Stream and manages their settings.
+          - See M(talorh.cloudflare.stream) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing video.
+          allowed_origins:
+            type: list
+            description: The hostnames that can show the video. An empty list allows every hostname.
+            elements: str
+          creator:
+            type: str
+            description: A user-defined identifier for the media creator.
+          meta:
+            type: dict
+            description: Your own data about the video.
+          public_details:
+            type: dict
+            description: Public details for the video including title, share link, channel link, and logo.
+          require_signed_urls:
+            type: bool
+            description: Indicates whether the video can be a accessed using the UID. When set to V(true), a
+              signed token must be generated with a signing key to view the video.
+          scheduled_deletion:
+            type: str
+            description: When to delete the video, at least 30 days after it was uploaded.
+          thumbnail_timestamp_pct:
+            type: float
+            description: The timestamp for a thumbnail image calculated as a percentage value of the video's
+              duration. To convert from a second-wise timestamp to a percentage, divide the desired timestamp
+              by the total duration of the video. If this value is not set, the default thumbnail image is
+              taken from 0s of the video.
+          name:
+            type: str
+            description: The name of the video. Cloudflare keeps it in the metadata.
+          url:
+            type: str
+            description: The address to copy the video from. Only used when the video doesn't exist yet.
+          match_on:
+            type: list
+            description: The options that identify an existing video when O(id) isn't set.
+            elements: str
+            choices:
+              - creator
+              - name
+              - scheduled_deletion
+              - thumbnail_timestamp_pct
+          state:
+            type: str
+            description: Whether the video should exist.
+            choices:
+              - present
+              - absent
+      media_audio_tracks:
+        type: list
+        description:
+          - Adds audio tracks to a video, such as another language.
+          - See M(talorh.cloudflare.stream_audio_track) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing audio track.
+          identifier:
+            type: str
+            description: The ID of the video.
+            required: true
+          default:
+            type: bool
+            description: Denotes whether the audio track will be played by default in a player.
+          label:
+            type: str
+            description: The name of the track.
+          url:
+            type: str
+            description: The address to copy the audio from. Only used when the track doesn't exist yet.
+          match_on:
+            type: list
+            description: The options that identify an existing audio track when O(id) isn't set.
+            elements: str
+            choices:
+              - label
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the audio track should exist.
+            choices:
+              - present
+              - absent
+      media_captions:
+        type: list
+        description:
+          - Uploads captions for a video, or asks Cloudflare to write them.
+          - See M(talorh.cloudflare.stream_caption_language) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          identifier:
+            type: str
+            description: The ID of the video.
+            required: true
+          language:
+            type: str
+            description: The language as a BCP 47 tag, such as V(en) or V(pt-br).
+            required: true
+          src:
+            type: path
+            description: The path of a WebVTT file. Leave it out to have Cloudflare write the captions.
+          state:
+            type: str
+            description: Whether the caption file should exist.
+            choices:
+              - present
+              - absent
+      media_downloads:
+        type: list
+        description:
+          - Makes an MP4 file that people can download for a video.
+          - See M(talorh.cloudflare.stream_download) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          identifier:
+            type: str
+            description: The ID of the video.
+            required: true
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the download should exist.
+            choices:
+              - present
+              - absent
+      media_live_inputs:
+        type: list
+        description:
+          - Creates addresses to send live video to, and sets how it is recorded.
+          - See M(talorh.cloudflare.stream_live_input) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing live input.
+          default_creator:
+            type: str
+            description: Sets the creator ID asssociated with this live input.
+          delete_recording_after_days:
+            type: float
+            description: Indicates the number of days after which the live inputs recordings will be deleted.
+              When a stream completes and the recording is ready, the value is used to calculate a scheduled
+              deletion date for that recording. Omit the field to indicate no change, or include with a
+              V(null) value to remove an existing scheduled deletion.
+          enabled:
+            type: bool
+            description: Indicates whether the live input is enabled and can accept streams.
+          meta:
+            type: dict
+            description: Your own data about the live input.
+          prefer_low_latency:
+            type: bool
+            description: When enabled, the live stream is delivered using Low-Latency HLS (LL-HLS), reducing
+              glass-to-glass latency for viewers at the cost of reduced player compatibility.
+          recording:
+            type: dict
+            description: Records the input to a Cloudflare Stream video. Behavior depends on the mode. In most
+              cases, the video will initially be viewable as a live video and transition to on-demand after a
+              condition is satisfied.
+          name:
+            type: str
+            description: The name of the live input. Cloudflare keeps it in the metadata.
+          match_on:
+            type: list
+            description: The options that identify an existing live input when O(id) isn't set.
+            elements: str
+            choices:
+              - delete_recording_after_days
+              - name
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the live input should exist.
+            choices:
+              - present
+              - absent
+      media_image_variants:
+        type: list
+        description:
+          - Defines the sizes that Cloudflare Images serves.
+          - See M(talorh.cloudflare.image_variant) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The name of the variant. Use only letters and numbers.
+            required: true
+          never_require_signed_urls:
+            type: bool
+            description: Indicates whether the variant can access an image without a signature, regardless of
+              image access control.
+          options:
+            type: dict
+            description: Allows you to define image resizing sizes for different use cases.
+          state:
+            type: str
+            description: Whether the image variant should exist.
+            choices:
+              - present
+              - absent
+      media_images:
+        type: list
+        description:
+          - Uploads pictures to Cloudflare Images and manages who can see them.
+          - See M(talorh.cloudflare.image) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          creator:
+            type: str
+            description: Can set the creator field with an internal user ID.
+          id:
+            type: str
+            description: The ID of the image. You choose it, and it can look like a path, such as
+              V(products/shoe.png).
+            required: true
+          metadata:
+            type: dict
+            description: Your own data about the image.
+          require_signed_urls:
+            type: bool
+            description: Indicates whether the image requires a signature token for the access.
+          url:
+            type: str
+            description: The address to copy the picture from.
+          src:
+            type: path
+            description: The path of the picture. Set this or O(url) to upload it.
+          state:
+            type: str
+            description: Whether the image should exist.
+            choices:
+              - present
+              - absent
+      media_realtime_apps:
+        type: list
+        description:
+          - Creates apps for the Cloudflare Realtime SFU, which carries audio, video and data between people.
+          - See M(talorh.cloudflare.calls_sfu_app) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing Realtime app.
+          name:
+            type: str
+            description: The name of the app.
+          match_on:
+            type: list
+            description: The options that identify an existing Realtime app when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the Realtime app should exist.
+            choices:
+              - present
+              - absent
+      media_realtime_turn_keys:
+        type: list
+        description:
+          - Creates keys for the Cloudflare TURN service, which connects people whose network blocks direct
+            calls.
+          - See M(talorh.cloudflare.calls_turn_app) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing TURN key.
+          name:
+            type: str
+            description: The name of the TURN key.
+          match_on:
+            type: list
+            description: The options that identify an existing TURN key when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the TURN key should exist.
+            choices:
+              - present
+              - absent
+      media_relays:
+        type: list
+        description:
+          - Creates relays that pass live media from publishers to viewers over QUIC.
+          - See M(talorh.cloudflare.moq_relay) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing relay.
+          config:
+            type: dict
+            description: Upstreams and lingering_subscribe are mutually exclusive.
+          name:
+            type: str
+            description: The name of the relay.
+          match_on:
+            type: list
+            description: The options that identify an existing relay when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the relay should exist.
+            choices:
+              - present
+              - absent

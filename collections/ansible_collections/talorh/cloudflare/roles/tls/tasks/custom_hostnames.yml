@@ -1,0 +1,21 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage custom hostnames
+  talorh.cloudflare.custom_hostname:
+    zone_id: "{{ item['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    custom_metadata: "{{ item['custom_metadata'] | default(omit) }}"
+    custom_origin_server: "{{ item['custom_origin_server'] | default(omit) }}"
+    custom_origin_sni: "{{ item['custom_origin_sni'] | default(omit) }}"
+    hostname: "{{ item['hostname'] | default(omit) }}"
+    ssl: "{{ item['ssl'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ tls_custom_hostnames }}"
+  loop_control:
+    label: "{{ item['hostname'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __tls_state
+  register: tls_custom_hostnames_result
+  no_log: "{{ tls_hide_secrets }}"

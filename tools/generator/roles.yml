@@ -1,0 +1,310 @@
+# The role variable that holds each resource's objects, without the role's prefix. dns_record: records becomes
+# dns_records. The order is the order of the role's tasks, so things others need come first. Objects with
+# state: absent are removed afterwards, in the opposite order.
+---
+account:
+  account: accounts
+  account_subscription: subscriptions
+  organization: organizations
+  organization_profile: organization_profiles
+  user: user
+  user_group: user_groups
+  account_member: members
+  user_group_members: user_group_members
+  account_token: tokens
+  api_token: user_tokens
+  oauth_client: oauth_clients
+  sso_connector: sso_connectors
+  notification_policy_webhooks: notification_webhooks
+  notification_policy: notifications
+  secrets_store: secrets_stores
+  secrets_store_secret: secrets
+  share: shares
+  share_recipient: share_recipients
+  share_resource: share_resources
+  security_insights_configuration: security_insights
+zone:
+  zone: zones
+  zone_subscription: subscription
+  zone_setting: settings
+  zone_hold: hold
+  custom_page_asset: page_assets
+  custom_pages: pages
+dns:
+  account_dns_settings: account_settings
+  account_dns_settings_internal_view: internal_views
+  zone_dns_settings: settings
+  dns_record: records
+  zone_dnssec: dnssec
+  dns_firewall: firewalls
+  dns_zone_transfers_tsig: transfer_tsigs
+  dns_zone_transfers_acl: transfer_acls
+  dns_zone_transfers_peer: transfer_peers
+  dns_zone_transfers_incoming: transfer_incoming
+  dns_zone_transfers_outgoing: transfer_outgoing
+tls:
+  universal_ssl_setting: universal_ssl
+  total_tls: total_tls
+  custom_origin_trust_store: origin_trust_stores
+  custom_csr: signing_requests
+  certificate_pack: certificates
+  custom_ssl: custom_certificates
+  keyless_certificate: keyless_certificates
+  origin_ca_certificate: origin_certificates
+  mtls_certificate: mtls_certificates
+  certificate_authorities_hostname_associations: mtls_hostnames
+  client_certificate: client_certificates
+  authenticated_origin_pulls_certificate: origin_pull_certificates
+  authenticated_origin_pulls_settings: origin_pulls
+  authenticated_origin_pulls_hostname_certificate: origin_pull_hostname_certificates
+  authenticated_origin_pulls: origin_pull_hostnames
+  custom_hostname_fallback_origin: fallback_origin
+  custom_hostname: custom_hostnames
+  hostname_tls_setting: hostname_settings
+  origin_tls_compliance_modes: origin_compliance_modes
+  zone_auto_origin_tls_kex: origin_key_exchange
+  ct_alerting: transparency_alerts
+security:
+  list: lists
+  list_item: list_items
+  field_extractor: field_extractors
+  leaked_credential_check: leaked_credentials
+  leaked_credential_check_rule: leaked_credentials_locations
+  content_scanning: upload_scanning
+  content_scanning_expression: upload_scanning_locations
+  ai_security: ai
+  ai_security_custom_topics: ai_topics
+  bot_management: bots
+  precursor: precursor
+  waf_payload_logging_key: payload_logging_key
+  ruleset: rulesets
+  monetization_rules: monetization_rules
+  access_rule: ip_access_rules
+  zone_lockdown: zone_lockdowns
+  user_agent_blocking_rule: user_agent_rules
+  page_rule: page_rules
+  page_shield_policy: client_side_rules
+  turnstile_widget: turnstile_widgets
+  security_txt: security_txt
+  api_shield: api_session_identifiers
+  api_shield_operation: api_endpoints
+  api_shield_discovery_operation: api_discovered_endpoints
+  schema_validation_schemas: api_schemas
+  schema_validation_settings: api_schema_settings
+  schema_validation_operation_settings: api_endpoint_settings
+  token_validation_config: jwt_configurations
+  token_validation_rules: jwt_rules
+  vulnerability_scanner_credential_set: scanner_credential_sets
+  vulnerability_scanner_credential: scanner_credentials
+  vulnerability_scanner_target_environment: scanner_targets
+  cloudforce_one_request: cloudforce_one_requests
+  cloudforce_one_request_message: cloudforce_one_messages
+  cloudforce_one_request_priority: cloudforce_one_priorities
+delivery:
+  managed_transforms: managed_transforms
+  url_normalization_settings: url_normalization
+  argo_smart_routing: argo_smart_routing
+  argo_tiered_caching: tiered_cache
+  tiered_cache: smart_tiered_cache
+  regional_tiered_cache: regional_tiered_cache
+  zone_cache_reserve: cache_reserve
+  zone_cache_variants: cache_variants
+  origin_cloud_region: origin_cloud_regions
+  cloud_connector_rules: cloud_connector_rules
+  snippet: snippets
+  snippet_rules: snippet_rules
+  regional_hostname: regional_hostnames
+  observatory_scheduled_test: speed_tests
+  web_analytics_site: web_analytics_sites
+  web_analytics_rule: web_analytics_rules
+  google_tag_gateway: google_tag_gateway
+  nel_setting: network_error_logging
+  zone_tracing: tracing
+  zone_tracing_rules: tracing_rules
+load_balancing:
+  load_balancer_monitor: monitors
+  load_balancer_monitor_group: monitor_groups
+  load_balancer_pool: pools
+  load_balancer: load_balancers
+  healthcheck: health_checks
+  waiting_room_settings: waiting_room_settings
+  waiting_room: waiting_rooms
+  waiting_room_event: waiting_room_events
+  waiting_room_rules: waiting_room_rules
+logs:
+  logpull_retention: retention
+  logpush_job: logpush_jobs
+  log_explorer_dataset: explorer_datasets
+network:
+  magic_wan_bgp_filter_profile: bgp_filter_profiles
+  magic_wan_gre_tunnel: gre_tunnels
+  magic_wan_ipsec_tunnel: ipsec_tunnels
+  magic_wan_static_route: static_routes
+  magic_transit_connector: appliances
+  magic_transit_site: sites
+  magic_transit_site_wan: site_wans
+  magic_transit_site_lan: site_lans
+  magic_transit_site_acl: site_policies
+  magic_transit_cf1_site: cloudflare_one_sites
+  magic_network_monitoring_configuration: flow_configuration
+  magic_network_monitoring_rule: flow_rules
+  byo_ip_prefix: ip_prefixes
+  dls_prefix_binding: regional_prefixes
+  address_map: address_maps
+  spectrum_application: spectrum_applications
+email:
+  email_routing_dns: routing
+  email_routing_settings: routing_settings
+  email_routing_address: routing_addresses
+  email_routing_rule: routing_rules
+  email_routing_catch_all: routing_catch_all
+  email_sending_subdomain: sending_domains
+  email_security_domain: security_domains
+  email_security_allow_policy: security_allow_policies
+  email_security_block_sender: security_blocked_senders
+  email_security_trusted_domains: security_trusted_domains
+  email_security_impersonation_registry: security_impersonation_registry
+storage:
+  queue: queues
+  r2_bucket: r2_buckets
+  r2_bucket_cors: r2_cors
+  r2_bucket_lifecycle: r2_lifecycles
+  r2_bucket_lock: r2_locks
+  r2_bucket_event_notification: r2_notifications
+  r2_bucket_sippy: r2_migrations
+  r2_custom_domain: r2_custom_domains
+  r2_managed_domain: r2_public_addresses
+  r2_data_catalog: r2_catalogs
+  d1_database: d1_databases
+  hyperdrive_config: hyperdrive_configurations
+  workers_kv_namespace: kv_namespaces
+  workers_kv: kv_values
+  pipeline_stream: pipeline_streams
+  pipeline_sink: pipeline_sinks
+  pipeline: pipelines
+  queue_consumer: queue_consumers
+workers:
+  workers_for_platforms_dispatch_namespace: dispatch_namespaces
+  connectivity_directory_service: vpc_services
+  flagship_app: flagship_apps
+  flagship_flag: flagship_flags
+  workers_script: scripts
+  worker: workers
+  workers_script_subdomain: subdomains
+  workers_cron_trigger: cron_triggers
+  workers_custom_domain: custom_domains
+  workers_route: routes
+  workflow: workflows
+  pages_project: pages_projects
+  pages_domain: pages_domains
+  web3_hostname: web3_hostnames
+media:
+  stream_watermark: watermarks
+  stream_webhook: stream_webhook
+  stream: videos
+  stream_audio_track: audio_tracks
+  stream_caption_language: captions
+  stream_download: downloads
+  stream_live_input: live_inputs
+  image_variant: image_variants
+  image: images
+  calls_sfu_app: realtime_apps
+  calls_turn_app: realtime_turn_keys
+  moq_relay: relays
+ai:
+  ai_gateway: gateways
+  ai_gateway_dynamic_routing: gateway_routes
+  ai_search_token: search_tokens
+  ai_search_namespace: search_namespaces
+  ai_search_instance: search_instances
+access:
+  zero_trust_organization: organization
+  zero_trust_organization_trust_settings: trusted_accounts
+  zero_trust_access_key_configuration: key_rotation
+  zero_trust_access_identity_provider: identity_providers
+  zero_trust_access_custom_page: custom_pages
+  zero_trust_access_tag: tags
+  zero_trust_access_service_token: service_tokens
+  zero_trust_access_mtls_certificate: mtls_certificates
+  zero_trust_access_mtls_hostname_settings: mtls_hostnames
+  zero_trust_access_group: groups
+  zero_trust_access_policy: policies
+  zero_trust_access_infrastructure_target: targets
+  zero_trust_access_application: applications
+  zero_trust_access_short_lived_certificate: ssh_certificates
+  zero_trust_access_ai_controls_mcp_server: mcp_servers
+  zero_trust_access_ai_controls_mcp_portal: mcp_portals
+tunnels:
+  zero_trust_connectivity_settings: connectivity_settings
+  zero_trust_tunnel_cloudflared_virtual_network: virtual_networks
+  zero_trust_tunnel_cloudflared: cloudflared
+  zero_trust_tunnel_cloudflared_config: cloudflared_configurations
+  zero_trust_tunnel_warp_connector: warp_connectors
+  zero_trust_tunnel_warp_connector_config: warp_connector_configurations
+  zero_trust_tunnel_cloudflared_route: routes
+  zero_trust_network_hostname_route: hostname_routes
+  zero_trust_device_subnet: device_subnets
+devices:
+  zero_trust_device_settings: settings
+  zero_trust_device_managed_networks: managed_networks
+  zero_trust_device_posture_integration: posture_integrations
+  zero_trust_device_posture_rule: posture_checks
+  zero_trust_device_ip_profile: ip_profiles
+  zero_trust_device_default_profile: default_profile
+  zero_trust_device_default_profile_local_domain_fallback: default_local_domains
+  zero_trust_device_default_profile_certificates: client_certificates
+  zero_trust_device_custom_profile: profiles
+  zero_trust_device_custom_profile_local_domain_fallback: profile_local_domains
+  zero_trust_device_deployment_groups: deployment_groups
+  zero_trust_dex_rule: dex_rules
+  zero_trust_dex_test: dex_tests
+gateway:
+  zero_trust_gateway_settings: settings
+  zero_trust_gateway_logging: logging
+  zero_trust_list: lists
+  zero_trust_dns_location: dns_locations
+  zero_trust_gateway_proxy_endpoint: proxy_endpoints
+  zero_trust_gateway_pacfile: pac_files
+  zero_trust_gateway_policy: policies
+data_protection:
+  zero_trust_dlp_settings: dlp_settings
+  zero_trust_dlp_dataset: dlp_datasets
+  zero_trust_dlp_proximity_validator: dlp_word_checks
+  zero_trust_dlp_custom_entry: dlp_detections
+  zero_trust_dlp_predefined_entry: dlp_predefined_detections
+  zero_trust_dlp_integration_entry: dlp_integration_detections
+  zero_trust_dlp_data_tag_category: dlp_tag_groups
+  zero_trust_dlp_data_tag: dlp_tags
+  zero_trust_dlp_sensitivity_group: dlp_sensitivity_schemas
+  zero_trust_dlp_sensitivity_level: dlp_sensitivity_levels
+  zero_trust_dlp_sensitivity_level_order: dlp_sensitivity_orders
+  zero_trust_dlp_data_class: dlp_data_classes
+  zero_trust_dlp_custom_profile: dlp_profiles
+  zero_trust_dlp_predefined_profile: dlp_predefined_profiles
+  zero_trust_casb_integration: casb_integrations
+  zero_trust_casb_finding_type: casb_finding_types
+  zero_trust_casb_webhook: casb_webhooks
+  zero_trust_casb_policy: casb_policies
+  zero_trust_risk_behavior: risk_behaviours
+  zero_trust_risk_scoring_integration: risk_score_integrations
+  zero_trust_resource_library_application: applications
+workload_security:
+  zero_trust_cws_basic_auth_credential: credentials
+  zero_trust_cws_basic_auth_secret: passwords
+  zero_trust_cws_domain_acl: domain_lists
+  zero_trust_cws_rego_module: rego_modules
+  zero_trust_cws_rego_metadata: rego_metadata
+  zero_trust_cws_workload: workloads
+  zero_trust_cws_policy: policies
+  zero_trust_cws_policy_set: policy_sets
+  zero_trust_cws_deployment: deployments
+  zero_trust_cws_tenant_structure: tenant_structures
+  zero_trust_cws_tenant_structure_node: tenant_structure_nodes
+
+# Resources that no role manages, because running them again always makes something new. Call the module instead.
+left_out:
+  logpush_ownership_challenge: It asks Cloudflare to write a new challenge file to your bucket each time.
+  worker_version: Each run uploads a new version of the code.
+  workers_deployment: Each run starts a new deployment.
+  stream_key: Each run makes a new signing key.
+  zero_trust_gateway_certificate: Each run makes a new certificate.

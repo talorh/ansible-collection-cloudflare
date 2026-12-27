@@ -1,0 +1,22 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage custom CASB finding types
+  talorh.cloudflare.zero_trust_casb_finding_type:
+    account_id: "{{ item['account_id'] | default(data_protection_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    applies_to_all_integrations: "{{ item['applies_to_all_integrations'] | default(omit) }}"
+    asset_class: "{{ item['asset_class'] | default(omit) }}"
+    asset_vendor: "{{ item['asset_vendor'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    expression: "{{ item['expression'] | default(omit) }}"
+    integration_ids: "{{ item['integration_ids'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    severity: "{{ item['severity'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ data_protection_casb_finding_types }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['asset_class'] | default('') }}"
+  when: item['state'] | default('present') == __data_protection_state
+  register: data_protection_casb_finding_types_result

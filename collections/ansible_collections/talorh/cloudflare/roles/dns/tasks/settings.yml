@@ -1,0 +1,15 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage zone DNS settings
+  talorh.cloudflare.zone_dns_settings:
+    zone_id: "{{ dns_settings['zone_id'] | default(dns_zone_id, true) | default(omit, true) }}"
+    flatten_all_cnames: "{{ dns_settings['flatten_all_cnames'] | default(omit) }}"
+    internal_dns: "{{ dns_settings['internal_dns'] | default(omit) }}"
+    multi_provider: "{{ dns_settings['multi_provider'] | default(omit) }}"
+    nameservers: "{{ dns_settings['nameservers'] | default(omit) }}"
+    ns_ttl: "{{ dns_settings['ns_ttl'] | default(omit) }}"
+    secondary_overrides: "{{ dns_settings['secondary_overrides'] | default(omit) }}"
+    soa: "{{ dns_settings['soa'] | default(omit) }}"
+    zone_mode: "{{ dns_settings['zone_mode'] | default(omit) }}"
+  when: dns_settings | length > 0
+  register: dns_settings_result

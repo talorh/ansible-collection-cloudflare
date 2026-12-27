@@ -536,8 +536,8 @@ options:
       authorization:
         description:
           - The authorization.
+          - Needed to create or change this, because Cloudflare doesn't return it.
         type: str
-        required: true
       usage_events:
         description:
           - The usage events.
@@ -1238,7 +1238,9 @@ DEFINITION = {
             }
         },
         "store_id": {"ref": "secrets_store"},
-        "stripe": {"fields": {"authorization": {"secret": True}, "usage_events": {"fields": {"payload": {}}}}},
+        "stripe": {
+            "fields": {"authorization": {"secret": True, "needed": True}, "usage_events": {"fields": {"payload": {}}}}
+        },
         "workers_ai_billing_mode": {"nocase": True},
         "zdr": {},
     },
@@ -1397,7 +1399,7 @@ ARGUMENT_SPEC = {
     "stripe": dict(
         type="dict",
         options={
-            "authorization": dict(type="str", required=True, no_log=True),
+            "authorization": dict(type="str", no_log=True),
             "usage_events": dict(
                 type="list",
                 elements="dict",

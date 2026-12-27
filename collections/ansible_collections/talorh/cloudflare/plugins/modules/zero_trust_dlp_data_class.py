@@ -105,10 +105,10 @@ EXAMPLES = r"""
     name: Employee data
     expression: entry("{{ employee_number.id }}")
     data_tags:
-      - '{{ hr_tag.id }}'
+      - 182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e
     sensitivity_levels:
-      - group_id: '{{ sensitivity.id }}'
-        level_id: '{{ confidential.id }}'
+      - group_id: Example Bank data policy
+        level_id: Confidential
     state: present
 """
 

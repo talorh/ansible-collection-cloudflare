@@ -1,0 +1,97 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Create and update the Zero Trust organisation
+  ansible.builtin.import_tasks: organization.yml
+  tags:
+    - access
+    - access_organization
+
+- name: Create and update Access trust between accounts
+  ansible.builtin.import_tasks: trusted_accounts.yml
+  tags:
+    - access
+    - access_trusted_accounts
+
+- name: Create and update Access signing key rotation
+  ansible.builtin.import_tasks: key_rotation.yml
+  tags:
+    - access
+    - access_key_rotation
+
+- name: Create and update Access identity providers
+  ansible.builtin.import_tasks: identity_providers.yml
+  tags:
+    - access
+    - access_identity_providers
+
+- name: Create and update Access custom pages
+  ansible.builtin.import_tasks: custom_pages.yml
+  tags:
+    - access
+    - access_custom_pages
+
+- name: Create and update Access tags
+  ansible.builtin.import_tasks: tags.yml
+  tags:
+    - access
+    - access_tags
+
+- name: Create and update Access service tokens
+  ansible.builtin.import_tasks: service_tokens.yml
+  tags:
+    - access
+    - access_service_tokens
+
+- name: Create and update Access mTLS certificates
+  ansible.builtin.import_tasks: mtls_certificates.yml
+  tags:
+    - access
+    - access_mtls_certificates
+
+- name: Create and update Access mTLS hostname settings
+  ansible.builtin.import_tasks: mtls_hostnames.yml
+  tags:
+    - access
+    - access_mtls_hostnames
+
+- name: Create and update Access groups
+  ansible.builtin.import_tasks: groups.yml
+  tags:
+    - access
+    - access_groups
+
+- name: Create and update Access policies
+  ansible.builtin.import_tasks: policies.yml
+  tags:
+    - access
+    - access_policies
+
+- name: Create and update Access infrastructure targets
+  ansible.builtin.import_tasks: targets.yml
+  tags:
+    - access
+    - access_targets
+
+- name: Create and update Access applications
+  ansible.builtin.import_tasks: applications.yml
+  tags:
+    - access
+    - access_applications
+
+- name: Create and update Access SSH certificates
+  ansible.builtin.import_tasks: ssh_certificates.yml
+  tags:
+    - access
+    - access_ssh_certificates
+
+- name: Create and update Access MCP servers
+  ansible.builtin.import_tasks: mcp_servers.yml
+  tags:
+    - access
+    - access_mcp_servers
+
+- name: Create and update Access MCP portals
+  ansible.builtin.import_tasks: mcp_portals.yml
+  tags:
+    - access
+    - access_mcp_portals

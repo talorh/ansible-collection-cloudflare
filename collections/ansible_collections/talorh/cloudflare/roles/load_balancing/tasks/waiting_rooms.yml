@@ -1,0 +1,36 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage waiting rooms
+  talorh.cloudflare.waiting_room:
+    zone_id: "{{ item['zone_id'] | default(load_balancing_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    additional_routes: "{{ item['additional_routes'] | default(omit) }}"
+    cookie_attributes: "{{ item['cookie_attributes'] | default(omit) }}"
+    cookie_suffix: "{{ item['cookie_suffix'] | default(omit) }}"
+    custom_page_html: "{{ item['custom_page_html'] | default(omit) }}"
+    default_template_language: "{{ item['default_template_language'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    disable_session_renewal: "{{ item['disable_session_renewal'] | default(omit) }}"
+    enabled_origin_commands: "{{ item['enabled_origin_commands'] | default(omit) }}"
+    host: "{{ item['host'] | default(omit) }}"
+    json_response_enabled: "{{ item['json_response_enabled'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    new_users_per_minute: "{{ item['new_users_per_minute'] | default(omit) }}"
+    path: "{{ item['path'] | default(omit) }}"
+    queue_all: "{{ item['queue_all'] | default(omit) }}"
+    queueing_method: "{{ item['queueing_method'] | default(omit) }}"
+    queueing_status_code: "{{ item['queueing_status_code'] | default(omit) }}"
+    session_duration: "{{ item['session_duration'] | default(omit) }}"
+    suspended: "{{ item['suspended'] | default(omit) }}"
+    total_active_users: "{{ item['total_active_users'] | default(omit) }}"
+    turnstile_action: "{{ item['turnstile_action'] | default(omit) }}"
+    turnstile_mode: "{{ item['turnstile_mode'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ load_balancing_waiting_rooms }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['host'] | default('') }}"
+  when: item['state'] | default('present') == __load_balancing_state
+  register: load_balancing_waiting_rooms_result
+  no_log: "{{ load_balancing_hide_secrets }}"

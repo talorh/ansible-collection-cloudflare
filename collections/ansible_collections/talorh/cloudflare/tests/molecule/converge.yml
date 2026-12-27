@@ -1,0 +1,16 @@
+---
+- name: Apply the role's examples
+  hosts: all
+  gather_facts: false
+  vars_files:
+    - settings.yml
+    - example.yml
+    - secrets.yml
+    - "{{ lookup('ansible.builtin.env', 'MOLECULE_SCENARIO_DIRECTORY') }}/vars.yml"
+  tasks:
+    - name: Load the examples
+      ansible.builtin.include_vars: "{{ test_examples }}/{{ test_role | split('.') | last }}.yml"
+
+    - name: Apply the role
+      ansible.builtin.include_role:
+        name: "{{ test_role }}"

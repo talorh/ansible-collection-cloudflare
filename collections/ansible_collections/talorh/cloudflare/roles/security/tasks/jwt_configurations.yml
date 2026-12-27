@@ -1,0 +1,21 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage JWT validation configurations
+  talorh.cloudflare.token_validation_config:
+    zone_id: "{{ item['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    credentials: "{{ item['credentials'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    title: "{{ item['title'] | default(omit) }}"
+    token_sources: "{{ item['token_sources'] | default(omit) }}"
+    token_type: "{{ item['token_type'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_jwt_configurations }}"
+  loop_control:
+    label: "{{ item['title'] | default('') }} {{ item['description'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_jwt_configurations_result
+  no_log: "{{ security_hide_secrets }}"

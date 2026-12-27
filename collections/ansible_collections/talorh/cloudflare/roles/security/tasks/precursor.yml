@@ -1,0 +1,10 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Precursor
+  talorh.cloudflare.precursor:
+    zone_id: "{{ security_precursor['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    mode: "{{ security_precursor['mode'] | default(omit) }}"
+    rules: "{{ security_precursor['rules'] | default(omit) }}"
+    show_interstitial: "{{ security_precursor['show_interstitial'] | default(omit) }}"
+  when: security_precursor | length > 0
+  register: security_precursor_result

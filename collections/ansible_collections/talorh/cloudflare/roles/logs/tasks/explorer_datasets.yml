@@ -1,0 +1,27 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Log Explorer datasets
+  talorh.cloudflare.log_explorer_dataset:
+    account_id: >-
+      {{ item['account_id'] | default(omit if (item['zone_id'] | default(logs_zone_id)) | length > 0
+      else logs_account_id, true) | default(omit, true) }}
+    zone_id: >-
+      {{ omit if (item['account_id'] | default('')) | length > 0
+      else item['zone_id'] | default(logs_zone_id, true) | default(omit, true) }}
+    id: "{{ item['id'] | default(omit) }}"
+    dataset: "{{ item['dataset'] | default(omit) }}"
+    deletion_protection: "{{ item['deletion_protection'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    fields: "{{ item['fields'] | default(omit) }}"
+    filter: "{{ item['filter'] | default(omit) }}"
+    filter_attack_traffic: "{{ item['filter_attack_traffic'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ logs_explorer_datasets }}"
+  loop_control:
+    label: "{{ item['dataset'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __logs_state
+  register: logs_explorer_datasets_result
+  no_log: "{{ logs_hide_secrets }}"

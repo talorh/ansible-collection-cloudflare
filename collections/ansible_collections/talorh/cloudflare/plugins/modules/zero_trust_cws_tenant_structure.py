@@ -85,7 +85,6 @@ EXAMPLES = r"""
     application: aws
     import_path: tenant.aws.production
     state: present
-  register: aws_production
 """
 
 RETURN = r"""

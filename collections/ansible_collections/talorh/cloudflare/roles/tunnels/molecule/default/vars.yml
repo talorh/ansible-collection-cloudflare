@@ -1,0 +1,15 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.tunnels
+test_lists:
+  - tunnels_virtual_networks
+  - tunnels_cloudflared
+  - tunnels_warp_connectors
+  - tunnels_routes
+  - tunnels_hostname_routes
+  - tunnels_device_subnets
+test_dicts: []
+test_lasting:
+  tunnels_connectivity_settings: {}
+  tunnels_cloudflared_configurations: []
+  tunnels_warp_connector_configurations: []

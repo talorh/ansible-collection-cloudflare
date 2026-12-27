@@ -1,0 +1,899 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Load balancing
+    description:
+      - Load balancers, pools, monitors, standalone health checks and waiting rooms.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      load_balancing_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      load_balancing_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      load_balancing_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      load_balancing_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      load_balancing_zone_id:
+        type: str
+        description:
+          - The ID or name of the zone.
+          - Falls back to C(cloudflare_zone_id).
+      load_balancing_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      load_balancing_monitors:
+        type: list
+        description:
+          - Defines the health check that decides whether a server can receive traffic.
+          - See M(talorh.cloudflare.load_balancer_monitor) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing load balancing monitor.
+          allow_insecure:
+            type: bool
+            description: Do not validate the certificate when monitor use HTTPS. This parameter is currently
+              only valid for HTTP and HTTPS monitors.
+          consecutive_down:
+            type: int
+            description: To be marked unhealthy the monitored origin must fail this healthcheck N consecutive
+              times.
+          consecutive_up:
+            type: int
+            description: To be marked healthy the monitored origin must pass this healthcheck N consecutive
+              times.
+          description:
+            type: str
+            description: A name for the monitor. The module uses it to find the monitor again.
+          expected_body:
+            type: str
+            description: A case-insensitive sub-string to look for in the response body. If this string is not
+              found, the origin will be marked as unhealthy. This parameter is only valid for HTTP and HTTPS
+              monitors.
+          expected_codes:
+            type: str
+            description: The HTTP status codes that mean healthy, such as V(200) or V(2xx).
+          follow_redirects:
+            type: bool
+            description: Follow redirects if returned by the origin. This parameter is only valid for HTTP and
+              HTTPS monitors.
+          header:
+            type: dict
+            description: Headers to send with the check, as lists of values.
+          interval:
+            type: int
+            description: How many seconds to wait between checks.
+          method:
+            type: str
+            description: The method to use for the health check. This defaults to 'GET' for HTTP/HTTPS based
+              checks and 'connection_established' for TCP based health checks.
+          path:
+            type: str
+            description: The path to request.
+          port:
+            type: int
+            description: The port to check.
+          probe_zone:
+            type: str
+            description: Assign this monitor to emulate the specified zone while probing. This parameter is
+              only valid for HTTP and HTTPS monitors.
+          retries:
+            type: int
+            description: The number of retries to attempt in case of a timeout before marking the origin as
+              unhealthy. Retries are attempted immediately.
+          timeout:
+            type: int
+            description: The timeout (in seconds) before marking the health check as failed.
+          type:
+            type: str
+            description: The protocol to use for the health check. Currently supported protocols are
+              'HTTP','HTTPS', 'TCP', 'ICMP-PING', 'UDP-ICMP', and 'SMTP'.
+            choices:
+              - http
+              - https
+              - tcp
+              - udp_icmp
+              - icmp_ping
+              - smtp
+          match_on:
+            type: list
+            description: The options that identify an existing load balancing monitor when O(id) isn't set.
+            elements: str
+            choices:
+              - consecutive_down
+              - consecutive_up
+              - description
+              - expected_body
+              - expected_codes
+              - interval
+              - method
+              - path
+              - port
+              - probe_zone
+              - retries
+              - timeout
+              - type
+          state:
+            type: str
+            description: Whether the load balancing monitor should exist.
+            choices:
+              - present
+              - absent
+      load_balancing_monitor_groups:
+        type: list
+        description:
+          - Combines several monitors, so a pool is only healthy when all the important checks pass.
+          - See M(talorh.cloudflare.load_balancer_monitor_group) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing monitor group.
+          description:
+            type: str
+            description: A name for the group. The module uses it to find the group again.
+          members:
+            type: list
+            description: The monitors in the group.
+            elements: dict
+          match_on:
+            type: list
+            description: The options that identify an existing monitor group when O(id) isn't set.
+            elements: str
+            choices:
+              - description
+          state:
+            type: str
+            description: Whether the monitor group should exist.
+            choices:
+              - present
+              - absent
+      load_balancing_pools:
+        type: list
+        description:
+          - Groups the servers that a load balancer can send traffic to.
+          - See M(talorh.cloudflare.load_balancer_pool) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing load balancing pool.
+          check_regions:
+            type: list
+            description: A list of regions from which to run health checks. Null means every Cloudflare data
+              center.
+            elements: str
+            choices:
+              - WNAM
+              - ENAM
+              - WEU
+              - EEU
+              - NSAM
+              - SSAM
+              - OC
+              - ME
+              - NAF
+              - SAF
+              - SAS
+              - SEAS
+              - NEAS
+              - CHINA
+              - ALL_REGIONS
+          description:
+            type: str
+            description: A human-readable description of the pool.
+          enabled:
+            type: bool
+            description: Whether to enable (the default) or disable this pool. Disabled pools will not receive
+              traffic and are excluded from health checks. Disabling a pool will cause any load balancers
+              using it to failover to the next pool (if any).
+          health_sources:
+            type: list
+            description: A list of health sources, ordered from highest to lowest priority, used to evaluate
+              individual origin health and overall pool health. The load balancer uses the first source that
+              has data and falls back to the next. Currently accepted values are null or the exact array
+              ["regional", "global"]; any other combination is rejected. Null (the default) behaves like
+              ["local", "global"]. ["regional", "global"] makes each region steer on its own health, falling
+              back to the global decision when a region has no fresh data. Setting regional requires at least
+              one region in check_regions.
+            elements: str
+            choices:
+              - local
+              - regional
+              - global
+          latitude:
+            type: float
+            description: The latitude of the data center containing the origins used in this pool in decimal
+              degrees. If this is set, longitude must also be set.
+          load_shedding:
+            type: dict
+            description: Moves some traffic away from a pool that is close to its limit.
+          longitude:
+            type: float
+            description: The longitude of the data center containing the origins used in this pool in decimal
+              degrees. If this is set, latitude must also be set.
+          minimum_origins:
+            type: int
+            description: The minimum number of origins that must be healthy for this pool to serve traffic. If
+              the number of healthy origins falls below this number, the pool will be marked unhealthy and
+              will failover to the next available pool.
+          monitor:
+            type: str
+            description: The ID or name of the monitor that checks these servers.
+          monitor_group:
+            type: str
+            description: The ID or name of the monitor group that checks these servers.
+          name:
+            type: str
+            description: The name of the pool. Use letters, numbers, hyphens and underscores.
+          notification_email:
+            type: str
+            description: This field is now deprecated. It has been moved to Cloudflare's Centralized
+              Notification service U(https://developers.cloudflare.com/fundamentals/notifications/). The email
+              address to send health status notifications to. This can be an individual mailbox or a mailing
+              list. Multiple emails can be supplied as a comma delimited list.
+          notification_filter:
+            type: dict
+            description: Filter pool and origin health notifications by resource type or health status. Use
+              null to reset.
+          origin_steering:
+            type: dict
+            description: Configures origin steering for the pool. Controls how origins are selected for new
+              sessions and traffic without session affinity.
+          origins:
+            type: list
+            description: Every server in the pool. A server that isn't in the list is removed.
+            elements: dict
+          match_on:
+            type: list
+            description: The options that identify an existing load balancing pool when O(id) isn't set.
+            elements: str
+            choices:
+              - latitude
+              - longitude
+              - minimum_origins
+              - monitor
+              - monitor_group
+              - name
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the load balancing pool should exist.
+            choices:
+              - present
+              - absent
+      load_balancing_load_balancers:
+        type: list
+        description:
+          - Spreads traffic for a hostname across pools of servers, and moves it when one is unhealthy.
+          - See M(talorh.cloudflare.load_balancer) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing load balancer.
+          adaptive_routing:
+            type: dict
+            description: Controls features that modify the routing of requests to pools and origins in
+              response to dynamic conditions, such as during the interval between active health monitoring
+              requests. For example, zero-downtime failover occurs immediately when an origin becomes
+              unavailable due to HTTP 521, 522, or 523 response codes. If there is another healthy origin in
+              the same pool, the request is retried once against this alternate origin.
+          country_pools:
+            type: dict
+            description: 'The pools to use for each country, such as V({"AU": ["<pool ID>"]}).'
+          default_pools:
+            type: list
+            description: The IDs or names of the pools to use, with the preferred one first.
+            elements: str
+          description:
+            type: str
+            description: Object description.
+          enabled:
+            type: bool
+            description: Whether to enable (the default) this load balancer.
+          fallback_pool:
+            type: str
+            description: The ID or name of the pool to use when all the others are unhealthy.
+          location_strategy:
+            type: dict
+            description: Controls location-based steering for non-proxied requests. See O(steering_policy) to
+              learn how steering is affected.
+          name:
+            type: str
+            description: The hostname to balance. It replaces any DNS record with the same name.
+          networks:
+            type: list
+            description: List of networks where Load Balancer or Pool is enabled.
+            elements: str
+          pool_sets:
+            type: list
+            description: 'An optional list of pool sets, evaluated in array order with first match wins. Pool
+              sets are independent from the standard steering fields (O(region_pools) / O(country_pools) /
+              O(pop_pools) / O(default_pools) / O(steering_policy) / O(random_steering) / O(fallback_pool) /
+              O(rules)). On a PATCH, an empty array (V(pool_sets: [])) clears all pool sets, while omitting
+              the field leaves existing pool sets unchanged.'
+            elements: dict
+          pop_pools:
+            type: dict
+            description: The pools to use for each Cloudflare data centre. Enterprise only.
+          proxied:
+            type: bool
+            description: Whether traffic goes through Cloudflare.
+          random_steering:
+            type: dict
+            description: Configures pool weights.
+          region_pools:
+            type: dict
+            description: The pools to use for each region.
+          rules:
+            type: list
+            description: 'BETA Field Not General Access: A list of rules for this load balancer to execute.'
+            elements: dict
+          session_affinity:
+            type: str
+            description: 'Specifies the type of session affinity the load balancer should use unless specified
+              as V("none"). The supported types are: - V("cookie"): On the first request to a proxied load
+              balancer, a cookie is generated, encoding information of which origin the request will be
+              forwarded to. Subsequent requests, by the same client to the same load balancer, will be sent to
+              the origin server the cookie encodes, for the duration of the cookie and as long as the origin
+              server remains healthy. If the cookie has expired or the origin server is unhealthy, then a new
+              origin server is calculated and used. - V("ip_cookie"): Behaves the same as V("cookie") except
+              the initial origin selection is stable and based on the client''s ip address. - V("header"): On
+              the first request to a proxied load balancer, a session key based on the configured HTTP headers
+              (see V(session_affinity_attributes.headers)) is generated, encoding the request headers used for
+              storing in the load balancer session state which origin the request will be forwarded to.
+              Subsequent requests to the load balancer with the same headers will be sent to the same origin
+              server, for the duration of the session and as long as the origin server remains healthy. If the
+              session has been idle for the duration of O(session_affinity_ttl) seconds or the origin server
+              is unhealthy, then a new origin server is calculated and used. See V(headers) in
+              O(session_affinity_attributes) for additional required configuration.'
+            choices:
+              - none
+              - cookie
+              - ip_cookie
+              - header
+          session_affinity_attributes:
+            type: dict
+            description: Configures attributes for session affinity.
+          session_affinity_ttl:
+            type: int
+            description: 'Time, in seconds, until a client''s session expires after being created. Once the
+              expiry time has been reached, subsequent requests may get sent to a different origin server. The
+              accepted ranges per O(session_affinity) policy are: - V("cookie") / V("ip_cookie"): The current
+              default of 23 hours will be used unless explicitly set. The accepted range of values is between
+              [1800, 604800]. - V("header"): The current default of 1800 seconds will be used unless
+              explicitly set. The accepted range of values is between [30, 3600]. Note: With session affinity
+              by header, sessions only expire after they haven''t been used for the number of seconds
+              specified.'
+          steering_policy:
+            type: str
+            description: How to choose a pool.
+            choices:
+              - "off"
+              - geo
+              - random
+              - dynamic_latency
+              - proximity
+              - least_outstanding_requests
+              - least_connections
+              - ''
+          ttl:
+            type: int
+            description: How many seconds resolvers can cache the answer. Only used when O(proxied) is off.
+          match_on:
+            type: list
+            description: The options that identify an existing load balancer when O(id) isn't set.
+            elements: str
+            choices:
+              - fallback_pool
+              - name
+              - session_affinity
+              - session_affinity_ttl
+              - steering_policy
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the load balancer should exist.
+            choices:
+              - present
+              - absent
+      load_balancing_health_checks:
+        type: list
+        description:
+          - Watches a server and tells you when it goes down, without moving any traffic.
+          - See M(talorh.cloudflare.healthcheck) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing health check.
+          address:
+            type: str
+            description: The address or hostname to check.
+          check_regions:
+            type: list
+            description: A list of regions from which to run health checks. Null means Cloudflare will pick a
+              default region.
+            elements: str
+            choices:
+              - WNAM
+              - ENAM
+              - WEU
+              - EEU
+              - NSAM
+              - SSAM
+              - OC
+              - ME
+              - NAF
+              - SAF
+              - IN
+              - SEAS
+              - NEAS
+              - ALL_REGIONS
+          consecutive_fails:
+            type: int
+            description: The number of consecutive fails required from a health check before changing the
+              health to unhealthy.
+          consecutive_successes:
+            type: int
+            description: The number of consecutive successes required from a health check before changing the
+              health to healthy.
+          description:
+            type: str
+            description: A human-readable description of the health check.
+          http_config:
+            type: dict
+            description: Parameters specific to an HTTP or HTTPS health check.
+          interval:
+            type: int
+            description: The interval between each health check. Shorter intervals may give quicker
+              notifications if the origin status changes, but will increase load on the origin as we check
+              from multiple locations.
+          name:
+            type: str
+            description: A short name to identify the health check. Only alphanumeric characters, hyphens and
+              underscores are allowed.
+          retries:
+            type: int
+            description: The number of retries to attempt in case of a timeout before marking the origin as
+              unhealthy. Retries are attempted immediately.
+          suspended:
+            type: bool
+            description: If suspended, no health checks are sent to the origin.
+          tcp_config:
+            type: dict
+            description: Parameters specific to TCP health check.
+          timeout:
+            type: int
+            description: The timeout (in seconds) before marking the health check as failed.
+          type:
+            type: str
+            description: The kind of check, V(HTTP), V(HTTPS) or V(TCP).
+          match_on:
+            type: list
+            description: The options that identify an existing health check when O(id) isn't set.
+            elements: str
+            choices:
+              - address
+              - consecutive_fails
+              - consecutive_successes
+              - interval
+              - name
+              - retries
+              - timeout
+              - type
+          state:
+            type: str
+            description: Whether the health check should exist.
+            choices:
+              - present
+              - absent
+      load_balancing_waiting_room_settings:
+        type: dict
+        description:
+          - Changes the settings that all waiting rooms in a zone share.
+          - See M(talorh.cloudflare.waiting_room_settings) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          search_engine_crawler_bypass:
+            type: bool
+            description: Whether search engine crawlers skip the queue.
+      load_balancing_waiting_rooms:
+        type: list
+        description:
+          - Puts visitors in a queue when a page gets more traffic than it can handle.
+          - See M(talorh.cloudflare.waiting_room) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing waiting room.
+          additional_routes:
+            type: list
+            description: Only available for the Waiting Room Advanced subscription. Additional hostname and
+              path combinations to which this waiting room will be applied. There is an implied wildcard at
+              the end of the path. The hostname and path combination must be unique to this and all other
+              waiting rooms.
+            elements: dict
+          cookie_attributes:
+            type: dict
+            description: Configures cookie attributes for the waiting room cookie. This encrypted cookie
+              stores a user's status in the waiting room, such as queue position.
+          cookie_suffix:
+            type: str
+            description: Appends a '_' + a custom suffix to the end of Cloudflare Waiting Room's cookie
+              name(__cf_waitingroom). If O(cookie_suffix) is "abcd", the cookie name will be
+              V(__cf_waitingroom_abcd). This field is required if using O(additional_routes).
+          custom_page_html:
+            type: str
+            description: 'Only available for the Waiting Room Advanced subscription. This is a template html
+              file that will be rendered at the edge. If no custom_page_html is provided, the default waiting
+              room will be used. The template is based on mustache ( U(https://mustache.github.io/) ). There
+              are several variables that are evaluated by the Cloudflare edge:'
+          default_template_language:
+            type: str
+            description: The language of the default page template. If no default_template_language is
+              provided, then V(en-US) (English) will be used.
+            choices:
+              - en-US
+              - es-ES
+              - de-DE
+              - fr-FR
+              - it-IT
+              - ja-JP
+              - ko-KR
+              - pt-BR
+              - zh-CN
+              - zh-TW
+              - nl-NL
+              - pl-PL
+              - id-ID
+              - tr-TR
+              - ar-EG
+              - ru-RU
+              - fa-IR
+              - bg-BG
+              - hr-HR
+              - cs-CZ
+              - da-DK
+              - fi-FI
+              - lt-LT
+              - lv-LV
+              - ms-MY
+              - nb-NO
+              - ro-RO
+              - el-GR
+              - he-IL
+              - hi-IN
+              - hu-HU
+              - sr-BA
+              - sk-SK
+              - sl-SI
+              - sv-SE
+              - tl-PH
+              - th-TH
+              - uk-UA
+              - vi-VN
+          description:
+            type: str
+            description: A note that you can use to add more details about the waiting room.
+          disable_session_renewal:
+            type: bool
+            description: Only available for the Waiting Room Advanced subscription. Disables automatic renewal
+              of session cookies. If V(true), an accepted user will have session_duration minutes to browse
+              the site. After that, they will have to go through the waiting room again. If V(false), a user's
+              session cookie will be automatically renewed on every request.
+          enabled_origin_commands:
+            type: list
+            description: A list of enabled origin commands.
+            elements: str
+            choices:
+              - revoke
+          host:
+            type: str
+            description: The hostname to protect.
+          json_response_enabled:
+            type: bool
+            description: 'Only available for the Waiting Room Advanced subscription. If V(true), requests to
+              the waiting room with the header V(Accept: application/json) will receive a JSON response object
+              with information on the user''s status in the waiting room as opposed to the configured static
+              HTML page. This JSON response object has one property V(cfWaitingRoom) which is an object
+              containing the following fields:'
+          name:
+            type: str
+            description: The name of the waiting room. Use letters, numbers, hyphens and underscores.
+          new_users_per_minute:
+            type: int
+            description: Sets the number of new users that will be let into the route every minute. This value
+              is used as baseline for the number of users that are let in per minute. So it is possible that
+              there is a little more or little less traffic coming to the route based on the traffic patterns
+              at that time around the world.
+          path:
+            type: str
+            description: The path to protect. It also covers everything under it.
+          queue_all:
+            type: bool
+            description: If queue_all is V(true), all the traffic that is coming to a route will be sent to
+              the waiting room. No new traffic can get to the route once this field is set and estimated time
+              will become unavailable.
+          queueing_method:
+            type: str
+            description: 'Sets the queueing method used by the waiting room. Changing this parameter from the
+              default queueing method is only available for the Waiting Room Advanced subscription. Regardless
+              of the queueing method, if O(queue_all) is enabled or an event is prequeueing, users in the
+              waiting room will not be accepted to the origin. These users will always see a waiting room page
+              that refreshes automatically. The valid queueing methods are:'
+            choices:
+              - fifo
+              - random
+              - passthrough
+              - reject
+          queueing_status_code:
+            type: int
+            description: HTTP status code returned to a user while in the queue.
+            choices:
+              - 200
+              - 202
+              - 429
+          session_duration:
+            type: int
+            description: Lifetime of a cookie (in minutes) set by Cloudflare for users who get access to the
+              route. If a user is not seen by Cloudflare again in that time period, they will be treated as a
+              new user that visits the route.
+          suspended:
+            type: bool
+            description: Suspends or allows traffic going to the waiting room. If set to V(true), the traffic
+              will not go to the waiting room.
+          total_active_users:
+            type: int
+            description: Sets the total number of active user sessions on the route at a point in time. A
+              route is a combination of host and path on which a waiting room is available. This value is used
+              as a baseline for the total number of active user sessions on the route. It is possible to have
+              a situation where there are more or less active users sessions on the route based on the traffic
+              patterns at that time around the world.
+          turnstile_action:
+            type: str
+            description: Which action to take when a bot is detected using Turnstile. V(log) will have no
+              impact on queueing behavior, simply keeping track of how many bots are detected in Waiting Room
+              Analytics. V(infinite_queue) will send bots to a false queueing state, where they will never
+              reach your origin. V(infinite_queue) requires Advanced Waiting Room.
+            choices:
+              - log
+              - infinite_queue
+          turnstile_mode:
+            type: str
+            description: Which Turnstile widget type to use for detecting bot traffic. See L(the Turnstile
+              documentation, https://developers.cloudflare.com/turnstile/concepts/widget/#widget-types) for
+              the definitions of these widget types. Set to V(off) to disable the Turnstile integration
+              entirely. Setting this to anything other than V(off) or V(invisible) requires Advanced Waiting
+              Room.
+            choices:
+              - "off"
+              - invisible
+              - visible_non_interactive
+              - visible_managed
+          match_on:
+            type: list
+            description: The options that identify an existing waiting room when O(id) isn't set.
+            elements: str
+            choices:
+              - custom_page_html
+              - default_template_language
+              - host
+              - name
+              - new_users_per_minute
+              - path
+              - queueing_method
+              - queueing_status_code
+              - session_duration
+              - total_active_users
+              - turnstile_action
+              - turnstile_mode
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the waiting room should exist.
+            choices:
+              - present
+              - absent
+      load_balancing_waiting_room_events:
+        type: list
+        description:
+          - Changes how a waiting room works for a set time, such as when tickets go on sale.
+          - See M(talorh.cloudflare.waiting_room_event) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing waiting room event.
+          waiting_room_id:
+            type: str
+            description: The ID or name of the waiting room.
+            required: true
+          custom_page_html:
+            type: str
+            description: If set, the event will override the waiting room's O(custom_page_html) property while
+              it is active. If null, the event will inherit it.
+          description:
+            type: str
+            description: A note that you can use to add more details about the event.
+          disable_session_renewal:
+            type: bool
+            description: If set, the event will override the waiting room's O(disable_session_renewal)
+              property while it is active. If null, the event will inherit it.
+          event_end_time:
+            type: str
+            description: When the event ends.
+          event_start_time:
+            type: str
+            description: When the event starts, such as V(2027-03-01T09:00:00Z).
+          name:
+            type: str
+            description: A unique name to identify the event. Only alphanumeric characters, hyphens and
+              underscores are allowed.
+          new_users_per_minute:
+            type: int
+            description: If set, the event will override the waiting room's O(new_users_per_minute) property
+              while it is active. If null, the event will inherit it. This can only be set if the event's
+              O(total_active_users) property is also set.
+          prequeue_start_time:
+            type: str
+            description: When to start queueing visitors before the event. It must be at least five minutes
+              earlier.
+          queueing_method:
+            type: str
+            description: If set, the event will override the waiting room's O(queueing_method) property while
+              it is active. If null, the event will inherit it.
+          session_duration:
+            type: int
+            description: If set, the event will override the waiting room's O(session_duration) property while
+              it is active. If null, the event will inherit it.
+          shuffle_at_event_start:
+            type: bool
+            description: If enabled, users in the prequeue will be shuffled randomly at the
+              O(event_start_time). Requires that O(prequeue_start_time) is not null. This is useful for
+              situations when many users will join the event prequeue at the same time and you want to shuffle
+              them to ensure fairness. Naturally, it makes the most sense to enable this feature when the
+              O(queueing_method) during the event respects ordering such as fifo, or else the shuffling may be
+              unnecessary.
+          suspended:
+            type: bool
+            description: Suspends or allows an event. If set to V(true), the event is ignored and traffic will
+              be handled based on the waiting room configuration.
+          total_active_users:
+            type: int
+            description: If set, the event will override the waiting room's O(total_active_users) property
+              while it is active. If null, the event will inherit it. This can only be set if the event's
+              O(new_users_per_minute) property is also set.
+          turnstile_action:
+            type: str
+            description: If set, the event will override the waiting room's O(turnstile_action) property while
+              it is active. If null, the event will inherit it.
+            choices:
+              - log
+              - infinite_queue
+          turnstile_mode:
+            type: str
+            description: If set, the event will override the waiting room's O(turnstile_mode) property while
+              it is active. If null, the event will inherit it.
+            choices:
+              - "off"
+              - invisible
+              - visible_non_interactive
+              - visible_managed
+          match_on:
+            type: list
+            description: The options that identify an existing waiting room event when O(id) isn't set.
+            elements: str
+            choices:
+              - custom_page_html
+              - event_end_time
+              - event_start_time
+              - name
+              - new_users_per_minute
+              - prequeue_start_time
+              - queueing_method
+              - session_duration
+              - total_active_users
+              - turnstile_action
+              - turnstile_mode
+          state:
+            type: str
+            description: Whether the waiting room event should exist.
+            choices:
+              - present
+              - absent
+      load_balancing_waiting_room_rules:
+        type: list
+        description:
+          - Lets some visitors skip a waiting room.
+          - See M(talorh.cloudflare.waiting_room_rules) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          waiting_room_id:
+            type: str
+            description: The ID or name of the waiting room.
+            required: true
+          rules:
+            type: list
+            description: Every rule, in order. A rule that isn't in the list is removed.
+            elements: dict
+          state:
+            type: str
+            description: Whether the list of bypass rules should exist.
+            choices:
+              - present
+              - absent

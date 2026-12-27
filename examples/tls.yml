@@ -1,0 +1,166 @@
+# SSL/TLS: Edge, custom, origin and client certificates, and the TLS settings of hostnames.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.tls role applies them.
+---
+# Universal SSL. Every option: ansible-doc talorh.cloudflare.universal_ssl_setting
+tls_universal_ssl:
+  # Keep Universal SSL on
+  enabled: true
+
+# Total TLS. Every option: ansible-doc talorh.cloudflare.total_tls
+tls_total_tls:
+  # Cover every proxied hostname
+  enabled: true
+  certificate_authority: google
+
+# Custom origin trust stores. Every option: ansible-doc talorh.cloudflare.custom_origin_trust_store
+tls_origin_trust_stores:
+  # Trust the internal certificate authority
+  - certificate: '{{ lookup(''ansible.builtin.file'', ''files/internal-ca.pem'') }}'
+
+# Certificate signing requests. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.custom_csr
+tls_signing_requests:
+  # Create a signing request for the public website
+  - zone_id: example.com
+    name: www-2027
+    common_name: www.example.com
+    sans:
+      - www.example.com
+      - example.com
+    organization: Example Bank
+    locality: Sydney
+    province: New South Wales
+    country: AU
+
+# Advanced certificates. Every option: ansible-doc talorh.cloudflare.certificate_pack
+tls_certificates:
+  # Order a certificate for a second level of subdomains
+  - type: advanced
+    hosts:
+      - example.com
+      - '*.example.com'
+      - '*.api.example.com'
+    certificate_authority: google
+    validation_method: txt
+    validity_days: 90
+
+# Custom certificates. Plans: Business, Enterprise. Every option: ansible-doc talorh.cloudflare.custom_ssl
+tls_custom_certificates:
+  # Upload the certificate from the vault
+  - certificate: '{{ lookup(''ansible.builtin.file'', ''files/www.example.com.pem'') }}'
+    private_key: '{{ vault_www_example_com_key }}'
+    bundle_method: ubiquitous
+    type: sni_custom
+  # Keep the private key in the European Union
+  - certificate: '{{ lookup(''ansible.builtin.file'', ''files/www.example.com.pem'') }}'
+    private_key: '{{ vault_www_example_com_key }}'
+    type: sni_custom
+    geo_restrictions:
+      label: eu
+
+# Keyless SSL certificates. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.keyless_certificate
+tls_keyless_certificates:
+  # Use the key server in the data centre
+  - name: datacentre-keys
+    host: keyserver.example.com
+    port: 2407
+    enabled: true
+    certificate: '{{ lookup(''ansible.builtin.file'', ''files/www.example.com.pem'') }}'
+
+# Origin CA certificates. Every option: ansible-doc talorh.cloudflare.origin_ca_certificate
+tls_origin_certificates:
+  # Issue a certificate for the web servers
+  - csr: '{{ lookup(''ansible.builtin.file'', ''files/origin.csr'') }}'
+    hostnames:
+      - example.com
+      - '*.example.com'
+    request_type: origin-rsa
+    requested_validity: 365
+
+# MTLS certificates. Every option: ansible-doc talorh.cloudflare.mtls_certificate
+tls_mtls_certificates:
+  # Upload the CA that signs our device certificates
+  - name: device-ca
+    ca: true
+    certificates: '{{ lookup(''ansible.builtin.file'', ''files/device-ca.pem'') }}'
+
+# Hostnames that ask for client certificates. Every option: ansible-doc talorh.cloudflare.certificate_authorities_hostname_associations
+tls_mtls_hostnames:
+  # Ask for a client certificate on the API
+  hostnames:
+    - api.example.com
+  mtls_certificate_id: b2134436-2555-4acf-be5b-26c48136575e
+
+# Client certificates. Every option: ansible-doc talorh.cloudflare.client_certificate
+tls_client_certificates:
+  # Issue a certificate for the mobile application
+  - csr: '{{ lookup(''ansible.builtin.file'', ''files/mobile-app.csr'') }}'
+    validity_days: 3650
+
+# Zone certificates for Authenticated Origin Pulls. Every option: ansible-doc talorh.cloudflare.authenticated_origin_pulls_certificate
+tls_origin_pull_certificates:
+  # Upload our own client certificate
+  - certificate: '{{ lookup(''ansible.builtin.file'', ''files/origin-pull.pem'') }}'
+    private_key: '{{ vault_origin_pull_key }}'
+
+# Zone-level Authenticated Origin Pulls. Every option: ansible-doc talorh.cloudflare.authenticated_origin_pulls_settings
+tls_origin_pulls:
+  # Turn on Authenticated Origin Pulls
+  enabled: true
+
+# Hostname certificates for Authenticated Origin Pulls. Every option: ansible-doc talorh.cloudflare.authenticated_origin_pulls_hostname_certificate
+tls_origin_pull_hostname_certificates:
+  # Upload a client certificate for the API
+  - certificate: '{{ lookup(''ansible.builtin.file'', ''files/api-pull.pem'') }}'
+    private_key: '{{ vault_api_pull_key }}'
+
+# Fallback origins for custom hostnames. Every option: ansible-doc talorh.cloudflare.custom_hostname_fallback_origin
+tls_fallback_origin:
+  # Send customer traffic to the application
+  origin: proxy-fallback.example.com
+
+# Custom hostnames. Every option: ansible-doc talorh.cloudflare.custom_hostname
+tls_custom_hostnames:
+  # Add a customer's domain
+  - hostname: shop.customer.example
+    ssl:
+      method: txt
+      type: dv
+      settings:
+        min_tls_version: '1.2'
+  # Send one customer to a separate origin
+  - hostname: big.customer.example
+    custom_origin_server: dedicated.example.com
+    ssl:
+      method: http
+      type: dv
+
+# TLS settings of a hostname. Every option: ansible-doc talorh.cloudflare.hostname_tls_setting
+tls_hostname_settings:
+  # Require TLS 1.3 on the payments hostname
+  - setting_id: min_tls_version
+    hostname: payments.example.com
+    value: '1.3'
+  # Limit the ciphers of a legacy hostname
+  - setting_id: ciphers
+    hostname: legacy.example.com
+    value:
+      - ECDHE-RSA-AES128-GCM-SHA256
+      - ECDHE-RSA-AES256-GCM-SHA384
+
+# Origin TLS compliance modes. Every option: ansible-doc talorh.cloudflare.origin_tls_compliance_modes
+tls_origin_compliance_modes:
+  # Only use FIPS-approved key exchanges to the origin
+  value:
+    - fips
+
+# Automatic origin key exchange. Every option: ansible-doc talorh.cloudflare.zone_auto_origin_tls_kex
+tls_origin_key_exchange:
+  # Let Cloudflare choose the key exchange
+  enabled: true
+
+# Certificate Transparency alerts. Every option: ansible-doc talorh.cloudflare.ct_alerting
+tls_transparency_alerts:
+  # Tell the security team about new certificates
+  enabled: true
+  emails:
+    - security@example.com

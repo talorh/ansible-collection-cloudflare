@@ -366,7 +366,7 @@ EXAMPLES = r"""
 - name: Try the new checkout with a tenth of the visitors
   talorh.cloudflare.flagship_flag:
     account_id: Example Bank
-    app_id: '{{ shop_app.id }}'
+    app_id: shop
     key: new-checkout
     enabled: true
     variations:

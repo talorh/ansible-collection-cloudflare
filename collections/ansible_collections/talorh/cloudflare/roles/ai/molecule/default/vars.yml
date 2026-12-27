@@ -1,0 +1,11 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.ai
+test_lists:
+  - ai_gateways
+  - ai_gateway_routes
+  - ai_search_tokens
+  - ai_search_namespaces
+  - ai_search_instances
+test_dicts: []
+test_lasting: {}

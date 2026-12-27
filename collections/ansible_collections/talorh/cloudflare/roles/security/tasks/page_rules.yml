@@ -1,0 +1,17 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Page Rules
+  talorh.cloudflare.page_rule:
+    zone_id: "{{ item['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    actions: "{{ item['actions'] | default(omit) }}"
+    priority: "{{ item['priority'] | default(omit) }}"
+    status: "{{ item['status'] | default(omit) }}"
+    target: "{{ item['target'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_page_rules }}"
+  loop_control:
+    label: "{{ item['target'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_page_rules_result

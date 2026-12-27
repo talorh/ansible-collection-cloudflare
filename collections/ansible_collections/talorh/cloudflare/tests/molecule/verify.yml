@@ -1,0 +1,66 @@
+---
+- name: Check what the role did, then remove it all
+  hosts: all
+  gather_facts: false
+  vars_files:
+    - settings.yml
+    - example.yml
+    - secrets.yml
+    - "{{ lookup('ansible.builtin.env', 'MOLECULE_SCENARIO_DIRECTORY') }}/vars.yml"
+  tasks:
+    - name: Load the examples
+      ansible.builtin.include_vars: "{{ test_examples }}/{{ test_role | split('.') | last }}.yml"
+
+    - name: Read the requests that the role sent
+      ansible.builtin.uri:
+        url: "{{ test_api }}/requests"
+      register: requests
+
+    - name: Check that it changed something and that nothing was refused
+      ansible.builtin.assert:
+        that:
+          - requests.json.result | length > 0
+          - requests.json.result | rejectattr(2, 'equalto', 200) | length == 0
+        quiet: true
+
+    - name: Ask for every object in a list to go
+      ansible.builtin.set_fact:
+        "{{ item }}": "{{ lookup('ansible.builtin.vars', item) | map('combine', {'state': 'absent'}) }}"
+      loop: "{{ test_lists }}"
+
+    - name: Ask for every single object to go
+      ansible.builtin.set_fact:
+        "{{ item }}": "{{ lookup('ansible.builtin.vars', item) | combine({'state': 'absent'}) }}"
+      loop: "{{ test_dicts }}"
+
+    - name: Leave out what can't be removed, because it may belong to something that is about to go
+      ansible.builtin.set_fact:
+        "{{ item.key }}": "{{ item.value }}"
+      loop: "{{ test_lasting | dict2items }}"
+
+    - name: Remove them
+      ansible.builtin.include_role:
+        name: "{{ test_role }}"
+
+    - name: Count the requests so far
+      ansible.builtin.uri:
+        url: "{{ test_api }}/requests"
+      register: removals
+
+    - name: Remove them again
+      ansible.builtin.include_role:
+        name: "{{ test_role }}"
+
+    - name: Read the requests again
+      ansible.builtin.uri:
+        url: "{{ test_api }}/requests"
+      register: repeated
+
+    - name: Check that the first run removed something and the second had nothing to do
+      ansible.builtin.assert:
+        that:
+          - test_lists | length + test_dicts | length == 0 or
+            removals.json.result | selectattr(0, 'equalto', 'DELETE') | length > 0
+          - repeated.json.result | length == removals.json.result | length
+        fail_msg: "The second run also sent {{ repeated.json.result[removals.json.result | length:] }}"
+        quiet: true

@@ -1,0 +1,39 @@
+# Logs: Logpush jobs, log retention and Log Explorer.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.logs role applies them.
+---
+# Log retention. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.logpull_retention
+logs_retention:
+  # Keep request logs
+  flag: true
+
+# Logpush jobs. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.logpush_job
+logs_logpush_jobs:
+  # Send HTTP request logs to an R2 bucket
+  - zone_id: example.com
+    name: http-to-r2
+    dataset: http_requests
+    enabled: true
+    destination_conf: '{{ vault_logpush_r2_destination }}'
+    output_options:
+      field_names:
+        - ClientIP
+        - ClientRequestHost
+        - ClientRequestMethod
+        - ClientRequestURI
+        - EdgeResponseStatus
+        - EdgeStartTimestamp
+        - RayID
+      timestamp_format: rfc3339
+  # Send Gateway DNS logs to Splunk
+  - account_id: Example Bank
+    name: gateway-dns-to-splunk
+    dataset: gateway_dns
+    enabled: true
+    destination_conf: '{{ vault_logpush_splunk_destination }}'
+
+# Log Explorer datasets. Every option: ansible-doc talorh.cloudflare.log_explorer_dataset
+logs_explorer_datasets:
+  # Keep HTTP request logs
+  - zone_id: example.com
+    dataset: http_requests
+    enabled: true

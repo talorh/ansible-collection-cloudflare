@@ -1,0 +1,41 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.security
+test_lists:
+  - security_lists
+  - security_list_items
+  - security_field_extractors
+  - security_leaked_credentials_locations
+  - security_upload_scanning_locations
+  - security_rulesets
+  - security_ip_access_rules
+  - security_zone_lockdowns
+  - security_user_agent_rules
+  - security_page_rules
+  - security_client_side_rules
+  - security_turnstile_widgets
+  - security_api_endpoints
+  - security_api_schemas
+  - security_api_endpoint_settings
+  - security_jwt_configurations
+  - security_jwt_rules
+  - security_scanner_credential_sets
+  - security_scanner_credentials
+  - security_scanner_targets
+  - security_cloudforce_one_requests
+  - security_cloudforce_one_messages
+  - security_cloudforce_one_priorities
+test_dicts:
+  - security_payload_logging_key
+  - security_monetization_rules
+  - security_security_txt
+test_lasting:
+  security_leaked_credentials: {}
+  security_upload_scanning: {}
+  security_ai: {}
+  security_ai_topics: {}
+  security_bots: {}
+  security_precursor: {}
+  security_api_session_identifiers: {}
+  security_api_discovered_endpoints: []
+  security_api_schema_settings: {}

@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import re
+
 from .define import Resource, choose_match, find_list
 from .model import Field
 from .openapi import OpenAPI
 
 
 NOT_SENT = ("id", "account_id", "zone_id")
+HOLE = re.compile(r"\{(\w+)\}")
 
 
 def find_field(fields: dict[str, Field], path: str) -> Field:
@@ -32,6 +35,11 @@ def to_body(field: Field) -> None:
     field.where = "body"
     for inner in (field.fields or {}).values():
         to_body(inner)
+
+
+def lists_its_parent(made: Resource) -> bool:
+    """Say whether the list path names every parent in the create path. If it doesn't, it lists something else."""
+    return bool(made.list_path) and set(HOLE.findall(made.create[1])) <= set(HOLE.findall(made.list_path))
 
 
 def apply(made: Resource, entry: dict, api: OpenAPI) -> Resource:
@@ -69,7 +77,8 @@ def apply(made: Resource, entry: dict, api: OpenAPI) -> Resource:
         made.id_field = entry["id_field"]
     if "id" in made.fields and made.fields["id"].is_option:
         made.list_path = made.list_path if made.list_path else None
-    if entry.get("endpoints") and made.uses_id and not made.list_path and made.create:
+    if entry.get("endpoints") and made.uses_id and made.create and not lists_its_parent(made):
+        made.list_path = None
         made.problems = [p for p in made.problems if p != "no list"]
         find_list(made, api)
     if "list_path" in entry:

@@ -1,0 +1,34 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Logpush jobs
+  talorh.cloudflare.logpush_job:
+    account_id: >-
+      {{ item['account_id'] | default(omit if (item['zone_id'] | default(logs_zone_id)) | length > 0
+      else logs_account_id, true) | default(omit, true) }}
+    zone_id: >-
+      {{ omit if (item['account_id'] | default('')) | length > 0
+      else item['zone_id'] | default(logs_zone_id, true) | default(omit, true) }}
+    id: "{{ item['id'] | default(omit) }}"
+    dataset: "{{ item['dataset'] | default(omit) }}"
+    destination_conf: "{{ item['destination_conf'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    filter: "{{ item['filter'] | default(omit) }}"
+    filter_attack_traffic: "{{ item['filter_attack_traffic'] | default(omit) }}"
+    frequency: "{{ item['frequency'] | default(omit) }}"
+    kind: "{{ item['kind'] | default(omit) }}"
+    max_upload_bytes: "{{ item['max_upload_bytes'] | default(omit) }}"
+    max_upload_interval_seconds: "{{ item['max_upload_interval_seconds'] | default(omit) }}"
+    max_upload_records: "{{ item['max_upload_records'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    output_options: "{{ item['output_options'] | default(omit) }}"
+    ownership_challenge: "{{ item['ownership_challenge'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ logs_logpush_jobs }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __logs_state
+  register: logs_logpush_jobs_result
+  no_log: "{{ logs_hide_secrets }}"

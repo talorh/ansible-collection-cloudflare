@@ -94,8 +94,8 @@ options:
           custom_key:
             description:
               - The key for a custom uploaded certificate.
+              - Needed to create or change this, because Cloudflare doesn't return it.
             type: str
-            required: true
       custom_certificate:
         description:
           - If a custom uploaded certificate is used.
@@ -463,7 +463,7 @@ DEFINITION = {
                 "cloudflare_branding": {"hidden": True},
                 "custom_cert_bundle": {
                     "hidden": True,
-                    "fields": {"custom_certificate": {}, "custom_key": {"secret": True}},
+                    "fields": {"custom_certificate": {}, "custom_key": {"secret": True, "needed": True}},
                 },
                 "custom_certificate": {"hidden": True},
                 "custom_csr_id": {"hidden": True},
@@ -512,7 +512,7 @@ ARGUMENT_SPEC = {
                 elements="dict",
                 options={
                     "custom_certificate": dict(type="str", required=True),
-                    "custom_key": dict(type="str", required=True, no_log=True),
+                    "custom_key": dict(type="str", no_log=True),
                 },
             ),
             "custom_certificate": dict(type="str"),

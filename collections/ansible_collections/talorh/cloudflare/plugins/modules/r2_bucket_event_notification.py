@@ -94,7 +94,7 @@ EXAMPLES = r"""
   talorh.cloudflare.r2_bucket_event_notification:
     account_id: Example Bank
     bucket_name: example-uploads
-    queue_id: '{{ uploads_queue.id }}'
+    queue_id: uploads
     rules:
       - actions:
           - PutObject

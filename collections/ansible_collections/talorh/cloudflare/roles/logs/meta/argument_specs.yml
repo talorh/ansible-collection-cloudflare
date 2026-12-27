@@ -1,0 +1,264 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Logs
+    description:
+      - Logpush jobs, log retention and Log Explorer.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      logs_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      logs_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      logs_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      logs_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      logs_zone_id:
+        type: str
+        description:
+          - The ID or name of the zone.
+          - Falls back to C(cloudflare_zone_id).
+      logs_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      logs_retention:
+        type: dict
+        description:
+          - Keeps HTTP request logs so you can fetch them with the Logpull API.
+          - See M(talorh.cloudflare.logpull_retention) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          flag:
+            type: bool
+            description: Whether to keep logs.
+      logs_logpush_jobs:
+        type: list
+        description:
+          - Sends logs to storage or a security information and event management (SIEM) system, such as an S3
+            bucket, Splunk or Microsoft Sentinel.
+          - See M(talorh.cloudflare.logpush_job) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing Logpush job.
+          dataset:
+            type: str
+            description: Which logs to send.
+            choices:
+              - access_requests
+              - account_abuse_protection_events
+              - ai_gateway_events
+              - audit_logs
+              - audit_logs_v2
+              - biso_user_actions
+              - casb_findings
+              - device_posture_results
+              - dex_application_tests
+              - dex_device_state_events
+              - dlp_forensic_copies
+              - dns_firewall_logs
+              - dns_logs
+              - email_security_alerts
+              - email_security_post_delivery_events
+              - firewall_events
+              - gateway_dns
+              - gateway_http
+              - gateway_network
+              - http_requests
+              - ipsec_logs
+              - magic_bgp_logs
+              - magic_ids_detections
+              - mcp_portal_logs
+              - mnm_flow_logs
+              - nel_reports
+              - network_analytics_logs
+              - page_shield_events
+              - sinkhole_http_logs
+              - spectrum_events
+              - ssh_logs
+              - turnstile_events
+              - warp_config_changes
+              - warp_toggle_changes
+              - websocket_analytics
+              - workers_trace_events
+              - zaraz_events
+              - zero_trust_network_sessions
+          destination_conf:
+            type: str
+            description: Where to send the logs, as a URL that includes any credentials. For example
+              V(r2://logs/http?account-id=...).
+            no_log: true
+          enabled:
+            type: bool
+            description: Whether the job runs.
+          filter:
+            type: str
+            description: Which log lines to send, as a JSON string.
+          filter_attack_traffic:
+            type: bool
+            description: When true, excludes DDoS attack traffic from logs. This option is supported for the
+              V(http_requests), V(firewall_events), and V(network_analytics_logs) datasets.
+          frequency:
+            type: str
+            description: This field is deprecated. Please use V(max_upload_*) parameters instead. . The
+              frequency at which Cloudflare sends batches of logs to your destination. Setting frequency to
+              high sends your logs in larger quantities of smaller files. Setting frequency to low sends logs
+              in smaller quantities of larger files.
+            choices:
+              - high
+              - low
+          kind:
+            type: str
+            description: The kind parameter (optional) is used to differentiate between Logpush and Edge Log
+              Delivery jobs (when supported by the dataset).
+            choices:
+              - ''
+              - edge
+          max_upload_bytes:
+            type: int
+            description: The maximum uncompressed file size of a batch of logs. This setting value must be
+              between V(5 MB) and V(1 GB), or V(0) to disable it. Note that you cannot set a minimum file
+              size; this means that log files may be much smaller than this batch size.
+          max_upload_interval_seconds:
+            type: int
+            description: The maximum interval in seconds for log batches. This setting must be between 30 and
+              300 seconds (5 minutes), or V(0) to disable it. Note that you cannot specify a minimum interval
+              for log batches; this means that log files may be sent in shorter intervals than this.
+          max_upload_records:
+            type: int
+            description: The maximum number of log lines per batch. This setting must be between 1000 and
+              1,000,000 lines, or V(0) to disable it. Note that you cannot specify a minimum number of log
+              lines per batch; this means that log files may contain many fewer lines than this.
+          name:
+            type: str
+            description: A name for the job. The module uses it to find the job again.
+          output_options:
+            type: dict
+            description: Which fields to send and how to format them.
+          ownership_challenge:
+            type: str
+            description: The token that proves you own the destination. Some storage services need it when the
+              job is created.
+            no_log: true
+          match_on:
+            type: list
+            description: The options that identify an existing Logpush job when O(id) isn't set.
+            elements: str
+            choices:
+              - dataset
+              - filter
+              - frequency
+              - max_upload_bytes
+              - max_upload_interval_seconds
+              - max_upload_records
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the Logpush job should exist.
+            choices:
+              - present
+              - absent
+      logs_explorer_datasets:
+        type: list
+        description:
+          - Chooses which logs Log Explorer keeps, so you can search them in the dashboard.
+          - See M(talorh.cloudflare.log_explorer_dataset) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing Log Explorer dataset.
+          dataset:
+            type: str
+            description: The logs to keep, such as V(http_requests).
+          deletion_protection:
+            type: bool
+            description: Set to V(false) to allow deletion of this dataset.
+          enabled:
+            type: bool
+            description: Whether to keep new logs.
+          fields:
+            type: list
+            description: Which fields to keep. Fields you don't list are left alone.
+            elements: dict
+          filter:
+            type: str
+            description: Optional Logpush filter predicate to restrict which events are ingested. Omitting
+              this attribute means no filter. An empty string also means no filter. Removing a configured
+              filter sends an empty string to clear it in the API. The provider stores missing or null API
+              filters as empty strings in state. See L(Logpush filters,
+              https://developers.cloudflare.com/logs/reference/filters/) for syntax and examples.
+          filter_attack_traffic:
+            type: bool
+            description: Whether to filter attack traffic from the Logpush job. The API defaults to true on
+              creation for http_requests, firewall_events, and network_analytics_logs. If omitted on update,
+              the existing setting is kept. The API omits this setting for datasets that do not support it.
+          match_on:
+            type: list
+            description: The options that identify an existing Log Explorer dataset when O(id) isn't set.
+            elements: str
+            choices:
+              - dataset
+              - filter
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the Log Explorer dataset should exist.
+            choices:
+              - present
+              - absent

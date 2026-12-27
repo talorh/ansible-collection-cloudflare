@@ -1,0 +1,127 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Create and update DLP settings
+  ansible.builtin.import_tasks: dlp_settings.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_settings
+
+- name: Create and update DLP datasets
+  ansible.builtin.import_tasks: dlp_datasets.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_datasets
+
+- name: Create and update DLP word checks
+  ansible.builtin.import_tasks: dlp_word_checks.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_word_checks
+
+- name: Create and update custom DLP detections
+  ansible.builtin.import_tasks: dlp_detections.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_detections
+
+- name: Create and update predefined DLP detections
+  ansible.builtin.import_tasks: dlp_predefined_detections.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_predefined_detections
+
+- name: Create and update DLP detections from other services
+  ansible.builtin.import_tasks: dlp_integration_detections.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_integration_detections
+
+- name: Create and update DLP data tag groups
+  ansible.builtin.import_tasks: dlp_tag_groups.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_tag_groups
+
+- name: Create and update DLP data tags
+  ansible.builtin.import_tasks: dlp_tags.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_tags
+
+- name: Create and update DLP sensitivity schemas
+  ansible.builtin.import_tasks: dlp_sensitivity_schemas.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_sensitivity_schemas
+
+- name: Create and update DLP sensitivity levels
+  ansible.builtin.import_tasks: dlp_sensitivity_levels.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_sensitivity_levels
+
+- name: Create and update the order of DLP sensitivity levels
+  ansible.builtin.import_tasks: dlp_sensitivity_orders.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_sensitivity_orders
+
+- name: Create and update DLP data classes
+  ansible.builtin.import_tasks: dlp_data_classes.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_data_classes
+
+- name: Create and update custom DLP profiles
+  ansible.builtin.import_tasks: dlp_profiles.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_profiles
+
+- name: Create and update predefined DLP profiles
+  ansible.builtin.import_tasks: dlp_predefined_profiles.yml
+  tags:
+    - data_protection
+    - data_protection_dlp_predefined_profiles
+
+- name: Create and update CASB integrations
+  ansible.builtin.import_tasks: casb_integrations.yml
+  tags:
+    - data_protection
+    - data_protection_casb_integrations
+
+- name: Create and update custom CASB finding types
+  ansible.builtin.import_tasks: casb_finding_types.yml
+  tags:
+    - data_protection
+    - data_protection_casb_finding_types
+
+- name: Create and update CASB webhooks
+  ansible.builtin.import_tasks: casb_webhooks.yml
+  tags:
+    - data_protection
+    - data_protection_casb_webhooks
+
+- name: Create and update CASB policies
+  ansible.builtin.import_tasks: casb_policies.yml
+  tags:
+    - data_protection
+    - data_protection_casb_policies
+
+- name: Create and update risk behaviours
+  ansible.builtin.import_tasks: risk_behaviours.yml
+  tags:
+    - data_protection
+    - data_protection_risk_behaviours
+
+- name: Create and update risk score sharing
+  ansible.builtin.import_tasks: risk_score_integrations.yml
+  tags:
+    - data_protection
+    - data_protection_risk_score_integrations
+
+- name: Create and update applications in the application library
+  ansible.builtin.import_tasks: applications.yml
+  tags:
+    - data_protection
+    - data_protection_applications

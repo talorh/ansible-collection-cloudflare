@@ -1,0 +1,63 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+network_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+network_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+network_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+network_account_id: "{{ cloudflare_account_id | default('') }}"
+# The ID or name of the zone.
+network_zone_id: "{{ cloudflare_zone_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+network_hide_secrets: true
+
+# BGP filter profiles. Options: talorh.cloudflare.magic_wan_bgp_filter_profile
+network_bgp_filter_profiles: []
+
+# GRE tunnels. Options: talorh.cloudflare.magic_wan_gre_tunnel
+network_gre_tunnels: []
+
+# IPsec tunnels. Options: talorh.cloudflare.magic_wan_ipsec_tunnel
+network_ipsec_tunnels: []
+
+# Static routes. Options: talorh.cloudflare.magic_wan_static_route
+network_static_routes: []
+
+# Cloudflare One Appliances. Options: talorh.cloudflare.magic_transit_connector
+network_appliances: []
+
+# Cloudflare WAN sites. Options: talorh.cloudflare.magic_transit_site
+network_sites: []
+
+# Site WANs. Options: talorh.cloudflare.magic_transit_site_wan
+network_site_wans: []
+
+# Site LANs. Options: talorh.cloudflare.magic_transit_site_lan
+network_site_lans: []
+
+# Site network policies. Options: talorh.cloudflare.magic_transit_site_acl
+network_site_policies: []
+
+# Cloudflare One sites. Options: talorh.cloudflare.magic_transit_cf1_site
+network_cloudflare_one_sites: []
+
+# Network Flow configuration. Options: talorh.cloudflare.magic_network_monitoring_configuration
+network_flow_configuration: {}
+
+# Network Flow rules. Options: talorh.cloudflare.magic_network_monitoring_rule
+network_flow_rules: []
+
+# Bring your own IP prefixes. Options: talorh.cloudflare.byo_ip_prefix
+network_ip_prefixes: []
+
+# Regional Services prefix bindings. Options: talorh.cloudflare.dls_prefix_binding
+network_regional_prefixes: []
+
+# Address maps. Options: talorh.cloudflare.address_map
+network_address_maps: []
+
+# Spectrum applications. Options: talorh.cloudflare.spectrum_application
+network_spectrum_applications: []

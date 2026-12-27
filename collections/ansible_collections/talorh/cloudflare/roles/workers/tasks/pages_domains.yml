@@ -1,0 +1,13 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Pages custom domains
+  talorh.cloudflare.pages_domain:
+    account_id: "{{ item['account_id'] | default(workers_account_id, true) | default(omit, true) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    project_name: "{{ item['project_name'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ workers_pages_domains }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['project_name'] | default('') }}"
+  when: item['state'] | default('present') == __workers_state
+  register: workers_pages_domains_result

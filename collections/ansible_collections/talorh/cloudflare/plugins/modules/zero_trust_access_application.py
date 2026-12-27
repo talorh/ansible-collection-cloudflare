@@ -1894,7 +1894,7 @@ EXAMPLES = r"""
     domain: intranet.example.com
     session_duration: 12h
     policies:
-      - id: '{{ operations_policy.id }}'
+      - id: Operations on managed laptops
     state: present
   register: intranet
 - name: Protect a private server that people reach with the Cloudflare One Client
@@ -1907,7 +1907,7 @@ EXAMPLES = r"""
         cidr: 10.20.0.15/32
         port_range: '443'
     policies:
-      - id: '{{ operations_policy.id }}'
+      - id: Operations on managed laptops
     state: present
 - name: Sign in to a SaaS application with SAML
   talorh.cloudflare.zero_trust_access_application:
@@ -1920,7 +1920,7 @@ EXAMPLES = r"""
       consumer_service_url: https://crm.example.net/saml/acs
       name_id_format: email
     policies:
-      - id: '{{ operations_policy.id }}'
+      - id: Operations on managed laptops
     state: present
 """
 

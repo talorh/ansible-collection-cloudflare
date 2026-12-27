@@ -1,0 +1,107 @@
+# Cloud Workload Security: Policies for the API requests that your servers and pipelines send to cloud providers.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.workload_security role applies them.
+---
+# Cloud Workload Security credentials. Every option: ansible-doc talorh.cloudflare.zero_trust_cws_basic_auth_credential
+workload_security_credentials:
+  # Create a credential for the build servers
+  - username: ci-runner
+
+# Cloud Workload Security passwords. Every option: ansible-doc talorh.cloudflare.zero_trust_cws_basic_auth_secret
+workload_security_passwords:
+  # Add the password for the first half of the year
+  - credential_id: ci-runner
+    password: '{{ vault_ci_runner_password }}'
+    expires_at: '2027-07-01T00:00:00Z'
+
+# Cloud Workload Security domain lists. Every option: ansible-doc talorh.cloudflare.zero_trust_cws_domain_acl
+workload_security_domain_lists:
+  # Only allow the cloud APIs we use
+  - name: cloud-apis
+    default_action: BLOCK
+    entries:
+      - domain: .amazonaws.com
+        action: ALLOW
+      - domain: api.cloudflare.com
+        action: ALLOW
+
+# Cloud Workload Security Rego modules. Every option: ansible-doc talorh.cloudflare.zero_trust_cws_rego_module
+workload_security_rego_modules:
+  # Share a rule about buckets
+  - name: bucket-rules
+    rego_source: |
+      package lib.bucket_rules
+
+      private if {
+        input.http.request.body.enabled == false
+      }
+
+# Cloud Workload Security metadata. Every option: ansible-doc talorh.cloudflare.zero_trust_cws_rego_metadata
+workload_security_rego_metadata:
+  # Share the regions we use
+  - name: approved-regions
+    import_path: metadata.approved_regions
+    data:
+      aws:
+        - ap-southeast-2
+        - ap-southeast-4
+
+# Cloud Workload Security workloads. Every option: ansible-doc talorh.cloudflare.zero_trust_cws_workload
+workload_security_workloads:
+  # Name the requests to the Cloudflare API
+  - name: cloudflare-api
+    filter: application.name == "Cloudflare"
+
+# Cloud Workload Security policies. Every option: ansible-doc talorh.cloudflare.zero_trust_cws_policy
+workload_security_policies:
+  # Keep R2 buckets private
+  - name: r2-no-public-access
+    filter: application.name == "Cloudflare" and application.service == "r2" and application.operation ==
+      "r2-put-bucket-public-policy"
+    entrypoint: valid
+    rego_source: |
+      package policy.r2_no_public_access
+
+      default valid := false
+
+      valid if {
+        input.http.request.body.enabled == false
+      }
+
+# Cloud Workload Security policy sets. Every option: ansible-doc talorh.cloudflare.zero_trust_cws_policy_set
+workload_security_policy_sets:
+  # Block public buckets everywhere
+  - name: private-buckets
+    policies:
+      - policy_id: r2-no-public-access
+        enforce: true
+
+# Cloud Workload Security deployments. Every option: ansible-doc talorh.cloudflare.zero_trust_cws_deployment
+workload_security_deployments:
+  # Create a deployment for the build servers
+  - name: build-servers
+    default_mode: ALLOW
+    policy_set_ids:
+      - private-buckets
+    basic_auth_credential_ids:
+      - ci-runner
+
+# Cloud Workload Security tenant structures. Every option: ansible-doc talorh.cloudflare.zero_trust_cws_tenant_structure
+workload_security_tenant_structures:
+  # Describe our production AWS organisation
+  - name: production
+    application: aws
+    import_path: tenant.aws.production
+
+# Cloud Workload Security tenant structure nodes. Every option: ansible-doc talorh.cloudflare.zero_trust_cws_tenant_structure_node
+workload_security_tenant_structure_nodes:
+  # Add the root of the organisation
+  - structure_id: production
+    native_id: r-exmp
+    node_kind: root
+    name: Example Bank
+  # Add the payments account
+  - structure_id: production
+    native_id: '123456789012'
+    node_kind: account
+    name: Payments
+    parent: r-exmp

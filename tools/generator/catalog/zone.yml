@@ -29,12 +29,12 @@ zone:
     - Deleting a zone also deletes everything in it, including DNS records and rules.
   examples:
     - name: Add a domain
-      options: {name: example.com, type: full}
+      options: {name: example.net, type: full}
       task: {register: new_zone}
     - name: Show the nameservers to set at the registrar
       raw: {ansible.builtin.debug: {var: new_zone.resource.name_servers}}
     - name: Pause Cloudflare on a zone
-      options: {name: example.com, paused: true}
+      options: {name: example.net, paused: true}
 
 zone_setting:
   title: zone settings

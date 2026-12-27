@@ -1,0 +1,17 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage private network routes
+  talorh.cloudflare.zero_trust_tunnel_cloudflared_route:
+    account_id: "{{ item['account_id'] | default(tunnels_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    comment: "{{ item['comment'] | default(omit) }}"
+    network: "{{ item['network'] | default(omit) }}"
+    tunnel_id: "{{ item['tunnel_id'] | default(omit) }}"
+    virtual_network_id: "{{ item['virtual_network_id'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ tunnels_routes }}"
+  loop_control:
+    label: "{{ item['network'] | default('') }} {{ item['virtual_network_id'] | default('') }}"
+  when: item['state'] | default('present') == __tunnels_state
+  register: tunnels_routes_result

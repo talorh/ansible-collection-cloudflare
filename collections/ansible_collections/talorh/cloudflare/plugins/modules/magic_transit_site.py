@@ -112,7 +112,6 @@ EXAMPLES = r"""
       lat: '-27.4698'
       lon: '153.0251'
     state: present
-  register: brisbane
 """
 
 RETURN = r"""

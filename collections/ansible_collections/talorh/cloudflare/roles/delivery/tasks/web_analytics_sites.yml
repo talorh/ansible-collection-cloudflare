@@ -1,0 +1,20 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Web Analytics sites
+  talorh.cloudflare.web_analytics_site:
+    account_id: "{{ item['account_id'] | default(delivery_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    auto_install: "{{ item['auto_install'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    host: "{{ item['host'] | default(omit) }}"
+    lite: "{{ item['lite'] | default(omit) }}"
+    zone_tag: "{{ item['zone_tag'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ delivery_web_analytics_sites }}"
+  loop_control:
+    label: "{{ item['host'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __delivery_state
+  register: delivery_web_analytics_sites_result
+  no_log: "{{ delivery_hide_secrets }}"

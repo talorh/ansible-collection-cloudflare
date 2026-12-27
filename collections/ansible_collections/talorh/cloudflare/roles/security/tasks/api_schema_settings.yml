@@ -1,0 +1,9 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage API schema validation settings
+  talorh.cloudflare.schema_validation_settings:
+    zone_id: "{{ security_api_schema_settings['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    validation_default_mitigation_action: "{{ security_api_schema_settings['validation_default_mitigation_action'] | default(omit) }}"
+    validation_override_mitigation_action: "{{ security_api_schema_settings['validation_override_mitigation_action'] | default(omit) }}"
+  when: security_api_schema_settings | length > 0
+  register: security_api_schema_settings_result

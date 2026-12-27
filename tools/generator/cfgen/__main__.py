@@ -1,4 +1,4 @@
-"""Write every resource module: python -m cfgen --facts facts.json --openapi openapi.json --out <collection>."""
+"""Write every resource module and role: python -m cfgen --facts facts.json --openapi openapi.json --out <collection>."""
 
 from __future__ import annotations
 
@@ -8,19 +8,21 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import roles
 from .apply import apply
 from .calls import SDK
 from .catalog import load
 from .define import define
 from .openapi import OpenAPI
 from .references import link, load as load_references, targets
+from .registry import text as registry_text
 from .render import Module
 
 HERE = Path(__file__).resolve().parent.parent
 
 
-def build(facts_file: Path, openapi_file: Path) -> tuple[list[Module], list[str]]:
-    """Return every module, and the problems that need a catalogue entry."""
+def build(facts_file: Path, openapi_file: Path) -> tuple[list[Module], str, list[str], dict, dict]:
+    """Return every module, the registry's source, what needs a catalogue entry, the areas and the reference rules."""
     facts = json.loads(facts_file.read_text(encoding="utf-8"))
     api = OpenAPI(json.loads(openapi_file.read_text(encoding="utf-8")))
     sdk = SDK(facts["sdk"])
@@ -46,7 +48,19 @@ def build(facts_file: Path, openapi_file: Path) -> tuple[list[Module], list[str]
     for module in modules:
         module.targets = found
         problems += module.check_examples()
-    return modules, problems
+    registry, found = registry_text(modules, rules)
+    names, left_out = roles.load(HERE / "roles.yml")
+    by_name = {m.name: m for m in modules}
+    found += roles.problems(names, left_out, by_name)
+    found += roles.missing_examples([roles.Role(areas[area], parts, by_name) for area, parts in names.items()])
+    return modules, registry, problems + found, areas, rules
+
+
+def write_runtime(out: Path) -> None:
+    """List every module in the action group, so module_defaults can set the token for all of them at once."""
+    names = sorted(f.stem for f in (out / "plugins/modules").glob("*.py") if f.stem != "__init__")
+    lines = ["---", 'requires_ansible: ">=2.16.0"', "action_groups:", "  all:", *(f"    - {n}" for n in names)]
+    (out / "meta/runtime.yml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> int:
@@ -54,9 +68,10 @@ def main() -> int:
     parser.add_argument("--facts", type=Path, required=True)
     parser.add_argument("--openapi", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--examples", type=Path, help="where to write the example vars files")
     parser.add_argument("--allow-problems", action="store_true", help="write what is ready and list the rest")
     args = parser.parse_args()
-    modules, problems = build(args.facts, args.openapi)
+    modules, registry, problems, areas, rules = build(args.facts, args.openapi)
     for problem in problems:
         print(problem, file=sys.stderr)
     if problems and not args.allow_problems:
@@ -68,9 +83,13 @@ def main() -> int:
         target = folder / f"{module.name}.py"
         target.write_text(module.text(), encoding="utf-8")
         written.append(str(target))
-    if written:
-        subprocess.run(["ruff", "format", "-q", "--line-length", "120", *written], check=True)
-    print(f"{len(written)} modules written, {len(problems)} problems")
+    index = args.out / "plugins/module_utils/registry.py"
+    index.write_text(registry, encoding="utf-8")
+    subprocess.run(["ruff", "format", "-q", "--line-length", "120", *written, str(index)], check=True)
+    write_runtime(args.out)
+    names, _left_out = roles.load(HERE / "roles.yml")
+    count = roles.write(args.out, args.examples, areas, names, {m.name: m for m in modules}, rules)
+    print(f"{len(written)} modules and {count} roles written, {len(problems)} problems")
     return 0
 
 

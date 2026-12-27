@@ -1,0 +1,48 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+dns_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+dns_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+dns_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+dns_account_id: "{{ cloudflare_account_id | default('') }}"
+# The ID or name of the zone.
+dns_zone_id: "{{ cloudflare_zone_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+dns_hide_secrets: true
+
+# Account DNS settings. Options: talorh.cloudflare.account_dns_settings
+dns_account_settings: {}
+
+# Internal DNS views. Options: talorh.cloudflare.account_dns_settings_internal_view
+dns_internal_views: []
+
+# Zone DNS settings. Options: talorh.cloudflare.zone_dns_settings
+dns_settings: {}
+
+# DNS records. Options: talorh.cloudflare.dns_record
+dns_records: []
+
+# DNSSEC. Options: talorh.cloudflare.zone_dnssec
+dns_dnssec: {}
+
+# DNS Firewall clusters. Options: talorh.cloudflare.dns_firewall
+dns_firewalls: []
+
+# TSIG keys. Options: talorh.cloudflare.dns_zone_transfers_tsig
+dns_transfer_tsigs: []
+
+# Secondary DNS access lists. Options: talorh.cloudflare.dns_zone_transfers_acl
+dns_transfer_acls: []
+
+# Secondary DNS peers. Options: talorh.cloudflare.dns_zone_transfers_peer
+dns_transfer_peers: []
+
+# Incoming zone transfers. Options: talorh.cloudflare.dns_zone_transfers_incoming
+dns_transfer_incoming: {}
+
+# Outgoing zone transfers. Options: talorh.cloudflare.dns_zone_transfers_outgoing
+dns_transfer_outgoing: {}

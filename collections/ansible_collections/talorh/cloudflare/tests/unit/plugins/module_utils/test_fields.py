@@ -77,6 +77,8 @@ def test_options_left_out_are_not_sent():
         ({}, "x", None, False),
         ({}, "GET", "get", False),
         ({"nocase": True}, "GET", "get", True),
+        ({"lower": True}, "oc", "OC", True),
+        ({"lower": True}, "oc", "WNAM", False),
         ({}, "2026-01-01T00:00:00Z", "2026-01-01T00:00:00.000000Z", True),
         ({}, "2026-01-01T10:00:00+10:00", "2026-01-01T00:00:00Z", True),
         ({}, "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", False),
@@ -224,3 +226,8 @@ def test_a_key_removed_from_free_form_json_counts_only_where_the_value_is_replac
     desired = {n: {"a": {"b": 1}} for n in ("plain", "whole", "own")}
     desired["items"] = [{"a": {"b": 1}}]
     assert differences(tree, desired, current) == ["whole", "own", "items"]
+
+
+def test_a_value_the_api_returns_in_upper_case_becomes_the_option_the_module_takes():
+    assert from_wire({"location": {"lower": True}}, {"location": "OC"}) == {"location": "oc"}
+    assert from_wire({"location": {"lower": True}}, {"location": None}) == {"location": None}

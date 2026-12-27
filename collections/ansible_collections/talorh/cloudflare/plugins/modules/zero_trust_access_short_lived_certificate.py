@@ -62,7 +62,7 @@ EXAMPLES = r"""
 - name: Create a certificate authority for the SSH application
   talorh.cloudflare.zero_trust_access_short_lived_certificate:
     account_id: Example Bank
-    app_id: '{{ ssh_application.id }}'
+    app_id: Payments database console
     state: present
   register: ssh_ca
 """

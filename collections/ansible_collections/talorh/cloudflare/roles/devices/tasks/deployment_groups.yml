@@ -1,0 +1,16 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage client version groups
+  talorh.cloudflare.zero_trust_device_deployment_groups:
+    account_id: "{{ item['account_id'] | default(devices_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    policy_ids: "{{ item['policy_ids'] | default(omit) }}"
+    version_config: "{{ item['version_config'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ devices_deployment_groups }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __devices_state
+  register: devices_deployment_groups_result

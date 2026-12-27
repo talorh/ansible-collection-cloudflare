@@ -1,0 +1,30 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage load balancing pools
+  talorh.cloudflare.load_balancer_pool:
+    account_id: "{{ item['account_id'] | default(load_balancing_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    check_regions: "{{ item['check_regions'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    health_sources: "{{ item['health_sources'] | default(omit) }}"
+    latitude: "{{ item['latitude'] | default(omit) }}"
+    load_shedding: "{{ item['load_shedding'] | default(omit) }}"
+    longitude: "{{ item['longitude'] | default(omit) }}"
+    minimum_origins: "{{ item['minimum_origins'] | default(omit) }}"
+    monitor: "{{ item['monitor'] | default(omit) }}"
+    monitor_group: "{{ item['monitor_group'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    notification_email: "{{ item['notification_email'] | default(omit) }}"
+    notification_filter: "{{ item['notification_filter'] | default(omit) }}"
+    origin_steering: "{{ item['origin_steering'] | default(omit) }}"
+    origins: "{{ item['origins'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ load_balancing_pools }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __load_balancing_state
+  register: load_balancing_pools_result
+  no_log: "{{ load_balancing_hide_secrets }}"

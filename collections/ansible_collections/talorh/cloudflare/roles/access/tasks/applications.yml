@@ -1,0 +1,56 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Access applications
+  talorh.cloudflare.zero_trust_access_application:
+    account_id: >-
+      {{ item['account_id'] | default(omit if (item['zone_id'] | default('')) | length > 0
+      else access_account_id, true) | default(omit, true) }}
+    zone_id: "{{ item['zone_id'] | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    allow_authenticate_via_warp: "{{ item['allow_authenticate_via_warp'] | default(omit) }}"
+    allow_iframe: "{{ item['allow_iframe'] | default(omit) }}"
+    allowed_idps: "{{ item['allowed_idps'] | default(omit) }}"
+    app_launcher_logo_url: "{{ item['app_launcher_logo_url'] | default(omit) }}"
+    app_launcher_visible: "{{ item['app_launcher_visible'] | default(omit) }}"
+    auto_redirect_to_identity: "{{ item['auto_redirect_to_identity'] | default(omit) }}"
+    bg_color: "{{ item['bg_color'] | default(omit) }}"
+    cors_headers: "{{ item['cors_headers'] | default(omit) }}"
+    custom_deny_message: "{{ item['custom_deny_message'] | default(omit) }}"
+    custom_deny_url: "{{ item['custom_deny_url'] | default(omit) }}"
+    custom_non_identity_deny_url: "{{ item['custom_non_identity_deny_url'] | default(omit) }}"
+    custom_pages: "{{ item['custom_pages'] | default(omit) }}"
+    destinations: "{{ item['destinations'] | default(omit) }}"
+    domain: "{{ item['domain'] | default(omit) }}"
+    enable_binding_cookie: "{{ item['enable_binding_cookie'] | default(omit) }}"
+    footer_links: "{{ item['footer_links'] | default(omit) }}"
+    header_bg_color: "{{ item['header_bg_color'] | default(omit) }}"
+    http_only_cookie_attribute: "{{ item['http_only_cookie_attribute'] | default(omit) }}"
+    landing_page_design: "{{ item['landing_page_design'] | default(omit) }}"
+    logo_url: "{{ item['logo_url'] | default(omit) }}"
+    mfa_config: "{{ item['mfa_config'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    oauth_configuration: "{{ item['oauth_configuration'] | default(omit) }}"
+    options_preflight_bypass: "{{ item['options_preflight_bypass'] | default(omit) }}"
+    path_cookie_attribute: "{{ item['path_cookie_attribute'] | default(omit) }}"
+    policies: "{{ item['policies'] | default(omit) }}"
+    read_service_tokens_from_header: "{{ item['read_service_tokens_from_header'] | default(omit) }}"
+    saas_app: "{{ item['saas_app'] | default(omit) }}"
+    same_site_cookie_attribute: "{{ item['same_site_cookie_attribute'] | default(omit) }}"
+    scim_config: "{{ item['scim_config'] | default(omit) }}"
+    self_hosted_domains: "{{ item['self_hosted_domains'] | default(omit) }}"
+    service_auth_401_redirect: "{{ item['service_auth_401_redirect'] | default(omit) }}"
+    session_duration: "{{ item['session_duration'] | default(omit) }}"
+    skip_app_launcher_login_page: "{{ item['skip_app_launcher_login_page'] | default(omit) }}"
+    skip_interstitial: "{{ item['skip_interstitial'] | default(omit) }}"
+    tags: "{{ item['tags'] | default(omit) }}"
+    target_criteria: "{{ item['target_criteria'] | default(omit) }}"
+    type: "{{ item['type'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ access_applications }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['type'] | default('') }}"
+  when: item['state'] | default('present') == __access_state
+  register: access_applications_result
+  no_log: "{{ access_hide_secrets }}"

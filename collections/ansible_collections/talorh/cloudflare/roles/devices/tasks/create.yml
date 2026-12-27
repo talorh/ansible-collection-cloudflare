@@ -1,0 +1,79 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Create and update device settings
+  ansible.builtin.import_tasks: settings.yml
+  tags:
+    - devices
+    - devices_settings
+
+- name: Create and update managed networks
+  ansible.builtin.import_tasks: managed_networks.yml
+  tags:
+    - devices
+    - devices_managed_networks
+
+- name: Create and update device posture integrations
+  ansible.builtin.import_tasks: posture_integrations.yml
+  tags:
+    - devices
+    - devices_posture_integrations
+
+- name: Create and update device posture checks
+  ansible.builtin.import_tasks: posture_checks.yml
+  tags:
+    - devices
+    - devices_posture_checks
+
+- name: Create and update device address profiles
+  ansible.builtin.import_tasks: ip_profiles.yml
+  tags:
+    - devices
+    - devices_ip_profiles
+
+- name: Create and update the default device profile
+  ansible.builtin.import_tasks: default_profile.yml
+  tags:
+    - devices
+    - devices_default_profile
+
+- name: Create and update the default local domain list
+  ansible.builtin.import_tasks: default_local_domains.yml
+  tags:
+    - devices
+    - devices_default_local_domains
+
+- name: Create and update client certificates for devices
+  ansible.builtin.import_tasks: client_certificates.yml
+  tags:
+    - devices
+    - devices_client_certificates
+
+- name: Create and update device profiles
+  ansible.builtin.import_tasks: profiles.yml
+  tags:
+    - devices
+    - devices_profiles
+
+- name: Create and update the local domain list of a device profile
+  ansible.builtin.import_tasks: profile_local_domains.yml
+  tags:
+    - devices
+    - devices_profile_local_domains
+
+- name: Create and update client version groups
+  ansible.builtin.import_tasks: deployment_groups.yml
+  tags:
+    - devices
+    - devices_deployment_groups
+
+- name: Create and update Digital Experience Monitoring rules
+  ansible.builtin.import_tasks: dex_rules.yml
+  tags:
+    - devices
+    - devices_dex_rules
+
+- name: Create and update Digital Experience Monitoring tests
+  ansible.builtin.import_tasks: dex_tests.yml
+  tags:
+    - devices
+    - devices_dex_tests

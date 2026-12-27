@@ -33,6 +33,7 @@ options:
   destination_conf:
     description:
       - Where to write the file, in the same form as a Logpush job.
+      - Needed to create or change this, because Cloudflare doesn't return it.
       - Required.
       - Can't be changed once it is set.
     type: str
@@ -113,7 +114,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "logpush_ownership_challenge",
-    "fields": {"destination_conf": {"secret": True}},
+    "fields": {"destination_conf": {"secret": True, "needed": True}},
     "create": ["POST", "/{scope}/logpush/ownership"],
     "required": ["destination_conf"],
     "immutable": ["destination_conf"],

@@ -1195,10 +1195,10 @@ EXAMPLES = r"""
     decision: allow
     include:
       - group:
-          id: '{{ operations.id }}'
+          id: Operations
     require:
       - device_posture:
-          integration_uid: '{{ managed_laptop.id }}'
+          integration_uid: Disk encryption
     session_duration: 8h
     state: present
 - name: Let the monitoring service in with its token
@@ -1208,7 +1208,7 @@ EXAMPLES = r"""
     decision: non_identity
     include:
       - service_token:
-          token_id: '{{ monitoring_token.id }}'
+          token_id: monitoring
     state: present
 """
 

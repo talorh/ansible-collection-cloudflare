@@ -1,0 +1,16 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Cloud Workload Security metadata
+  talorh.cloudflare.zero_trust_cws_rego_metadata:
+    account_id: "{{ item['account_id'] | default(workload_security_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    data: "{{ item['data'] | default(omit) }}"
+    import_path: "{{ item['import_path'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ workload_security_rego_metadata }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['import_path'] | default('') }}"
+  when: item['state'] | default('present') == __workload_security_state
+  register: workload_security_rego_metadata_result

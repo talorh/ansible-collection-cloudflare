@@ -1,0 +1,15 @@
+# {{ item | capitalize | replace('_', ' ') }} settings of {{ export_zone_id or export_account_id }}, written by the talorh.cloudflare.export role.
+# The talorh.cloudflare.{{ item }} role applies them. Check with --check --diff before you change anything.
+---
+{% for found in __export_read | selectattr('item.role', 'equalto', item) %}
+{% for missing in found['secrets'] %}
+# {{ found['item']['variable'] }}[{{ missing['index'] }}] has secrets that Cloudflare doesn't return. Add them from a vault: {{ missing['options'] | join(', ') }}
+{% endfor %}
+{% if found['item']['kind'] == 'one' %}
+{{ {found['item']['variable']: found['resources_options'][0]} | talorh.cloudflare.to_vars }}
+{% elif found['item']['kind'] == 'values' %}
+{{ {found['item']['variable']: found['resources_options'] | items2dict(key_name='setting_id', value_name='value')} | talorh.cloudflare.to_vars }}
+{% else %}
+{{ {found['item']['variable']: found['resources_options']} | talorh.cloudflare.to_vars }}
+{% endif %}
+{% endfor %}

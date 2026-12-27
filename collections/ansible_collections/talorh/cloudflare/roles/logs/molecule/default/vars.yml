@@ -1,0 +1,9 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.logs
+test_lists:
+  - logs_logpush_jobs
+  - logs_explorer_datasets
+test_dicts: []
+test_lasting:
+  logs_retention: {}

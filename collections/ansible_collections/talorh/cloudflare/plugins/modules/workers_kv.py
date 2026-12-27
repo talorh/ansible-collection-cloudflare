@@ -77,7 +77,7 @@ EXAMPLES = r"""
 - name: Turn on maintenance mode
   talorh.cloudflare.workers_kv:
     account_id: Example Bank
-    namespace_id: '{{ settings_namespace.id }}'
+    namespace_id: app-settings
     key_name: maintenance
     value: "on"
     metadata:

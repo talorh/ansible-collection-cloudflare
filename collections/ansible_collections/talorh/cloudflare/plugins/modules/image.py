@@ -30,7 +30,7 @@ options:
     type: str
   id:
     description:
-      - The ID of the image. You choose it, and it can look like a path, such as V(products/shoe.jpg).
+      - The ID of the image. You choose it, and it can look like a path, such as V(products/shoe.png).
     type: str
     required: true
   metadata:
@@ -74,8 +74,8 @@ EXAMPLES = r"""
 - name: Upload a product picture
   talorh.cloudflare.image:
     account_id: Example Bank
-    id: products/shoe.jpg
-    src: '{{ playbook_dir }}/files/shoe.jpg'
+    id: products/shoe.png
+    src: '{{ playbook_dir }}/files/shoe.png'
     metadata:
       team: shop
     state: present
@@ -108,7 +108,7 @@ resource:
       sample: logo.png
     id:
       description:
-        - The ID of the image. You choose it, and it can look like a path, such as V(products/shoe.jpg).
+        - The ID of the image. You choose it, and it can look like a path, such as V(products/shoe.png).
       returned: when Cloudflare returns it
       type: str
       sample: 107b9558-dd06-4bbd-5fef-9c2c16bb7900

@@ -1,0 +1,85 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Remove zone tracing rules
+  ansible.builtin.import_tasks: tracing_rules.yml
+  tags:
+    - delivery
+    - delivery_tracing_rules
+
+- name: Remove zone tracing settings
+  ansible.builtin.import_tasks: tracing.yml
+  tags:
+    - delivery
+    - delivery_tracing
+
+- name: Remove Web Analytics rules
+  ansible.builtin.import_tasks: web_analytics_rules.yml
+  tags:
+    - delivery
+    - delivery_web_analytics_rules
+
+- name: Remove Web Analytics sites
+  ansible.builtin.import_tasks: web_analytics_sites.yml
+  tags:
+    - delivery
+    - delivery_web_analytics_sites
+
+- name: Remove scheduled speed tests
+  ansible.builtin.import_tasks: speed_tests.yml
+  tags:
+    - delivery
+    - delivery_speed_tests
+
+- name: Remove regional hostnames
+  ansible.builtin.import_tasks: regional_hostnames.yml
+  tags:
+    - delivery
+    - delivery_regional_hostnames
+
+- name: Remove Snippet rules
+  ansible.builtin.import_tasks: snippet_rules.yml
+  tags:
+    - delivery
+    - delivery_snippet_rules
+
+- name: Remove Snippets
+  ansible.builtin.import_tasks: snippets.yml
+  tags:
+    - delivery
+    - delivery_snippets
+
+- name: Remove Cloud Connector rules
+  ansible.builtin.import_tasks: cloud_connector_rules.yml
+  tags:
+    - delivery
+    - delivery_cloud_connector_rules
+
+- name: Remove origin cloud regions
+  ansible.builtin.import_tasks: origin_cloud_regions.yml
+  tags:
+    - delivery
+    - delivery_origin_cloud_regions
+
+- name: Remove Vary for Images
+  ansible.builtin.import_tasks: cache_variants.yml
+  tags:
+    - delivery
+    - delivery_cache_variants
+
+- name: Remove Smart Tiered Cache
+  ansible.builtin.import_tasks: smart_tiered_cache.yml
+  tags:
+    - delivery
+    - delivery_smart_tiered_cache
+
+- name: Remove URL normalization
+  ansible.builtin.import_tasks: url_normalization.yml
+  tags:
+    - delivery
+    - delivery_url_normalization
+
+- name: Remove Managed Transforms
+  ansible.builtin.import_tasks: managed_transforms.yml
+  tags:
+    - delivery
+    - delivery_managed_transforms

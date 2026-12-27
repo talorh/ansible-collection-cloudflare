@@ -78,7 +78,7 @@ EXAMPLES = r"""
   talorh.cloudflare.zero_trust_network_hostname_route:
     account_id: Example Bank
     hostname: wiki.example.internal
-    tunnel_id: '{{ sydney_tunnel.id }}'
+    tunnel_id: sydney-dc1
     state: present
 """
 

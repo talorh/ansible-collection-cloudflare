@@ -1,0 +1,11 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage discovered API endpoints
+  talorh.cloudflare.api_shield_discovery_operation:
+    zone_id: "{{ item['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    discovery_id: "{{ item['discovery_id'] | default(omit) }}"
+    review_state: "{{ item['review_state'] | default(omit) }}"
+  loop: "{{ security_api_discovered_endpoints }}"
+  loop_control:
+    label: "{{ item['discovery_id'] | default('') }} {{ item['review_state'] | default('') }}"
+  register: security_api_discovered_endpoints_result

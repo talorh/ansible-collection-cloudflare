@@ -894,7 +894,7 @@ EXAMPLES = r"""
         secret: '{{ vault_payment_key }}'
       - type: kv_namespace
         name: SETTINGS
-        namespace_id: '{{ settings_namespace.id }}'
+        namespace_id: app-settings
     message: Deployed by Ansible
     state: present
 - name: Upload a static website

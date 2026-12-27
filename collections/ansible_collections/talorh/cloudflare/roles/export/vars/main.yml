@@ -1,0 +1,1672 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# What the export role reads, and the variable of the other roles that each kind of object goes in.
+# A kind of all is a list, one is a dictionary, and values is a dictionary of names and values.
+__export_resources:
+  - role: account
+    resource: account
+    variable: account_accounts
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: account_subscription
+    variable: account_subscriptions
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: organization
+    variable: account_organizations
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: user
+    variable: account_user
+    kind: one
+    scopes:
+      - account_id
+  - role: account
+    resource: user_group
+    variable: account_user_groups
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: account_member
+    variable: account_members
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: user_group_members
+    variable: account_user_group_members
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: account_token
+    variable: account_tokens
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: api_token
+    variable: account_user_tokens
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: oauth_client
+    variable: account_oauth_clients
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: sso_connector
+    variable: account_sso_connectors
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: notification_policy_webhooks
+    variable: account_notification_webhooks
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: notification_policy
+    variable: account_notifications
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: secrets_store
+    variable: account_secrets_stores
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: secrets_store_secret
+    variable: account_secrets
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: share
+    variable: account_shares
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: share_recipient
+    variable: account_share_recipients
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: share_resource
+    variable: account_share_resources
+    kind: all
+    scopes:
+      - account_id
+  - role: account
+    resource: security_insights_configuration
+    variable: account_security_insights
+    kind: one
+    scopes:
+      - account_id
+  - role: zone
+    resource: zone
+    variable: zone_zones
+    kind: all
+    scopes:
+      - account_id
+  - role: zone
+    resource: zone_subscription
+    variable: zone_subscription
+    kind: one
+    scopes:
+      - zone_id
+  - role: zone
+    resource: zone_setting
+    variable: zone_settings
+    kind: values
+    scopes:
+      - zone_id
+  - role: zone
+    resource: zone_hold
+    variable: zone_hold
+    kind: one
+    scopes:
+      - zone_id
+  - role: zone
+    resource: custom_page_asset
+    variable: zone_page_assets
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: zone
+    resource: custom_pages
+    variable: zone_pages
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: dns
+    resource: account_dns_settings
+    variable: dns_account_settings
+    kind: one
+    scopes:
+      - account_id
+  - role: dns
+    resource: account_dns_settings_internal_view
+    variable: dns_internal_views
+    kind: all
+    scopes:
+      - account_id
+  - role: dns
+    resource: zone_dns_settings
+    variable: dns_settings
+    kind: one
+    scopes:
+      - zone_id
+  - role: dns
+    resource: dns_record
+    variable: dns_records
+    kind: all
+    scopes:
+      - zone_id
+  - role: dns
+    resource: zone_dnssec
+    variable: dns_dnssec
+    kind: one
+    scopes:
+      - zone_id
+  - role: dns
+    resource: dns_firewall
+    variable: dns_firewalls
+    kind: all
+    scopes:
+      - account_id
+  - role: dns
+    resource: dns_zone_transfers_tsig
+    variable: dns_transfer_tsigs
+    kind: all
+    scopes:
+      - account_id
+  - role: dns
+    resource: dns_zone_transfers_acl
+    variable: dns_transfer_acls
+    kind: all
+    scopes:
+      - account_id
+  - role: dns
+    resource: dns_zone_transfers_peer
+    variable: dns_transfer_peers
+    kind: all
+    scopes:
+      - account_id
+  - role: dns
+    resource: dns_zone_transfers_incoming
+    variable: dns_transfer_incoming
+    kind: one
+    scopes:
+      - zone_id
+  - role: dns
+    resource: dns_zone_transfers_outgoing
+    variable: dns_transfer_outgoing
+    kind: one
+    scopes:
+      - zone_id
+  - role: tls
+    resource: universal_ssl_setting
+    variable: tls_universal_ssl
+    kind: one
+    scopes:
+      - zone_id
+  - role: tls
+    resource: total_tls
+    variable: tls_total_tls
+    kind: one
+    scopes:
+      - zone_id
+  - role: tls
+    resource: custom_origin_trust_store
+    variable: tls_origin_trust_stores
+    kind: all
+    scopes:
+      - zone_id
+  - role: tls
+    resource: custom_csr
+    variable: tls_signing_requests
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: tls
+    resource: certificate_pack
+    variable: tls_certificates
+    kind: all
+    scopes:
+      - zone_id
+  - role: tls
+    resource: custom_ssl
+    variable: tls_custom_certificates
+    kind: all
+    scopes:
+      - zone_id
+  - role: tls
+    resource: keyless_certificate
+    variable: tls_keyless_certificates
+    kind: all
+    scopes:
+      - zone_id
+  - role: tls
+    resource: origin_ca_certificate
+    variable: tls_origin_certificates
+    kind: all
+    scopes:
+      - zone_id
+  - role: tls
+    resource: mtls_certificate
+    variable: tls_mtls_certificates
+    kind: all
+    scopes:
+      - account_id
+  - role: tls
+    resource: certificate_authorities_hostname_associations
+    variable: tls_mtls_hostnames
+    kind: one
+    scopes:
+      - zone_id
+  - role: tls
+    resource: client_certificate
+    variable: tls_client_certificates
+    kind: all
+    scopes:
+      - zone_id
+  - role: tls
+    resource: authenticated_origin_pulls_certificate
+    variable: tls_origin_pull_certificates
+    kind: all
+    scopes:
+      - zone_id
+  - role: tls
+    resource: authenticated_origin_pulls_settings
+    variable: tls_origin_pulls
+    kind: one
+    scopes:
+      - zone_id
+  - role: tls
+    resource: authenticated_origin_pulls_hostname_certificate
+    variable: tls_origin_pull_hostname_certificates
+    kind: all
+    scopes:
+      - zone_id
+  - role: tls
+    resource: authenticated_origin_pulls
+    variable: tls_origin_pull_hostnames
+    kind: all
+    scopes:
+      - zone_id
+  - role: tls
+    resource: custom_hostname_fallback_origin
+    variable: tls_fallback_origin
+    kind: one
+    scopes:
+      - zone_id
+  - role: tls
+    resource: custom_hostname
+    variable: tls_custom_hostnames
+    kind: all
+    scopes:
+      - zone_id
+  - role: tls
+    resource: hostname_tls_setting
+    variable: tls_hostname_settings
+    kind: all
+    scopes:
+      - zone_id
+  - role: tls
+    resource: origin_tls_compliance_modes
+    variable: tls_origin_compliance_modes
+    kind: one
+    scopes:
+      - zone_id
+  - role: tls
+    resource: zone_auto_origin_tls_kex
+    variable: tls_origin_key_exchange
+    kind: one
+    scopes:
+      - zone_id
+  - role: tls
+    resource: ct_alerting
+    variable: tls_transparency_alerts
+    kind: one
+    scopes:
+      - zone_id
+  - role: security
+    resource: list
+    variable: security_lists
+    kind: all
+    scopes:
+      - account_id
+  - role: security
+    resource: list_item
+    variable: security_list_items
+    kind: all
+    scopes:
+      - account_id
+  - role: security
+    resource: leaked_credential_check
+    variable: security_leaked_credentials
+    kind: one
+    scopes:
+      - zone_id
+  - role: security
+    resource: leaked_credential_check_rule
+    variable: security_leaked_credentials_locations
+    kind: all
+    scopes:
+      - zone_id
+  - role: security
+    resource: content_scanning
+    variable: security_upload_scanning
+    kind: one
+    scopes:
+      - zone_id
+  - role: security
+    resource: content_scanning_expression
+    variable: security_upload_scanning_locations
+    kind: all
+    scopes:
+      - zone_id
+  - role: security
+    resource: ai_security
+    variable: security_ai
+    kind: one
+    scopes:
+      - zone_id
+  - role: security
+    resource: ai_security_custom_topics
+    variable: security_ai_topics
+    kind: one
+    scopes:
+      - zone_id
+  - role: security
+    resource: bot_management
+    variable: security_bots
+    kind: one
+    scopes:
+      - zone_id
+  - role: security
+    resource: precursor
+    variable: security_precursor
+    kind: one
+    scopes:
+      - zone_id
+  - role: security
+    resource: waf_payload_logging_key
+    variable: security_payload_logging_key
+    kind: one
+    scopes:
+      - zone_id
+      - account_id
+  - role: security
+    resource: ruleset
+    variable: security_rulesets
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: security
+    resource: monetization_rules
+    variable: security_monetization_rules
+    kind: one
+    scopes:
+      - zone_id
+  - role: security
+    resource: access_rule
+    variable: security_ip_access_rules
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: security
+    resource: zone_lockdown
+    variable: security_zone_lockdowns
+    kind: all
+    scopes:
+      - zone_id
+  - role: security
+    resource: user_agent_blocking_rule
+    variable: security_user_agent_rules
+    kind: all
+    scopes:
+      - zone_id
+  - role: security
+    resource: page_rule
+    variable: security_page_rules
+    kind: all
+    scopes:
+      - zone_id
+  - role: security
+    resource: page_shield_policy
+    variable: security_client_side_rules
+    kind: all
+    scopes:
+      - zone_id
+  - role: security
+    resource: turnstile_widget
+    variable: security_turnstile_widgets
+    kind: all
+    scopes:
+      - account_id
+  - role: security
+    resource: security_txt
+    variable: security_security_txt
+    kind: one
+    scopes:
+      - zone_id
+  - role: security
+    resource: api_shield
+    variable: security_api_session_identifiers
+    kind: one
+    scopes:
+      - zone_id
+  - role: security
+    resource: api_shield_operation
+    variable: security_api_endpoints
+    kind: all
+    scopes:
+      - zone_id
+  - role: security
+    resource: schema_validation_schemas
+    variable: security_api_schemas
+    kind: all
+    scopes:
+      - zone_id
+  - role: security
+    resource: schema_validation_settings
+    variable: security_api_schema_settings
+    kind: one
+    scopes:
+      - zone_id
+  - role: security
+    resource: schema_validation_operation_settings
+    variable: security_api_endpoint_settings
+    kind: all
+    scopes:
+      - zone_id
+  - role: security
+    resource: token_validation_config
+    variable: security_jwt_configurations
+    kind: all
+    scopes:
+      - zone_id
+  - role: security
+    resource: token_validation_rules
+    variable: security_jwt_rules
+    kind: all
+    scopes:
+      - zone_id
+  - role: security
+    resource: vulnerability_scanner_credential_set
+    variable: security_scanner_credential_sets
+    kind: all
+    scopes:
+      - account_id
+  - role: security
+    resource: vulnerability_scanner_credential
+    variable: security_scanner_credentials
+    kind: all
+    scopes:
+      - account_id
+  - role: security
+    resource: vulnerability_scanner_target_environment
+    variable: security_scanner_targets
+    kind: all
+    scopes:
+      - account_id
+  - role: security
+    resource: cloudforce_one_request
+    variable: security_cloudforce_one_requests
+    kind: all
+    scopes:
+      - account_id
+  - role: security
+    resource: cloudforce_one_request_priority
+    variable: security_cloudforce_one_priorities
+    kind: all
+    scopes:
+      - account_id
+  - role: delivery
+    resource: managed_transforms
+    variable: delivery_managed_transforms
+    kind: one
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: url_normalization_settings
+    variable: delivery_url_normalization
+    kind: one
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: argo_smart_routing
+    variable: delivery_argo_smart_routing
+    kind: one
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: argo_tiered_caching
+    variable: delivery_tiered_cache
+    kind: one
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: tiered_cache
+    variable: delivery_smart_tiered_cache
+    kind: one
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: regional_tiered_cache
+    variable: delivery_regional_tiered_cache
+    kind: one
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: zone_cache_reserve
+    variable: delivery_cache_reserve
+    kind: one
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: zone_cache_variants
+    variable: delivery_cache_variants
+    kind: one
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: origin_cloud_region
+    variable: delivery_origin_cloud_regions
+    kind: all
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: cloud_connector_rules
+    variable: delivery_cloud_connector_rules
+    kind: one
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: snippet
+    variable: delivery_snippets
+    kind: all
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: snippet_rules
+    variable: delivery_snippet_rules
+    kind: one
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: regional_hostname
+    variable: delivery_regional_hostnames
+    kind: all
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: web_analytics_site
+    variable: delivery_web_analytics_sites
+    kind: all
+    scopes:
+      - account_id
+  - role: delivery
+    resource: web_analytics_rule
+    variable: delivery_web_analytics_rules
+    kind: all
+    scopes:
+      - account_id
+  - role: delivery
+    resource: google_tag_gateway
+    variable: delivery_google_tag_gateway
+    kind: one
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: nel_setting
+    variable: delivery_network_error_logging
+    kind: one
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: zone_tracing
+    variable: delivery_tracing
+    kind: one
+    scopes:
+      - zone_id
+  - role: delivery
+    resource: zone_tracing_rules
+    variable: delivery_tracing_rules
+    kind: one
+    scopes:
+      - zone_id
+  - role: load_balancing
+    resource: load_balancer_monitor
+    variable: load_balancing_monitors
+    kind: all
+    scopes:
+      - account_id
+  - role: load_balancing
+    resource: load_balancer_monitor_group
+    variable: load_balancing_monitor_groups
+    kind: all
+    scopes:
+      - account_id
+  - role: load_balancing
+    resource: load_balancer_pool
+    variable: load_balancing_pools
+    kind: all
+    scopes:
+      - account_id
+  - role: load_balancing
+    resource: load_balancer
+    variable: load_balancing_load_balancers
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: load_balancing
+    resource: healthcheck
+    variable: load_balancing_health_checks
+    kind: all
+    scopes:
+      - zone_id
+  - role: load_balancing
+    resource: waiting_room_settings
+    variable: load_balancing_waiting_room_settings
+    kind: one
+    scopes:
+      - zone_id
+  - role: load_balancing
+    resource: waiting_room
+    variable: load_balancing_waiting_rooms
+    kind: all
+    scopes:
+      - zone_id
+  - role: load_balancing
+    resource: waiting_room_event
+    variable: load_balancing_waiting_room_events
+    kind: all
+    scopes:
+      - zone_id
+  - role: load_balancing
+    resource: waiting_room_rules
+    variable: load_balancing_waiting_room_rules
+    kind: all
+    scopes:
+      - zone_id
+  - role: logs
+    resource: logpull_retention
+    variable: logs_retention
+    kind: one
+    scopes:
+      - zone_id
+  - role: logs
+    resource: logpush_job
+    variable: logs_logpush_jobs
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: logs
+    resource: log_explorer_dataset
+    variable: logs_explorer_datasets
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: network
+    resource: magic_wan_bgp_filter_profile
+    variable: network_bgp_filter_profiles
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: magic_wan_gre_tunnel
+    variable: network_gre_tunnels
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: magic_wan_ipsec_tunnel
+    variable: network_ipsec_tunnels
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: magic_wan_static_route
+    variable: network_static_routes
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: magic_transit_connector
+    variable: network_appliances
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: magic_transit_site
+    variable: network_sites
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: magic_transit_site_wan
+    variable: network_site_wans
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: magic_transit_site_lan
+    variable: network_site_lans
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: magic_transit_site_acl
+    variable: network_site_policies
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: magic_transit_cf1_site
+    variable: network_cloudflare_one_sites
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: magic_network_monitoring_configuration
+    variable: network_flow_configuration
+    kind: one
+    scopes:
+      - account_id
+  - role: network
+    resource: magic_network_monitoring_rule
+    variable: network_flow_rules
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: byo_ip_prefix
+    variable: network_ip_prefixes
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: dls_prefix_binding
+    variable: network_regional_prefixes
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: address_map
+    variable: network_address_maps
+    kind: all
+    scopes:
+      - account_id
+  - role: network
+    resource: spectrum_application
+    variable: network_spectrum_applications
+    kind: all
+    scopes:
+      - zone_id
+  - role: email
+    resource: email_routing_dns
+    variable: email_routing
+    kind: one
+    scopes:
+      - zone_id
+  - role: email
+    resource: email_routing_settings
+    variable: email_routing_settings
+    kind: one
+    scopes:
+      - zone_id
+  - role: email
+    resource: email_routing_address
+    variable: email_routing_addresses
+    kind: all
+    scopes:
+      - account_id
+  - role: email
+    resource: email_routing_rule
+    variable: email_routing_rules
+    kind: all
+    scopes:
+      - zone_id
+  - role: email
+    resource: email_routing_catch_all
+    variable: email_routing_catch_all
+    kind: one
+    scopes:
+      - zone_id
+  - role: email
+    resource: email_sending_subdomain
+    variable: email_sending_domains
+    kind: all
+    scopes:
+      - zone_id
+  - role: email
+    resource: email_security_domain
+    variable: email_security_domains
+    kind: all
+    scopes:
+      - account_id
+  - role: email
+    resource: email_security_allow_policy
+    variable: email_security_allow_policies
+    kind: all
+    scopes:
+      - account_id
+  - role: email
+    resource: email_security_block_sender
+    variable: email_security_blocked_senders
+    kind: all
+    scopes:
+      - account_id
+  - role: email
+    resource: email_security_trusted_domains
+    variable: email_security_trusted_domains
+    kind: all
+    scopes:
+      - account_id
+  - role: email
+    resource: email_security_impersonation_registry
+    variable: email_security_impersonation_registry
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: queue
+    variable: storage_queues
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: r2_bucket
+    variable: storage_r2_buckets
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: r2_bucket_cors
+    variable: storage_r2_cors
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: r2_bucket_lifecycle
+    variable: storage_r2_lifecycles
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: r2_bucket_lock
+    variable: storage_r2_locks
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: r2_bucket_event_notification
+    variable: storage_r2_notifications
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: r2_bucket_sippy
+    variable: storage_r2_migrations
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: r2_custom_domain
+    variable: storage_r2_custom_domains
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: r2_managed_domain
+    variable: storage_r2_public_addresses
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: r2_data_catalog
+    variable: storage_r2_catalogs
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: d1_database
+    variable: storage_d1_databases
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: hyperdrive_config
+    variable: storage_hyperdrive_configurations
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: workers_kv_namespace
+    variable: storage_kv_namespaces
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: workers_kv
+    variable: storage_kv_values
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: pipeline_stream
+    variable: storage_pipeline_streams
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: pipeline_sink
+    variable: storage_pipeline_sinks
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: pipeline
+    variable: storage_pipelines
+    kind: all
+    scopes:
+      - account_id
+  - role: storage
+    resource: queue_consumer
+    variable: storage_queue_consumers
+    kind: all
+    scopes:
+      - account_id
+  - role: workers
+    resource: workers_for_platforms_dispatch_namespace
+    variable: workers_dispatch_namespaces
+    kind: all
+    scopes:
+      - account_id
+  - role: workers
+    resource: connectivity_directory_service
+    variable: workers_vpc_services
+    kind: all
+    scopes:
+      - account_id
+  - role: workers
+    resource: flagship_app
+    variable: workers_flagship_apps
+    kind: all
+    scopes:
+      - account_id
+  - role: workers
+    resource: flagship_flag
+    variable: workers_flagship_flags
+    kind: all
+    scopes:
+      - account_id
+  - role: workers
+    resource: workers_script
+    variable: workers_scripts
+    kind: all
+    scopes:
+      - account_id
+  - role: workers
+    resource: worker
+    variable: workers_workers
+    kind: all
+    scopes:
+      - account_id
+  - role: workers
+    resource: workers_script_subdomain
+    variable: workers_subdomains
+    kind: all
+    scopes:
+      - account_id
+  - role: workers
+    resource: workers_cron_trigger
+    variable: workers_cron_triggers
+    kind: all
+    scopes:
+      - account_id
+  - role: workers
+    resource: workers_custom_domain
+    variable: workers_custom_domains
+    kind: all
+    scopes:
+      - account_id
+  - role: workers
+    resource: workers_route
+    variable: workers_routes
+    kind: all
+    scopes:
+      - zone_id
+  - role: workers
+    resource: workflow
+    variable: workers_workflows
+    kind: all
+    scopes:
+      - account_id
+  - role: workers
+    resource: pages_project
+    variable: workers_pages_projects
+    kind: all
+    scopes:
+      - account_id
+  - role: workers
+    resource: pages_domain
+    variable: workers_pages_domains
+    kind: all
+    scopes:
+      - account_id
+  - role: workers
+    resource: web3_hostname
+    variable: workers_web3_hostnames
+    kind: all
+    scopes:
+      - zone_id
+  - role: media
+    resource: stream_watermark
+    variable: media_watermarks
+    kind: all
+    scopes:
+      - account_id
+  - role: media
+    resource: stream_webhook
+    variable: media_stream_webhook
+    kind: one
+    scopes:
+      - account_id
+  - role: media
+    resource: stream
+    variable: media_videos
+    kind: all
+    scopes:
+      - account_id
+  - role: media
+    resource: stream_audio_track
+    variable: media_audio_tracks
+    kind: all
+    scopes:
+      - account_id
+  - role: media
+    resource: stream_caption_language
+    variable: media_captions
+    kind: all
+    scopes:
+      - account_id
+  - role: media
+    resource: stream_download
+    variable: media_downloads
+    kind: all
+    scopes:
+      - account_id
+  - role: media
+    resource: stream_live_input
+    variable: media_live_inputs
+    kind: all
+    scopes:
+      - account_id
+  - role: media
+    resource: image_variant
+    variable: media_image_variants
+    kind: all
+    scopes:
+      - account_id
+  - role: media
+    resource: image
+    variable: media_images
+    kind: all
+    scopes:
+      - account_id
+  - role: media
+    resource: calls_sfu_app
+    variable: media_realtime_apps
+    kind: all
+    scopes:
+      - account_id
+  - role: media
+    resource: calls_turn_app
+    variable: media_realtime_turn_keys
+    kind: all
+    scopes:
+      - account_id
+  - role: media
+    resource: moq_relay
+    variable: media_relays
+    kind: all
+    scopes:
+      - account_id
+  - role: ai
+    resource: ai_gateway
+    variable: ai_gateways
+    kind: all
+    scopes:
+      - account_id
+  - role: ai
+    resource: ai_gateway_dynamic_routing
+    variable: ai_gateway_routes
+    kind: all
+    scopes:
+      - account_id
+  - role: ai
+    resource: ai_search_token
+    variable: ai_search_tokens
+    kind: all
+    scopes:
+      - account_id
+  - role: ai
+    resource: ai_search_namespace
+    variable: ai_search_namespaces
+    kind: all
+    scopes:
+      - account_id
+  - role: ai
+    resource: ai_search_instance
+    variable: ai_search_instances
+    kind: all
+    scopes:
+      - account_id
+  - role: access
+    resource: zero_trust_organization
+    variable: access_organization
+    kind: one
+    scopes:
+      - zone_id
+      - account_id
+  - role: access
+    resource: zero_trust_organization_trust_settings
+    variable: access_trusted_accounts
+    kind: one
+    scopes:
+      - account_id
+  - role: access
+    resource: zero_trust_access_key_configuration
+    variable: access_key_rotation
+    kind: one
+    scopes:
+      - account_id
+  - role: access
+    resource: zero_trust_access_identity_provider
+    variable: access_identity_providers
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: access
+    resource: zero_trust_access_custom_page
+    variable: access_custom_pages
+    kind: all
+    scopes:
+      - account_id
+  - role: access
+    resource: zero_trust_access_tag
+    variable: access_tags
+    kind: all
+    scopes:
+      - account_id
+  - role: access
+    resource: zero_trust_access_service_token
+    variable: access_service_tokens
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: access
+    resource: zero_trust_access_mtls_certificate
+    variable: access_mtls_certificates
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: access
+    resource: zero_trust_access_mtls_hostname_settings
+    variable: access_mtls_hostnames
+    kind: one
+    scopes:
+      - zone_id
+      - account_id
+  - role: access
+    resource: zero_trust_access_group
+    variable: access_groups
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: access
+    resource: zero_trust_access_policy
+    variable: access_policies
+    kind: all
+    scopes:
+      - account_id
+  - role: access
+    resource: zero_trust_access_infrastructure_target
+    variable: access_targets
+    kind: all
+    scopes:
+      - account_id
+  - role: access
+    resource: zero_trust_access_application
+    variable: access_applications
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: access
+    resource: zero_trust_access_short_lived_certificate
+    variable: access_ssh_certificates
+    kind: all
+    scopes:
+      - zone_id
+      - account_id
+  - role: access
+    resource: zero_trust_access_ai_controls_mcp_server
+    variable: access_mcp_servers
+    kind: all
+    scopes:
+      - account_id
+  - role: access
+    resource: zero_trust_access_ai_controls_mcp_portal
+    variable: access_mcp_portals
+    kind: all
+    scopes:
+      - account_id
+  - role: tunnels
+    resource: zero_trust_connectivity_settings
+    variable: tunnels_connectivity_settings
+    kind: one
+    scopes:
+      - account_id
+  - role: tunnels
+    resource: zero_trust_tunnel_cloudflared_virtual_network
+    variable: tunnels_virtual_networks
+    kind: all
+    scopes:
+      - account_id
+  - role: tunnels
+    resource: zero_trust_tunnel_cloudflared
+    variable: tunnels_cloudflared
+    kind: all
+    scopes:
+      - account_id
+  - role: tunnels
+    resource: zero_trust_tunnel_cloudflared_config
+    variable: tunnels_cloudflared_configurations
+    kind: all
+    scopes:
+      - account_id
+  - role: tunnels
+    resource: zero_trust_tunnel_warp_connector
+    variable: tunnels_warp_connectors
+    kind: all
+    scopes:
+      - account_id
+  - role: tunnels
+    resource: zero_trust_tunnel_warp_connector_config
+    variable: tunnels_warp_connector_configurations
+    kind: all
+    scopes:
+      - account_id
+  - role: tunnels
+    resource: zero_trust_tunnel_cloudflared_route
+    variable: tunnels_routes
+    kind: all
+    scopes:
+      - account_id
+  - role: tunnels
+    resource: zero_trust_network_hostname_route
+    variable: tunnels_hostname_routes
+    kind: all
+    scopes:
+      - account_id
+  - role: tunnels
+    resource: zero_trust_device_subnet
+    variable: tunnels_device_subnets
+    kind: all
+    scopes:
+      - account_id
+  - role: devices
+    resource: zero_trust_device_settings
+    variable: devices_settings
+    kind: one
+    scopes:
+      - account_id
+  - role: devices
+    resource: zero_trust_device_managed_networks
+    variable: devices_managed_networks
+    kind: all
+    scopes:
+      - account_id
+  - role: devices
+    resource: zero_trust_device_posture_integration
+    variable: devices_posture_integrations
+    kind: all
+    scopes:
+      - account_id
+  - role: devices
+    resource: zero_trust_device_posture_rule
+    variable: devices_posture_checks
+    kind: all
+    scopes:
+      - account_id
+  - role: devices
+    resource: zero_trust_device_ip_profile
+    variable: devices_ip_profiles
+    kind: all
+    scopes:
+      - account_id
+  - role: devices
+    resource: zero_trust_device_default_profile
+    variable: devices_default_profile
+    kind: one
+    scopes:
+      - account_id
+  - role: devices
+    resource: zero_trust_device_default_profile_local_domain_fallback
+    variable: devices_default_local_domains
+    kind: one
+    scopes:
+      - account_id
+  - role: devices
+    resource: zero_trust_device_default_profile_certificates
+    variable: devices_client_certificates
+    kind: one
+    scopes:
+      - zone_id
+  - role: devices
+    resource: zero_trust_device_custom_profile
+    variable: devices_profiles
+    kind: all
+    scopes:
+      - account_id
+  - role: devices
+    resource: zero_trust_device_custom_profile_local_domain_fallback
+    variable: devices_profile_local_domains
+    kind: all
+    scopes:
+      - account_id
+  - role: devices
+    resource: zero_trust_device_deployment_groups
+    variable: devices_deployment_groups
+    kind: all
+    scopes:
+      - account_id
+  - role: devices
+    resource: zero_trust_dex_rule
+    variable: devices_dex_rules
+    kind: all
+    scopes:
+      - account_id
+  - role: devices
+    resource: zero_trust_dex_test
+    variable: devices_dex_tests
+    kind: all
+    scopes:
+      - account_id
+  - role: gateway
+    resource: zero_trust_gateway_settings
+    variable: gateway_settings
+    kind: one
+    scopes:
+      - account_id
+  - role: gateway
+    resource: zero_trust_gateway_logging
+    variable: gateway_logging
+    kind: one
+    scopes:
+      - account_id
+  - role: gateway
+    resource: zero_trust_list
+    variable: gateway_lists
+    kind: all
+    scopes:
+      - account_id
+  - role: gateway
+    resource: zero_trust_dns_location
+    variable: gateway_dns_locations
+    kind: all
+    scopes:
+      - account_id
+  - role: gateway
+    resource: zero_trust_gateway_proxy_endpoint
+    variable: gateway_proxy_endpoints
+    kind: all
+    scopes:
+      - account_id
+  - role: gateway
+    resource: zero_trust_gateway_pacfile
+    variable: gateway_pac_files
+    kind: all
+    scopes:
+      - account_id
+  - role: gateway
+    resource: zero_trust_gateway_policy
+    variable: gateway_policies
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_settings
+    variable: data_protection_dlp_settings
+    kind: one
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_dataset
+    variable: data_protection_dlp_datasets
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_proximity_validator
+    variable: data_protection_dlp_word_checks
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_custom_entry
+    variable: data_protection_dlp_detections
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_predefined_entry
+    variable: data_protection_dlp_predefined_detections
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_integration_entry
+    variable: data_protection_dlp_integration_detections
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_data_tag_category
+    variable: data_protection_dlp_tag_groups
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_data_tag
+    variable: data_protection_dlp_tags
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_sensitivity_group
+    variable: data_protection_dlp_sensitivity_schemas
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_sensitivity_level
+    variable: data_protection_dlp_sensitivity_levels
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_sensitivity_level_order
+    variable: data_protection_dlp_sensitivity_orders
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_data_class
+    variable: data_protection_dlp_data_classes
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_custom_profile
+    variable: data_protection_dlp_profiles
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_dlp_predefined_profile
+    variable: data_protection_dlp_predefined_profiles
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_casb_integration
+    variable: data_protection_casb_integrations
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_casb_finding_type
+    variable: data_protection_casb_finding_types
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_casb_webhook
+    variable: data_protection_casb_webhooks
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_casb_policy
+    variable: data_protection_casb_policies
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_risk_behavior
+    variable: data_protection_risk_behaviours
+    kind: one
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_risk_scoring_integration
+    variable: data_protection_risk_score_integrations
+    kind: all
+    scopes:
+      - account_id
+  - role: data_protection
+    resource: zero_trust_resource_library_application
+    variable: data_protection_applications
+    kind: all
+    scopes:
+      - account_id
+  - role: workload_security
+    resource: zero_trust_cws_basic_auth_credential
+    variable: workload_security_credentials
+    kind: all
+    scopes:
+      - account_id
+  - role: workload_security
+    resource: zero_trust_cws_basic_auth_secret
+    variable: workload_security_passwords
+    kind: all
+    scopes:
+      - account_id
+  - role: workload_security
+    resource: zero_trust_cws_domain_acl
+    variable: workload_security_domain_lists
+    kind: all
+    scopes:
+      - account_id
+  - role: workload_security
+    resource: zero_trust_cws_rego_module
+    variable: workload_security_rego_modules
+    kind: all
+    scopes:
+      - account_id
+  - role: workload_security
+    resource: zero_trust_cws_rego_metadata
+    variable: workload_security_rego_metadata
+    kind: all
+    scopes:
+      - account_id
+  - role: workload_security
+    resource: zero_trust_cws_workload
+    variable: workload_security_workloads
+    kind: all
+    scopes:
+      - account_id
+  - role: workload_security
+    resource: zero_trust_cws_policy
+    variable: workload_security_policies
+    kind: all
+    scopes:
+      - account_id
+  - role: workload_security
+    resource: zero_trust_cws_policy_set
+    variable: workload_security_policy_sets
+    kind: all
+    scopes:
+      - account_id
+  - role: workload_security
+    resource: zero_trust_cws_deployment
+    variable: workload_security_deployments
+    kind: all
+    scopes:
+      - account_id
+  - role: workload_security
+    resource: zero_trust_cws_tenant_structure
+    variable: workload_security_tenant_structures
+    kind: all
+    scopes:
+      - account_id
+  - role: workload_security
+    resource: zero_trust_cws_tenant_structure_node
+    variable: workload_security_tenant_structure_nodes
+    kind: all
+    scopes:
+      - account_id
+
+# The parts to read this time.
+__export_scope: "{{ 'zone_id' if export_zone_id | length > 0 else 'account_id' }}"
+__export_wanted: >-
+  {{ __export_resources | selectattr('scopes', 'contains', __export_scope)
+     | selectattr('role', 'in', export_roles or __export_resources | map(attribute='role') | unique) }}
+# What was read, and what a plan or a token doesn't cover.
+__export_read: >-
+  {{ __export_found['results'] | selectattr('resources_options', 'defined')
+     | rejectattr('resources_options', 'equalto', []) }}
+__export_secrets: "{{ __export_read | rejectattr('secrets', 'equalto', []) | map(attribute='item.variable') }}"
+__export_refused: "{{ __export_found['results'] | selectattr('resources_options', 'undefined') | map(attribute='item.resource') }}"

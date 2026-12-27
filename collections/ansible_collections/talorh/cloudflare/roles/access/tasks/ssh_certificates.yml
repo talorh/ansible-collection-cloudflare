@@ -1,0 +1,16 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Access SSH certificates
+  talorh.cloudflare.zero_trust_access_short_lived_certificate:
+    account_id: >-
+      {{ item['account_id'] | default(omit if (item['zone_id'] | default('')) | length > 0
+      else access_account_id, true) | default(omit, true) }}
+    zone_id: "{{ item['zone_id'] | default(omit, true) }}"
+    app_id: "{{ item['app_id'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ access_ssh_certificates }}"
+  loop_control:
+    label: "{{ item['app_id'] | default('') }}"
+  when: item['state'] | default('present') == __access_state
+  register: access_ssh_certificates_result

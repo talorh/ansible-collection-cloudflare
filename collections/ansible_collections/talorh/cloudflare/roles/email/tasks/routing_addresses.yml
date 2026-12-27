@@ -1,0 +1,15 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Email Routing destination addresses
+  talorh.cloudflare.email_routing_address:
+    account_id: "{{ item['account_id'] | default(email_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    email: "{{ item['email'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ email_routing_addresses }}"
+  loop_control:
+    label: "{{ item['email'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __email_state
+  register: email_routing_addresses_result

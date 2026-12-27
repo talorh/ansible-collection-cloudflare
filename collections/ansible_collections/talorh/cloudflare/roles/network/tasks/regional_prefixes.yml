@@ -1,0 +1,17 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Regional Services prefix bindings
+  talorh.cloudflare.dls_prefix_binding:
+    account_id: "{{ item['account_id'] | default(network_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    cidr: "{{ item['cidr'] | default(omit) }}"
+    prefix_id: "{{ item['prefix_id'] | default(omit) }}"
+    region_key: "{{ item['region_key'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ network_regional_prefixes }}"
+  loop_control:
+    label: "{{ item['cidr'] | default('') }} {{ item['prefix_id'] | default('') }}"
+  when: item['state'] | default('present') == __network_state
+  register: network_regional_prefixes_result

@@ -1,0 +1,14 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Network Flow configuration
+  talorh.cloudflare.magic_network_monitoring_configuration:
+    account_id: "{{ network_flow_configuration['account_id'] | default(network_account_id, true) | default(omit, true) }}"
+    default_sampling: "{{ network_flow_configuration['default_sampling'] | default(omit) }}"
+    name: "{{ network_flow_configuration['name'] | default(omit) }}"
+    router_ips: "{{ network_flow_configuration['router_ips'] | default(omit) }}"
+    warp_devices: "{{ network_flow_configuration['warp_devices'] | default(omit) }}"
+    state: "{{ network_flow_configuration['state'] | default('present') }}"
+  when:
+    - network_flow_configuration | length > 0
+    - network_flow_configuration['state'] | default('present') == __network_state
+  register: network_flow_configuration_result

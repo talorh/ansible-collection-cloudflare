@@ -1,0 +1,19 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Stream audio tracks
+  talorh.cloudflare.stream_audio_track:
+    account_id: "{{ item['account_id'] | default(media_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    identifier: "{{ item['identifier'] | default(omit) }}"
+    default: "{{ item['default'] | default(omit) }}"
+    label: "{{ item['label'] | default(omit) }}"
+    url: "{{ item['url'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ media_audio_tracks }}"
+  loop_control:
+    label: "{{ item['label'] | default('') }} {{ item['identifier'] | default('') }}"
+  when: item['state'] | default('present') == __media_state
+  register: media_audio_tracks_result
+  no_log: "{{ media_hide_secrets }}"

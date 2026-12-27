@@ -1,0 +1,8 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Gateway settings
+  talorh.cloudflare.zero_trust_gateway_settings:
+    account_id: "{{ gateway_settings['account_id'] | default(gateway_account_id, true) | default(omit, true) }}"
+    settings: "{{ gateway_settings['settings'] | default(omit) }}"
+  when: gateway_settings | length > 0
+  register: gateway_settings_result

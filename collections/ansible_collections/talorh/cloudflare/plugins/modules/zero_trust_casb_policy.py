@@ -135,7 +135,7 @@ EXAMPLES = r"""
     finding_type_id: 5a7d9e2f-1b3c-4d5e-8f6a-7b8c9d0e1f2a
     actions:
       webhook_configs:
-        - webhook_config_id: '{{ siem_webhook.id }}'
+        - webhook_config_id: SIEM
     state: present
 """
 

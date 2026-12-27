@@ -1,0 +1,12 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage the public r2.dev address of a bucket
+  talorh.cloudflare.r2_managed_domain:
+    account_id: "{{ item['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
+    bucket_name: "{{ item['bucket_name'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    jurisdiction: "{{ item['jurisdiction'] | default(omit) }}"
+  loop: "{{ storage_r2_public_addresses }}"
+  loop_control:
+    label: "{{ item['bucket_name'] | default('') }}"
+  register: storage_r2_public_addresses_result

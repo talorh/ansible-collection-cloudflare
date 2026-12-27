@@ -43,6 +43,7 @@ security.waf_rules:
       keep_other_rules: true
       rules:
         - {ref: ansible_test_more, description: ansible-test 2, expression: '(http.request.uri.path eq "/ansible-test-never-2")', action: managed_challenge, enabled: false}
+    remove: {keep_other_rules: false}
 
 security.cache_rules:
   - module: ruleset

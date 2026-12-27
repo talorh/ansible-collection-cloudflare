@@ -6,7 +6,6 @@ _area:
 load_balancer_monitor:
   title: load balancing monitors
   singular: load balancing monitor
-  plural: monitors
   permissions: ["Load Balancing: Monitors and Pools Write"]
   about: Defines the health check that decides whether a server can receive traffic. Pools refer to it by ID.
   docs: load-balancing/monitors/
@@ -30,12 +29,10 @@ load_balancer_monitor:
         expected_codes: "200"
         interval: 60
         header: {Host: [www.example.com]}
-      task: {register: https_monitor}
 
 load_balancer_monitor_group:
   title: load balancing monitor groups
   singular: monitor group
-  plural: monitor_groups
   permissions: ["Load Balancing: Monitors and Pools Write"]
   about: Combines several monitors, so a pool is only healthy when all the important checks pass.
   docs: load-balancing/monitors/monitor-groups/
@@ -55,7 +52,6 @@ load_balancer_monitor_group:
 load_balancer_pool:
   title: load balancing pools
   singular: load balancing pool
-  plural: pools
   permissions: ["Load Balancing: Monitors and Pools Write"]
   about: Groups the servers that a load balancer can send traffic to.
   docs: load-balancing/pools/
@@ -76,13 +72,18 @@ load_balancer_pool:
     - name: Create a pool for the Sydney data centre
       options:
         name: sydney
-        monitor: "{{ https_monitor.id }}"
+        monitor: https-health
         minimum_origins: 1
         check_regions: [OC]
         origins:
           - {name: syd-web-1, address: 192.0.2.11, enabled: true, weight: 1}
           - {name: syd-web-2, address: 192.0.2.12, enabled: true, weight: 1}
-      task: {register: sydney_pool}
+    - name: Create a pool for the Melbourne data centre
+      options:
+        name: melbourne
+        monitor: https-health
+        origins:
+          - {name: mel-web-1, address: 198.51.100.11, enabled: true, weight: 1}
     - name: Take one server out for maintenance
       options:
         name: sydney
@@ -120,8 +121,8 @@ load_balancer:
         name: www.example.com
         proxied: true
         steering_policy: "off"
-        default_pools: ["{{ sydney_pool.id }}", "{{ melbourne_pool.id }}"]
-        fallback_pool: "{{ melbourne_pool.id }}"
+        default_pools: [sydney, melbourne]
+        fallback_pool: melbourne
         session_affinity: cookie
 
 healthcheck:

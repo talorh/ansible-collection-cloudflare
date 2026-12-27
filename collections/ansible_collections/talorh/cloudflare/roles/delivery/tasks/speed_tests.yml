@@ -1,0 +1,15 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage scheduled speed tests
+  talorh.cloudflare.observatory_scheduled_test:
+    zone_id: "{{ item['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
+    url: "{{ item['url'] | default(omit) }}"
+    frequency: "{{ item['frequency'] | default(omit) }}"
+    region: "{{ item['region'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ delivery_speed_tests }}"
+  loop_control:
+    label: "{{ item['url'] | default('') }}"
+  when: item['state'] | default('present') == __delivery_state
+  register: delivery_speed_tests_result

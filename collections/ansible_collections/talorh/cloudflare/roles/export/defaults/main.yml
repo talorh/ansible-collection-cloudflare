@@ -1,0 +1,21 @@
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token. It only needs to read.
+export_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+export_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+export_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account. The role exports it when there is no zone.
+export_account_id: "{{ cloudflare_account_id | default('') }}"
+# The ID or name of the zone. When it is set, the role exports the zone and not its account.
+export_zone_id: "{{ cloudflare_zone_id | default('') }}"
+
+# The folder to write the vars files to, one for each role. Existing files with the same names are replaced.
+export_directory: "{{ playbook_dir }}/host_vars/{{ inventory_hostname }}"
+
+# The roles to write vars files for. Leave it empty for all of them.
+export_roles: []
+
+# Set this to false to see full results while you look into a problem. Secrets can then show up too.
+export_hide_secrets: true

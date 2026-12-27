@@ -1,0 +1,11 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage fallback origins for custom hostnames
+  talorh.cloudflare.custom_hostname_fallback_origin:
+    zone_id: "{{ tls_fallback_origin['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
+    origin: "{{ tls_fallback_origin['origin'] | default(omit) }}"
+    state: "{{ tls_fallback_origin['state'] | default('present') }}"
+  when:
+    - tls_fallback_origin | length > 0
+    - tls_fallback_origin['state'] | default('present') == __tls_state
+  register: tls_fallback_origin_result

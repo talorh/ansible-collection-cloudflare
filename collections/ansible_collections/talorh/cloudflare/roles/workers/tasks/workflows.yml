@@ -1,0 +1,21 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Workflows
+  talorh.cloudflare.workflow:
+    account_id: "{{ item['account_id'] | default(workers_account_id, true) | default(omit, true) }}"
+    workflow_name: "{{ item['workflow_name'] | default(omit) }}"
+    class_name: "{{ item['class_name'] | default(omit) }}"
+    concurrency: "{{ item['concurrency'] | default(omit) }}"
+    default_retention: "{{ item['default_retention'] | default(omit) }}"
+    jurisdiction: "{{ item['jurisdiction'] | default(omit) }}"
+    limits: "{{ item['limits'] | default(omit) }}"
+    schedules: "{{ item['schedules'] | default(omit) }}"
+    script_name: "{{ item['script_name'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ workers_workflows }}"
+  loop_control:
+    label: "{{ item['workflow_name'] | default('') }} {{ item['class_name'] | default('') }}"
+  when: item['state'] | default('present') == __workers_state
+  register: workers_workflows_result
+  no_log: "{{ workers_hide_secrets }}"

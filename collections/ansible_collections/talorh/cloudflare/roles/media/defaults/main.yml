@@ -1,0 +1,49 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+media_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+media_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+media_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+media_account_id: "{{ cloudflare_account_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+media_hide_secrets: true
+
+# Stream watermarks. Options: talorh.cloudflare.stream_watermark
+media_watermarks: []
+
+# The Stream webhook. Options: talorh.cloudflare.stream_webhook
+media_stream_webhook: {}
+
+# Stream videos. Options: talorh.cloudflare.stream
+media_videos: []
+
+# Stream audio tracks. Options: talorh.cloudflare.stream_audio_track
+media_audio_tracks: []
+
+# Stream captions. Options: talorh.cloudflare.stream_caption_language
+media_captions: []
+
+# Stream downloads. Options: talorh.cloudflare.stream_download
+media_downloads: []
+
+# Stream live inputs. Options: talorh.cloudflare.stream_live_input
+media_live_inputs: []
+
+# Image variants. Options: talorh.cloudflare.image_variant
+media_image_variants: []
+
+# Images. Options: talorh.cloudflare.image
+media_images: []
+
+# Realtime SFU apps. Options: talorh.cloudflare.calls_sfu_app
+media_realtime_apps: []
+
+# Realtime TURN keys. Options: talorh.cloudflare.calls_turn_app
+media_realtime_turn_keys: []
+
+# Media over QUIC relays. Options: talorh.cloudflare.moq_relay
+media_relays: []

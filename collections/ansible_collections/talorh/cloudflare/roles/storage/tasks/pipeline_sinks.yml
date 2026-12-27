@@ -1,0 +1,21 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Pipelines sinks
+  talorh.cloudflare.pipeline_sink:
+    account_id: "{{ item['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    config: "{{ item['config'] | default(omit) }}"
+    format: "{{ item['format'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    schema: "{{ item['schema'] | default(omit) }}"
+    type: "{{ item['type'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ storage_pipeline_sinks }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['type'] | default('') }}"
+  when: item['state'] | default('present') == __storage_state
+  register: storage_pipeline_sinks_result
+  no_log: "{{ storage_hide_secrets }}"

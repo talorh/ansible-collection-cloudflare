@@ -1,0 +1,14 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage AI Search namespaces
+  talorh.cloudflare.ai_search_namespace:
+    account_id: "{{ item['account_id'] | default(ai_account_id, true) | default(omit, true) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    public_endpoint_params: "{{ item['public_endpoint_params'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ ai_search_namespaces }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }}"
+  when: item['state'] | default('present') == __ai_state
+  register: ai_search_namespaces_result

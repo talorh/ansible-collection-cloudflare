@@ -1,0 +1,22 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage IP Access rules
+  talorh.cloudflare.access_rule:
+    account_id: >-
+      {{ item['account_id'] | default(omit if (item['zone_id'] | default(security_zone_id)) | length > 0
+      else security_account_id, true) | default(omit, true) }}
+    zone_id: >-
+      {{ omit if (item['account_id'] | default('')) | length > 0
+      else item['zone_id'] | default(security_zone_id, true) | default(omit, true) }}
+    id: "{{ item['id'] | default(omit) }}"
+    configuration: "{{ item['configuration'] | default(omit) }}"
+    mode: "{{ item['mode'] | default(omit) }}"
+    notes: "{{ item['notes'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_ip_access_rules }}"
+  loop_control:
+    label: "{{ item['mode'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_ip_access_rules_result

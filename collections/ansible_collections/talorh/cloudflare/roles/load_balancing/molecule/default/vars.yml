@@ -1,0 +1,15 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.load_balancing
+test_lists:
+  - load_balancing_monitors
+  - load_balancing_monitor_groups
+  - load_balancing_pools
+  - load_balancing_load_balancers
+  - load_balancing_health_checks
+  - load_balancing_waiting_rooms
+  - load_balancing_waiting_room_events
+  - load_balancing_waiting_room_rules
+test_dicts: []
+test_lasting:
+  load_balancing_waiting_room_settings: {}

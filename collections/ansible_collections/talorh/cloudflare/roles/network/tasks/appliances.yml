@@ -1,0 +1,24 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Cloudflare One Appliances
+  talorh.cloudflare.magic_transit_connector:
+    account_id: "{{ item['account_id'] | default(network_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    activated: "{{ item['activated'] | default(omit) }}"
+    device: "{{ item['device'] | default(omit) }}"
+    interrupt_window_days_of_week: "{{ item['interrupt_window_days_of_week'] | default(omit) }}"
+    interrupt_window_duration_hours: "{{ item['interrupt_window_duration_hours'] | default(omit) }}"
+    interrupt_window_embargo_dates: "{{ item['interrupt_window_embargo_dates'] | default(omit) }}"
+    interrupt_window_hour_of_day: "{{ item['interrupt_window_hour_of_day'] | default(omit) }}"
+    notes: "{{ item['notes'] | default(omit) }}"
+    timezone: "{{ item['timezone'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ network_appliances }}"
+  loop_control:
+    label: "{{ item['id'] | default('appliance') }}"
+  when: item['state'] | default('present') == __network_state
+  register: network_appliances_result
+  no_log: "{{ network_hide_secrets }}"

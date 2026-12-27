@@ -105,10 +105,9 @@ EXAMPLES = r"""
     account_id: Example Bank
     name: private-buckets
     policies:
-      - policy_id: '{{ no_public_buckets.id }}'
+      - policy_id: r2-no-public-access
         enforce: true
     state: present
-  register: private_buckets
 """
 
 RETURN = r"""

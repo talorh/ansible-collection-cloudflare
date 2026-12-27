@@ -1,0 +1,23 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Turnstile widgets
+  talorh.cloudflare.turnstile_widget:
+    account_id: "{{ item['account_id'] | default(security_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    bot_fight_mode: "{{ item['bot_fight_mode'] | default(omit) }}"
+    clearance_level: "{{ item['clearance_level'] | default(omit) }}"
+    domains: "{{ item['domains'] | default(omit) }}"
+    ephemeral_id: "{{ item['ephemeral_id'] | default(omit) }}"
+    mode: "{{ item['mode'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    offlabel: "{{ item['offlabel'] | default(omit) }}"
+    region: "{{ item['region'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_turnstile_widgets }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['mode'] | default('') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_turnstile_widgets_result
+  no_log: "{{ security_hide_secrets }}"

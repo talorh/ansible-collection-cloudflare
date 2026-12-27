@@ -1,0 +1,22 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.access
+test_lists:
+  - access_identity_providers
+  - access_custom_pages
+  - access_tags
+  - access_service_tokens
+  - access_mtls_certificates
+  - access_groups
+  - access_policies
+  - access_targets
+  - access_applications
+  - access_ssh_certificates
+  - access_mcp_servers
+  - access_mcp_portals
+test_dicts:
+  - access_trusted_accounts
+test_lasting:
+  access_organization: {}
+  access_key_rotation: {}
+  access_mtls_hostnames: {}

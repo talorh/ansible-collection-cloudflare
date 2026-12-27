@@ -42,8 +42,8 @@ options:
           api_key:
             description:
               - Anthropic Admin API key.
+              - Needed to create or change this, because Cloudflare doesn't return it.
             type: str
-            required: true
           tenant_id:
             description:
               - Organization ID. Auto-extracted from the key if not provided.
@@ -56,8 +56,8 @@ options:
           compliance_api_key:
             description:
               - Anthropic Compliance API key.
+              - Needed to create or change this, because Cloudflare doesn't return it.
             type: str
-            required: true
           tenant_id:
             description:
               - Organization ID. Auto-extracted from the key if not provided.
@@ -70,8 +70,8 @@ options:
           api_key:
             description:
               - Anthropic Workspace API key.
+              - Needed to create or change this, because Cloudflare doesn't return it.
             type: str
-            required: true
           tenant_id:
             description:
               - Workspace ID, found in the Anthropic Console URL after /workspaces/.
@@ -132,8 +132,8 @@ options:
           service_account_key_json:
             description:
               - The service account key that Google gives you as a JSON file.
+              - Needed to create or change this, because Cloudflare doesn't return it.
             type: dict
-            required: true
   google_workspace:
     description:
       - How to sign in to Google Workspace.
@@ -152,8 +152,8 @@ options:
           service_account_key_json:
             description:
               - The service account key that Google gives you as a JSON file.
+              - Needed to create or change this, because Cloudflare doesn't return it.
             type: dict
-            required: true
   name:
     description:
       - The name of the integration.
@@ -172,13 +172,13 @@ options:
           admin_api_key:
             description:
               - OpenAI Admin API key with api.management.read access.
+              - Needed to create or change this, because Cloudflare doesn't return it.
             type: str
-            required: true
           compliance_api_key:
             description:
               - OpenAI Compliance API key for audit logs.
+              - Needed to create or change this, because Cloudflare doesn't return it.
             type: str
-            required: true
           organization_id:
             description:
               - OpenAI Organization ID.
@@ -205,8 +205,8 @@ options:
           admin_api_key:
             description:
               - OpenAI Admin API key with api.management.read access.
+              - Needed to create or change this, because Cloudflare doesn't return it.
             type: str
-            required: true
           organization_id:
             description:
               - OpenAI Organization ID.
@@ -566,9 +566,13 @@ DEFINITION = {
         "anthropic": {
             "hidden": True,
             "fields": {
-                "anthropic_admin_api_key": {"fields": {"api_key": {"secret": True}, "tenant_id": {}}},
-                "anthropic_compliance_api_key": {"fields": {"compliance_api_key": {"secret": True}, "tenant_id": {}}},
-                "anthropic_workspace_api_key": {"fields": {"api_key": {"secret": True}, "tenant_id": {}}},
+                "anthropic_admin_api_key": {"fields": {"api_key": {"secret": True, "needed": True}, "tenant_id": {}}},
+                "anthropic_compliance_api_key": {
+                    "fields": {"compliance_api_key": {"secret": True, "needed": True}, "tenant_id": {}}
+                },
+                "anthropic_workspace_api_key": {
+                    "fields": {"api_key": {"secret": True, "needed": True}, "tenant_id": {}}
+                },
             },
         },
         "aws": {"hidden": True, "fields": {"aws_iam_role": {"fields": {"external_id": {}, "role_arn": {}}}}},
@@ -578,7 +582,13 @@ DEFINITION = {
             "hidden": True,
             "fields": {
                 "google_cloud_platform_service_account": {
-                    "fields": {"service_account_key_json": {"wire": "service_account_credentials", "secret": True}}
+                    "fields": {
+                        "service_account_key_json": {
+                            "wire": "service_account_credentials",
+                            "secret": True,
+                            "needed": True,
+                        }
+                    }
                 }
             },
         },
@@ -588,7 +598,11 @@ DEFINITION = {
                 "google_domain_wide_delegation_service_account": {
                     "fields": {
                         "administrator_email": {},
-                        "service_account_key_json": {"wire": "service_account_credentials", "secret": True},
+                        "service_account_key_json": {
+                            "wire": "service_account_credentials",
+                            "secret": True,
+                            "needed": True,
+                        },
                     }
                 }
             },
@@ -599,8 +613,8 @@ DEFINITION = {
             "fields": {
                 "chatgpt_compliance_api_key": {
                     "fields": {
-                        "admin_api_key": {"secret": True},
-                        "compliance_api_key": {"secret": True},
+                        "admin_api_key": {"secret": True, "needed": True},
+                        "compliance_api_key": {"secret": True, "needed": True},
                         "organization_id": {},
                         "project_api_key": {"secret": True},
                         "project_id": {},
@@ -609,7 +623,7 @@ DEFINITION = {
                 },
                 "chatgpt_standard_api_key": {
                     "fields": {
-                        "admin_api_key": {"secret": True},
+                        "admin_api_key": {"secret": True, "needed": True},
                         "organization_id": {},
                         "project_api_key": {"secret": True},
                         "project_id": {},
@@ -648,7 +662,7 @@ ARGUMENT_SPEC = {
             "anthropic_admin_api_key": dict(
                 type="dict",
                 options={
-                    "api_key": dict(type="str", required=True, no_log=True),
+                    "api_key": dict(type="str", no_log=True),
                     "tenant_id": dict(type="str"),
                 },
                 no_log=False,
@@ -656,7 +670,7 @@ ARGUMENT_SPEC = {
             "anthropic_compliance_api_key": dict(
                 type="dict",
                 options={
-                    "compliance_api_key": dict(type="str", required=True, no_log=True),
+                    "compliance_api_key": dict(type="str", no_log=True),
                     "tenant_id": dict(type="str"),
                 },
                 no_log=False,
@@ -664,7 +678,7 @@ ARGUMENT_SPEC = {
             "anthropic_workspace_api_key": dict(
                 type="dict",
                 options={
-                    "api_key": dict(type="str", required=True, no_log=True),
+                    "api_key": dict(type="str", no_log=True),
                     "tenant_id": dict(type="str", required=True),
                 },
                 no_log=False,
@@ -701,7 +715,7 @@ ARGUMENT_SPEC = {
             "google_cloud_platform_service_account": dict(
                 type="dict",
                 options={
-                    "service_account_key_json": dict(type="dict", required=True, no_log=True),
+                    "service_account_key_json": dict(type="dict", no_log=True),
                 },
             ),
         },
@@ -713,7 +727,7 @@ ARGUMENT_SPEC = {
                 type="dict",
                 options={
                     "administrator_email": dict(type="str", required=True),
-                    "service_account_key_json": dict(type="dict", required=True, no_log=True),
+                    "service_account_key_json": dict(type="dict", no_log=True),
                 },
             ),
         },
@@ -725,8 +739,8 @@ ARGUMENT_SPEC = {
             "chatgpt_compliance_api_key": dict(
                 type="dict",
                 options={
-                    "admin_api_key": dict(type="str", required=True, no_log=True),
-                    "compliance_api_key": dict(type="str", required=True, no_log=True),
+                    "admin_api_key": dict(type="str", no_log=True),
+                    "compliance_api_key": dict(type="str", no_log=True),
                     "organization_id": dict(type="str", required=True),
                     "project_api_key": dict(type="str", no_log=True),
                     "project_id": dict(type="str"),
@@ -737,7 +751,7 @@ ARGUMENT_SPEC = {
             "chatgpt_standard_api_key": dict(
                 type="dict",
                 options={
-                    "admin_api_key": dict(type="str", required=True, no_log=True),
+                    "admin_api_key": dict(type="str", no_log=True),
                     "organization_id": dict(type="str", required=True),
                     "project_api_key": dict(type="str", no_log=True),
                     "project_id": dict(type="str"),

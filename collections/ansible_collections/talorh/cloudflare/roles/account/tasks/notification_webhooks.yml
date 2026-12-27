@@ -1,0 +1,19 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage notification webhooks
+  talorh.cloudflare.notification_policy_webhooks:
+    account_id: "{{ item['account_id'] | default(account_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    secret: "{{ item['secret'] | default(omit) }}"
+    url: "{{ item['url'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ account_notification_webhooks }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['url'] | default('') }}"
+  when: item['state'] | default('present') == __account_state
+  register: account_notification_webhooks_result
+  no_log: "{{ account_hide_secrets }}"

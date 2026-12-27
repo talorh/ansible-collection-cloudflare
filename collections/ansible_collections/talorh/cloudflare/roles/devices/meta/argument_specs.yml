@@ -1,0 +1,754 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Devices
+    description:
+      - Cloudflare One Client profiles, posture checks, managed networks and Digital Experience Monitoring.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      devices_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      devices_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      devices_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      devices_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      devices_zone_id:
+        type: str
+        description:
+          - The ID or name of the zone.
+          - Falls back to C(cloudflare_zone_id).
+      devices_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      devices_settings:
+        type: dict
+        description:
+          - Changes the settings that apply to every device, such as inspecting traffic with Gateway.
+          - See M(talorh.cloudflare.zero_trust_device_settings) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          disable_for_time:
+            type: float
+            description: Sets the time limit, in seconds, that a user can use an override code to bypass WARP.
+          external_emergency_signal_enabled:
+            type: bool
+            description: Controls whether the external emergency disconnect feature is enabled.
+          external_emergency_signal_fingerprint:
+            type: str
+            description: The SHA256 fingerprint (64 hexadecimal characters) of the HTTPS server certificate
+              for the external_emergency_signal_url. If provided, the WARP client will use this value to
+              verify the server's identity. The device will ignore any response if the server's certificate
+              fingerprint does not exactly match this value.
+          external_emergency_signal_interval:
+            type: str
+            description: The interval at which the WARP client fetches the emergency disconnect signal,
+              formatted as a duration string (e.g., "5m", "2m30s", "1h"). Minimum 30 seconds.
+          external_emergency_signal_url:
+            type: str
+            description: The HTTPS URL from which to fetch the emergency disconnect signal. Must use HTTPS and
+              have an IPv4 or IPv6 address as the host.
+          gateway_proxy_enabled:
+            type: bool
+            description: Whether Gateway inspects TCP traffic from devices.
+          gateway_udp_proxy_enabled:
+            type: bool
+            description: Whether Gateway inspects UDP traffic from devices.
+          root_certificate_installation_enabled:
+            type: bool
+            description: Whether the client installs the certificate that Gateway inspects HTTPS traffic with.
+          use_zt_virtual_ip:
+            type: bool
+            description: Enable using CGNAT virtual IPv4.
+      devices_managed_networks:
+        type: list
+        description:
+          - Lets the Cloudflare One Client recognise your offices, so a profile can apply only there.
+          - See M(talorh.cloudflare.zero_trust_device_managed_networks) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing managed network.
+          config:
+            type: dict
+            description: The configuration object containing information for the WARP client to detect the
+              managed network.
+          name:
+            type: str
+            description: The name of the network.
+          type:
+            type: str
+            description: How to recognise the network.
+            choices:
+              - tls
+          match_on:
+            type: list
+            description: The options that identify an existing managed network when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - type
+          state:
+            type: str
+            description: Whether the managed network should exist.
+            choices:
+              - present
+              - absent
+      devices_posture_integrations:
+        type: list
+        description:
+          - Gets device information from another service, such as CrowdStrike or Microsoft Intune.
+          - See M(talorh.cloudflare.zero_trust_device_posture_integration) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing posture integration.
+          config:
+            type: dict
+            description: How to sign in to the service.
+          interval:
+            type: str
+            description: How often to ask the service, such as V(10m).
+          name:
+            type: str
+            description: The name of the integration.
+          type:
+            type: str
+            description: The type of device posture integration.
+            choices:
+              - workspace_one
+              - crowdstrike_s2s
+              - uptycs
+              - intune
+              - kolide
+              - tanium_s2s
+              - sentinelone_s2s
+              - custom_s2s
+          match_on:
+            type: list
+            description: The options that identify an existing posture integration when O(id) isn't set.
+            elements: str
+            choices:
+              - interval
+              - name
+              - type
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the posture integration should exist.
+            choices:
+              - present
+              - absent
+      devices_posture_checks:
+        type: list
+        description:
+          - Checks devices, for example for disk encryption or a recent operating system.
+          - See M(talorh.cloudflare.zero_trust_device_posture_rule) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing posture check.
+          description:
+            type: str
+            description: The description of the device posture rule.
+          expiration:
+            type: str
+            description: How long a result stays valid, such as V(1h).
+          input:
+            type: dict
+            description: The value to be checked against.
+          match:
+            type: list
+            description: The operating systems to check.
+            elements: dict
+          name:
+            type: str
+            description: The name of the check.
+          schedule:
+            type: str
+            description: How often to check, such as V(5m).
+          type:
+            type: str
+            description: What to check. This decides the settings you need in O(input).
+            choices:
+              - file
+              - application
+              - tanium
+              - gateway
+              - warp
+              - disk_encryption
+              - serial_number
+              - sentinelone
+              - carbonblack
+              - firewall
+              - os_version
+              - domain_joined
+              - client_certificate
+              - client_certificate_v2
+              - antivirus
+              - unique_client_id
+              - kolide
+              - tanium_s2s
+              - crowdstrike_s2s
+              - intune
+              - workspace_one
+              - sentinelone_s2s
+              - custom_s2s
+          match_on:
+            type: list
+            description: The options that identify an existing posture check when O(id) isn't set.
+            elements: str
+            choices:
+              - expiration
+              - name
+              - schedule
+              - type
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the posture check should exist.
+            choices:
+              - present
+              - absent
+      devices_ip_profiles:
+        type: list
+        description:
+          - Chooses which address range each device gets its private address from.
+          - See M(talorh.cloudflare.zero_trust_device_ip_profile) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing address profile.
+          description:
+            type: str
+            description: An optional description of the Device IP profile.
+          enabled:
+            type: bool
+            description: Whether the Device IP profile will be applied to matching devices.
+          match:
+            type: str
+            description: An expression that chooses the devices.
+          name:
+            type: str
+            description: The name of the profile.
+          precedence:
+            type: int
+            description: The precedence of the Device IP profile. Lower values indicate higher precedence.
+              Device IP profile will be evaluated in ascending order of this field.
+          subnet_id:
+            type: str
+            description: The ID or name of the address range.
+          match_on:
+            type: list
+            description: The options that identify an existing address profile when O(id) isn't set.
+            elements: str
+            choices:
+              - match
+              - name
+              - precedence
+              - subnet_id
+          state:
+            type: str
+            description: Whether the address profile should exist.
+            choices:
+              - present
+              - absent
+      devices_default_profile:
+        type: dict
+        description:
+          - Changes the settings of the Cloudflare One Client for devices that no other profile matches.
+          - See M(talorh.cloudflare.zero_trust_device_default_profile) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          allow_mode_switch:
+            type: bool
+            description: Whether to allow the user to switch WARP between modes.
+          allow_updates:
+            type: bool
+            description: Whether to receive update notifications when a new version of the client is
+              available.
+          allowed_to_leave:
+            type: bool
+            description: Whether to allow devices to leave the organization.
+          always_exclude:
+            type: list
+            description: Deprecated and unused. This field is ignored by the server.
+            elements: dict
+          always_include:
+            type: list
+            description: Deprecated and unused. This field is ignored by the server.
+            elements: dict
+          auto_connect:
+            type: float
+            description: The amount of time in seconds to reconnect after having been disabled.
+          captive_portal:
+            type: float
+            description: Turn on the captive portal after the specified amount of time.
+          description:
+            type: str
+            description: A description of the profile. Set to null to unset.
+          disable_auto_fallback:
+            type: bool
+            description: If the V(dns_server) field of a fallback domain is not present, the client will fall
+              back to a best guess of the default/system DNS resolvers unless this policy option is set to
+              V(true).
+          dns_search_suffixes:
+            type: list
+            description: The domains to try when somebody uses a short name.
+            elements: dict
+          enable_device_credential_authentication:
+            type: bool
+            description: Determines whether the WARP client can silently reauthenticate the user with device
+              credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+          enable_netbt:
+            type: bool
+            description: Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel
+              interface. (Windows only). NetBT is disabled by default for security reasons.
+          exclude:
+            type: list
+            description: The addresses and hostnames that don't go through Cloudflare.
+            elements: dict
+          exclude_office_ips:
+            type: bool
+            description: Whether to add Microsoft IPs to Split Tunnel exclusions.
+          global_acceleration:
+            type: dict
+            description: Global Acceleration settings for China. When configured, WARP clients connect to the
+              Global Accelerator addresses instead of the default ones. Please contact your account
+              representative to enable this feature on your account. See
+              U(https://developers.cloudflare.com/china-network/concepts/global-acceleration/).
+          include:
+            type: list
+            description: The only addresses and hostnames that go through Cloudflare.
+            elements: dict
+          lan_allow_minutes:
+            type: float
+            description: The amount of time in minutes a user is allowed access to their LAN. A value of 0
+              will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from
+              sleep. Set to null to unset.
+          lan_allow_subnet_size:
+            type: float
+            description: The size of the subnet for the local access network. Set to null to unset.
+          register_interface_ip_with_dns:
+            type: bool
+            description: Determines if the operating system will register WARP's local interface IP with your
+              on-premises DNS server.
+          sccm_vpn_boundary_support:
+            type: bool
+            description: Determines whether the WARP client indicates to SCCM that it is inside a VPN
+              boundary. (Windows only).
+          service_mode_v2:
+            type: dict
+            description: The service mode v2.
+          speed_test_settings:
+            type: dict
+            description: Deprecated and unused. This field is ignored by the server.
+          support_url:
+            type: str
+            description: The URL to launch when the Send Feedback button is clicked.
+          switch_locked:
+            type: bool
+            description: Whether to allow the user to turn off the WARP switch and disconnect the client.
+          tunnel_protocol:
+            type: str
+            description: Determines which tunnel protocol to use.
+          uninstall_protection:
+            type: bool
+            description: Determines whether uninstalling the WARP client requires an override code. (Windows
+              only).
+          virtual_networks:
+            type: dict
+            description: Virtual network access settings for the device. Both V(allowed) and V(default) are
+              required when configuring O(virtual_networks) for the first time; either may be omitted when
+              updating an existing configuration.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+      devices_default_local_domains:
+        type: dict
+        description:
+          - Lists the domains that the Cloudflare One Client looks up with your own DNS servers.
+          - See M(talorh.cloudflare.zero_trust_device_default_profile_local_domain_fallback) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          domains:
+            type: list
+            description: Every domain. A domain that isn't in the list is removed, including the ones
+              Cloudflare adds to a new account.
+            elements: dict
+      devices_client_certificates:
+        type: dict
+        description:
+          - Gives every device with the Cloudflare One Client a client certificate for a zone.
+          - See M(talorh.cloudflare.zero_trust_device_default_profile_certificates) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          enabled:
+            type: bool
+            description: Whether devices get a client certificate.
+      devices_profiles:
+        type: list
+        description:
+          - Creates settings of the Cloudflare One Client for some people or devices.
+          - See M(talorh.cloudflare.zero_trust_device_custom_profile) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing device profile.
+          allow_mode_switch:
+            type: bool
+            description: Whether to allow the user to switch WARP between modes.
+          allow_updates:
+            type: bool
+            description: Whether to receive update notifications when a new version of the client is
+              available.
+          allowed_to_leave:
+            type: bool
+            description: Whether to allow devices to leave the organization.
+          always_exclude:
+            type: list
+            description: Deprecated and unused. This field is ignored by the server.
+            elements: dict
+          always_include:
+            type: list
+            description: Deprecated and unused. This field is ignored by the server.
+            elements: dict
+          auto_connect:
+            type: float
+            description: The amount of time in seconds to reconnect after having been disabled.
+          browser_extension_config:
+            type: dict
+            description: Browser extension proxy settings. Required when profile_type is browser_extension and
+              invalid for WARP profiles.
+          captive_portal:
+            type: float
+            description: Turn on the captive portal after the specified amount of time.
+          description:
+            type: str
+            description: A description of the policy.
+          disable_auto_fallback:
+            type: bool
+            description: If the V(dns_server) field of a fallback domain is not present, the client will fall
+              back to a best guess of the default/system DNS resolvers unless this policy option is set to
+              V(true).
+          dns_search_suffixes:
+            type: list
+            description: The domains to try when somebody uses a short name.
+            elements: dict
+          enable_device_credential_authentication:
+            type: bool
+            description: Determines whether the WARP client can silently reauthenticate the user with device
+              credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+          enable_netbt:
+            type: bool
+            description: Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel
+              interface. (Windows only). NetBT is disabled by default for security reasons.
+          enabled:
+            type: bool
+            description: Whether the policy will be applied to matching devices.
+          exclude:
+            type: list
+            description: The addresses and hostnames that don't go through Cloudflare.
+            elements: dict
+          exclude_office_ips:
+            type: bool
+            description: Whether to add Microsoft IPs to Split Tunnel exclusions.
+          global_acceleration:
+            type: dict
+            description: Global Acceleration settings for China. When configured, WARP clients connect to the
+              Global Accelerator addresses instead of the default ones. Please contact your account
+              representative to enable this feature on your account. See
+              U(https://developers.cloudflare.com/china-network/concepts/global-acceleration/).
+          include:
+            type: list
+            description: The only addresses and hostnames that go through Cloudflare.
+            elements: dict
+          lan_allow_minutes:
+            type: float
+            description: The amount of time in minutes a user is allowed access to their LAN. A value of 0
+              will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from
+              sleep. Set to null to unset.
+          lan_allow_subnet_size:
+            type: float
+            description: The size of the subnet for the local access network. Set to null to unset.
+          match:
+            type: str
+            description: An expression that chooses the people and devices, such as V(identity.email ==
+              "ana@example.com").
+          name:
+            type: str
+            description: The name of the profile.
+          precedence:
+            type: float
+            description: The place of the profile in the order. Lower numbers are checked first.
+          profile_type:
+            type: str
+            description: The client type to which the device settings profile applies. This field is set when
+              the profile is created, cannot be changed, and is ignored on updates.
+            choices:
+              - warp
+              - browser_extension
+          register_interface_ip_with_dns:
+            type: bool
+            description: Determines if the operating system will register WARP's local interface IP with your
+              on-premises DNS server.
+          sccm_vpn_boundary_support:
+            type: bool
+            description: Determines whether the WARP client indicates to SCCM that it is inside a VPN
+              boundary. (Windows only).
+          service_mode_v2:
+            type: dict
+            description: The service mode v2.
+          speed_test_settings:
+            type: dict
+            description: Deprecated and unused. This field is ignored by the server.
+          support_url:
+            type: str
+            description: The URL to launch when the Send Feedback button is clicked.
+          switch_locked:
+            type: bool
+            description: Whether to allow the user to turn off the WARP switch and disconnect the client.
+          tunnel_protocol:
+            type: str
+            description: Determines which tunnel protocol to use.
+          uninstall_protection:
+            type: bool
+            description: Determines whether uninstalling the WARP client requires an override code. (Windows
+              only).
+          virtual_networks:
+            type: dict
+            description: Virtual network access settings for the device.
+          match_on:
+            type: list
+            description: The options that identify an existing device profile when O(id) isn't set.
+            elements: str
+            choices:
+              - auto_connect
+              - captive_portal
+              - lan_allow_minutes
+              - lan_allow_subnet_size
+              - match
+              - name
+              - precedence
+              - profile_type
+              - support_url
+              - tunnel_protocol
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the device profile should exist.
+            choices:
+              - present
+              - absent
+      devices_profile_local_domains:
+        type: list
+        description:
+          - Lists the domains that devices with a profile look up with your own DNS servers.
+          - See M(talorh.cloudflare.zero_trust_device_custom_profile_local_domain_fallback) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          policy_id:
+            type: str
+            description: The ID or name of the device profile.
+            required: true
+          domains:
+            type: list
+            description: Every domain. A domain that isn't in the list is removed.
+            elements: dict
+      devices_deployment_groups:
+        type: list
+        description:
+          - Chooses which version of the Cloudflare One Client each group of devices gets.
+          - See M(talorh.cloudflare.zero_trust_device_deployment_groups) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing version group.
+          name:
+            type: str
+            description: The name of the group.
+          policy_ids:
+            type: list
+            description: The IDs or names of the device profiles in the group.
+            elements: str
+          version_config:
+            type: list
+            description: Contains at least one version configuration.
+            elements: dict
+          match_on:
+            type: list
+            description: The options that identify an existing version group when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the version group should exist.
+            choices:
+              - present
+              - absent
+      devices_dex_rules:
+        type: list
+        description:
+          - Chooses which people and devices run a Digital Experience Monitoring test.
+          - See M(talorh.cloudflare.zero_trust_dex_rule) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing DEX rule.
+          description:
+            type: str
+            description: The description.
+          match:
+            type: str
+            description: An expression that chooses the people and devices.
+          name:
+            type: str
+            description: The name of the rule.
+          match_on:
+            type: list
+            description: The options that identify an existing DEX rule when O(id) isn't set.
+            elements: str
+            choices:
+              - match
+              - name
+          state:
+            type: str
+            description: Whether the DEX rule should exist.
+            choices:
+              - present
+              - absent
+      devices_dex_tests:
+        type: list
+        description:
+          - Tests from your devices whether an application can be reached, and how quickly.
+          - See M(talorh.cloudflare.zero_trust_dex_test) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing DEX test.
+          data:
+            type: dict
+            description: The configuration object which contains the details for the WARP client to conduct
+              the test.
+          description:
+            type: str
+            description: Additional details about the test.
+          enabled:
+            type: bool
+            description: Determines whether or not the test is active.
+          interval:
+            type: str
+            description: How often to run the test, such as V(30m).
+          name:
+            type: str
+            description: The name of the test.
+          target_policies:
+            type: list
+            description: DEX rules targeted by this test.
+            elements: dict
+          match_on:
+            type: list
+            description: The options that identify an existing DEX test when O(id) isn't set.
+            elements: str
+            choices:
+              - interval
+              - name
+          state:
+            type: str
+            description: Whether the DEX test should exist.
+            choices:
+              - present
+              - absent

@@ -1,0 +1,19 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage DLP datasets
+  talorh.cloudflare.zero_trust_dlp_dataset:
+    account_id: "{{ item['account_id'] | default(data_protection_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    case_sensitive: "{{ item['case_sensitive'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    encoding_version: "{{ item['encoding_version'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    secret: "{{ item['secret'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ data_protection_dlp_datasets }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __data_protection_state
+  register: data_protection_dlp_datasets_result

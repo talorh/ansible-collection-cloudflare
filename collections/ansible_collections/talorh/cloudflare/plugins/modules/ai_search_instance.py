@@ -625,8 +625,8 @@ options:
       - absent
     default: present
 notes:
-  - Cloudflare takes a few seconds to save a change. Until then it can return the old settings, so wait a
-    moment before you run the module again.
+  - Cloudflare can undo a change made while a new instance starts its first index. If that happens, the next
+    run makes the change again.
   - The API token needs the C(AI Search Write) permission.
 seealso:
   - name: Cloudflare documentation for AI Search instances
@@ -1360,7 +1360,7 @@ DEFINITION = {
     "read": ["GET", "/accounts/{account_id}/ai-search/namespaces/{namespace}/instances/{id}"],
     "update": ["PUT", "/accounts/{account_id}/ai-search/namespaces/{namespace}/instances/{id}"],
     "delete": ["DELETE", "/accounts/{account_id}/ai-search/namespaces/{namespace}/instances/{id}"],
-    "list": "/accounts/{account_id}/ai-search/namespaces",
+    "list": "/accounts/{account_id}/ai-search/namespaces/{namespace}/instances",
     "immutable": ["hybrid_search_enabled", "type"],
     "defaults": {
         "cache": True,

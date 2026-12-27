@@ -247,7 +247,7 @@ EXAMPLES = r"""
 - name: Set up the office LAN
   talorh.cloudflare.magic_transit_site_lan:
     account_id: Example Bank
-    site_id: '{{ brisbane.id }}'
+    site_id: brisbane-branch
     name: office
     physport: 2
     vlan_tag: 0
@@ -258,6 +258,16 @@ EXAMPLES = r"""
         dhcp_pool_end: 10.30.0.200
         dns_servers:
           - 10.30.0.1
+    state: present
+- name: Set up a separate LAN for printers
+  talorh.cloudflare.magic_transit_site_lan:
+    account_id: Example Bank
+    site_id: brisbane-branch
+    name: printers
+    physport: 3
+    vlan_tag: 20
+    static_addressing:
+      address: 10.30.20.1/24
     state: present
 """
 

@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage device address ranges
+  talorh.cloudflare.zero_trust_device_subnet:
+    account_id: "{{ item['account_id'] | default(tunnels_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    comment: "{{ item['comment'] | default(omit) }}"
+    is_default_network: "{{ item['is_default_network'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    network: "{{ item['network'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ tunnels_device_subnets }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['network'] | default('') }}"
+  when: item['state'] | default('present') == __tunnels_state
+  register: tunnels_device_subnets_result

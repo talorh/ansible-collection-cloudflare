@@ -1,0 +1,12 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage WARP Connector settings
+  talorh.cloudflare.zero_trust_tunnel_warp_connector_config:
+    account_id: "{{ item['account_id'] | default(tunnels_account_id, true) | default(omit, true) }}"
+    tunnel_id: "{{ item['tunnel_id'] | default(omit) }}"
+    config: "{{ item['config'] | default(omit) }}"
+    ha_mode: "{{ item['ha_mode'] | default(omit) }}"
+  loop: "{{ tunnels_warp_connector_configurations }}"
+  loop_control:
+    label: "{{ item['tunnel_id'] | default('') }} {{ item['ha_mode'] | default('') }}"
+  register: tunnels_warp_connector_configurations_result

@@ -1,0 +1,40 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage load balancers
+  talorh.cloudflare.load_balancer:
+    account_id: >-
+      {{ item['account_id'] | default(omit if (item['zone_id'] | default(load_balancing_zone_id)) | length > 0
+      else load_balancing_account_id, true) | default(omit, true) }}
+    zone_id: >-
+      {{ omit if (item['account_id'] | default('')) | length > 0
+      else item['zone_id'] | default(load_balancing_zone_id, true) | default(omit, true) }}
+    id: "{{ item['id'] | default(omit) }}"
+    adaptive_routing: "{{ item['adaptive_routing'] | default(omit) }}"
+    country_pools: "{{ item['country_pools'] | default(omit) }}"
+    default_pools: "{{ item['default_pools'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    fallback_pool: "{{ item['fallback_pool'] | default(omit) }}"
+    location_strategy: "{{ item['location_strategy'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    networks: "{{ item['networks'] | default(omit) }}"
+    pool_sets: "{{ item['pool_sets'] | default(omit) }}"
+    pop_pools: "{{ item['pop_pools'] | default(omit) }}"
+    proxied: "{{ item['proxied'] | default(omit) }}"
+    random_steering: "{{ item['random_steering'] | default(omit) }}"
+    region_pools: "{{ item['region_pools'] | default(omit) }}"
+    rules: "{{ item['rules'] | default(omit) }}"
+    session_affinity: "{{ item['session_affinity'] | default(omit) }}"
+    session_affinity_attributes: "{{ item['session_affinity_attributes'] | default(omit) }}"
+    session_affinity_ttl: "{{ item['session_affinity_ttl'] | default(omit) }}"
+    steering_policy: "{{ item['steering_policy'] | default(omit) }}"
+    ttl: "{{ item['ttl'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ load_balancing_load_balancers }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['fallback_pool'] | default('') }}"
+  when: item['state'] | default('present') == __load_balancing_state
+  register: load_balancing_load_balancers_result
+  no_log: "{{ load_balancing_hide_secrets }}"

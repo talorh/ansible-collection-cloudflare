@@ -254,7 +254,7 @@ EXAMPLES = r"""
 - name: Serve the intranet through the tunnel
   talorh.cloudflare.zero_trust_tunnel_cloudflared_config:
     account_id: Example Bank
-    tunnel_id: '{{ sydney_tunnel.id }}'
+    tunnel_id: sydney-dc1
     config:
       ingress:
         - hostname: intranet.example.com

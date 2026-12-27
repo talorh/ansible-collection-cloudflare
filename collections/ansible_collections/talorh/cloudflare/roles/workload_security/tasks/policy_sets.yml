@@ -1,0 +1,19 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Cloud Workload Security policy sets
+  talorh.cloudflare.zero_trust_cws_policy_set:
+    account_id: "{{ item['account_id'] | default(workload_security_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    exclude_workload_ids: "{{ item['exclude_workload_ids'] | default(omit) }}"
+    include_workload_ids: "{{ item['include_workload_ids'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    policies: "{{ item['policies'] | default(omit) }}"
+    tags: "{{ item['tags'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ workload_security_policy_sets }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __workload_security_state
+  register: workload_security_policy_sets_result

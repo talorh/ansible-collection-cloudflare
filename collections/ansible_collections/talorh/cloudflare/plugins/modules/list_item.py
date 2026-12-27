@@ -285,7 +285,6 @@ DEFINITION = {
     "update": ["POST", "/accounts/{account_id}/rules/lists/{list_id}/items"],
     "delete": ["DELETE", "/accounts/{account_id}/rules/lists/{list_id}/items"],
     "list": "/accounts/{account_id}/rules/lists/{list_id}/items",
-    "id": "item_id",
     "match": ["ip"],
     "path_refs": {"list_id": "list"},
     "targets": {

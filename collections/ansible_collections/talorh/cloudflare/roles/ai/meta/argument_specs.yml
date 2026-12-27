@@ -1,0 +1,457 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare AI
+    description:
+      - AI Gateway and AI Search.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      ai_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      ai_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      ai_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      ai_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      ai_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      ai_gateways:
+        type: list
+        description:
+          - Creates gateways that log, cache, limit and protect requests to AI models.
+          - See M(talorh.cloudflare.ai_gateway) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          authentication:
+            type: bool
+            description: Require authentication for gateway access. New gateways must have authentication
+              enabled. Once enabled, authentication cannot be disabled.
+          byok_only:
+            type: bool
+            description: Requires customer-provided provider credentials and prevents fallback to Unified
+              Billing.
+          cache_invalidate_on_update:
+            type: bool
+            description: Whether to empty the cache when you change the gateway.
+          cache_ttl:
+            type: int
+            description: How long to cache replies, in seconds. Use V(0) to turn off the cache.
+          collect_logs:
+            type: bool
+            description: Whether to keep a log of requests.
+          dlp:
+            type: dict
+            description: The DLP.
+          guardrails:
+            type: dict
+            description: The guardrails.
+          id:
+            type: str
+            description: The name of the gateway, which is part of its address. Use lowercase letters, numbers
+              and hyphens.
+            required: true
+          log_classification:
+            type: bool
+            description: The log classification.
+          log_management:
+            type: int
+            description: The log management.
+          log_management_strategy:
+            type: str
+            description: The log management strategy.
+            choices:
+              - STOP_INSERTING
+              - DELETE_OLDEST
+          logpush:
+            type: bool
+            description: The logpush.
+          logpush_public_key:
+            type: str
+            description: The logpush public key.
+            no_log: false
+          multiprovider_enabled:
+            type: bool
+            description: Lets requests to a model use every provider that serves it. When off, a model uses
+              only the providers it launched with, so a provider added later receives none of its traffic. A
+              request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders)
+              can still use any of them. Model aliases (custom/) are not restricted.
+          otel:
+            type: list
+            description: The otel.
+            elements: dict
+          rate_limiting_interval:
+            type: int
+            description: The period that O(rate_limiting_limit) applies to, in seconds.
+          rate_limiting_limit:
+            type: int
+            description: The number of requests to allow in each period. Use V(0) for no limit.
+          rate_limiting_technique:
+            type: str
+            description: The rate limiting technique.
+            choices:
+              - fixed
+              - sliding
+          retry_backoff:
+            type: str
+            description: Backoff strategy for retry delays.
+            choices:
+              - constant
+              - linear
+              - exponential
+          retry_delay:
+            type: int
+            description: Delay between retry attempts in milliseconds (0-60000).
+          retry_max_attempts:
+            type: int
+            description: Maximum number of retry attempts for failed requests (1-5).
+          spend_limits:
+            type: dict
+            description: The spend limits.
+          store_id:
+            type: str
+            description: Secrets Store used by this gateway. Omit on update to keep the current store. Cannot
+              be cleared while stored keys or secret references depend on it.
+          stripe:
+            type: dict
+            description: The stripe.
+          workers_ai_billing_mode:
+            type: str
+            description: Controls how Workers AI inference calls routed through this gateway are billed.
+              'postpaid' bills the account directly through Workers AI; 'unified' deducts credits via AI
+              Gateway using neuron-based pricing and delegates billing to AI Gateway.
+            choices:
+              - postpaid
+              - unified
+          zdr:
+            type: bool
+            description: The zdr.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the AI gateway should exist.
+            choices:
+              - present
+              - absent
+      ai_gateway_routes:
+        type: list
+        description:
+          - Chooses which AI model answers a request, with conditions, limits and fallbacks.
+          - See M(talorh.cloudflare.ai_gateway_dynamic_routing) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing dynamic route.
+          gateway_id:
+            type: str
+            description: The name of the gateway.
+            required: true
+          elements:
+            type: list
+            description: The steps of the route. A change creates a new version and deploys it.
+            elements: dict
+          name:
+            type: str
+            description: The name of the route.
+          match_on:
+            type: list
+            description: The options that identify an existing dynamic route when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the dynamic route should exist.
+            choices:
+              - present
+              - absent
+      ai_search_tokens:
+        type: list
+        description:
+          - Saves the API token that AI Search uses to read your content.
+          - See M(talorh.cloudflare.ai_search_token) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing AI Search token.
+          cf_api_id:
+            type: str
+            description: The ID of the API token.
+          cf_api_key:
+            type: str
+            description: The API token. Cloudflare never returns it.
+            no_log: true
+          legacy:
+            type: bool
+            description: The legacy.
+          name:
+            type: str
+            description: The name of the token.
+          match_on:
+            type: list
+            description: The options that identify an existing AI Search token when O(id) isn't set.
+            elements: str
+            choices:
+              - cf_api_id
+              - name
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the AI Search token should exist.
+            choices:
+              - present
+              - absent
+      ai_search_namespaces:
+        type: list
+        description:
+          - Groups AI Search instances and sets who can search them.
+          - See M(talorh.cloudflare.ai_search_namespace) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          name:
+            type: str
+            description: The name of the namespace.
+            required: true
+          description:
+            type: str
+            description: Optional description for the namespace. Max 256 characters.
+          public_endpoint_params:
+            type: dict
+            description: The public endpoint params.
+          state:
+            type: str
+            description: Whether the AI Search namespace should exist.
+            choices:
+              - present
+              - absent
+      ai_search_instances:
+        type: list
+        description:
+          - Creates searchable indexes of your own content, from an R2 bucket, a website or a D1 database.
+          - See M(talorh.cloudflare.ai_search_instance) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          namespace:
+            type: str
+            description: The name of the namespace. Every account has one called V(default).
+            required: true
+          ai_gateway_id:
+            type: str
+            description: The AI gateway ID.
+          aisearch_model:
+            type: str
+            description: A Workers AI model ID or an AI Gateway model ID compatible with the OpenAI Chat
+              Completions API. An empty string uses the configured or default model.
+          cache:
+            type: bool
+            description: The cache.
+          cache_threshold:
+            type: str
+            description: The cache threshold.
+            choices:
+              - super_strict_match
+              - close_enough
+              - flexible_friend
+              - anything_goes
+          cache_ttl:
+            type: float
+            description: 'Cache entry TTL in seconds. Allowed values: 600 (10min), 1800 (30min), 3600 (1h),
+              7200 (2h), 21600 (6h), 43200 (12h), 86400 (24h), 172800 (48h), 259200 (72h), 518400 (6d).'
+            choices:
+              - 600
+              - 1800
+              - 3600
+              - 7200
+              - 21600
+              - 43200
+              - 86400
+              - 172800
+              - 259200
+              - 518400
+          chunk:
+            type: bool
+            description: The chunk.
+          chunk_overlap:
+            type: int
+            description: The chunk overlap.
+          chunk_size:
+            type: int
+            description: The chunk size.
+          custom_metadata:
+            type: list
+            description: The custom metadata.
+            elements: dict
+          embedding_model:
+            type: str
+            description: The embedding model.
+          fusion_method:
+            type: str
+            description: The fusion method.
+            choices:
+              - max
+              - rrf
+          hybrid_search_enabled:
+            type: bool
+            description: Deprecated — use index_method instead. Defaults to true for new instances; set false
+              to create a vector-only instance.
+          id:
+            type: str
+            description: The name of the instance.
+            required: true
+          index_method:
+            type: dict
+            description: Controls which storage backends indexing uses. Defaults to vector and keyword
+              indexing for new instances. When set, both vector and keyword are required.
+          indexing_options:
+            type: dict
+            description: The indexing options.
+          max_num_results:
+            type: int
+            description: The max num results.
+          metadata:
+            type: dict
+            description: The metadata.
+          paused:
+            type: bool
+            description: The paused.
+          public_endpoint_params:
+            type: dict
+            description: The public endpoint params.
+          reranking:
+            type: bool
+            description: The reranking.
+          reranking_model:
+            type: str
+            description: The reranking model.
+          retrieval_options:
+            type: dict
+            description: The retrieval options.
+          rewrite_model:
+            type: str
+            description: A Workers AI model ID or an AI Gateway model ID compatible with the OpenAI Chat
+              Completions API. An empty string uses the configured or default model.
+          rewrite_query:
+            type: bool
+            description: The rewrite query.
+          score_threshold:
+            type: float
+            description: Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
+          source:
+            type: str
+            description: The R2 bucket name for r2, the website URL for web-crawler, or the D1 database ID
+              (UUID) for d1. A d1 instance also requires token_id, and the token needs D1 Read permission. The
+              d1 database cannot be changed after creation.
+          source_params:
+            type: dict
+            description: The source params.
+          summarization:
+            type: bool
+            description: Deprecated and ignored during indexing and search; changing it still re-indexes
+              existing files on the next sync. Use indexing_options.file_summary instead.
+          summarization_model:
+            type: str
+            description: Deprecated and ignored during indexing and search; changing it still re-indexes
+              existing files on the next sync. Use indexing_options.file_summary instead.
+          sync_interval:
+            type: float
+            description: 'Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
+              (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h). Defaults to
+              86400 (24h).'
+            choices:
+              - 900
+              - 1800
+              - 3600
+              - 7200
+              - 14400
+              - 21600
+              - 43200
+              - 86400
+          system_prompt_aisearch:
+            type: str
+            description: The system prompt aisearch.
+          system_prompt_index_summarization:
+            type: str
+            description: Deprecated and has no effect. Use indexing_options.file_summary instead.
+          system_prompt_rewrite_query:
+            type: str
+            description: The system prompt rewrite query.
+          token_id:
+            type: str
+            description: The token ID.
+            no_log: false
+          type:
+            type: str
+            description: Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer
+              web-crawler and existing R2 bucket names infer r2. A missing or blank source without a type uses
+              managed upload-only storage. d1 is never inferred; it indexes the rows returned by
+              source_params.d1.query.
+            choices:
+              - r2
+              - web-crawler
+              - d1
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the AI Search instance should exist.
+            choices:
+              - present
+              - absent

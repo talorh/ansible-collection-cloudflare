@@ -73,13 +73,18 @@ seealso:
 """
 
 EXAMPLES = r"""
+- name: Create the internal level
+  talorh.cloudflare.zero_trust_dlp_sensitivity_level:
+    account_id: Example Bank
+    sensitivity_group_id: Example Bank data policy
+    name: Internal
+    state: present
 - name: Create the confidential level
   talorh.cloudflare.zero_trust_dlp_sensitivity_level:
     account_id: Example Bank
-    sensitivity_group_id: '{{ sensitivity.id }}'
+    sensitivity_group_id: Example Bank data policy
     name: Confidential
     state: present
-  register: confidential
 """
 
 RETURN = r"""

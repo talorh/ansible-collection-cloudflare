@@ -1,0 +1,103 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Remove shared resources
+  ansible.builtin.import_tasks: share_resources.yml
+  tags:
+    - account
+    - account_share_resources
+
+- name: Remove share recipients
+  ansible.builtin.import_tasks: share_recipients.yml
+  tags:
+    - account
+    - account_share_recipients
+
+- name: Remove resource shares
+  ansible.builtin.import_tasks: shares.yml
+  tags:
+    - account
+    - account_shares
+
+- name: Remove secrets store secrets
+  ansible.builtin.import_tasks: secrets.yml
+  tags:
+    - account
+    - account_secrets
+
+- name: Remove secrets stores
+  ansible.builtin.import_tasks: secrets_stores.yml
+  tags:
+    - account
+    - account_secrets_stores
+
+- name: Remove notification policies
+  ansible.builtin.import_tasks: notifications.yml
+  tags:
+    - account
+    - account_notifications
+
+- name: Remove notification webhooks
+  ansible.builtin.import_tasks: notification_webhooks.yml
+  tags:
+    - account
+    - account_notification_webhooks
+
+- name: Remove dashboard single sign-on connectors
+  ansible.builtin.import_tasks: sso_connectors.yml
+  tags:
+    - account
+    - account_sso_connectors
+
+- name: Remove OAuth clients
+  ansible.builtin.import_tasks: oauth_clients.yml
+  tags:
+    - account
+    - account_oauth_clients
+
+- name: Remove user API tokens
+  ansible.builtin.import_tasks: user_tokens.yml
+  tags:
+    - account
+    - account_user_tokens
+
+- name: Remove account API tokens
+  ansible.builtin.import_tasks: tokens.yml
+  tags:
+    - account
+    - account_tokens
+
+- name: Remove user group members
+  ansible.builtin.import_tasks: user_group_members.yml
+  tags:
+    - account
+    - account_user_group_members
+
+- name: Remove account members
+  ansible.builtin.import_tasks: members.yml
+  tags:
+    - account
+    - account_members
+
+- name: Remove user groups
+  ansible.builtin.import_tasks: user_groups.yml
+  tags:
+    - account
+    - account_user_groups
+
+- name: Remove organizations
+  ansible.builtin.import_tasks: organizations.yml
+  tags:
+    - account
+    - account_organizations
+
+- name: Remove account subscriptions
+  ansible.builtin.import_tasks: subscriptions.yml
+  tags:
+    - account
+    - account_subscriptions
+
+- name: Remove accounts
+  ansible.builtin.import_tasks: accounts.yml
+  tags:
+    - account
+    - account_accounts

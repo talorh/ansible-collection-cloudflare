@@ -6,7 +6,6 @@ _area:
 zero_trust_device_default_profile:
   title: the default device profile
   singular: default device profile
-  plural: device_default_profiles
   permissions: [Zero Trust Write]
   about: Changes the settings of the Cloudflare One Client for devices that no other profile matches.
   docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
@@ -38,6 +37,7 @@ zero_trust_device_custom_profile:
   match: [name]
   query: {}
   list_path: /accounts/{account_id}/devices/policies
+  builtin: {default: [true]}
   required: [name, match, precedence]
   mutable: [profile_type]
   notes:
@@ -59,11 +59,17 @@ zero_trust_device_custom_profile:
         precedence: 100
         include: [{address: 10.20.0.0/16, description: Sydney data centre}]
         switch_locked: true
+    - name: Let the IT team turn the client off for an hour
+      options:
+        name: IT team
+        match: 'any(identity.groups.name[*] in {"IT"})'
+        precedence: 200
+        allow_mode_switch: true
+        auto_connect: 3600
 
 zero_trust_device_default_profile_local_domain_fallback:
   title: the default local domain list
   singular: local domain list
-  plural: device_default_local_domains
   permissions: [Zero Trust Write]
   about: Lists the domains that the Cloudflare One Client looks up with your own DNS servers. This is the complete list.
   docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
@@ -80,7 +86,6 @@ zero_trust_device_default_profile_local_domain_fallback:
 zero_trust_device_custom_profile_local_domain_fallback:
   title: the local domain list of a device profile
   singular: local domain list
-  plural: device_profile_local_domains
   permissions: [Zero Trust Write]
   about: Lists the domains that devices with a profile look up with your own DNS servers. This is the complete list.
   docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
@@ -93,12 +98,11 @@ zero_trust_device_custom_profile_local_domain_fallback:
     domains.dns_server: {description: "The addresses of your DNS servers."}
   examples:
     - name: Look up the names of the partner network
-      options: {policy_id: "{{ contractors.id }}", domains: [{suffix: partners.example.internal, dns_server: [10.40.0.53]}]}
+      options: {policy_id: Contractors, domains: [{suffix: partners.example.internal, dns_server: [10.40.0.53]}]}
 
 zero_trust_device_default_profile_certificates:
   title: client certificates for devices
   singular: client certificate setting
-  plural: device_client_certificates
   permissions: [SSL and Certificates Write]
   about: Gives every device with the Cloudflare One Client a client certificate for a zone.
   docs: cloudflare-one/team-and-resources/devices/user-side-certificates/
@@ -112,7 +116,6 @@ zero_trust_device_default_profile_certificates:
 zero_trust_device_settings:
   title: device settings
   singular: device setting
-  plural: device_settings
   permissions: [Zero Trust Write]
   about: Changes the settings that apply to every device, such as inspecting traffic with Gateway.
   docs: cloudflare-one/team-and-resources/devices/
@@ -129,7 +132,6 @@ zero_trust_device_settings:
 zero_trust_device_ip_profile:
   title: device address profiles
   singular: address profile
-  plural: device_ip_profiles
   permissions: [Zero Trust Write]
   about: Chooses which address range each device gets its private address from.
   docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
@@ -142,7 +144,7 @@ zero_trust_device_ip_profile:
     subnet_id: {description: "The ID of the address range."}
   examples:
     - name: Give contractors addresses from their own range
-      options: {name: Contractors, match: 'any(identity.groups.name[*] in {"Contractors"})', precedence: 10, subnet_id: "{{ contractor_range.id }}"}
+      options: {name: Contractors, match: 'any(identity.groups.name[*] in {"Contractors"})', precedence: 10, subnet_id: Contractors}
 
 zero_trust_device_managed_networks:
   title: managed networks
@@ -170,7 +172,6 @@ zero_trust_device_managed_networks:
 zero_trust_device_posture_rule:
   title: device posture checks
   singular: posture check
-  plural: device_posture_rules
   permissions: ["Access: Device Posture Write"]
   about: Checks devices, for example for disk encryption or a recent operating system. Use the checks in Access and Gateway policies.
   docs: cloudflare-one/reusable-components/posture-checks/
@@ -197,7 +198,6 @@ zero_trust_device_posture_rule:
 zero_trust_device_posture_integration:
   title: device posture integrations
   singular: posture integration
-  plural: device_posture_integrations
   permissions: ["Access: Device Posture Write"]
   about: Gets device information from another service, such as CrowdStrike or Microsoft Intune.
   docs: cloudflare-one/integrations/service-providers/
@@ -223,7 +223,6 @@ zero_trust_device_posture_integration:
 zero_trust_device_deployment_groups:
   title: client version groups
   singular: version group
-  plural: device_deployment_groups
   permissions: [Zero Trust Write]
   about: Chooses which version of the Cloudflare One Client each group of devices gets.
   docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
@@ -236,12 +235,11 @@ zero_trust_device_deployment_groups:
     version_config: {unordered: true}
   examples:
     - name: Try a new version on the IT team first
-      options: {name: Early adopters, policy_ids: ["{{ it_team.id }}"], version_config: [{target_environment: windows, version: 2026.9.558.0}]}
+      options: {name: Early adopters, policy_ids: [IT team], version_config: [{target_environment: windows, version: 2026.9.558.0}]}
 
 zero_trust_dex_test:
   title: Digital Experience Monitoring tests
   singular: DEX test
-  plural: dex_tests
   permissions: [Cloudflare DEX Write]
   about: Tests from your devices whether an application can be reached, and how quickly.
   docs: cloudflare-one/insights/dex/tests/
@@ -265,7 +263,6 @@ zero_trust_dex_test:
 zero_trust_dex_rule:
   title: Digital Experience Monitoring rules
   singular: DEX rule
-  plural: dex_rules
   permissions: [Cloudflare DEX Write]
   about: Chooses which people and devices run a Digital Experience Monitoring test.
   docs: cloudflare-one/insights/dex/rules/

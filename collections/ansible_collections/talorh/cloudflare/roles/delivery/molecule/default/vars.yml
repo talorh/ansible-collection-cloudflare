@@ -1,0 +1,26 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.delivery
+test_lists:
+  - delivery_origin_cloud_regions
+  - delivery_snippets
+  - delivery_regional_hostnames
+  - delivery_speed_tests
+  - delivery_web_analytics_sites
+  - delivery_web_analytics_rules
+test_dicts:
+  - delivery_managed_transforms
+  - delivery_url_normalization
+  - delivery_smart_tiered_cache
+  - delivery_cache_variants
+  - delivery_cloud_connector_rules
+  - delivery_snippet_rules
+  - delivery_tracing
+  - delivery_tracing_rules
+test_lasting:
+  delivery_argo_smart_routing: {}
+  delivery_tiered_cache: {}
+  delivery_regional_tiered_cache: {}
+  delivery_cache_reserve: {}
+  delivery_google_tag_gateway: {}
+  delivery_network_error_logging: {}

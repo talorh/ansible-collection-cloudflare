@@ -1,0 +1,16 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Snippets
+  talorh.cloudflare.snippet:
+    zone_id: "{{ item['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
+    snippet_name: "{{ item['snippet_name'] | default(omit) }}"
+    files: "{{ item['files'] | default(omit) }}"
+    main_module: "{{ item['main_module'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ delivery_snippets }}"
+  loop_control:
+    label: "{{ item['snippet_name'] | default('') }} {{ item['main_module'] | default('') }}"
+  when: item['state'] | default('present') == __delivery_state
+  register: delivery_snippets_result
+  no_log: "{{ delivery_hide_secrets }}"

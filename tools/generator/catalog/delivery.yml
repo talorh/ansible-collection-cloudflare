@@ -31,7 +31,6 @@ managed_transforms:
 url_normalization_settings:
   title: URL normalization
   singular: URL normalization setting
-  plural: url_normalization
   permissions: [Transform Rules Write, Zone Settings Write]
   about: Sets how Cloudflare tidies up URLs before it checks them against your rules.
   docs: rules/normalization/
@@ -314,7 +313,6 @@ zone_tracing_rules:
 nel_setting:
   title: Network Error Logging
   singular: Network Error Logging setting
-  plural: network_error_logging
   permissions: [Zone Settings Write]
   about: Asks browsers to report when they can't reach your site.
   docs: network-error-logging/

@@ -64,7 +64,7 @@ data_protection.library:
 
 data_protection.casb:
   - module: zero_trust_casb_webhook
-    options: {account_id: "{{ env.account }}", label: ansible-test-webhook, destination_url: "https://www.cloudflare.com/?ansible-test=1", authentication_type: None}
+    options: {account_id: "{{ env.account }}", label: "ansible-test-webhook-{{ env.run }}", destination_url: "https://www.cloudflare.com/?ansible-test=1", authentication_type: None}
     change: {status: disabled}
   - module: zero_trust_casb_finding_type
     options:

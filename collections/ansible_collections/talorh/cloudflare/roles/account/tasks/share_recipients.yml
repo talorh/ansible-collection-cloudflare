@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage share recipients
+  talorh.cloudflare.share_recipient:
+    account_id: "{{ item['account_id'] | default(account_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    share_id: "{{ item['share_id'] | default(omit) }}"
+    recipient_account_id: "{{ item['recipient_account_id'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ account_share_recipients }}"
+  loop_control:
+    label: "{{ item['recipient_account_id'] | default('') }} {{ item['share_id'] | default('') }}"
+  when: item['state'] | default('present') == __account_state
+  register: account_share_recipients_result
+  no_log: "{{ account_hide_secrets }}"

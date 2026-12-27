@@ -110,6 +110,7 @@ options:
       - absent
     default: present
 notes:
+  - Cloudflare keeps the label of a deleted webhook, so a new webhook needs a different one.
   - The API token needs the C(CASB Write) permission.
   - Available on these zone plans - Enterprise.
 seealso:
@@ -130,7 +131,6 @@ EXAMPLES = r"""
       - key: Authorization
         value: Bearer {{ vault_siem_token }}
     state: present
-  register: siem_webhook
 """
 
 RETURN = r"""

@@ -1,0 +1,16 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Basin Catalog
+  talorh.cloudflare.r2_data_catalog:
+    account_id: "{{ item['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
+    bucket_name: "{{ item['bucket_name'] | default(omit) }}"
+    credential: "{{ item['credential'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ storage_r2_catalogs }}"
+  loop_control:
+    label: "{{ item['bucket_name'] | default('') }}"
+  when: item['state'] | default('present') == __storage_state
+  register: storage_r2_catalogs_result
+  no_log: "{{ storage_hide_secrets }}"

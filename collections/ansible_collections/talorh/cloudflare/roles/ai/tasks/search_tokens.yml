@@ -1,0 +1,19 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage AI Search tokens
+  talorh.cloudflare.ai_search_token:
+    account_id: "{{ item['account_id'] | default(ai_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    cf_api_id: "{{ item['cf_api_id'] | default(omit) }}"
+    cf_api_key: "{{ item['cf_api_key'] | default(omit) }}"
+    legacy: "{{ item['legacy'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ ai_search_tokens }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['cf_api_id'] | default('') }}"
+  when: item['state'] | default('present') == __ai_state
+  register: ai_search_tokens_result
+  no_log: "{{ ai_hide_secrets }}"

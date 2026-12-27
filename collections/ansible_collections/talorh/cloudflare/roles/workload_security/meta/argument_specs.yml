@@ -1,0 +1,510 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Cloud Workload Security
+    description:
+      - Policies for the API requests that your servers and pipelines send to cloud providers.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      workload_security_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      workload_security_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      workload_security_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      workload_security_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      workload_security_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      workload_security_credentials:
+        type: list
+        description:
+          - Creates user names for the clients of the proxy.
+          - See M(talorh.cloudflare.zero_trust_cws_basic_auth_credential) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing credential.
+          username:
+            type: str
+            description: The user name, without spaces or colons.
+          match_on:
+            type: list
+            description: The options that identify an existing credential when O(id) isn't set.
+            elements: str
+            choices:
+              - username
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the credential should exist.
+            choices:
+              - present
+              - absent
+      workload_security_passwords:
+        type: list
+        description:
+          - Adds a password to a credential.
+          - See M(talorh.cloudflare.zero_trust_cws_basic_auth_secret) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing password.
+          credential_id:
+            type: str
+            description: The ID or name of the credential.
+            required: true
+          expires_at:
+            type: str
+            description: When the password stops working, such as V(2027-07-01T00:00:00Z).
+          password:
+            type: str
+            description: The password, up to 72 bytes.
+            no_log: true
+          match_on:
+            type: list
+            description: The options that identify an existing password when O(id) isn't set.
+            elements: str
+            choices:
+              - expires_at
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the password should exist.
+            choices:
+              - present
+              - absent
+      workload_security_domain_lists:
+        type: list
+        description:
+          - Chooses which domains your workloads can reach.
+          - See M(talorh.cloudflare.zero_trust_cws_domain_acl) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing domain list.
+          default_action:
+            type: str
+            description: What to do with a domain that isn't in the list.
+            choices:
+              - ALLOW
+              - BLOCK
+          entries:
+            type: list
+            description: Every domain in the list.
+            elements: dict
+          name:
+            type: str
+            description: The name of the list.
+          match_on:
+            type: list
+            description: The options that identify an existing domain list when O(id) isn't set.
+            elements: str
+            choices:
+              - default_action
+              - name
+          state:
+            type: str
+            description: Whether the domain list should exist.
+            choices:
+              - present
+              - absent
+      workload_security_rego_modules:
+        type: list
+        description:
+          - Stores Rego rules that several policies can import.
+          - See M(talorh.cloudflare.zero_trust_cws_rego_module) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing Rego module.
+          name:
+            type: str
+            description: The name of the module.
+          rego_source:
+            type: str
+            description: The Rego source. Its package has to start with V(lib.).
+          match_on:
+            type: list
+            description: The options that identify an existing Rego module when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - rego_source
+          state:
+            type: str
+            description: Whether the Rego module should exist.
+            choices:
+              - present
+              - absent
+      workload_security_rego_metadata:
+        type: list
+        description:
+          - Stores values that policies can read, so you can change them without editing each policy.
+          - See M(talorh.cloudflare.zero_trust_cws_rego_metadata) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing metadata.
+          data:
+            type: dict
+            description: The values.
+          import_path:
+            type: str
+            description: Where policies find it, such as V(metadata.bucket_rules), which they read as
+              V(data.metadata.bucket_rules).
+          name:
+            type: str
+            description: The name of the metadata.
+          match_on:
+            type: list
+            description: The options that identify an existing metadata when O(id) isn't set.
+            elements: str
+            choices:
+              - import_path
+              - name
+          state:
+            type: str
+            description: Whether the metadata should exist.
+            choices:
+              - present
+              - absent
+      workload_security_workloads:
+        type: list
+        description:
+          - Creates named groups of requests that policy sets can use.
+          - See M(talorh.cloudflare.zero_trust_cws_workload) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing workload.
+          description:
+            type: str
+            description: Optional free-form description.
+          filter:
+            type: str
+            description: The expression that chooses the requests.
+          name:
+            type: str
+            description: The name of the workload.
+          tags:
+            type: dict
+            description: Tags to attach. Keys are limited to 256 UTF-8 bytes and values to 1024 UTF-8 bytes.
+          match_on:
+            type: list
+            description: The options that identify an existing workload when O(id) isn't set.
+            elements: str
+            choices:
+              - filter
+              - name
+          state:
+            type: str
+            description: Whether the workload should exist.
+            choices:
+              - present
+              - absent
+      workload_security_policies:
+        type: list
+        description:
+          - Creates checks for API requests, written in Rego.
+          - See M(talorh.cloudflare.zero_trust_cws_policy) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing policy.
+          description:
+            type: str
+            description: Optional free-form description.
+          entrypoint:
+            type: str
+            description: The Rego rule that says whether a request passes, which is V(valid).
+          filter:
+            type: str
+            description: The expression that chooses the requests to check.
+          name:
+            type: str
+            description: The name of the policy.
+          rego_source:
+            type: str
+            description: The Rego source. Its package has to start with V(policy.).
+          tags:
+            type: dict
+            description: Tags to attach. Keys are limited to 256 UTF-8 bytes and values to 1024 UTF-8 bytes.
+          match_on:
+            type: list
+            description: The options that identify an existing policy when O(id) isn't set.
+            elements: str
+            choices:
+              - entrypoint
+              - filter
+              - name
+              - rego_source
+          state:
+            type: str
+            description: Whether the policy should exist.
+            choices:
+              - present
+              - absent
+      workload_security_policy_sets:
+        type: list
+        description:
+          - Groups policies, and chooses which workloads they apply to.
+          - See M(talorh.cloudflare.zero_trust_cws_policy_set) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing policy set.
+          description:
+            type: str
+            description: Optional free-form description.
+          exclude_workload_ids:
+            type: list
+            description: The IDs or names of the workloads to leave out.
+            elements: str
+          include_workload_ids:
+            type: list
+            description: The IDs or names of the workloads to check. Leave it out to check them all.
+            elements: str
+          name:
+            type: str
+            description: The name of the policy set.
+          policies:
+            type: list
+            description: Every policy in the set.
+            elements: dict
+          tags:
+            type: dict
+            description: Tags to attach. Keys are limited to 256 UTF-8 bytes and values to 1024 UTF-8 bytes.
+          match_on:
+            type: list
+            description: The options that identify an existing policy set when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the policy set should exist.
+            choices:
+              - present
+              - absent
+      workload_security_deployments:
+        type: list
+        description:
+          - Creates the settings that a group of C(cws-proxy) servers loads, with the policies to apply.
+          - See M(talorh.cloudflare.zero_trust_cws_deployment) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing deployment.
+          basic_auth_credential_ids:
+            type: list
+            description: The IDs or names of the credentials that can use the proxy.
+            elements: str
+          default_mode:
+            type: str
+            description: What to do with a request that no policy matches.
+            choices:
+              - ALLOW
+              - BLOCK
+          description:
+            type: str
+            description: Optional free-form description.
+          domain_acl_id:
+            type: str
+            description: The ID or name of the list of domains the proxy can reach.
+          name:
+            type: str
+            description: The name of the deployment.
+          on_error_action:
+            type: str
+            description: What to do when a policy can't be checked.
+            choices:
+              - BLOCK
+              - SKIP
+          policy_set_ids:
+            type: list
+            description: The IDs or names of the policy sets to apply.
+            elements: str
+          rego_raise_error:
+            type: bool
+            description: Whether OPA builtin failures are raised as runtime evaluation errors. Omit to use the
+              default true value.
+          tags:
+            type: dict
+            description: Tags to attach. Keys are limited to 256 UTF-8 bytes and values to 1024 UTF-8 bytes.
+          match_on:
+            type: list
+            description: The options that identify an existing deployment when O(id) isn't set.
+            elements: str
+            choices:
+              - default_mode
+              - domain_acl_id
+              - name
+              - on_error_action
+          state:
+            type: str
+            description: Whether the deployment should exist.
+            choices:
+              - present
+              - absent
+      workload_security_tenant_structures:
+        type: list
+        description:
+          - Describes how your cloud accounts are organised, so policies can use it.
+          - See M(talorh.cloudflare.zero_trust_cws_tenant_structure) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing tenant structure.
+          application:
+            type: str
+            description: The cloud provider.
+            choices:
+              - aws
+              - cloudflare
+          import_path:
+            type: str
+            description: Where policies find it, such as V(tenant.aws.production).
+          name:
+            type: str
+            description: The name of the structure.
+          match_on:
+            type: list
+            description: The options that identify an existing tenant structure when O(id) isn't set.
+            elements: str
+            choices:
+              - application
+              - import_path
+              - name
+          state:
+            type: str
+            description: Whether the tenant structure should exist.
+            choices:
+              - present
+              - absent
+      workload_security_tenant_structure_nodes:
+        type: list
+        description:
+          - Adds an account, folder or zone to a tenant structure.
+          - See M(talorh.cloudflare.zero_trust_cws_tenant_structure_node) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing node.
+          structure_id:
+            type: str
+            description: The ID or name of the tenant structure.
+            required: true
+          name:
+            type: str
+            description: A name for the node.
+          native_id:
+            type: str
+            description: The ID the cloud provider uses, such as an AWS account number.
+          node_kind:
+            type: str
+            description: The kind of node. AWS has V(root), V(ou) and V(account). Cloudflare has V(org),
+              V(account) and V(zone).
+          parent:
+            type: str
+            description: The O(native_id) of the node above it.
+          match_on:
+            type: list
+            description: The options that identify an existing node when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - native_id
+              - node_kind
+              - parent
+          state:
+            type: str
+            description: Whether the node should exist.
+            choices:
+              - present
+              - absent

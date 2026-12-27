@@ -1,0 +1,15 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+galaxy_info:
+  author: Talor Holloway
+  description: Email Routing, Email Sending and Email security.
+  license: GPL-3.0-or-later
+  min_ansible_version: '2.16'
+  platforms:
+    - name: GenericLinux
+      versions:
+        - all
+  galaxy_tags:
+    - cloudflare
+    - email
+dependencies: []

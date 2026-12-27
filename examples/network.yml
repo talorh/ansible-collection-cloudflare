@@ -1,0 +1,191 @@
+# Network services: Magic Transit, Cloudflare WAN, Network Flow, address maps, bring your own IP and Spectrum.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.network role applies them.
+---
+# BGP filter profiles. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.magic_wan_bgp_filter_profile
+network_bgp_filter_profiles:
+  # Only accept the Sydney networks
+  - name: sydney-networks
+    match_action: allow
+    targets:
+      - 10.20.0.0/16
+      - 10.21.0.0/16
+
+# GRE tunnels. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.magic_wan_gre_tunnel
+network_gre_tunnels:
+  # Connect the Sydney router
+  - name: syd-gre-1
+    description: Sydney data centre
+    cloudflare_gre_endpoint: 203.0.113.1
+    customer_gre_endpoint: 198.51.100.1
+    interface_address: 10.213.0.9/31
+    mtu: 1476
+    ttl: 64
+    health_check:
+      enabled: true
+      rate: mid
+      type: request
+
+# IPsec tunnels. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.magic_wan_ipsec_tunnel
+network_ipsec_tunnels:
+  # Connect the Melbourne router
+  - name: mel-ipsec-1
+    cloudflare_endpoint: 203.0.113.1
+    customer_endpoint: 198.51.100.2
+    interface_address: 10.213.0.11/31
+    psk: '{{ vault_mel_ipsec_psk }}'
+    health_check:
+      enabled: true
+      rate: mid
+      type: request
+      direction: bidirectional
+
+# Static routes. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.magic_wan_static_route
+network_static_routes:
+  # Send the Sydney network through its tunnel
+  - prefix: 10.20.0.0/16
+    nexthop: 10.213.0.8
+    priority: 100
+    description: Sydney
+
+# Cloudflare One Appliances. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.magic_transit_connector
+network_appliances:
+  # Activate the Brisbane appliance and restart it on Sundays
+  - device:
+      serial_number: ABC1234567
+    activated: true
+    notes: Brisbane branch
+    timezone: Australia/Brisbane
+    interrupt_window_days_of_week:
+      - Sunday
+    interrupt_window_hour_of_day: 2
+    interrupt_window_duration_hours: 2
+  # Create a virtual appliance
+  - device:
+      provision_license: true
+    notes: Perth virtual appliance
+
+# Cloudflare WAN sites. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.magic_transit_site
+network_sites:
+  # Add the Brisbane branch
+  - name: brisbane-branch
+    description: 1 Example Street
+    location:
+      lat: '-27.4698'
+      lon: '153.0251'
+
+# Site WANs. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.magic_transit_site_wan
+network_site_wans:
+  # Set up the main internet connection
+  - site_id: brisbane-branch
+    name: primary
+    physport: 1
+    vlan_tag: 0
+    priority: 0
+
+# Site LANs. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.magic_transit_site_lan
+network_site_lans:
+  # Set up the office LAN
+  - site_id: brisbane-branch
+    name: office
+    physport: 2
+    vlan_tag: 0
+    static_addressing:
+      address: 10.30.0.1/24
+      dhcp_server:
+        dhcp_pool_start: 10.30.0.100
+        dhcp_pool_end: 10.30.0.200
+        dns_servers:
+          - 10.30.0.1
+  # Set up a separate LAN for printers
+  - site_id: brisbane-branch
+    name: printers
+    physport: 3
+    vlan_tag: 20
+    static_addressing:
+      address: 10.30.20.1/24
+
+# Site network policies. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.magic_transit_site_acl
+network_site_policies:
+  # Let the office reach the printers
+  - site_id: brisbane-branch
+    name: office-to-printers
+    lan_1:
+      lan_id: office
+    lan_2:
+      lan_id: printers
+      ports:
+        - 631
+        - 9100
+    protocols:
+      - tcp
+    forward_locally: true
+
+# Cloudflare One sites. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.magic_transit_cf1_site
+network_cloudflare_one_sites:
+  # Add the Sydney data centre
+  - name: sydney
+    description: Primary data centre
+    location:
+      name: Sydney
+      lat: -33.8688
+      long: 151.2093
+
+# Network Flow configuration. Every option: ansible-doc talorh.cloudflare.magic_network_monitoring_configuration
+network_flow_configuration:
+  # Accept flow data from two routers
+  name: Example Bank
+  default_sampling: 1000
+  router_ips:
+    - 198.51.100.1
+    - 198.51.100.2
+
+# Network Flow rules. Every option: ansible-doc talorh.cloudflare.magic_network_monitoring_rule
+network_flow_rules:
+  # Report more than 1 Gbps to the web servers
+  - name: web-servers-1gbps
+    type: threshold
+    prefixes:
+      - 192.0.2.0/24
+    bandwidth_threshold: 1000000000
+    duration: 5m
+    automatic_advertisement: false
+
+# Bring your own IP prefixes. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.byo_ip_prefix
+network_ip_prefixes:
+  # Add a network we own
+  - cidr: 192.0.2.0/24
+    asn: 64500
+    description: Public services
+    delegate_loa_creation: true
+
+# Regional Services prefix bindings. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.dls_prefix_binding
+network_regional_prefixes:
+  # Only decrypt payment traffic in the European Union
+  - cidr: 192.0.2.0/27
+    prefix_id: 2af39739cc4e3b5910c918468bb89828
+    region_key: eu
+
+# Address maps. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.address_map
+network_address_maps:
+  # Use our own addresses for the main website
+  - description: Main website
+    enabled: true
+    ips:
+      - 192.0.2.1
+      - 2001:db8::1
+    memberships:
+      - kind: zone
+        identifier: 023e105f4ecef8ad9ca31a8372d0c353
+
+# Spectrum applications. Plans: Pro, Business, Enterprise. Every option: ansible-doc talorh.cloudflare.spectrum_application
+network_spectrum_applications:
+  # Protect SSH to the jump host
+  - zone_id: example.com
+    protocol: tcp/22
+    dns:
+      type: CNAME
+      name: ssh.example.com
+    origin_direct:
+      - tcp://192.0.2.1:22
+    ip_firewall: true
+    proxy_protocol: "off"

@@ -1,0 +1,9 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage account DNS settings
+  talorh.cloudflare.account_dns_settings:
+    account_id: "{{ dns_account_settings['account_id'] | default(dns_account_id, true) | default(omit, true) }}"
+    enforce_dns_only: "{{ dns_account_settings['enforce_dns_only'] | default(omit) }}"
+    zone_defaults: "{{ dns_account_settings['zone_defaults'] | default(omit) }}"
+  when: dns_account_settings | length > 0
+  register: dns_account_settings_result

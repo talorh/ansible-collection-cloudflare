@@ -1,0 +1,17 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Gateway proxy endpoints
+  talorh.cloudflare.zero_trust_gateway_proxy_endpoint:
+    account_id: "{{ item['account_id'] | default(gateway_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    ips: "{{ item['ips'] | default(omit) }}"
+    kind: "{{ item['kind'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ gateway_proxy_endpoints }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __gateway_state
+  register: gateway_proxy_endpoints_result

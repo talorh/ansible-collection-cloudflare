@@ -360,6 +360,16 @@ EXAMPLES = r"""
       user_deprovision: true
       identity_update_behavior: automatic
     state: present
+- name: Sign in with Okta
+  talorh.cloudflare.zero_trust_access_identity_provider:
+    account_id: Example Bank
+    name: Okta
+    type: okta
+    config:
+      client_id: 0oa1example2client3id
+      client_secret: '{{ vault_okta_client_secret }}'
+      okta_account: https://example.okta.com
+    state: present
 - name: Let people sign in with a code sent by email
   talorh.cloudflare.zero_trust_access_identity_provider:
     account_id: Example Bank

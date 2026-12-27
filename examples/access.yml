@@ -1,0 +1,172 @@
+# Access: Cloudflare Access applications, policies, groups, identity providers, service tokens and MCP portals.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.access role applies them.
+---
+# The Zero Trust organisation. Every option: ansible-doc talorh.cloudflare.zero_trust_organization
+access_organization:
+  # Set the name, the session length and the colours of the sign-in page
+  name: Example Bank
+  session_duration: 12h
+  user_seat_expiration_inactive_time: 1460h
+  login_design:
+    background_color: '#ffffff'
+    text_color: '#111111'
+    header_text: Example Bank
+
+# Access trust between accounts. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_organization_trust_settings
+access_trusted_accounts:
+  # Trust every account of the organisation
+  grant_trust_to_all_accounts_in_org: true
+
+# Access signing key rotation. Every option: ansible-doc talorh.cloudflare.zero_trust_access_key_configuration
+access_key_rotation:
+  # Rotate the signing keys every 30 days
+  key_rotation_interval_days: 30
+
+# Access identity providers. Every option: ansible-doc talorh.cloudflare.zero_trust_access_identity_provider
+access_identity_providers:
+  # Sign in with Microsoft Entra ID
+  - name: Entra ID
+    type: azureAD
+    config:
+      client_id: 5e0f1d0c-3c55-4e16-9ee1-2b1d8f8b9c51
+      client_secret: '{{ vault_entra_client_secret }}'
+      directory_id: 0d2a1f0a-7a7c-4b5e-a7d0-4e0d5a0c1f11
+      support_groups: true
+    scim_config:
+      enabled: true
+      user_deprovision: true
+      identity_update_behavior: automatic
+  # Sign in with Okta
+  - name: Okta
+    type: okta
+    config:
+      client_id: 0oa1example2client3id
+      client_secret: '{{ vault_okta_client_secret }}'
+      okta_account: https://example.okta.com
+  # Let people sign in with a code sent by email
+  - name: Email code
+    type: onetimepin
+    config: {}
+
+# Access custom pages. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_access_custom_page
+access_custom_pages:
+  # Show our own page to people without access
+  - name: No access
+    type: forbidden
+    custom_html: '{{ lookup(''ansible.builtin.file'', ''files/no-access.html'') }}'
+
+# Access tags. Every option: ansible-doc talorh.cloudflare.zero_trust_access_tag
+access_tags:
+  # Create a tag for finance applications
+  - name: finance
+
+# Access service tokens. Every option: ansible-doc talorh.cloudflare.zero_trust_access_service_token
+access_service_tokens:
+  # Create a token for the monitoring service
+  - name: monitoring
+    duration: 8760h
+
+# Access mTLS certificates. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_access_mtls_certificate
+access_mtls_certificates:
+  # Ask partners for a client certificate
+  - name: Partner CA
+    certificate: '{{ lookup(''ansible.builtin.file'', ''files/partner-ca.pem'') }}'
+    associated_hostnames:
+      - partners.example.com
+
+# Access mTLS hostname settings. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_access_mtls_hostname_settings
+access_mtls_hostnames:
+  # Send the client certificate to the origin server
+  settings:
+    - hostname: partners.example.com
+      client_certificate_forwarding: true
+
+# Access groups. Every option: ansible-doc talorh.cloudflare.zero_trust_access_group
+access_groups:
+  # Create a group for the operations team
+  - name: Operations
+    include:
+      - azure_ad:
+          id: 86773093-5feb-48dd-814b-7ccd3676ff50
+          identity_provider_id: Entra ID
+    require:
+      - geo:
+          country_code: AU
+
+# Access policies. Every option: ansible-doc talorh.cloudflare.zero_trust_access_policy
+access_policies:
+  # Let the operations team in from managed laptops
+  - name: Operations on managed laptops
+    decision: allow
+    include:
+      - group:
+          id: Operations
+    require:
+      - device_posture:
+          integration_uid: Disk encryption
+    session_duration: 8h
+  # Let the monitoring service in with its token
+  - name: Monitoring
+    decision: non_identity
+    include:
+      - service_token:
+          token_id: monitoring
+
+# Access infrastructure targets. Every option: ansible-doc talorh.cloudflare.zero_trust_access_infrastructure_target
+access_targets:
+  # Describe the payments database server
+  - hostname: payments-db-1
+    ip:
+      ipv4:
+        ip_addr: 10.20.0.15
+
+# Access applications. Every option: ansible-doc talorh.cloudflare.zero_trust_access_application
+access_applications:
+  # Protect the intranet
+  - name: Intranet
+    type: self_hosted
+    domain: intranet.example.com
+    session_duration: 12h
+    policies:
+      - id: Operations on managed laptops
+  # Protect a private server that people reach with the Cloudflare One Client
+  - name: Payments database console
+    type: self_hosted
+    destinations:
+      - type: private
+        cidr: 10.20.0.15/32
+        port_range: '443'
+    policies:
+      - id: Operations on managed laptops
+  # Sign in to a SaaS application with SAML
+  - name: Example CRM
+    type: saas
+    saas_app:
+      auth_type: saml
+      sp_entity_id: https://crm.example.net/saml/metadata
+      consumer_service_url: https://crm.example.net/saml/acs
+      name_id_format: email
+    policies:
+      - id: Operations on managed laptops
+
+# Access SSH certificates. Every option: ansible-doc talorh.cloudflare.zero_trust_access_short_lived_certificate
+access_ssh_certificates:
+  # Create a certificate authority for the SSH application
+  - app_id: Payments database console
+
+# Access MCP servers. Every option: ansible-doc talorh.cloudflare.zero_trust_access_ai_controls_mcp_server
+access_mcp_servers:
+  # Add the MCP server of the ticket system
+  - id: tickets
+    name: Tickets
+    hostname: https://tickets.example.com/mcp
+    auth_type: oauth
+
+# Access MCP portals. Every option: ansible-doc talorh.cloudflare.zero_trust_access_ai_controls_mcp_portal
+access_mcp_portals:
+  # Create the portal
+  - id: staff
+    name: Staff tools
+    hostname: mcp.example.com
+    servers:
+      - server_id: tickets

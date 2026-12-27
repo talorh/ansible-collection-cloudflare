@@ -1,0 +1,44 @@
+---
+- name: Check that there is something to export
+  ansible.builtin.assert:
+    that: export_zone_id | length > 0 or export_account_id | length > 0
+    fail_msg: Set cloudflare_zone_id to export a zone, or cloudflare_account_id to export an account.
+    quiet: true
+
+- name: Read each kind of object
+  talorh.cloudflare.resource_info:
+    api_token: "{{ export_api_token | default(omit, true) }}"
+    api_base_url: "{{ export_api_base_url | default(omit, true) }}"
+    ca_path: "{{ export_ca_path | default(omit, true) }}"
+    # Something that can belong to either comes from one of them, not both.
+    account_id: "{{ (__export_scope == 'zone_id' and item['scopes'] | length > 1) | ternary('', export_account_id) | default(omit, true) }}"
+    zone_id: "{{ export_zone_id | default(omit, true) }}"
+    resource: "{{ item['resource'] }}"
+    as_options: true
+  loop: "{{ __export_wanted }}"
+  loop_control:
+    label: "{{ item['variable'] }}"
+  register: __export_found
+  # A plan or a token doesn't cover everything. The last task says what was left out for that reason.
+  failed_when: __export_found is failed and __export_found['status'] | default(0) not in [400, 401, 403, 404]
+  no_log: "{{ export_hide_secrets }}"
+
+- name: Create the folder
+  ansible.builtin.file:
+    path: "{{ export_directory }}"
+    state: directory
+    mode: "0750"
+
+- name: Write a vars file for each role
+  ansible.builtin.template:
+    src: vars.yml.j2
+    dest: "{{ export_directory }}/{{ item }}.yml"
+    mode: "0640"
+  loop: "{{ __export_read | map(attribute='item.role') | unique }}"
+  register: export_files
+
+- name: Say what is left to do
+  ansible.builtin.debug:
+    msg:
+      secrets_to_add: "{{ __export_secrets }}"
+      not_readable: "{{ __export_refused }}"

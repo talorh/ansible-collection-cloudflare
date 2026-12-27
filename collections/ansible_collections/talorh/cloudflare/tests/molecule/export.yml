@@ -1,0 +1,66 @@
+---
+- name: Treat the account and the zone as two hosts
+  hosts: all
+  gather_facts: false
+  vars_files:
+    - settings.yml
+    - example.yml
+  tasks:
+    - name: Clear the files of an earlier test
+      ansible.builtin.file:
+        path: "{{ test_exported }}"
+        state: absent
+
+    - name: Add the hosts
+      ansible.builtin.add_host:
+        name: "{{ item.name }}"
+        groups: exported
+        ansible_connection: local
+        cloudflare_account_id: "{{ item.account }}"
+        cloudflare_zone_id: "{{ item.zone }}"
+        export_directory: "{{ test_exported }}/{{ item.name }}"
+      loop:
+        - {name: test-account, account: "{{ cloudflare_account_id }}", zone: ""}
+        - {name: test-zone, account: "{{ cloudflare_account_id }}", zone: "{{ cloudflare_zone_id }}"}
+      changed_when: false
+
+- name: Export what the role made, and check that the result needs no change
+  hosts: exported
+  gather_facts: false
+  serial: 1
+  vars:
+    cloudflare_api_token: not-a-real-token
+    cloudflare_api_base_url: "{{ test_api }}"
+    export_hide_secrets: false
+    export_roles: ["{{ test_role | split('.') | last }}"]
+  vars_files:
+    - settings.yml
+    - "{{ lookup('ansible.builtin.env', 'MOLECULE_SCENARIO_DIRECTORY') }}/vars.yml"
+  tasks:
+    - name: Export it
+      ansible.builtin.include_role:
+        name: talorh.cloudflare.export
+
+    - name: Load the exported files
+      ansible.builtin.include_vars:
+        dir: "{{ export_directory }}"
+
+    - name: Count the requests so far
+      ansible.builtin.uri:
+        url: "{{ test_api }}/requests"
+      register: before
+
+    - name: Apply them
+      ansible.builtin.include_role:
+        name: "{{ test_role }}"
+
+    - name: Read the requests again
+      ansible.builtin.uri:
+        url: "{{ test_api }}/requests"
+      register: after
+
+    - name: Check that there was nothing to do
+      ansible.builtin.assert:
+        that: after.json.result | length == before.json.result | length
+        fail_msg: "Applying the exported files sent {{ after.json.result[before.json.result | length:] }}"
+        quiet: true

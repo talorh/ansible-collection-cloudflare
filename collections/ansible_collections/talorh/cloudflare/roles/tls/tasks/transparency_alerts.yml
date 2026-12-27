@@ -1,0 +1,9 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Certificate Transparency alerts
+  talorh.cloudflare.ct_alerting:
+    zone_id: "{{ tls_transparency_alerts['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
+    emails: "{{ tls_transparency_alerts['emails'] | default(omit) }}"
+    enabled: "{{ tls_transparency_alerts['enabled'] | default(omit) }}"
+  when: tls_transparency_alerts | length > 0
+  register: tls_transparency_alerts_result

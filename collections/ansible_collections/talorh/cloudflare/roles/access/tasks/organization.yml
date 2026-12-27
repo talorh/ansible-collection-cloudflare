@@ -1,0 +1,31 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage the Zero Trust organisation
+  talorh.cloudflare.zero_trust_organization:
+    account_id: >-
+      {{ access_organization['account_id'] | default(omit if (access_organization['zone_id'] | default('')) | length > 0
+      else access_account_id, true) | default(omit, true) }}
+    zone_id: "{{ access_organization['zone_id'] | default(omit, true) }}"
+    allow_authenticate_via_warp: "{{ access_organization['allow_authenticate_via_warp'] | default(omit) }}"
+    auth_domain: "{{ access_organization['auth_domain'] | default(omit) }}"
+    auto_redirect_to_identity: "{{ access_organization['auto_redirect_to_identity'] | default(omit) }}"
+    custom_pages: "{{ access_organization['custom_pages'] | default(omit) }}"
+    deny_unmatched_requests: "{{ access_organization['deny_unmatched_requests'] | default(omit) }}"
+    deny_unmatched_requests_exempted_zone_names: "{{ access_organization['deny_unmatched_requests_exempted_zone_names'] | default(omit) }}"
+    disable_end_user_app_creation: "{{ access_organization['disable_end_user_app_creation'] | default(omit) }}"
+    is_ui_read_only: "{{ access_organization['is_ui_read_only'] | default(omit) }}"
+    login_design: "{{ access_organization['login_design'] | default(omit) }}"
+    mfa_config: "{{ access_organization['mfa_config'] | default(omit) }}"
+    mfa_configuration_allowed: "{{ access_organization['mfa_configuration_allowed'] | default(omit) }}"
+    mfa_piv_key_requirements: "{{ access_organization['mfa_piv_key_requirements'] | default(omit) }}"
+    mfa_required_for_all_apps: "{{ access_organization['mfa_required_for_all_apps'] | default(omit) }}"
+    name: "{{ access_organization['name'] | default(omit) }}"
+    service_token_inactivity: "{{ access_organization['service_token_inactivity'] | default(omit) }}"
+    session_duration: "{{ access_organization['session_duration'] | default(omit) }}"
+    strict_service_token_auth: "{{ access_organization['strict_service_token_auth'] | default(omit) }}"
+    ui_read_only_toggle_reason: "{{ access_organization['ui_read_only_toggle_reason'] | default(omit) }}"
+    user_seat_expiration_inactive_time: "{{ access_organization['user_seat_expiration_inactive_time'] | default(omit) }}"
+    warp_auth_non_browser_401: "{{ access_organization['warp_auth_non_browser_401'] | default(omit) }}"
+    warp_auth_session_duration: "{{ access_organization['warp_auth_session_duration'] | default(omit) }}"
+  when: access_organization | length > 0
+  register: access_organization_result

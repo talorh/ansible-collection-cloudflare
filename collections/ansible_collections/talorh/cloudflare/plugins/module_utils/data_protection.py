@@ -14,6 +14,9 @@ SCOPE_NAMES = ("scope", "account_id", "zone_id")
 class BuiltIn(Resource):
     """Something Cloudflare provides, which can be changed but not created. Its name works as well as its ID."""
 
+    def as_named(self, body):
+        return {"name": body.get("name")}
+
     def prepare(self):
         option = next(name for name in HOLE.findall(self.definition["read"][1]) if name not in SCOPE_NAMES)
         name = self.params.get("name")

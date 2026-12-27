@@ -1,0 +1,63 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+access_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+access_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+access_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+access_account_id: "{{ cloudflare_account_id | default('') }}"
+# The ID or name of the zone.
+access_zone_id: "{{ cloudflare_zone_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+access_hide_secrets: true
+
+# The Zero Trust organisation. Options: talorh.cloudflare.zero_trust_organization
+access_organization: {}
+
+# Access trust between accounts. Options: talorh.cloudflare.zero_trust_organization_trust_settings
+access_trusted_accounts: {}
+
+# Access signing key rotation. Options: talorh.cloudflare.zero_trust_access_key_configuration
+access_key_rotation: {}
+
+# Access identity providers. Options: talorh.cloudflare.zero_trust_access_identity_provider
+access_identity_providers: []
+
+# Access custom pages. Options: talorh.cloudflare.zero_trust_access_custom_page
+access_custom_pages: []
+
+# Access tags. Options: talorh.cloudflare.zero_trust_access_tag
+access_tags: []
+
+# Access service tokens. Options: talorh.cloudflare.zero_trust_access_service_token
+access_service_tokens: []
+
+# Access mTLS certificates. Options: talorh.cloudflare.zero_trust_access_mtls_certificate
+access_mtls_certificates: []
+
+# Access mTLS hostname settings. Options: talorh.cloudflare.zero_trust_access_mtls_hostname_settings
+access_mtls_hostnames: {}
+
+# Access groups. Options: talorh.cloudflare.zero_trust_access_group
+access_groups: []
+
+# Access policies. Options: talorh.cloudflare.zero_trust_access_policy
+access_policies: []
+
+# Access infrastructure targets. Options: talorh.cloudflare.zero_trust_access_infrastructure_target
+access_targets: []
+
+# Access applications. Options: talorh.cloudflare.zero_trust_access_application
+access_applications: []
+
+# Access SSH certificates. Options: talorh.cloudflare.zero_trust_access_short_lived_certificate
+access_ssh_certificates: []
+
+# Access MCP servers. Options: talorh.cloudflare.zero_trust_access_ai_controls_mcp_server
+access_mcp_servers: []
+
+# Access MCP portals. Options: talorh.cloudflare.zero_trust_access_ai_controls_mcp_portal
+access_mcp_portals: []

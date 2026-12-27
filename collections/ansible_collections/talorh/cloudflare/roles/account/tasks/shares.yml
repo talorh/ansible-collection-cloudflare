@@ -1,0 +1,21 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage resource shares
+  talorh.cloudflare.share:
+    account_id: "{{ item['account_id'] | default(account_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    excluded_recipients: "{{ item['excluded_recipients'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    recipients: "{{ item['recipients'] | default(omit) }}"
+    resources: "{{ item['resources'] | default(omit) }}"
+    tags: "{{ item['tags'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ account_shares }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __account_state
+  register: account_shares_result
+  no_log: "{{ account_hide_secrets }}"

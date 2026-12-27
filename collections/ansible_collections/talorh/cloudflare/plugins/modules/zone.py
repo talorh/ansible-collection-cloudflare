@@ -98,7 +98,7 @@ EXAMPLES = r"""
 - name: Add a domain
   talorh.cloudflare.zone:
     account_id: Example Bank
-    name: example.com
+    name: example.net
     type: full
     state: present
   register: new_zone
@@ -108,7 +108,7 @@ EXAMPLES = r"""
 - name: Pause Cloudflare on a zone
   talorh.cloudflare.zone:
     account_id: Example Bank
-    name: example.com
+    name: example.net
     paused: true
     state: present
 """

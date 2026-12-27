@@ -6,7 +6,6 @@ _area:
 universal_ssl_setting:
   title: Universal SSL
   singular: Universal SSL setting
-  plural: universal_ssl
   about: Turns the free certificate for a zone on or off.
   docs: ssl/edge-certificates/universal-ssl/
   plans: []
@@ -33,6 +32,7 @@ certificate_pack:
     Orders certificates that Cloudflare issues and renews.
     Needs Advanced Certificate Manager.
   docs: ssl/edge-certificates/advanced-certificate-manager/
+  only: {type: [advanced]}
   plans: []
   match: [type, hosts, certificate_authority]
   query: {}
@@ -88,7 +88,6 @@ custom_ssl:
 custom_csr:
   title: certificate signing requests
   singular: certificate signing request
-  plural: custom_csrs
   about: Creates a private key on Cloudflare and a signing request for your certificate authority, so the key never leaves Cloudflare.
   docs: ssl/edge-certificates/additional-options/certificate-signing-requests/
   plans: [enterprise]
@@ -166,7 +165,6 @@ custom_hostname:
 custom_hostname_fallback_origin:
   title: fallback origins for custom hostnames
   singular: fallback origin
-  plural: fallback_origin
   about: Sets the origin that receives traffic for every custom hostname without its own origin.
   docs: cloudflare-for-platforms/cloudflare-for-saas/start/getting-started/
   plans: []
@@ -199,7 +197,6 @@ mtls_certificate:
 certificate_authorities_hostname_associations:
   title: hostnames that ask for client certificates
   singular: hostname association
-  plural: mtls_hostnames
   about: >-
     Sets which hostnames ask visitors for a client certificate.
     Leave O(mtls_certificate_id) out to use Cloudflare's own certificate authority.
@@ -277,7 +274,6 @@ origin_ca_certificate:
 authenticated_origin_pulls_settings:
   title: zone-level Authenticated Origin Pulls
   singular: Authenticated Origin Pulls setting
-  plural: origin_pulls
   about: Makes Cloudflare present a client certificate to your origin for the whole zone, so the origin can refuse everyone else.
   docs: ssl/origin-configuration/authenticated-origin-pull/set-up/zone-level/
   plans: []
@@ -288,7 +284,6 @@ authenticated_origin_pulls_settings:
 authenticated_origin_pulls_certificate:
   title: zone certificates for Authenticated Origin Pulls
   singular: zone-level client certificate
-  plural: origin_pull_certificates
   about: Uploads the client certificate that Cloudflare presents to your origin for the whole zone.
   docs: ssl/origin-configuration/authenticated-origin-pull/set-up/zone-level/
   plans: []
@@ -305,7 +300,6 @@ authenticated_origin_pulls_certificate:
 authenticated_origin_pulls_hostname_certificate:
   title: hostname certificates for Authenticated Origin Pulls
   singular: hostname-level client certificate
-  plural: origin_pull_hostname_certificates
   about: Uploads a client certificate that you can then assign to single hostnames.
   docs: ssl/origin-configuration/authenticated-origin-pull/set-up/per-hostname/
   plans: []
@@ -321,7 +315,6 @@ authenticated_origin_pulls_hostname_certificate:
 authenticated_origin_pulls:
   title: hostname-level Authenticated Origin Pulls
   singular: hostname-level setting
-  plural: origin_pull_hostnames
   about: Chooses which client certificate Cloudflare presents to the origin of one hostname.
   docs: ssl/origin-configuration/authenticated-origin-pull/set-up/per-hostname/
   plans: []
@@ -360,7 +353,6 @@ origin_tls_compliance_modes:
   title: origin TLS compliance modes
   permissions: [Zone Settings Write]
   singular: origin TLS compliance setting
-  plural: origin_tls_compliance
   about: Limits the key exchanges Cloudflare uses with your origin to ones that meet a standard, such as FIPS or post-quantum.
   docs: ssl/post-quantum-cryptography/pqc-to-origin/
   plans: []
@@ -375,7 +367,6 @@ zone_auto_origin_tls_kex:
   title: automatic origin key exchange
   permissions: [Zone Settings Write]
   singular: automatic origin key exchange setting
-  plural: auto_origin_tls_kex
   about: Lets Cloudflare pick the best key exchange for your origin, including post-quantum ones.
   docs: ssl/post-quantum-cryptography/pqc-to-origin/
   plans: []

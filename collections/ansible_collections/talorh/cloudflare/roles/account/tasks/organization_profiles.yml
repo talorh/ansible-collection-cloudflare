@@ -1,0 +1,14 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage organization profiles
+  talorh.cloudflare.organization_profile:
+    organization_id: "{{ item['organization_id'] | default(omit) }}"
+    business_address: "{{ item['business_address'] | default(omit) }}"
+    business_email: "{{ item['business_email'] | default(omit) }}"
+    business_name: "{{ item['business_name'] | default(omit) }}"
+    business_phone: "{{ item['business_phone'] | default(omit) }}"
+    external_metadata: "{{ item['external_metadata'] | default(omit) }}"
+  loop: "{{ account_organization_profiles }}"
+  loop_control:
+    label: "{{ item['organization_id'] | default('') }}"
+  register: account_organization_profiles_result

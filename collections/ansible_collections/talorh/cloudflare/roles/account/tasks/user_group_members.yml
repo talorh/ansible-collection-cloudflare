@@ -1,0 +1,13 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage user group members
+  talorh.cloudflare.user_group_members:
+    account_id: "{{ item['account_id'] | default(account_account_id, true) | default(omit, true) }}"
+    user_group_id: "{{ item['user_group_id'] | default(omit) }}"
+    members: "{{ item['members'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ account_user_group_members }}"
+  loop_control:
+    label: "{{ item['user_group_id'] | default('') }}"
+  when: item['state'] | default('present') == __account_state
+  register: account_user_group_members_result

@@ -1,0 +1,8 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage client certificates for devices
+  talorh.cloudflare.zero_trust_device_default_profile_certificates:
+    zone_id: "{{ devices_client_certificates['zone_id'] | default(devices_zone_id, true) | default(omit, true) }}"
+    enabled: "{{ devices_client_certificates['enabled'] | default(omit) }}"
+  when: devices_client_certificates | length > 0
+  register: devices_client_certificates_result

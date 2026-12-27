@@ -1,0 +1,42 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+load_balancing_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+load_balancing_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+load_balancing_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+load_balancing_account_id: "{{ cloudflare_account_id | default('') }}"
+# The ID or name of the zone.
+load_balancing_zone_id: "{{ cloudflare_zone_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+load_balancing_hide_secrets: true
+
+# Load balancing monitors. Options: talorh.cloudflare.load_balancer_monitor
+load_balancing_monitors: []
+
+# Load balancing monitor groups. Options: talorh.cloudflare.load_balancer_monitor_group
+load_balancing_monitor_groups: []
+
+# Load balancing pools. Options: talorh.cloudflare.load_balancer_pool
+load_balancing_pools: []
+
+# Load balancers. Options: talorh.cloudflare.load_balancer
+load_balancing_load_balancers: []
+
+# Standalone health checks. Options: talorh.cloudflare.healthcheck
+load_balancing_health_checks: []
+
+# Waiting room settings. Options: talorh.cloudflare.waiting_room_settings
+load_balancing_waiting_room_settings: {}
+
+# Waiting rooms. Options: talorh.cloudflare.waiting_room
+load_balancing_waiting_rooms: []
+
+# Waiting room events. Options: talorh.cloudflare.waiting_room_event
+load_balancing_waiting_room_events: []
+
+# Waiting room bypass rules. Options: talorh.cloudflare.waiting_room_rules
+load_balancing_waiting_room_rules: []

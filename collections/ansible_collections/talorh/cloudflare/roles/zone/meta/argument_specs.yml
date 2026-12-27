@@ -1,0 +1,212 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Zones
+    description:
+      - Zones, their settings, plans and holds, and custom error pages.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      zone_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      zone_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      zone_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      zone_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      zone_zone_id:
+        type: str
+        description:
+          - The ID or name of the zone.
+          - Falls back to C(cloudflare_zone_id).
+      zone_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      zone_zones:
+        type: list
+        description:
+          - Adds domains to an account and changes how they are set up.
+          - See M(talorh.cloudflare.zone) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing zone.
+          name:
+            type: str
+            description: The domain name, such as V(example.com).
+          paused:
+            type: bool
+            description: Whether to stop Cloudflare from handling the zone's traffic. DNS keeps working.
+          type:
+            type: str
+            description: How the zone is set up. With V(full) Cloudflare hosts the DNS. With V(partial) you
+              keep your DNS provider and send some hostnames to Cloudflare with CNAME records. With
+              V(secondary) Cloudflare copies the zone from your primary nameservers. An V(internal) zone only
+              answers private queries.
+            choices:
+              - full
+              - partial
+              - secondary
+              - internal
+          vanity_name_servers:
+            type: list
+            description: Your own names for the zone's nameservers. Needs a Business or Enterprise plan.
+            elements: str
+          match_on:
+            type: list
+            description: The options that identify an existing zone when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - type
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the zone should exist.
+            choices:
+              - present
+              - absent
+      zone_subscription:
+        type: dict
+        description:
+          - Changes the plan of a zone.
+          - See M(talorh.cloudflare.zone_subscription) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          frequency:
+            type: str
+            description: 'How often the subscription is renewed automatically. Note: Some plans may not
+              support frequency configuration and will return "not-applicable".'
+            choices:
+              - weekly
+              - monthly
+              - quarterly
+              - yearly
+              - not-applicable
+          rate_plan:
+            type: dict
+            description: The plan to put the zone on.
+      zone_settings:
+        type: dict
+        default: {}
+        description:
+          - Settings of the zone, as names and values.
+          - See M(talorh.cloudflare.zone_setting) for the settings.
+      zone_hold:
+        type: dict
+        description:
+          - Stops anyone else from adding your domain to another Cloudflare account.
+          - See M(talorh.cloudflare.zone_hold) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          hold_after:
+            type: str
+            description: Pause the hold until this time, such as V(2027-01-31T15:56:36Z).
+          include_subdomains:
+            type: bool
+            description: Whether the hold also covers subdomains and domains that belong to SSL for SaaS.
+          state:
+            type: str
+            description: Whether the zone hold should exist.
+            choices:
+              - present
+              - absent
+      zone_page_assets:
+        type: list
+        description:
+          - Stores a page on Cloudflare so custom error rules can serve it when your origin is down.
+          - See M(talorh.cloudflare.custom_page_asset) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          name:
+            type: str
+            description: The name of the asset. Rules refer to it by this name.
+            required: true
+          description:
+            type: str
+            description: What the asset is for.
+          url:
+            type: str
+            description: Where Cloudflare fetches the page from.
+          state:
+            type: str
+            description: Whether the custom error asset should exist.
+            choices:
+              - present
+              - absent
+      zone_pages:
+        type: list
+        description:
+          - Replaces Cloudflare's own error and challenge pages with ones you host.
+          - See M(talorh.cloudflare.custom_pages) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          identifier:
+            type: str
+            description: The page to replace.
+            choices:
+              - 1000_errors
+              - 500_errors
+              - basic_challenge
+              - country_challenge
+              - ip_block
+              - managed_challenge
+              - ratelimit_block
+              - under_attack
+              - waf_block
+              - waf_challenge
+            required: true
+          url:
+            type: str
+            description: Where Cloudflare fetches your page from.
+          page_state:
+            type: str
+            description: V(customized) uses the page at O(url). V(default) goes back to Cloudflare's page.
+            choices:
+              - default
+              - customized

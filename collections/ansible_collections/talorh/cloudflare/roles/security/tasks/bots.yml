@@ -1,0 +1,29 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage bot settings
+  talorh.cloudflare.bot_management:
+    zone_id: "{{ security_bots['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    ai_agents: "{{ security_bots['ai_agents'] | default(omit) }}"
+    ai_bots_migration_opt_out: "{{ security_bots['ai_bots_migration_opt_out'] | default(omit) }}"
+    ai_bots_protection: "{{ security_bots['ai_bots_protection'] | default(omit) }}"
+    ai_training: "{{ security_bots['ai_training'] | default(omit) }}"
+    ai_user: "{{ security_bots['ai_user'] | default(omit) }}"
+    aisearch: "{{ security_bots['aisearch'] | default(omit) }}"
+    auto_update_model: "{{ security_bots['auto_update_model'] | default(omit) }}"
+    bm_cookie_enabled: "{{ security_bots['bm_cookie_enabled'] | default(omit) }}"
+    bot_preference_sync_enabled: "{{ security_bots['bot_preference_sync_enabled'] | default(omit) }}"
+    cf_robots_variant: "{{ security_bots['cf_robots_variant'] | default(omit) }}"
+    content_bots_protection: "{{ security_bots['content_bots_protection'] | default(omit) }}"
+    crawler_protection: "{{ security_bots['crawler_protection'] | default(omit) }}"
+    enable_js: "{{ security_bots['enable_js'] | default(omit) }}"
+    fight_mode: "{{ security_bots['fight_mode'] | default(omit) }}"
+    is_robots_txt_managed: "{{ security_bots['is_robots_txt_managed'] | default(omit) }}"
+    jsd_api_results_enabled: "{{ security_bots['jsd_api_results_enabled'] | default(omit) }}"
+    optimize_wordpress: "{{ security_bots['optimize_wordpress'] | default(omit) }}"
+    sbfm_definitely_automated: "{{ security_bots['sbfm_definitely_automated'] | default(omit) }}"
+    sbfm_likely_automated: "{{ security_bots['sbfm_likely_automated'] | default(omit) }}"
+    sbfm_static_resource_protection: "{{ security_bots['sbfm_static_resource_protection'] | default(omit) }}"
+    sbfm_verified_bots: "{{ security_bots['sbfm_verified_bots'] | default(omit) }}"
+    suppress_session_score: "{{ security_bots['suppress_session_score'] | default(omit) }}"
+  when: security_bots | length > 0
+  register: security_bots_result

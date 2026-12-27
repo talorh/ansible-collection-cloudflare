@@ -1,0 +1,17 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage R2 incremental migration (Sippy)
+  talorh.cloudflare.r2_bucket_sippy:
+    account_id: "{{ item['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
+    bucket_name: "{{ item['bucket_name'] | default(omit) }}"
+    destination: "{{ item['destination'] | default(omit) }}"
+    source: "{{ item['source'] | default(omit) }}"
+    jurisdiction: "{{ item['jurisdiction'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ storage_r2_migrations }}"
+  loop_control:
+    label: "{{ item['bucket_name'] | default('') }}"
+  when: item['state'] | default('present') == __storage_state
+  register: storage_r2_migrations_result
+  no_log: "{{ storage_hide_secrets }}"

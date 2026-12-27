@@ -165,12 +165,12 @@ EXAMPLES = r"""
 - name: Let the office reach the printers
   talorh.cloudflare.magic_transit_site_acl:
     account_id: Example Bank
-    site_id: '{{ brisbane.id }}'
+    site_id: brisbane-branch
     name: office-to-printers
     lan_1:
-      lan_id: '{{ office_lan.id }}'
+      lan_id: office
     lan_2:
-      lan_id: '{{ printer_lan.id }}'
+      lan_id: printers
       ports:
         - 631
         - 9100

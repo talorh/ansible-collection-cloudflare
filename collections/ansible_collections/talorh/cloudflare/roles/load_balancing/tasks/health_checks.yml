@@ -1,0 +1,26 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage standalone health checks
+  talorh.cloudflare.healthcheck:
+    zone_id: "{{ item['zone_id'] | default(load_balancing_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    address: "{{ item['address'] | default(omit) }}"
+    check_regions: "{{ item['check_regions'] | default(omit) }}"
+    consecutive_fails: "{{ item['consecutive_fails'] | default(omit) }}"
+    consecutive_successes: "{{ item['consecutive_successes'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    http_config: "{{ item['http_config'] | default(omit) }}"
+    interval: "{{ item['interval'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    retries: "{{ item['retries'] | default(omit) }}"
+    suspended: "{{ item['suspended'] | default(omit) }}"
+    tcp_config: "{{ item['tcp_config'] | default(omit) }}"
+    timeout: "{{ item['timeout'] | default(omit) }}"
+    type: "{{ item['type'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ load_balancing_health_checks }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['address'] | default('') }}"
+  when: item['state'] | default('present') == __load_balancing_state
+  register: load_balancing_health_checks_result

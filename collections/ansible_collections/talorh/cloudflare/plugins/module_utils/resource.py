@@ -314,12 +314,23 @@ class Resource:
         fixed = self.definition.get("immutable") or []
         return [n for n in self.option_names(changed) if n in fixed]
 
+    def check_secrets(self, tree, desired, verb, path=""):
+        """Ask for any secret that Cloudflare needs. It is only missing after an export, which can't read secrets."""
+        for name, field in tree.items():
+            value = desired.get(field.get("wire", name))
+            if field.get("needed") and value is None:
+                raise ResourceError("To %s this %s, set %s%s too." % (verb, self.label, path, name))
+            for part in value if isinstance(value, list) else [value]:
+                if field.get("fields") and not field.get("map") and isinstance(part, dict):
+                    self.check_secrets(field["fields"], part, verb, "%s%s." % (path, name))
+
     def create(self, desired):
         missing = [n for n in self.definition.get("required") or [] if self.params.get(n) is None]
         if missing:
             raise ResourceError(
                 "This %s doesn't exist yet, and creating it needs: %s." % (self.label, ", ".join(missing))
             )
+        self.check_secrets(self.fields, desired, "create")
         body = dict((k, v) for k, v in (self.definition.get("defaults") or {}).items() if k not in desired)
         body.update(desired)
         if self.check_mode:
@@ -329,6 +340,10 @@ class Resource:
         if self.definition.get("slow_list"):
             self.wait_until_listed(self.identify(after))
         return True, None, after
+
+    def as_named(self, body):
+        """Return options that name an object without being part of it. Subclasses use this for resource_info."""
+        return {}
 
     def wait_until_listed(self, object_id):
         """Wait for a list that shows new objects late, or running the module again would create a second one."""
@@ -347,6 +362,8 @@ class Resource:
         if self.definition["update"][0] == "PATCH" or self.definition.get("partial"):
             hidden = unknown_secrets(self.fields, desired, current)
             body = dict((k, v) for k, v in full.items() if k in changed or k in hidden)
+        else:
+            self.check_secrets(self.fields, full, "change")
         if self.check_mode:
             self.preview("update", object_id, body)
             return True, current, merge(self.fields, current, desired)

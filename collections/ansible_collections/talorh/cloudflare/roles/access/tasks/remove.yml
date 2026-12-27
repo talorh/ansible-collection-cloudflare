@@ -1,0 +1,79 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Remove Access MCP portals
+  ansible.builtin.import_tasks: mcp_portals.yml
+  tags:
+    - access
+    - access_mcp_portals
+
+- name: Remove Access MCP servers
+  ansible.builtin.import_tasks: mcp_servers.yml
+  tags:
+    - access
+    - access_mcp_servers
+
+- name: Remove Access SSH certificates
+  ansible.builtin.import_tasks: ssh_certificates.yml
+  tags:
+    - access
+    - access_ssh_certificates
+
+- name: Remove Access applications
+  ansible.builtin.import_tasks: applications.yml
+  tags:
+    - access
+    - access_applications
+
+- name: Remove Access infrastructure targets
+  ansible.builtin.import_tasks: targets.yml
+  tags:
+    - access
+    - access_targets
+
+- name: Remove Access policies
+  ansible.builtin.import_tasks: policies.yml
+  tags:
+    - access
+    - access_policies
+
+- name: Remove Access groups
+  ansible.builtin.import_tasks: groups.yml
+  tags:
+    - access
+    - access_groups
+
+- name: Remove Access mTLS certificates
+  ansible.builtin.import_tasks: mtls_certificates.yml
+  tags:
+    - access
+    - access_mtls_certificates
+
+- name: Remove Access service tokens
+  ansible.builtin.import_tasks: service_tokens.yml
+  tags:
+    - access
+    - access_service_tokens
+
+- name: Remove Access tags
+  ansible.builtin.import_tasks: tags.yml
+  tags:
+    - access
+    - access_tags
+
+- name: Remove Access custom pages
+  ansible.builtin.import_tasks: custom_pages.yml
+  tags:
+    - access
+    - access_custom_pages
+
+- name: Remove Access identity providers
+  ansible.builtin.import_tasks: identity_providers.yml
+  tags:
+    - access
+    - access_identity_providers
+
+- name: Remove Access trust between accounts
+  ansible.builtin.import_tasks: trusted_accounts.yml
+  tags:
+    - access
+    - access_trusted_accounts

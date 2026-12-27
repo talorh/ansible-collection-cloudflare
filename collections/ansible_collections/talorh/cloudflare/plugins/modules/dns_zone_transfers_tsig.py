@@ -42,6 +42,7 @@ options:
   secret:
     description:
       - TSIG secret.
+      - Needed to create or change this, because Cloudflare doesn't return it.
       - Required when the object doesn't exist yet.
     type: str
   match_on:
@@ -141,7 +142,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "dns_zone_transfers_tsig",
-    "fields": {"algo": {}, "name": {"nocase": True}, "secret": {"secret": True}},
+    "fields": {"algo": {}, "name": {"nocase": True}, "secret": {"secret": True, "needed": True}},
     "create": ["POST", "/accounts/{account_id}/secondary_dns/tsigs"],
     "read": ["GET", "/accounts/{account_id}/secondary_dns/tsigs/{id}"],
     "update": ["PUT", "/accounts/{account_id}/secondary_dns/tsigs/{id}"],

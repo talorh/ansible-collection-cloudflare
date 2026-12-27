@@ -1,0 +1,1039 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Network services
+    description:
+      - Magic Transit, Cloudflare WAN, Network Flow, address maps, bring your own IP and Spectrum.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      network_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      network_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      network_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      network_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      network_zone_id:
+        type: str
+        description:
+          - The ID or name of the zone.
+          - Falls back to C(cloudflare_zone_id).
+      network_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      network_bgp_filter_profiles:
+        type: list
+        description:
+          - Chooses which routes a tunnel accepts or announces over BGP.
+          - See M(talorh.cloudflare.magic_wan_bgp_filter_profile) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing BGP filter profile.
+          description:
+            type: str
+            description: Description of the filter profile.
+          match_action:
+            type: str
+            description: Action to take when a route matches one of the targets in this profile.
+            choices:
+              - allow
+              - deny
+          name:
+            type: str
+            description: Friendly name for the filter profile.
+          targets:
+            type: list
+            description: 'List of CIDR prefixes. Each entry may carry an optional suffix that specifies which
+              prefix lengths to match relative to the prefix length N: ''{X,Y}'' matches prefix lengths in the
+              inclusive range [X, Y] where N <= X <= Y <= max (max is 32 for IPv4, 128 for IPv6), ''{X}''
+              matches exactly length X (equivalent to {X,X}), ''+'' is shorthand for {N, max} (the prefix and
+              all more-specific subnets, including at length N itself; valid even when N is the maximum
+              length). Omit the suffix to match the prefix exactly at length N.'
+            elements: str
+          match_on:
+            type: list
+            description: The options that identify an existing BGP filter profile when O(id) isn't set.
+            elements: str
+            choices:
+              - match_action
+              - name
+          state:
+            type: str
+            description: Whether the BGP filter profile should exist.
+            choices:
+              - present
+              - absent
+      network_gre_tunnels:
+        type: list
+        description:
+          - Connects one of your routers to Cloudflare with a GRE tunnel, for Magic Transit or Cloudflare WAN.
+          - See M(talorh.cloudflare.magic_wan_gre_tunnel) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing GRE tunnel.
+          automatic_return_routing:
+            type: bool
+            description: True if automatic stateful return routing should be enabled for a tunnel, false
+              otherwise. Requires the V(coupler_integration) account flag to be enabled; requests setting this
+              to V(true) without that flag will be rejected.
+          bgp:
+            type: dict
+            description: The BGP.
+          cloudflare_gre_endpoint:
+            type: str
+            description: The address Cloudflare assigned to its end of the tunnel.
+          customer_gre_endpoint:
+            type: str
+            description: The public address of your router.
+          description:
+            type: str
+            description: An optional description of the GRE tunnel.
+          health_check:
+            type: dict
+            description: The health check.
+          interface_address:
+            type: str
+            description: The private address of Cloudflare's end inside the tunnel, such as V(10.213.0.9/31).
+              Your router uses the other address in the range.
+          interface_address6:
+            type: str
+            description: A 127 bit IPV6 prefix from within the virtual_subnet6 prefix space with the address
+              being the first IP of the subnet and not same as the address of virtual_subnet6. Eg if
+              virtual_subnet6 is 2606:54c1:7:0:a9fe:12d2::/127 , interface_address6 could be
+              2606:54c1:7:0:a9fe:12d2:1:200/127.
+          mtu:
+            type: int
+            description: Maximum Transmission Unit (MTU) in bytes for the GRE tunnel. The minimum value is
+              576.
+          name:
+            type: str
+            description: The name of the tunnel. Use at most 15 letters, numbers and hyphens.
+          ttl:
+            type: int
+            description: The time to live of the packets that carry the tunnel.
+          match_on:
+            type: list
+            description: The options that identify an existing GRE tunnel when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the GRE tunnel should exist.
+            choices:
+              - present
+              - absent
+      network_ipsec_tunnels:
+        type: list
+        description:
+          - Connects one of your routers to Cloudflare with an encrypted IPsec tunnel, for Magic Transit or
+            Cloudflare WAN.
+          - See M(talorh.cloudflare.magic_wan_ipsec_tunnel) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing IPsec tunnel.
+          automatic_return_routing:
+            type: bool
+            description: True if automatic stateful return routing should be enabled for a tunnel, false
+              otherwise. Requires the V(coupler_integration) account flag to be enabled; requests setting this
+              to V(true) without that flag will be rejected.
+          bgp:
+            type: dict
+            description: The BGP.
+          cloudflare_endpoint:
+            type: str
+            description: The address Cloudflare assigned to its end of the tunnel.
+          custom_remote_identities:
+            type: dict
+            description: The custom remote identities.
+          customer_endpoint:
+            type: str
+            description: The public address of your router.
+          description:
+            type: str
+            description: An optional description forthe IPsec tunnel.
+          health_check:
+            type: dict
+            description: The health check.
+          interface_address:
+            type: str
+            description: The private address of Cloudflare's end inside the tunnel, such as V(10.213.0.11/31).
+              Your router uses the other address in the range.
+          interface_address6:
+            type: str
+            description: A 127 bit IPV6 prefix from within the virtual_subnet6 prefix space with the address
+              being the first IP of the subnet and not same as the address of virtual_subnet6. Eg if
+              virtual_subnet6 is 2606:54c1:7:0:a9fe:12d2::/127 , interface_address6 could be
+              2606:54c1:7:0:a9fe:12d2:1:200/127.
+          name:
+            type: str
+            description: The name of the tunnel. Use at most 15 letters, numbers and hyphens.
+          psk:
+            type: str
+            description: The pre-shared key. Cloudflare never returns it.
+            no_log: true
+          replay_protection:
+            type: bool
+            description: If V(true), then IPsec replay protection will be supported in the
+              Cloudflare-to-customer direction.
+          match_on:
+            type: list
+            description: The options that identify an existing IPsec tunnel when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the IPsec tunnel should exist.
+            choices:
+              - present
+              - absent
+      network_static_routes:
+        type: list
+        description:
+          - Tells Cloudflare which tunnel leads to a network of yours.
+          - See M(talorh.cloudflare.magic_wan_static_route) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing static route.
+          description:
+            type: str
+            description: An optional human provided description of the static route.
+          nexthop:
+            type: str
+            description: The address of your router inside the tunnel.
+          prefix:
+            type: str
+            description: The network, such as V(10.20.0.0/16).
+          priority:
+            type: int
+            description: Which route to prefer. The lowest number wins.
+          scope:
+            type: dict
+            description: Limits the route to some Cloudflare data centres or regions.
+          weight:
+            type: int
+            description: How to share traffic between routes with the same priority.
+          match_on:
+            type: list
+            description: The options that identify an existing static route when O(id) isn't set.
+            elements: str
+            choices:
+              - nexthop
+              - prefix
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the static route should exist.
+            choices:
+              - present
+              - absent
+      network_appliances:
+        type: list
+        description:
+          - Registers and activates a Cloudflare One Appliance, and sets when it can restart for updates.
+          - See M(talorh.cloudflare.magic_transit_connector) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing appliance.
+          activated:
+            type: bool
+            description: Whether the appliance can connect.
+          device:
+            type: dict
+            description: The appliance.
+          interrupt_window_days_of_week:
+            type: list
+            description: Allowed days of the week for upgrades. Default is all days.
+            elements: str
+            choices:
+              - Sunday
+              - Monday
+              - Tuesday
+              - Wednesday
+              - Thursday
+              - Friday
+              - Saturday
+          interrupt_window_duration_hours:
+            type: float
+            description: The interrupt window duration hours.
+          interrupt_window_embargo_dates:
+            type: list
+            description: List of dates (YYYY-MM-DD) when upgrades are blocked.
+            elements: str
+          interrupt_window_hour_of_day:
+            type: float
+            description: The interrupt window hour of day.
+          notes:
+            type: str
+            description: A note about the appliance. A virtual appliance has no serial number, so the module
+              uses the note to find it again.
+          timezone:
+            type: str
+            description: The timezone.
+          match_on:
+            type: list
+            description: The options that identify an existing appliance when O(id) isn't set.
+            elements: str
+            choices:
+              - device
+              - interrupt_window_duration_hours
+              - interrupt_window_hour_of_day
+              - timezone
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the appliance should exist.
+            choices:
+              - present
+              - absent
+      network_sites:
+        type: list
+        description:
+          - Describes a branch office or data centre that uses a Cloudflare One Appliance.
+          - See M(talorh.cloudflare.magic_transit_site) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing site.
+          connector_id:
+            type: str
+            description: The ID of the appliance at the site.
+          description:
+            type: str
+            description: The description.
+          ha_mode:
+            type: bool
+            description: Whether the site has two appliances.
+          location:
+            type: dict
+            description: Where the site is.
+          name:
+            type: str
+            description: The name of the site.
+          secondary_connector_id:
+            type: str
+            description: The ID of the second appliance at a high availability site.
+          match_on:
+            type: list
+            description: The options that identify an existing site when O(id) isn't set.
+            elements: str
+            choices:
+              - connector_id
+              - name
+              - secondary_connector_id
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the site should exist.
+            choices:
+              - present
+              - absent
+      network_site_wans:
+        type: list
+        description:
+          - Sets up an internet connection at a Cloudflare WAN site.
+          - See M(talorh.cloudflare.magic_transit_site_wan) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing WAN.
+          site_id:
+            type: str
+            description: The ID or name of the site.
+            required: true
+          health_check_rate:
+            type: str
+            description: Magic WAN health check rate for tunnels created on this link. The default value is
+              V(mid).
+            choices:
+              - low
+              - mid
+              - high
+          load_balance_inner_flows:
+            type: bool
+            description: The load balance inner flows.
+          name:
+            type: str
+            description: The name of the WAN.
+          physport:
+            type: int
+            description: The physical port on the appliance.
+          priority:
+            type: int
+            description: The priority.
+          provisioned_download_kbps:
+            type: int
+            description: Provisioned download rate of the WAN circuit in kilobits per second.
+          provisioned_upload_kbps:
+            type: int
+            description: Provisioned upload rate of the WAN circuit in kilobits per second.
+          static_addressing:
+            type: dict
+            description: The address of the connection. Leave it out to use DHCP.
+          vlan_tag:
+            type: int
+            description: The VLAN ID. Use 0 for untagged traffic.
+          match_on:
+            type: list
+            description: The options that identify an existing WAN when O(id) isn't set.
+            elements: str
+            choices:
+              - health_check_rate
+              - name
+              - physport
+              - priority
+              - provisioned_download_kbps
+              - provisioned_upload_kbps
+              - vlan_tag
+          state:
+            type: str
+            description: Whether the WAN should exist.
+            choices:
+              - present
+              - absent
+      network_site_lans:
+        type: list
+        description:
+          - Sets up a local network at a Cloudflare WAN site.
+          - See M(talorh.cloudflare.magic_transit_site_lan) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing LAN.
+          site_id:
+            type: str
+            description: The ID or name of the site.
+            required: true
+          bond_id:
+            type: int
+            description: The bond ID.
+          ha_link:
+            type: bool
+            description: Mark true to use this LAN for HA probing. only works for site with HA turned on. only
+              one LAN can be set as the ha_link.
+          is_breakout:
+            type: bool
+            description: Mark true to use this LAN for source-based breakout traffic.
+          is_prioritized:
+            type: bool
+            description: Mark true to use this LAN for source-based prioritized traffic.
+          name:
+            type: str
+            description: The name of the LAN.
+          nat:
+            type: dict
+            description: The nat.
+          physport:
+            type: int
+            description: The physical port on the appliance.
+          remote_subnets:
+            type: list
+            description: The remote subnets.
+            elements: dict
+          routed_subnets:
+            type: list
+            description: The routed subnets.
+            elements: dict
+          static_addressing:
+            type: dict
+            description: If the site is not configured in high availability mode, this configuration is
+              optional (if omitted, use DHCP). However, if in high availability mode, static_address is
+              required along with secondary and virtual address.
+          vlan_tag:
+            type: int
+            description: The VLAN ID. Use 0 for untagged traffic.
+          match_on:
+            type: list
+            description: The options that identify an existing LAN when O(id) isn't set.
+            elements: str
+            choices:
+              - bond_id
+              - name
+              - physport
+              - vlan_tag
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the LAN should exist.
+            choices:
+              - present
+              - absent
+      network_site_policies:
+        type: list
+        description:
+          - Lets two LANs at the same site reach each other.
+          - See M(talorh.cloudflare.magic_transit_site_acl) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing network policy.
+          site_id:
+            type: str
+            description: The ID or name of the site.
+            required: true
+          description:
+            type: str
+            description: Description for the ACL.
+          forward_locally:
+            type: bool
+            description: The desired forwarding action for this ACL policy. If set to "false", the policy will
+              forward traffic to Cloudflare. If set to "true", the policy will forward traffic locally on the
+              Magic Connector. If not included in request, will default to false.
+          lan_1:
+            type: dict
+            description: The LAN 1.
+          lan_2:
+            type: dict
+            description: The LAN 2.
+          name:
+            type: str
+            description: The name of the ACL.
+          protocols:
+            type: list
+            description: The protocols.
+            elements: str
+            choices:
+              - tcp
+              - udp
+              - icmp
+          unidirectional:
+            type: bool
+            description: The desired traffic direction for this ACL policy. If set to "false", the policy will
+              allow bidirectional traffic. If set to "true", the policy will only allow traffic in one
+              direction. If not included in request, will default to false.
+          match_on:
+            type: list
+            description: The options that identify an existing network policy when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the network policy should exist.
+            choices:
+              - present
+              - absent
+      network_cloudflare_one_sites:
+        type: list
+        description:
+          - Groups the tunnels and connectors of one location, so you can see its health in one place.
+          - See M(talorh.cloudflare.magic_transit_cf1_site) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing Cloudflare One site.
+          description:
+            type: str
+            description: A note about the site.
+          location:
+            type: dict
+            description: Where the site is.
+          name:
+            type: str
+            description: The name of the site.
+          match_on:
+            type: list
+            description: The options that identify an existing Cloudflare One site when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the Cloudflare One site should exist.
+            choices:
+              - present
+              - absent
+      network_flow_configuration:
+        type: dict
+        description:
+          - Tells Network Flow, which used to be called Magic Network Monitoring, which routers send it flow
+            data.
+          - See M(talorh.cloudflare.magic_network_monitoring_configuration) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          default_sampling:
+            type: float
+            description: How your routers sample packets, as one packet in this many.
+          name:
+            type: str
+            description: A name for the configuration.
+          router_ips:
+            type: list
+            description: The public addresses of the routers that send flow data. The API refuses private and
+              reserved addresses.
+            elements: str
+          warp_devices:
+            type: list
+            description: The WARP devices.
+            elements: dict
+          state:
+            type: str
+            description: Whether the Network Flow configuration should exist.
+            choices:
+              - present
+              - absent
+      network_flow_rules:
+        type: list
+        description:
+          - Tells you when traffic to your networks goes over a limit, and can start Magic Transit
+            automatically.
+          - See M(talorh.cloudflare.magic_network_monitoring_rule) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing Network Flow rule.
+          automatic_advertisement:
+            type: bool
+            description: Whether to start announcing the networks through Magic Transit when the rule fires.
+          bandwidth_threshold:
+            type: float
+            description: The number of bits per second for the rule. When this value is exceeded for the set
+              duration, an alert notification is sent. Minimum of 1 and no maximum.
+          duration:
+            type: str
+            description: The amount of time that the rule threshold must be exceeded to send an alert
+              notification. The final value must be equivalent to one of the following 8 values
+              ["1m","5m","10m","15m","20m","30m","45m","60m"].
+            choices:
+              - 1m
+              - 5m
+              - 10m
+              - 15m
+              - 20m
+              - 30m
+              - 45m
+              - 60m
+          name:
+            type: str
+            description: The name of the rule. Use letters, numbers, underscores, hyphens, full stops and
+              tildes, but no spaces.
+          packet_threshold:
+            type: float
+            description: The number of packets per second for the rule. When this value is exceeded for the
+              set duration, an alert notification is sent. Minimum of 1 and no maximum.
+          prefix_match:
+            type: str
+            description: Prefix match type to be applied for a prefix auto advertisement when using an
+              advanced_ddos rule.
+            choices:
+              - exact
+              - subnet
+              - supernet
+          prefixes:
+            type: list
+            description: The networks to watch.
+            elements: str
+          type:
+            type: str
+            description: MNM rule type.
+            choices:
+              - threshold
+              - zscore
+              - advanced_ddos
+          zscore_sensitivity:
+            type: str
+            description: Level of sensitivity set for zscore rules.
+            choices:
+              - low
+              - medium
+              - high
+          zscore_target:
+            type: str
+            description: Target of the zscore rule analysis.
+            choices:
+              - bits
+              - packets
+          match_on:
+            type: list
+            description: The options that identify an existing Network Flow rule when O(id) isn't set.
+            elements: str
+            choices:
+              - bandwidth_threshold
+              - duration
+              - name
+              - packet_threshold
+              - prefix_match
+              - type
+              - zscore_sensitivity
+              - zscore_target
+          state:
+            type: str
+            description: Whether the Network Flow rule should exist.
+            choices:
+              - present
+              - absent
+      network_ip_prefixes:
+        type: list
+        description:
+          - Adds a network you own to Cloudflare, so Cloudflare can announce it.
+          - See M(talorh.cloudflare.byo_ip_prefix) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing IP prefix.
+          asn:
+            type: int
+            description: The autonomous system number that will announce the network.
+          cidr:
+            type: str
+            description: The network to add.
+          delegate_loa_creation:
+            type: bool
+            description: Whether Cloudflare writes the letter of agency for you.
+          description:
+            type: str
+            description: Description of the prefix.
+          loa_document_id:
+            type: str
+            description: The ID of the letter of agency that shows you own the network.
+          match_on:
+            type: list
+            description: The options that identify an existing IP prefix when O(id) isn't set.
+            elements: str
+            choices:
+              - asn
+              - cidr
+              - loa_document_id
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the IP prefix should exist.
+            choices:
+              - present
+              - absent
+      network_regional_prefixes:
+        type: list
+        description:
+          - Makes sure that traffic to a range of your own addresses is only decrypted in one region.
+          - See M(talorh.cloudflare.dls_prefix_binding) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing prefix binding.
+          cidr:
+            type: str
+            description: The addresses, which must be inside the prefix.
+          prefix_id:
+            type: str
+            description: The ID of the prefix.
+          region_key:
+            type: str
+            description: The region, such as V(eu) or V(au).
+            no_log: false
+          match_on:
+            type: list
+            description: The options that identify an existing prefix binding when O(id) isn't set.
+            elements: str
+            choices:
+              - cidr
+              - prefix_id
+              - region_key
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the prefix binding should exist.
+            choices:
+              - present
+              - absent
+      network_address_maps:
+        type: list
+        description:
+          - Chooses which addresses Cloudflare uses for your zones, for bring your own IP and static IP
+            customers.
+          - See M(talorh.cloudflare.address_map) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing address map.
+          default_sni:
+            type: str
+            description: The hostname whose certificate Cloudflare serves when a client doesn't send one.
+          description:
+            type: str
+            description: A name for the map. The module uses it to find the map again.
+          enabled:
+            type: bool
+            description: Whether the Address Map is enabled or not. Cloudflare's DNS will not respond with IP
+              addresses on an Address Map until the map is enabled.
+          ips:
+            type: list
+            description: The addresses to use. Give at least one of each version you want zones to answer
+              with.
+            elements: str
+          memberships:
+            type: list
+            description: The zones or accounts that use the addresses.
+            elements: dict
+          match_on:
+            type: list
+            description: The options that identify an existing address map when O(id) isn't set.
+            elements: str
+            choices:
+              - default_sni
+              - description
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the address map should exist.
+            choices:
+              - present
+              - absent
+      network_spectrum_applications:
+        type: list
+        description:
+          - Protects TCP and UDP services that aren't websites, such as SSH, mail and game servers.
+          - See M(talorh.cloudflare.spectrum_application) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing Spectrum application.
+          argo_smart_routing:
+            type: bool
+            description: 'Enables Argo Smart Routing for this application. Notes: Only available for TCP or
+              UDP applications with traffic_type set to "direct".'
+          dns:
+            type: dict
+            description: The hostname people connect to.
+          edge_alpn_protocols:
+            type: list
+            description: 'ALPN protocol IDs the edge offers on client TLS connections, in preference order,
+              for example V(["h2"]) for gRPC or V(["postgresql"]) for PostgreSQL direct TLS. When set, clients
+              that offer none of these protocols, or no ALPN at all, are disconnected. Empty means no ALPN.
+              Notes: Requires tls "flexible", "full" or "strict", and is not available with traffic_type
+              "ftp". IDs are case-sensitive and unique, each 1 to 255 bytes; the list encodes to at most 65535
+              bytes, counting each ID plus one length byte.'
+            elements: str
+          edge_ips:
+            type: dict
+            description: The anycast edge IP configuration for the hostname of this application.
+          ip_firewall:
+            type: bool
+            description: 'Enables IP Access Rules for this application. Notes: Only available for TCP
+              applications.'
+          origin_direct:
+            type: list
+            description: Where to send the traffic, such as V(tcp://192.0.2.1:22).
+            elements: str
+          origin_dns:
+            type: dict
+            description: The hostname of your server. Use O(origin_port) with it.
+          origin_port:
+            type: raw
+            description: The port on your server, or a range such as V(1000-2000).
+          origin_worker_id:
+            type: str
+            description: Optional Worker script tag (worker ID) to use as the application's origin. Requires
+              traffic_type "worker"; mutually exclusive with origin_direct, origin_dns, origin_port,
+              proxy_protocol, and argo_smart_routing. For TCP applications, tls may be "off" or "flexible";
+              UDP applications require tls "off".
+          protocol:
+            type: str
+            description: The protocol and port at Cloudflare, such as V(tcp/22). Enterprise zones can use a
+              range, such as V(tcp/1000-2000).
+          proxy_protocol:
+            type: str
+            description: Enables Proxy Protocol to the origin. Refer to L(Enable Proxy protocol,
+              https://developers.cloudflare.com/spectrum/getting-started/proxy-protocol/) for implementation
+              details on PROXY Protocol V1, PROXY Protocol V2, and Simple Proxy Protocol.
+            choices:
+              - "off"
+              - v1
+              - v2
+              - simple
+          tls:
+            type: str
+            description: The type of TLS termination associated with the application.
+            choices:
+              - "off"
+              - flexible
+              - full
+              - strict
+          traffic_type:
+            type: str
+            description: Determines how data travels from the edge to your origin. When set to "direct",
+              Spectrum will send traffic directly to your origin, and the application's type is derived from
+              the O(protocol). When set to "http" or "https", Spectrum will apply Cloudflare's HTTP/HTTPS
+              features as it sends traffic to your origin, and the application type matches this property
+              exactly. When set to "worker", traffic is sent to the Worker specified by O(origin_worker_id).
+            choices:
+              - direct
+              - http
+              - https
+              - worker
+          virtual_network_id:
+            type: str
+            description: Optional UUID of a virtual network for routing origin traffic through tunnel virtual
+              networks.
+          match_on:
+            type: list
+            description: The options that identify an existing Spectrum application when O(id) isn't set.
+            elements: str
+            choices:
+              - dns
+              - origin_worker_id
+              - protocol
+              - proxy_protocol
+              - tls
+              - traffic_type
+              - virtual_network_id
+          state:
+            type: str
+            description: Whether the Spectrum application should exist.
+            choices:
+              - present
+              - absent

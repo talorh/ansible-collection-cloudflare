@@ -1,0 +1,17 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Workers KV values
+  talorh.cloudflare.workers_kv:
+    account_id: "{{ item['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
+    key_name: "{{ item['key_name'] | default(omit) }}"
+    namespace_id: "{{ item['namespace_id'] | default(omit) }}"
+    metadata: "{{ item['metadata'] | default(omit) }}"
+    value: "{{ item['value'] | default(omit) }}"
+    expiration: "{{ item['expiration'] | default(omit) }}"
+    expiration_ttl: "{{ item['expiration_ttl'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ storage_kv_values }}"
+  loop_control:
+    label: "{{ item['key_name'] | default('') }} {{ item['namespace_id'] | default('') }}"
+  when: item['state'] | default('present') == __storage_state
+  register: storage_kv_values_result

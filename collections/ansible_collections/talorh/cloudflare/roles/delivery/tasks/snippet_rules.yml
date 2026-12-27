@@ -1,0 +1,13 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Snippet rules
+  talorh.cloudflare.snippet_rules:
+    zone_id: "{{ delivery_snippet_rules['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
+    rules: "{{ delivery_snippet_rules['rules'] | default(omit) }}"
+    update_secrets: "{{ delivery_snippet_rules['update_secrets'] | default(omit) }}"
+    state: "{{ delivery_snippet_rules['state'] | default('present') }}"
+  when:
+    - delivery_snippet_rules | length > 0
+    - delivery_snippet_rules['state'] | default('present') == __delivery_state
+  register: delivery_snippet_rules_result
+  no_log: "{{ delivery_hide_secrets }}"

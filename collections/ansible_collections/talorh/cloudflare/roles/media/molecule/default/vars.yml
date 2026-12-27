@@ -1,0 +1,15 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.media
+test_lists:
+  - media_watermarks
+  - media_videos
+  - media_live_inputs
+  - media_image_variants
+  - media_images
+  - media_realtime_apps
+  - media_realtime_turn_keys
+  - media_relays
+test_dicts:
+  - media_stream_webhook
+test_lasting: {}

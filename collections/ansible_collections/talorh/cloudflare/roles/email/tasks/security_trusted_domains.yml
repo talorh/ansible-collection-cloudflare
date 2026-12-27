@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Email security trusted domains
+  talorh.cloudflare.email_security_trusted_domains:
+    account_id: "{{ item['account_id'] | default(email_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    comments: "{{ item['comments'] | default(omit) }}"
+    is_recent: "{{ item['is_recent'] | default(omit) }}"
+    is_regex: "{{ item['is_regex'] | default(omit) }}"
+    is_similarity: "{{ item['is_similarity'] | default(omit) }}"
+    pattern: "{{ item['pattern'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ email_security_trusted_domains }}"
+  loop_control:
+    label: "{{ item['pattern'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __email_state
+  register: email_security_trusted_domains_result

@@ -1,0 +1,66 @@
+# Media: Cloudflare Stream videos and live inputs, Cloudflare Images, Realtime and Media over QUIC.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.media role applies them.
+---
+# Stream watermarks. Every option: ansible-doc talorh.cloudflare.stream_watermark
+media_watermarks:
+  # Save our logo as a watermark
+  - name: Logo
+    src: '{{ playbook_dir }}/files/logo.png'
+    position: lowerRight
+    scale: 0.1
+
+# The Stream webhook. Every option: ansible-doc talorh.cloudflare.stream_webhook
+media_stream_webhook:
+  # Tell our site when a video is ready
+  notification_url: https://www.example.com/hooks/stream
+
+# Stream videos. Every option: ansible-doc talorh.cloudflare.stream
+media_videos:
+  # Copy the product tour into Stream
+  - name: Product tour
+    url: https://media.example.com/product-tour.mp4
+    allowed_origins:
+      - www.example.com
+    require_signed_urls: true
+
+# Stream live inputs. Every option: ansible-doc talorh.cloudflare.stream_live_input
+media_live_inputs:
+  # Create a live input for the town hall
+  - name: Town hall
+    recording:
+      mode: automatic
+      timeout_seconds: 30
+    delete_recording_after_days: 45
+
+# Image variants. Every option: ansible-doc talorh.cloudflare.image_variant
+media_image_variants:
+  # Define a thumbnail size
+  - id: thumbnail
+    options:
+      fit: cover
+      width: 200
+      height: 200
+      metadata: none
+
+# Images. Every option: ansible-doc talorh.cloudflare.image
+media_images:
+  # Upload a product picture
+  - id: products/shoe.png
+    src: '{{ playbook_dir }}/files/shoe.png'
+    metadata:
+      team: shop
+
+# Realtime SFU apps. Every option: ansible-doc talorh.cloudflare.calls_sfu_app
+media_realtime_apps:
+  # Create an app for video calls
+  - name: video-calls
+
+# Realtime TURN keys. Every option: ansible-doc talorh.cloudflare.calls_turn_app
+media_realtime_turn_keys:
+  # Create a TURN key for video calls
+  - name: video-calls
+
+# Media over QUIC relays. Every option: ansible-doc talorh.cloudflare.moq_relay
+media_relays:
+  # Create a relay for live sport
+  - name: live-sport

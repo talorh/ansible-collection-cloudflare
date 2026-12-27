@@ -41,6 +41,7 @@ class Field:
     hidden: bool = False
     unordered: bool = False
     nocase: bool = False
+    lower: bool = False
     duration: bool = False
     immutable: bool = False
     is_map: bool = False

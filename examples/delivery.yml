@@ -1,0 +1,152 @@
+# Performance and delivery: Caching, Argo, transforms, Snippets, Cloud Connector, Web Analytics, tracing and other settings that change how content is delivered.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.delivery role applies them.
+---
+# Managed Transforms. Every option: ansible-doc talorh.cloudflare.managed_transforms
+delivery_managed_transforms:
+  # Send the visitor's location to the origin and add security headers
+  managed_request_headers:
+    - id: add_visitor_location_headers
+      enabled: true
+  managed_response_headers:
+    - id: add_security_headers
+      enabled: true
+    - id: remove_x-powered-by_header
+      enabled: true
+
+# URL normalization. Every option: ansible-doc talorh.cloudflare.url_normalization_settings
+delivery_url_normalization:
+  # Normalize URLs for rules and for the origin
+  type: cloudflare
+  scope: both
+
+# Argo Smart Routing. Every option: ansible-doc talorh.cloudflare.argo_smart_routing
+delivery_argo_smart_routing:
+  # Turn on Argo Smart Routing
+  value: "on"
+
+# Tiered Cache. Every option: ansible-doc talorh.cloudflare.argo_tiered_caching
+delivery_tiered_cache:
+  # Turn on Tiered Cache
+  value: "on"
+
+# Smart Tiered Cache. Every option: ansible-doc talorh.cloudflare.tiered_cache
+delivery_smart_tiered_cache:
+  # Turn on Smart Tiered Cache
+  value: "on"
+
+# Regional Tiered Cache. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.regional_tiered_cache
+delivery_regional_tiered_cache:
+  # Turn on Regional Tiered Cache
+  value: "on"
+
+# Cache Reserve. Every option: ansible-doc talorh.cloudflare.zone_cache_reserve
+delivery_cache_reserve:
+  # Turn on Cache Reserve
+  value: "on"
+
+# Vary for Images. Plans: Pro, Business, Enterprise. Every option: ansible-doc talorh.cloudflare.zone_cache_variants
+delivery_cache_variants:
+  # Cache WebP and AVIF copies of JPEG images
+  value:
+    jpeg:
+      - image/webp
+      - image/avif
+    jpg:
+      - image/webp
+      - image/avif
+
+# Origin cloud regions. Every option: ansible-doc talorh.cloudflare.origin_cloud_region
+delivery_origin_cloud_regions:
+  # Say where the origin is
+  - origin_ip: 192.0.2.10
+    vendor: aws
+    region: ap-southeast-2
+
+# Cloud Connector rules. Every option: ansible-doc talorh.cloudflare.cloud_connector_rules
+delivery_cloud_connector_rules:
+  # Serve images from an S3 bucket
+  rules:
+    - description: Images
+      enabled: true
+      expression: starts_with(http.request.uri.path, "/images/")
+      cloud_connector_rules_provider: aws_s3
+      parameters:
+        host: example-images.s3.ap-southeast-2.amazonaws.com
+
+# Snippets. Plans: Pro, Business, Enterprise. Every option: ansible-doc talorh.cloudflare.snippet
+delivery_snippets:
+  # Upload a snippet that adds a header
+  - snippet_name: add_header
+    main_module: main.js
+    files:
+      - name: main.js
+        content: '{{ lookup(''ansible.builtin.file'', ''files/add_header.js'') }}'
+
+# Snippet rules. Plans: Pro, Business, Enterprise. Every option: ansible-doc talorh.cloudflare.snippet_rules
+delivery_snippet_rules:
+  # Run the snippet on the shop
+  rules:
+    - snippet_name: add_header
+      description: Shop pages
+      enabled: true
+      expression: starts_with(http.request.uri.path, "/shop/")
+
+# Regional hostnames. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.regional_hostname
+delivery_regional_hostnames:
+  # Only decrypt payment traffic in Australia
+  - hostname: payments.example.com
+    region_key: au
+
+# Scheduled speed tests. Every option: ansible-doc talorh.cloudflare.observatory_scheduled_test
+delivery_speed_tests:
+  # Test the home page every week from Sydney
+  - url: www.example.com/
+    region: australia-southeast1
+    frequency: WEEKLY
+
+# Web Analytics sites. Every option: ansible-doc talorh.cloudflare.web_analytics_site
+delivery_web_analytics_sites:
+  # Measure a site on another provider
+  - host: blog.example.com
+    auto_install: false
+
+# Web Analytics rules. Every option: ansible-doc talorh.cloudflare.web_analytics_rule
+delivery_web_analytics_rules:
+  # Don't measure the admin pages
+  - ruleset_id: f174e90a-fafe-4643-bbbc-4a0ed4fc8415
+    host: www.example.com
+    paths:
+      - /admin/*
+    inclusive: false
+
+# Google tag gateway. Every option: ansible-doc talorh.cloudflare.google_tag_gateway
+delivery_google_tag_gateway:
+  # Serve the Google tag from our domain
+  enabled: true
+  endpoint: /metrics
+  hide_original_ip: true
+  measurement_id: G-ABC1234567
+
+# Network Error Logging. Every option: ansible-doc talorh.cloudflare.nel_setting
+delivery_network_error_logging:
+  # Turn on Network Error Logging
+  value:
+    enabled: true
+
+# Zone tracing settings. Every option: ansible-doc talorh.cloudflare.zone_tracing
+delivery_tracing:
+  # Trace one request in a hundred
+  enabled: true
+  sampling_ratio: 0.01
+  persist: true
+
+# Zone tracing rules. Every option: ansible-doc talorh.cloudflare.zone_tracing_rules
+delivery_tracing_rules:
+  # Trace every payment request
+  rules:
+    - description: Payments
+      enabled: true
+      expression: starts_with(http.request.uri.path, "/payments/")
+      action: set_trace_settings
+      action_parameters:
+        sampling_ratio: 1.0

@@ -1,0 +1,21 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Hyperdrive configurations
+  talorh.cloudflare.hyperdrive_config:
+    account_id: "{{ item['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    caching: "{{ item['caching'] | default(omit) }}"
+    integration: "{{ item['integration'] | default(omit) }}"
+    mtls: "{{ item['mtls'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    origin: "{{ item['origin'] | default(omit) }}"
+    origin_connection_limit: "{{ item['origin_connection_limit'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ storage_hyperdrive_configurations }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __storage_state
+  register: storage_hyperdrive_configurations_result
+  no_log: "{{ storage_hide_secrets }}"

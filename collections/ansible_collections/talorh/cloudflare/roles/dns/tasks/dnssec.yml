@@ -1,0 +1,14 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage DNSSEC
+  talorh.cloudflare.zone_dnssec:
+    zone_id: "{{ dns_dnssec['zone_id'] | default(dns_zone_id, true) | default(omit, true) }}"
+    dnssec_multi_signer: "{{ dns_dnssec['dnssec_multi_signer'] | default(omit) }}"
+    dnssec_presigned: "{{ dns_dnssec['dnssec_presigned'] | default(omit) }}"
+    dnssec_use_nsec3: "{{ dns_dnssec['dnssec_use_nsec3'] | default(omit) }}"
+    status: "{{ dns_dnssec['status'] | default(omit) }}"
+    state: "{{ dns_dnssec['state'] | default('present') }}"
+  when:
+    - dns_dnssec | length > 0
+    - dns_dnssec['state'] | default('present') == __dns_state
+  register: dns_dnssec_result

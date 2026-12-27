@@ -14,6 +14,7 @@ ruleset:
     Each zone and account has one main ruleset for each phase, and the module finds it by phase alone.
   docs: ruleset-engine/
   handler: rulesets.Ruleset
+  builtin: {kind: [managed]}
   plans: []
   match: [name]
   query: {}
@@ -130,6 +131,7 @@ list_item:
   docs: waf/tools/lists/custom-lists/
   handler: lists.ListItem
   plans: []
+  id_field: id
   match: [ip]
   query: {}
   identity: The module ignores it, and finds the item by its value.
@@ -427,7 +429,6 @@ turnstile_widget:
 api_shield:
   title: API Shield session identifiers
   singular: API Shield configuration
-  plural: api_shield_configuration
   about: Tells API Shield which header, cookie or token claim identifies a session, so it can group requests by user.
   docs: api-shield/management-and-monitoring/session-identifiers/
   plans: [enterprise]
@@ -571,7 +572,6 @@ token_validation_rules:
 ai_security:
   title: AI Security for Apps
   singular: AI Security setting
-  plural: ai_security
   permissions: [Zone WAF Write]
   about: Turns on the detection of personal data, unsafe topics and prompt injection in requests to your AI applications.
   docs: waf/detections/ai-security-for-apps/

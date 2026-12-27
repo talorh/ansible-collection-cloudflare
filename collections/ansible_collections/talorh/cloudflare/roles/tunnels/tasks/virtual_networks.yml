@@ -1,0 +1,16 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage virtual networks
+  talorh.cloudflare.zero_trust_tunnel_cloudflared_virtual_network:
+    account_id: "{{ item['account_id'] | default(tunnels_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    comment: "{{ item['comment'] | default(omit) }}"
+    is_default_network: "{{ item['is_default_network'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ tunnels_virtual_networks }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __tunnels_state
+  register: tunnels_virtual_networks_result

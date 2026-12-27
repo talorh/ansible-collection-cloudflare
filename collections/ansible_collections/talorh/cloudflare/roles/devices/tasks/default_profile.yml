@@ -1,0 +1,36 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage the default device profile
+  talorh.cloudflare.zero_trust_device_default_profile:
+    account_id: "{{ devices_default_profile['account_id'] | default(devices_account_id, true) | default(omit, true) }}"
+    allow_mode_switch: "{{ devices_default_profile['allow_mode_switch'] | default(omit) }}"
+    allow_updates: "{{ devices_default_profile['allow_updates'] | default(omit) }}"
+    allowed_to_leave: "{{ devices_default_profile['allowed_to_leave'] | default(omit) }}"
+    always_exclude: "{{ devices_default_profile['always_exclude'] | default(omit) }}"
+    always_include: "{{ devices_default_profile['always_include'] | default(omit) }}"
+    auto_connect: "{{ devices_default_profile['auto_connect'] | default(omit) }}"
+    captive_portal: "{{ devices_default_profile['captive_portal'] | default(omit) }}"
+    description: "{{ devices_default_profile['description'] | default(omit) }}"
+    disable_auto_fallback: "{{ devices_default_profile['disable_auto_fallback'] | default(omit) }}"
+    dns_search_suffixes: "{{ devices_default_profile['dns_search_suffixes'] | default(omit) }}"
+    enable_device_credential_authentication: "{{ devices_default_profile['enable_device_credential_authentication'] | default(omit) }}"
+    enable_netbt: "{{ devices_default_profile['enable_netbt'] | default(omit) }}"
+    exclude: "{{ devices_default_profile['exclude'] | default(omit) }}"
+    exclude_office_ips: "{{ devices_default_profile['exclude_office_ips'] | default(omit) }}"
+    global_acceleration: "{{ devices_default_profile['global_acceleration'] | default(omit) }}"
+    include: "{{ devices_default_profile['include'] | default(omit) }}"
+    lan_allow_minutes: "{{ devices_default_profile['lan_allow_minutes'] | default(omit) }}"
+    lan_allow_subnet_size: "{{ devices_default_profile['lan_allow_subnet_size'] | default(omit) }}"
+    register_interface_ip_with_dns: "{{ devices_default_profile['register_interface_ip_with_dns'] | default(omit) }}"
+    sccm_vpn_boundary_support: "{{ devices_default_profile['sccm_vpn_boundary_support'] | default(omit) }}"
+    service_mode_v2: "{{ devices_default_profile['service_mode_v2'] | default(omit) }}"
+    speed_test_settings: "{{ devices_default_profile['speed_test_settings'] | default(omit) }}"
+    support_url: "{{ devices_default_profile['support_url'] | default(omit) }}"
+    switch_locked: "{{ devices_default_profile['switch_locked'] | default(omit) }}"
+    tunnel_protocol: "{{ devices_default_profile['tunnel_protocol'] | default(omit) }}"
+    uninstall_protection: "{{ devices_default_profile['uninstall_protection'] | default(omit) }}"
+    virtual_networks: "{{ devices_default_profile['virtual_networks'] | default(omit) }}"
+    update_secrets: "{{ devices_default_profile['update_secrets'] | default(omit) }}"
+  when: devices_default_profile | length > 0
+  register: devices_default_profile_result
+  no_log: "{{ devices_hide_secrets }}"

@@ -91,7 +91,7 @@ EXAMPLES = r"""
     account_id: Example Bank
     name: Office browsers
     slug: office
-    contents: '{{ lookup(''ansible.builtin.file'', ''office.pac'') }}'
+    contents: '{{ lookup(''ansible.builtin.file'', ''files/office.pac'') }}'
     state: present
 """
 

@@ -1,0 +1,26 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.account
+test_lists:
+  - account_subscriptions
+  - account_organizations
+  - account_user_groups
+  - account_members
+  - account_user_group_members
+  - account_tokens
+  - account_user_tokens
+  - account_oauth_clients
+  - account_sso_connectors
+  - account_notification_webhooks
+  - account_notifications
+  - account_secrets_stores
+  - account_secrets
+  - account_shares
+  - account_share_recipients
+  - account_share_resources
+test_dicts: []
+test_lasting:
+  account_accounts: []
+  account_organization_profiles: []
+  account_user: {}
+  account_security_insights: {}

@@ -1,0 +1,160 @@
+# Workers and Pages: Workers scripts, versions, routes, cron triggers, Workflows, Pages, Workers VPC, Flagship and Web3 gateways.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.workers role applies them.
+---
+# Workers for Platforms namespaces. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.workers_for_platforms_dispatch_namespace
+workers_dispatch_namespaces:
+  # Create a namespace for customer Workers
+  - name: customers-production
+
+# Workers VPC services. Every option: ansible-doc talorh.cloudflare.connectivity_directory_service
+workers_vpc_services:
+  # Let Workers reach the internal orders service
+  - name: orders-internal
+    type: http
+    http_port: 8080
+    host:
+      ipv4: 10.20.0.5
+      network:
+        tunnel_id: f70ff985-a4ef-4643-bbbc-4a0ed4fc8415
+
+# Flagship apps. Every option: ansible-doc talorh.cloudflare.flagship_app
+workers_flagship_apps:
+  # Create an app for the shop
+  - name: shop
+
+# Flagship feature flags. Every option: ansible-doc talorh.cloudflare.flagship_flag
+workers_flagship_flags:
+  # Try the new checkout with a tenth of the visitors
+  - app_id: shop
+    key: new-checkout
+    enabled: true
+    variations:
+      "on": true
+      "off": false
+    default_variation: "off"
+    rules:
+      - priority: 1
+        conditions: []
+        serve_variation: "on"
+        rollout:
+          percentage: 10
+
+# Workers. Every option: ansible-doc talorh.cloudflare.workers_script
+workers_scripts:
+  # Upload a Worker with a variable, a secret and a KV namespace
+  - script_name: orders-api
+    files:
+      - name: index.js
+        src: '{{ playbook_dir }}/files/orders-api/index.js'
+    compatibility_date: '2026-12-01'
+    observability:
+      enabled: true
+      logs:
+        enabled: true
+        invocation_logs: true
+    bindings:
+      - type: plain_text
+        name: ENVIRONMENT
+        text: production
+      - type: secret_text
+        name: PAYMENT_KEY
+        secret: '{{ vault_payment_key }}'
+      - type: kv_namespace
+        name: SETTINGS
+        namespace_id: app-settings
+    message: Deployed by Ansible
+  # Upload a static website
+  - script_name: docs-site
+    files:
+      - name: index.js
+        content: |
+          export default { fetch: (request, env) => env.ASSETS.fetch(request) };
+    compatibility_date: '2026-12-01'
+    bindings:
+      - type: assets
+        name: ASSETS
+    assets:
+      directory: '{{ playbook_dir }}/files/docs-site'
+      config:
+        not_found_handling: 404-page
+
+# Workers without code. Every option: ansible-doc talorh.cloudflare.worker
+workers_workers:
+  # Create the Worker
+  - name: orders-api
+    observability:
+      enabled: true
+    tags:
+      - orders
+
+# The workers.dev address of a Worker. Every option: ansible-doc talorh.cloudflare.workers_script_subdomain
+workers_subdomains:
+  # Only serve the Worker from our own hostnames
+  - script_name: orders-api
+    enabled: false
+    previews_enabled: false
+
+# Workers cron triggers. Every option: ansible-doc talorh.cloudflare.workers_cron_trigger
+workers_cron_triggers:
+  # Run the clean-up every night at 03:00 UTC
+  - script_name: orders-cleanup
+    schedules:
+      - cron: 0 3 * * *
+
+# Workers custom domains. Every option: ansible-doc talorh.cloudflare.workers_custom_domain
+workers_custom_domains:
+  # Serve the orders API from its own hostname
+  - hostname: orders.example.com
+    service: orders-api
+    zone_name: example.com
+
+# Workers routes. Every option: ansible-doc talorh.cloudflare.workers_route
+workers_routes:
+  # Run the Worker for the API
+  - zone_id: example.com
+    pattern: www.example.com/api/*
+    script: orders-api
+
+# Workflows. Every option: ansible-doc talorh.cloudflare.workflow
+workers_workflows:
+  # Register the order workflow
+  - workflow_name: process-order
+    class_name: ProcessOrder
+    script_name: orders-api
+
+# Pages projects. Every option: ansible-doc talorh.cloudflare.pages_project
+workers_pages_projects:
+  # Create a project that builds from GitHub
+  - name: example-docs
+    production_branch: main
+    source:
+      type: github
+      config:
+        owner: example-bank
+        repo_name: docs
+        production_branch: main
+        pr_comments_enabled: true
+    build_config:
+      build_command: npm run build
+      destination_dir: dist
+    deployment_configs:
+      production:
+        compatibility_date: '2026-12-01'
+        env_vars:
+          API_KEY:
+            type: secret_text
+            secret: '{{ vault_docs_api_key }}'
+
+# Pages custom domains. Every option: ansible-doc talorh.cloudflare.pages_domain
+workers_pages_domains:
+  # Serve the documentation from our own hostname
+  - project_name: example-docs
+    name: docs.example.com
+
+# Web3 gateways. Every option: ansible-doc talorh.cloudflare.web3_hostname
+workers_web3_hostnames:
+  # Serve IPFS content
+  - zone_id: example.com
+    name: ipfs.example.com
+    target: ipfs
+    dnslink: /ipns/onboarding.ipfs.cloudflare.com

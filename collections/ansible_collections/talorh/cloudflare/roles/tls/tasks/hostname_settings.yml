@@ -1,0 +1,14 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage TLS settings of a hostname
+  talorh.cloudflare.hostname_tls_setting:
+    zone_id: "{{ item['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
+    hostname: "{{ item['hostname'] | default(omit) }}"
+    setting_id: "{{ item['setting_id'] | default(omit) }}"
+    value: "{{ item['value'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ tls_hostname_settings }}"
+  loop_control:
+    label: "{{ item['hostname'] | default('') }} {{ item['setting_id'] | default('') }}"
+  when: item['state'] | default('present') == __tls_state
+  register: tls_hostname_settings_result

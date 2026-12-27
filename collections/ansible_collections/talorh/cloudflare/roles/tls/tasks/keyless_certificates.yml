@@ -1,0 +1,23 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Keyless SSL certificates
+  talorh.cloudflare.keyless_certificate:
+    zone_id: "{{ item['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    bundle_method: "{{ item['bundle_method'] | default(omit) }}"
+    certificate: "{{ item['certificate'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    host: "{{ item['host'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    port: "{{ item['port'] | default(omit) }}"
+    tunnel: "{{ item['tunnel'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ tls_keyless_certificates }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['host'] | default('') }}"
+  when: item['state'] | default('present') == __tls_state
+  register: tls_keyless_certificates_result
+  no_log: "{{ tls_hide_secrets }}"

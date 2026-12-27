@@ -106,7 +106,6 @@ EXAMPLES = r"""
         input.http.request.body.enabled == false
       }
     state: present
-  register: no_public_buckets
 """
 
 RETURN = r"""

@@ -1,0 +1,20 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage dashboard single sign-on connectors
+  talorh.cloudflare.sso_connector:
+    account_id: "{{ item['account_id'] | default(account_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    begin_verification: "{{ item['begin_verification'] | default(omit) }}"
+    email_domain: "{{ item['email_domain'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    use_fedramp_language: "{{ item['use_fedramp_language'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ account_sso_connectors }}"
+  loop_control:
+    label: "{{ item['email_domain'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __account_state
+  register: account_sso_connectors_result
+  no_log: "{{ account_hide_secrets }}"

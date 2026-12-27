@@ -1,0 +1,1038 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Access
+    description:
+      - Cloudflare Access applications, policies, groups, identity providers, service tokens and MCP portals.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      access_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      access_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      access_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      access_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      access_zone_id:
+        type: str
+        description:
+          - The ID or name of the zone.
+          - Falls back to C(cloudflare_zone_id).
+      access_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      access_organization:
+        type: dict
+        description:
+          - Changes the settings of your Zero Trust organisation, such as its name, sign-in page and session
+            length.
+          - See M(talorh.cloudflare.zero_trust_organization) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          allow_authenticate_via_warp:
+            type: bool
+            description: When set to true, users can authenticate via WARP for any application in your
+              organization. Application settings will take precedence over this value.
+          auth_domain:
+            type: str
+            description: Your team domain, such as V(example.cloudflareaccess.com). A change breaks every
+              sign-in link and identity provider that uses the old name.
+          auto_redirect_to_identity:
+            type: bool
+            description: When set to V(true), users skip the identity provider selection step during login.
+          custom_pages:
+            type: dict
+            description: The custom pages.
+          deny_unmatched_requests:
+            type: bool
+            description: Determines whether to deny all requests to Cloudflare-protected resources that lack
+              an associated Access application. If enabled, you must explicitly configure an Access
+              application and policy to allow traffic to your Cloudflare-protected resources. For domains you
+              want to be public across all subdomains, add the domain to the
+              O(deny_unmatched_requests_exempted_zone_names) array.
+          deny_unmatched_requests_exempted_zone_names:
+            type: list
+            description: Contains zone names to exempt from the O(deny_unmatched_requests) feature. Requests
+              to a subdomain in an exempted zone will block unauthenticated traffic by default if there is a
+              configured Access application and policy that matches the request.
+            elements: str
+          disable_end_user_app_creation:
+            type: bool
+            description: Whether creation of end user applications is disabled for this organization.
+          is_ui_read_only:
+            type: bool
+            description: Lock all settings as Read-Only in the Dashboard, regardless of user permission.
+          login_design:
+            type: dict
+            description: The login design.
+          mfa_config:
+            type: dict
+            description: Configures multi-factor authentication (MFA) settings for an organization.
+          mfa_configuration_allowed:
+            type: bool
+            description: Indicates if this organization can enforce multi-factor authentication (MFA)
+              requirements at the application and policy level.
+          mfa_piv_key_requirements:
+            type: dict
+            description: Configures PIV key requirements for MFA using hardware security keys.
+            no_log: false
+          mfa_required_for_all_apps:
+            type: bool
+            description: 'Determines whether global MFA settings apply to applications by default. The
+              organization must have MFA enabled with at least one authentication method and a session
+              duration configured. Note: ''allowed_authenticators'' cannot contain only the infrastructure SSH
+              authenticators (''piv_key'' and ''ssh_fido2_key'') if the organization has any
+              non-infrastructure applications.'
+          name:
+            type: str
+            description: The name of your Zero Trust organization. When omitted on creation, defaults to the
+              provided auth_domain; when both are omitted, defaults to the auto-generated subdomain slug (e.g.
+              frosty-moon-7a3b).
+          service_token_inactivity:
+            type: dict
+            description: Configures automatic enforcement for inactive service tokens. A service token is
+              inactive if no policy references it, and it has not successfully authenticated with an Access
+              application during the selected inactivity period. This setting applies to every service token
+              in your Zero Trust account.
+            no_log: false
+          session_duration:
+            type: str
+            description: How long people stay signed in, such as V(24h).
+          strict_service_token_auth:
+            type: bool
+            description: Enables new behaviors for requests made with Access service tokens. Unauthorized
+              requests emit audit logs, and return a 401 or 403 status code in the response instead of
+              redirecting to the login page. Successful requests no longer receive a CF_Authorization cookie
+              in the response. Zero Trust organizations created on or after October 5, 2026 will have this
+              setting enabled by default, and cannot disable it.
+          ui_read_only_toggle_reason:
+            type: str
+            description: A description of the reason why the UI read only field is being toggled.
+          user_seat_expiration_inactive_time:
+            type: str
+            description: How long a user can be inactive before they lose their seat, such as V(730h). The
+              shortest is V(730h).
+          warp_auth_non_browser_401:
+            type: bool
+            description: When enabled, unsuccessful WARP authentication requests with a non-HTML Accept header
+              return a 401 response instead of redirecting to the login page.
+          warp_auth_session_duration:
+            type: str
+            description: How long a sign-in with the Cloudflare One Client lasts, such as V(24h).
+      access_trusted_accounts:
+        type: dict
+        description:
+          - Chooses which other accounts of your organisation can use this account's Access policies.
+          - See M(talorh.cloudflare.zero_trust_organization_trust_settings) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          grant_trust_to_all_accounts_in_org:
+            type: bool
+            description: Whether all accounts in the organization are trusted to use this account's
+              cross-account Access resources.
+          trusting_accounts:
+            type: list
+            description: The IDs of the accounts to trust.
+            elements: str
+          state:
+            type: str
+            description: Whether the trust setting should exist.
+            choices:
+              - present
+              - absent
+      access_key_rotation:
+        type: dict
+        description:
+          - Sets how often Access replaces the keys that sign its tokens.
+          - See M(talorh.cloudflare.zero_trust_access_key_configuration) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          key_rotation_interval_days:
+            type: float
+            description: The number of days between rotations.
+            no_log: false
+      access_identity_providers:
+        type: list
+        description:
+          - Connects Access to the service your people sign in with, such as Microsoft Entra ID or Okta.
+          - See M(talorh.cloudflare.zero_trust_access_identity_provider) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing identity provider.
+          config:
+            type: dict
+            description: The settings of the identity provider.
+          name:
+            type: str
+            description: The name people see on the sign-in page.
+          read_only:
+            type: bool
+            description: Indicates that the identity provider is immutable and cannot be updated or deleted
+              via the API.
+          saml_certificate_set_id:
+            type: str
+            description: The UID of the SAML encryption certificate set assigned to this Identity Provider.
+              Only present for SAML identity providers with encryption configured. Create a certificate set
+              via POST to V(/identity_providers/{id}/saml_certificate).
+          scim_config:
+            type: dict
+            description: The configuration settings for enabling a System for Cross-Domain Identity Management
+              (SCIM) with the identity provider.
+          type:
+            type: str
+            description: The kind of identity provider, which decides the settings you need in O(config).
+            choices:
+              - onetimepin
+              - azureAD
+              - saml
+              - centrify
+              - facebook
+              - github
+              - google-apps
+              - google
+              - linkedin
+              - oidc
+              - duo
+              - okta
+              - onelogin
+              - pingone
+              - yandex
+              - cloudflare
+              - passkeys
+          match_on:
+            type: list
+            description: The options that identify an existing identity provider when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - saml_certificate_set_id
+              - type
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the identity provider should exist.
+            choices:
+              - present
+              - absent
+      access_custom_pages:
+        type: list
+        description:
+          - Uploads your own version of the page people see when Access refuses them.
+          - See M(talorh.cloudflare.zero_trust_access_custom_page) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing Access page.
+          contract_version:
+            type: int
+            description: Contract version of the page's Liquid template. Present (>= 1) marks a sanitized
+              template; absent or 0 marks a legacy page served verbatim.
+          custom_html:
+            type: str
+            description: The HTML of the page.
+          name:
+            type: str
+            description: The name of the page.
+          type:
+            type: str
+            description: Custom page type.
+            choices:
+              - identity_denied
+              - forbidden
+              - login
+              - interstitial
+          match_on:
+            type: list
+            description: The options that identify an existing Access page when O(id) isn't set.
+            elements: str
+            choices:
+              - contract_version
+              - custom_html
+              - name
+              - type
+          state:
+            type: str
+            description: Whether the Access page should exist.
+            choices:
+              - present
+              - absent
+      access_tags:
+        type: list
+        description:
+          - Creates tags that group applications in the App Launcher.
+          - See M(talorh.cloudflare.zero_trust_access_tag) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          name:
+            type: str
+            description: The name of the tag.
+            required: true
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the tag should exist.
+            choices:
+              - present
+              - absent
+      access_service_tokens:
+        type: list
+        description:
+          - Creates tokens that let programs through Access without a person signing in.
+          - See M(talorh.cloudflare.zero_trust_access_service_token) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing service token.
+          duration:
+            type: str
+            description: How long the token is valid, in hours, such as V(8760h). Use V(forever) for a token
+              that doesn't expire.
+          enabled:
+            type: bool
+            description: Whether the service token is enabled. A disabled service token cannot be used to
+              authenticate; both its current and previous V(client_secret) stop being accepted, but the token
+              itself is preserved and can be re-enabled. A service token reported as leaked is disabled
+              automatically and cannot be re-enabled until its secret is rotated; attempting to do so returns
+              a 409. Defaults to enabled when omitted on create.
+          name:
+            type: str
+            description: The name of the token.
+          tags:
+            type: dict
+            description: Tags associated with the service token, as key-value pairs. On update, replaces all
+              existing tags.
+          previous_client_secret_expires_at:
+            type: str
+            description: When the old secret stops working after O(rotate), such as V(2026-12-31T00:00:00Z).
+              By default it stops straight away.
+            no_log: false
+          rotate:
+            type: bool
+            description: Whether to replace the secret of an existing token. Every run with this option makes
+              a new secret, so set it with V(--extra-vars) when you need it.
+          match_on:
+            type: list
+            description: The options that identify an existing service token when O(id) isn't set.
+            elements: str
+            choices:
+              - duration
+              - name
+          state:
+            type: str
+            description: Whether the service token should exist.
+            choices:
+              - present
+              - absent
+      access_mtls_certificates:
+        type: list
+        description:
+          - Adds the CA certificates that sign your client certificates, so Access can check them.
+          - See M(talorh.cloudflare.zero_trust_access_mtls_certificate) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing CA certificate.
+          associated_hostnames:
+            type: list
+            description: The hostnames that ask for a client certificate from this CA.
+            elements: str
+          certificate:
+            type: str
+            description: The CA certificate in PEM format.
+          name:
+            type: str
+            description: The name of the certificate.
+          match_on:
+            type: list
+            description: The options that identify an existing CA certificate when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the CA certificate should exist.
+            choices:
+              - present
+              - absent
+      access_mtls_hostnames:
+        type: dict
+        description:
+          - Chooses what Access does with client certificates for each hostname.
+          - See M(talorh.cloudflare.zero_trust_access_mtls_hostname_settings) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          settings:
+            type: list
+            description: The settings of every hostname.
+            elements: dict
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+      access_groups:
+        type: list
+        description:
+          - Saves a set of rules under a name, to use in many Access policies.
+          - See M(talorh.cloudflare.zero_trust_access_group) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing Access group.
+          exclude:
+            type: list
+            description: The rules that keep somebody out of the group.
+            elements: dict
+          include:
+            type: list
+            description: The rules that let somebody into the group. One match is enough.
+            elements: dict
+          is_default:
+            type: bool
+            description: Whether this is the default group.
+          name:
+            type: str
+            description: The name of the group.
+          require:
+            type: list
+            description: The rules that must all match.
+            elements: dict
+          match_on:
+            type: list
+            description: The options that identify an existing Access group when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the Access group should exist.
+            choices:
+              - present
+              - absent
+      access_policies:
+        type: list
+        description:
+          - Creates policies that say who can reach an application.
+          - See M(talorh.cloudflare.zero_trust_access_policy) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing Access policy.
+          approval_groups:
+            type: list
+            description: Administrators who can approve a temporary authentication request.
+            elements: dict
+          approval_required:
+            type: bool
+            description: Requires the user to request access from an administrator at the start of each
+              session.
+          connection_rules:
+            type: dict
+            description: The rules that define how users may connect to targets secured by your application.
+          decision:
+            type: str
+            description: What to do with the people and services that match.
+            choices:
+              - allow
+              - deny
+              - non_identity
+              - bypass
+          exclude:
+            type: list
+            description: The rules that keep somebody out, even when they match O(include).
+            elements: dict
+          include:
+            type: list
+            description: The rules that let somebody through. One match is enough.
+            elements: dict
+          isolation_required:
+            type: bool
+            description: Require this application to be served in an isolated browser for users matching this
+              policy. 'Client Web Isolation' must be on for the account in order to use this feature.
+          mfa_config:
+            type: dict
+            description: Configures multi-factor authentication (MFA) settings.
+          name:
+            type: str
+            description: The name of the policy.
+          policy_resolution_account_id:
+            type: str
+            description: The account ID used to resolve policy resources and identity for cross-account WARP
+              authentication. The account must be trusted by the account that owns this policy.
+          purpose_justification_prompt:
+            type: str
+            description: A custom message that will appear on the purpose justification screen.
+          purpose_justification_required:
+            type: bool
+            description: Require users to enter a justification when they log in to the application.
+          require:
+            type: list
+            description: The rules that must all match.
+            elements: dict
+          session_duration:
+            type: str
+            description: 'The amount of time that tokens issued for the application will be valid. Must be in
+              the format V(300ms) or V(2h45m). Valid time units are: ns, us (or µs), ms, s, m, h.'
+          match_on:
+            type: list
+            description: The options that identify an existing Access policy when O(id) isn't set.
+            elements: str
+            choices:
+              - decision
+              - name
+              - purpose_justification_prompt
+              - session_duration
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the Access policy should exist.
+            choices:
+              - present
+              - absent
+      access_targets:
+        type: list
+        description:
+          - Describes the private servers that infrastructure applications connect to.
+          - See M(talorh.cloudflare.zero_trust_access_infrastructure_target) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing target.
+          hostname:
+            type: str
+            description: The name of the server. It doesn't have to be a real hostname.
+          ip:
+            type: dict
+            description: The IPv4/IPv6 address that identifies where to reach a target.
+          tags:
+            type: dict
+            description: Optional tags to associate with the target. Keys and values are user-defined strings.
+          match_on:
+            type: list
+            description: The options that identify an existing target when O(id) isn't set.
+            elements: str
+            choices:
+              - hostname
+          state:
+            type: str
+            description: Whether the target should exist.
+            choices:
+              - present
+              - absent
+      access_applications:
+        type: list
+        description:
+          - Puts your own sites, SaaS applications, SSH servers and MCP servers behind Cloudflare Access.
+          - See M(talorh.cloudflare.zero_trust_access_application) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing Access application.
+          allow_authenticate_via_warp:
+            type: bool
+            description: When set to true, users can authenticate to this application using their WARP
+              session. When set to false this application will always require direct IdP authentication. This
+              setting always overrides the organization setting for WARP authentication.
+          allow_iframe:
+            type: bool
+            description: Enables loading application content in an iFrame.
+          allowed_idps:
+            type: list
+            description: The IDs or names of the identity providers people can use. The default is all of
+              them.
+            elements: str
+          app_launcher_logo_url:
+            type: str
+            description: The image URL of the logo shown in the App Launcher header.
+          app_launcher_visible:
+            type: bool
+            description: Displays the application in the App Launcher.
+          auto_redirect_to_identity:
+            type: bool
+            description: When set to V(true), users skip the identity provider selection step during login.
+              You must specify only one identity provider in allowed_idps.
+          bg_color:
+            type: str
+            description: The background color of the App Launcher page.
+          cors_headers:
+            type: dict
+            description: The CORS headers.
+          custom_deny_message:
+            type: str
+            description: The custom error message shown to a user when they are denied access to the
+              application.
+          custom_deny_url:
+            type: str
+            description: The custom URL a user is redirected to when they are denied access to the application
+              when failing identity-based rules.
+          custom_non_identity_deny_url:
+            type: str
+            description: The custom URL a user is redirected to when they are denied access to the application
+              when failing non-identity rules.
+          custom_pages:
+            type: list
+            description: The custom pages that will be displayed when applicable for this application.
+            elements: str
+          destinations:
+            type: list
+            description: List of destinations secured by Access. This supersedes O(self_hosted_domains) to
+              allow for more flexibility in defining different types of domains. If O(destinations) are
+              provided, then O(self_hosted_domains) will be ignored.
+            elements: dict
+          domain:
+            type: str
+            description: The address of the application, such as V(intranet.example.com/admin).
+          enable_binding_cookie:
+            type: bool
+            description: Enables the binding cookie, which increases security against compromised
+              authorization tokens and CSRF attacks.
+          footer_links:
+            type: list
+            description: The links in the App Launcher footer.
+            elements: dict
+          header_bg_color:
+            type: str
+            description: The background color of the App Launcher header.
+          http_only_cookie_attribute:
+            type: bool
+            description: Enables the HttpOnly cookie attribute, which increases security against XSS attacks.
+          landing_page_design:
+            type: dict
+            description: The design of the App Launcher landing page shown to users when they log in.
+          logo_url:
+            type: str
+            description: The image URL for the logo shown in the App Launcher dashboard.
+          mfa_config:
+            type: dict
+            description: Configures multi-factor authentication (MFA) settings for the application. Only valid
+              for self_hosted, ssh, vnc, rdp, and infrastructure application types. For infrastructure
+              applications, supported authenticators are V(piv_key) and V(ssh_fido2_key); for other
+              application types use V(totp), V(biometrics), or V(security_key).
+          name:
+            type: str
+            description: The name of the application.
+          oauth_configuration:
+            type: dict
+            description: Optional configuration for managing an OAuth authorization flow controlled by Access.
+              When set, Access will act as the OAuth authorization server for this application. This feature
+              is currently in beta.
+          options_preflight_bypass:
+            type: bool
+            description: Allows options preflight requests to bypass Access authentication and go directly to
+              the origin. Cannot turn on if cors_headers is set.
+          path_cookie_attribute:
+            type: bool
+            description: Enables cookie paths to scope an application's JWT to the application path. If
+              disabled, the JWT will scope to the hostname by default.
+          policies:
+            type: list
+            description: The policies of the application, in the order they are checked. To use a policy from
+              V(talorh.cloudflare.zero_trust_access_policy), set only its O(id). The complete list replaces
+              the current one.
+            elements: dict
+          read_service_tokens_from_header:
+            type: str
+            description: 'Allows matching Access Service Tokens passed HTTP in a single header with this name.
+              This works as an alternative to the (CF-Access-Client-Id, CF-Access-Client-Secret) pair of
+              headers. The header value will be interpreted as a json object similar to: {
+              "cf-access-client-id": "88bf3b6d86161464f6509f7219099e57.access.example.com",
+              "cf-access-client-secret": "bdd31cbc4dec990953e39163fbbb194c93313ca9f0a6e420346af9d326b1d2a5" }.'
+            no_log: false
+          saas_app:
+            type: dict
+            description: The saas app.
+          same_site_cookie_attribute:
+            type: str
+            description: Sets the SameSite cookie setting, which provides increased security against CSRF
+              attacks.
+          scim_config:
+            type: dict
+            description: Configuration for provisioning to this application via SCIM. This is currently in
+              closed beta.
+          self_hosted_domains:
+            type: list
+            description: List of public domains that Access will secure. This field is deprecated in favor of
+              O(destinations) and will be supported until November 21, 2025. If O(destinations) are provided,
+              then O(self_hosted_domains) will be ignored.
+            elements: str
+          service_auth_401_redirect:
+            type: bool
+            description: Returns a 401 status code when the request is blocked by a Service Auth policy.
+          session_duration:
+            type: str
+            description: How long a sign-in lasts, such as V(24h).
+          skip_app_launcher_login_page:
+            type: bool
+            description: Determines when to skip the App Launcher landing page.
+          skip_interstitial:
+            type: bool
+            description: Enables automatic authentication through cloudflared.
+          tags:
+            type: list
+            description: The tags of the application. Create them with
+              V(talorh.cloudflare.zero_trust_access_tag) first.
+            elements: str
+          target_criteria:
+            type: list
+            description: Defines targets covered by the application. Use either the legacy top-level
+              target_attributes format or the rule format, but not both. The rule format requires include;
+              require and exclude are optional. Each rule must contain a non-empty target_attributes or tags
+              selector. Hostname selectors accept 1-5000 non-empty strings. Tag maps accept 1-50 non-empty
+              keys, each with 1-50 non-empty values.
+            elements: dict
+          type:
+            type: str
+            description: The kind of application. Use V(self_hosted) for your own site.
+            choices:
+              - self_hosted
+              - saas
+              - ssh
+              - vnc
+              - app_launcher
+              - warp
+              - biso
+              - bookmark
+              - dash_sso
+              - infrastructure
+              - rdp
+              - mcp
+              - mcp_portal
+              - proxy_endpoint
+          match_on:
+            type: list
+            description: The options that identify an existing Access application when O(id) isn't set.
+            elements: str
+            choices:
+              - app_launcher_logo_url
+              - bg_color
+              - custom_deny_message
+              - custom_deny_url
+              - custom_non_identity_deny_url
+              - domain
+              - header_bg_color
+              - logo_url
+              - name
+              - read_service_tokens_from_header
+              - same_site_cookie_attribute
+              - session_duration
+              - type
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the Access application should exist.
+            choices:
+              - present
+              - absent
+      access_ssh_certificates:
+        type: list
+        description:
+          - Creates the certificate authority that signs short-lived SSH certificates for an application.
+          - See M(talorh.cloudflare.zero_trust_access_short_lived_certificate) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          app_id:
+            type: str
+            description: The ID or name of the Access application.
+            required: true
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the SSH certificate authority should exist.
+            choices:
+              - present
+              - absent
+      access_mcp_servers:
+        type: list
+        description:
+          - Adds the MCP servers that people can use through a portal.
+          - See M(talorh.cloudflare.zero_trust_access_ai_controls_mcp_server) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          auth_credentials:
+            type: str
+            description: 'Credential configuration for the upstream MCP server. For auth_type "bearer", either
+              a raw token string (e.g. "sk-abc123"), which is wrapped server-side as V(Authorization: Bearer),
+              or a JSON-encoded object of the form V({"headers":{"Header-Name":"value",...}}) for custom or
+              multiple static headers (e.g. Cloudflare Access service tokens:
+              V({"headers":{"cf-access-client-id":"...","cf-access-client-secret":"..."}})). For auth_type
+              "oauth" with a pre-registered client, send a JSON-encoded object containing
+              V(auth_mode:"manual"), V(config.authorization_endpoint), V(config.token_endpoint), and
+              V(registration_info.client_id). Also provide V(registration_info.redirect_uris) unless
+              O(is_shared_oauth_callback_enabled) is true. Optional fields include V(config.issuer),
+              V(config.revocation_endpoint), V(registration_info.scope), and
+              V(registration_info.token_endpoint_auth_method). Send the client secret in the separate
+              O(client_secret) field. Omit O(auth_credentials) on update to preserve the existing
+              configuration.'
+            no_log: true
+          auth_type:
+            type: str
+            description: Authentication method used to connect to the upstream MCP server.
+            choices:
+              - oauth
+              - bearer
+              - unauthenticated
+          client_secret:
+            type: str
+            description: Provides 'client_secret' for a pre-registered OAuth client. This field is accepted on
+              create or update only when 'auth_credentials.auth_mode' is 'manual'. It is required when
+              creating an MCP server with manual OAuth credentials or changing an existing server to use
+              manual OAuth credentials. Omit 'client_secret' on update to preserve the existing secret.
+              Provide a new 'client_secret' to rotate the secret. The secret is never returned by read,
+              create, or update requests.
+            no_log: true
+          description:
+            type: str
+            description: Optional description of the MCP server.
+          hostname:
+            type: str
+            description: The address of the server, such as V(https://mcp.example.com/mcp).
+          id:
+            type: str
+            description: The ID of the server. You choose it.
+            required: true
+          is_shared_oauth_callback_enabled:
+            type: bool
+            description: When true, per-user authorization uses the shared Cloudflare callback URL as the
+              'redirect_uri' instead of the portal callback URL. The default is false. Set
+              'is_shared_oauth_callback_enabled' to true to enable the shared Cloudflare callback URL for this
+              MCP server.
+          name:
+            type: str
+            description: The name of the server.
+          secure_web_gateway:
+            type: bool
+            description: Route outbound traffic to this MCP server through Zero Trust Secure Web Gateway.
+          updated_prompts:
+            type: list
+            description: Changes to the prompts of the server.
+            elements: dict
+          updated_tools:
+            type: list
+            description: Changes to the tools of the server.
+            elements: dict
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the MCP server should exist.
+            choices:
+              - present
+              - absent
+      access_mcp_portals:
+        type: list
+        description:
+          - Gives people one address for all the MCP servers they can use.
+          - See M(talorh.cloudflare.zero_trust_access_ai_controls_mcp_portal) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          allow_code_mode:
+            type: bool
+            description: 'Deprecated: use O(code_mode) for new integrations. V(true) maps to any non-off Code
+              Mode policy; V(false) maps to V(code_mode: off). If both fields are sent, they must be
+              consistent or the request returns a 400.'
+          code_mode:
+            type: str
+            description: 'Code Mode policy for this portal. V(off): Code Mode is unavailable; query parameters
+              are ignored. V(opt_in): Code Mode is off by default; clients turn it on with
+              V(?codemode=search_and_execute). V(default_on): Code Mode is on by default; clients can opt out
+              with V(?codemode=off). V(enforced): Code Mode is always on; query parameters are ignored.
+              Defaults to V(opt_in) when omitted on create. If both O(code_mode) and O(allow_code_mode) are
+              sent, they must be consistent or the request returns a 400.'
+            choices:
+              - "off"
+              - opt_in
+              - default_on
+              - enforced
+          description:
+            type: str
+            description: Optional description of the MCP portal.
+          hostname:
+            type: str
+            description: The hostname of the portal.
+          id:
+            type: str
+            description: The ID of the portal. You choose it.
+            required: true
+          name:
+            type: str
+            description: The name of the portal.
+          secure_web_gateway:
+            type: bool
+            description: Route outbound MCP traffic through Zero Trust Secure Web Gateway.
+          servers:
+            type: list
+            description: The MCP servers in the portal.
+            elements: dict
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the MCP portal should exist.
+            choices:
+              - present
+              - absent

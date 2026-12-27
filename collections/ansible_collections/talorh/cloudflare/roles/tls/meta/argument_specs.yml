@@ -1,0 +1,876 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare SSL/TLS
+    description:
+      - Edge, custom, origin and client certificates, and the TLS settings of hostnames.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      tls_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      tls_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      tls_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      tls_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      tls_zone_id:
+        type: str
+        description:
+          - The ID or name of the zone.
+          - Falls back to C(cloudflare_zone_id).
+      tls_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      tls_universal_ssl:
+        type: dict
+        description:
+          - Turns the free certificate for a zone on or off.
+          - See M(talorh.cloudflare.universal_ssl_setting) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          enabled:
+            type: bool
+            description: Disabling Universal SSL removes any currently active Universal SSL certificates for
+              your zone from the edge and prevents any future Universal SSL certificates from being ordered.
+              If there are no advanced certificates or custom certificates uploaded for the domain, visitors
+              will be unable to access the domain over HTTPS.
+      tls_total_tls:
+        type: dict
+        description:
+          - Orders a certificate for every proxied hostname in a zone.
+          - See M(talorh.cloudflare.total_tls) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          certificate_authority:
+            type: str
+            description: The Certificate Authority that Total TLS certificates will be issued through. Not
+              returned in responses when Total TLS is disabled.
+            choices:
+              - google
+              - lets_encrypt
+              - ssl_com
+          enabled:
+            type: bool
+            description: If enabled, Total TLS will order a hostname specific TLS certificate for any proxied
+              A, AAAA, or CNAME record in your zone.
+      tls_origin_trust_stores:
+        type: list
+        description:
+          - Adds a private certificate authority that Cloudflare trusts when it connects to your origin.
+          - See M(talorh.cloudflare.custom_origin_trust_store) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing origin trust store certificate.
+          certificate:
+            type: str
+            description: The certificate authority in PEM format.
+          match_on:
+            type: list
+            description: The options that identify an existing origin trust store certificate when O(id) isn't
+              set.
+            elements: str
+            choices:
+              - certificate
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the origin trust store certificate should exist.
+            choices:
+              - present
+              - absent
+      tls_signing_requests:
+        type: list
+        description:
+          - Creates a private key on Cloudflare and a signing request for your certificate authority, so the
+            key never leaves Cloudflare.
+          - See M(talorh.cloudflare.custom_csr) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing certificate signing request.
+          common_name:
+            type: str
+            description: The common name (domain) for the CSR. Must be at most 64 characters.
+          country:
+            type: str
+            description: Two-letter ISO 3166-1 alpha-2 country code.
+          description:
+            type: str
+            description: Optional description for the CSR.
+          key_type:
+            type: str
+            description: Key algorithm to use for the CSR. Defaults to rsa2048 if not specified.
+            choices:
+              - rsa2048
+              - p256v1
+          locality:
+            type: str
+            description: City or locality name.
+          name:
+            type: str
+            description: Human-readable name for the CSR.
+          organization:
+            type: str
+            description: Organization name.
+          organizational_unit:
+            type: str
+            description: Organizational unit name.
+          sans:
+            type: list
+            description: Subject Alternative Names for the CSR. At least one SAN is required.
+            elements: str
+          province:
+            type: str
+            description: The state or province of the organization.
+          match_on:
+            type: list
+            description: The options that identify an existing certificate signing request when O(id) isn't
+              set.
+            elements: str
+            choices:
+              - common_name
+              - country
+              - key_type
+              - locality
+              - name
+              - organization
+              - organizational_unit
+              - province
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the certificate signing request should exist.
+            choices:
+              - present
+              - absent
+      tls_certificates:
+        type: list
+        description:
+          - Orders certificates that Cloudflare issues and renews.
+          - See M(talorh.cloudflare.certificate_pack) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing advanced certificate.
+          certificate_authority:
+            type: str
+            description: Certificate Authority selected for the order. For information on any certificate
+              authority specific details or restrictions L(see this page for more details,
+              https://developers.cloudflare.com/ssl/reference/certificate-authorities).
+            choices:
+              - google
+              - lets_encrypt
+              - ssl_com
+          cloudflare_branding:
+            type: bool
+            description: Whether or not to add Cloudflare Branding for the order. This will add a subdomain of
+              sni.cloudflaressl.com as the Common Name if set to true.
+          hosts:
+            type: list
+            description: The hostnames to cover. Include the zone itself, such as V(example.com). A wildcard
+              covers one level.
+            elements: str
+          type:
+            type: str
+            description: Type of certificate pack.
+            choices:
+              - advanced
+          validation_method:
+            type: str
+            description: Validation Method selected for the order.
+            choices:
+              - txt
+              - http
+              - email
+          validity_days:
+            type: int
+            description: Validity Days selected for the order.
+            choices:
+              - 14
+              - 30
+              - 90
+              - 365
+          match_on:
+            type: list
+            description: The options that identify an existing advanced certificate when O(id) isn't set.
+            elements: str
+            choices:
+              - certificate_authority
+              - hosts
+              - type
+              - validation_method
+              - validity_days
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the advanced certificate should exist.
+            choices:
+              - present
+              - absent
+      tls_custom_certificates:
+        type: list
+        description:
+          - Uploads your own certificate and private key to a zone.
+          - See M(talorh.cloudflare.custom_ssl) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing custom certificate.
+          bundle_method:
+            type: str
+            description: A ubiquitous bundle has the highest probability of being verified everywhere, even by
+              clients using outdated or unusual trust stores. An optimal bundle uses the shortest chain and
+              newest intermediates. And the force bundle verifies the chain, but does not otherwise modify it.
+            choices:
+              - ubiquitous
+              - optimal
+              - force
+          certificate:
+            type: str
+            description: The certificate in PEM format, followed by any intermediates.
+          custom_csr_id:
+            type: str
+            description: The identifier for the Custom CSR that was used.
+          deploy:
+            type: str
+            description: Whether to deploy to production or to the staging network.
+            choices:
+              - staging
+              - production
+          geo_restrictions:
+            type: dict
+            description: Specify the region where your private key can be held locally for optimal TLS
+              performance. HTTPS connections to any excluded data center will still be fully encrypted, but
+              will incur some latency while Keyless SSL is used to complete the handshake with the nearest
+              allowed data center. Options allow distribution to only to U.S. data centers, only to E.U. data
+              centers, or only to highest security data centers. Default distribution is to all Cloudflare
+              datacenters, for optimal performance.
+          policy:
+            type: str
+            description: 'Specify the policy that determines the region where your private key will be held
+              locally. HTTPS connections to any excluded data center will still be fully encrypted, but will
+              incur some latency while Keyless SSL is used to complete the handshake with the nearest allowed
+              data center. Any combination of countries, specified by their two letter country code
+              (https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2#Officially_assigned_code_elements) can be
+              chosen, such as ''country: IN'', as well as ''region: EU'' which refers to the EU region. If
+              there are too few data centers satisfying the policy, it will be rejected. Note: The API accepts
+              this field as either "policy" or "policy_restrictions" in requests. Responses return this field
+              as "policy_restrictions".'
+          private_key:
+            type: str
+            description: The private key in PEM format. Leave it out if you set O(custom_csr_id).
+            no_log: true
+          type:
+            type: str
+            description: Use V(sni_custom) for clients that send the hostname, which is almost all of them.
+              V(legacy_custom) also needs a dedicated address.
+            choices:
+              - legacy_custom
+              - sni_custom
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the custom certificate should exist.
+            choices:
+              - present
+              - absent
+      tls_keyless_certificates:
+        type: list
+        description:
+          - Uses a certificate whose private key stays on a key server in your own network.
+          - See M(talorh.cloudflare.keyless_certificate) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing Keyless SSL certificate.
+          bundle_method:
+            type: str
+            description: A ubiquitous bundle has the highest probability of being verified everywhere, even by
+              clients using outdated or unusual trust stores. An optimal bundle uses the shortest chain and
+              newest intermediates. And the force bundle verifies the chain, but does not otherwise modify it.
+            choices:
+              - ubiquitous
+              - optimal
+              - force
+          certificate:
+            type: str
+            description: The certificate in PEM format.
+          enabled:
+            type: bool
+            description: Whether to use the key server.
+          host:
+            type: str
+            description: The hostname of your key server.
+          name:
+            type: str
+            description: A name for the key server.
+          port:
+            type: int
+            description: The port of your key server.
+          tunnel:
+            type: dict
+            description: Reach the key server through Cloudflare Tunnel instead of the internet.
+          match_on:
+            type: list
+            description: The options that identify an existing Keyless SSL certificate when O(id) isn't set.
+            elements: str
+            choices:
+              - host
+              - name
+              - port
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the Keyless SSL certificate should exist.
+            choices:
+              - present
+              - absent
+      tls_origin_certificates:
+        type: list
+        description:
+          - Issues free certificates to install on your origin server.
+          - See M(talorh.cloudflare.origin_ca_certificate) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing origin CA certificate.
+          csr:
+            type: str
+            description: The certificate signing request in PEM format.
+          hostnames:
+            type: list
+            description: The hostnames to cover. A wildcard covers one level.
+            elements: str
+          request_type:
+            type: str
+            description: Signature type desired on certificate ("origin-rsa" (rsa), "origin-ecc" (ecdsa), or
+              "keyless-certificate" (for Keyless SSL servers).
+            choices:
+              - origin-rsa
+              - origin-ecc
+              - keyless-certificate
+          requested_validity:
+            type: int
+            description: How many days the certificate is valid.
+            choices:
+              - 7
+              - 30
+              - 90
+              - 365
+              - 730
+              - 1095
+              - 5475
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the origin CA certificate should exist.
+            choices:
+              - present
+              - absent
+      tls_mtls_certificates:
+        type: list
+        description:
+          - Uploads a certificate authority, or a certificate with its key, for mutual TLS across the account.
+          - See M(talorh.cloudflare.mtls_certificate) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing mTLS certificate.
+          ca:
+            type: bool
+            description: Whether this is a certificate authority.
+          certificates:
+            type: str
+            description: The certificate in PEM format, followed by any intermediates.
+          name:
+            type: str
+            description: A name for the certificate. The module uses it to find the certificate again.
+          private_key:
+            type: str
+            description: The private key in PEM format. Leave it out for a certificate authority.
+            no_log: true
+          match_on:
+            type: list
+            description: The options that identify an existing mTLS certificate when O(id) isn't set.
+            elements: str
+            choices:
+              - certificates
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the mTLS certificate should exist.
+            choices:
+              - present
+              - absent
+      tls_mtls_hostnames:
+        type: dict
+        description:
+          - Sets which hostnames ask visitors for a client certificate.
+          - See M(talorh.cloudflare.certificate_authorities_hostname_associations) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          hostnames:
+            type: list
+            description: Every hostname that should ask for a certificate from this authority.
+            elements: str
+          mtls_certificate_id:
+            type: str
+            description: The ID or name of a certificate authority you uploaded.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+      tls_client_certificates:
+        type: list
+        description:
+          - Issues client certificates from Cloudflare's certificate authority for a zone, for use with mutual
+            TLS.
+          - See M(talorh.cloudflare.client_certificate) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing client certificate.
+          csr:
+            type: str
+            description: The certificate signing request in PEM format.
+          validity_days:
+            type: int
+            description: How many days the certificate is valid.
+          match_on:
+            type: list
+            description: The options that identify an existing client certificate when O(id) isn't set.
+            elements: str
+            choices:
+              - csr
+              - validity_days
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the client certificate should exist.
+            choices:
+              - present
+              - absent
+      tls_origin_pull_certificates:
+        type: list
+        description:
+          - Uploads the client certificate that Cloudflare presents to your origin for the whole zone.
+          - See M(talorh.cloudflare.authenticated_origin_pulls_certificate) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing zone-level client certificate.
+          certificate:
+            type: str
+            description: The certificate in PEM format.
+          private_key:
+            type: str
+            description: The private key in PEM format.
+            no_log: true
+          match_on:
+            type: list
+            description: The options that identify an existing zone-level client certificate when O(id) isn't
+              set.
+            elements: str
+            choices:
+              - certificate
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the zone-level client certificate should exist.
+            choices:
+              - present
+              - absent
+      tls_origin_pulls:
+        type: dict
+        description:
+          - Makes Cloudflare present a client certificate to your origin for the whole zone, so the origin can
+            refuse everyone else.
+          - See M(talorh.cloudflare.authenticated_origin_pulls_settings) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          enabled:
+            type: bool
+            description: Indicates whether zone-level authenticated origin pulls is enabled.
+      tls_origin_pull_hostname_certificates:
+        type: list
+        description:
+          - Uploads a client certificate that you can then assign to single hostnames.
+          - See M(talorh.cloudflare.authenticated_origin_pulls_hostname_certificate) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing hostname-level client certificate.
+          certificate:
+            type: str
+            description: The certificate in PEM format.
+          private_key:
+            type: str
+            description: The private key in PEM format.
+            no_log: true
+          match_on:
+            type: list
+            description: The options that identify an existing hostname-level client certificate when O(id)
+              isn't set.
+            elements: str
+            choices:
+              - certificate
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the hostname-level client certificate should exist.
+            choices:
+              - present
+              - absent
+      tls_origin_pull_hostnames:
+        type: list
+        description:
+          - Chooses which client certificate Cloudflare presents to the origin of one hostname.
+          - See M(talorh.cloudflare.authenticated_origin_pulls) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          hostname:
+            type: str
+            description: The hostname to protect.
+            required: true
+          cert_id:
+            type: str
+            description: The ID of a certificate from V(authenticated_origin_pulls_hostname_certificate).
+          enabled:
+            type: bool
+            description: Whether Cloudflare presents the certificate.
+          state:
+            type: str
+            description: Whether the hostname-level setting should exist.
+            choices:
+              - present
+              - absent
+      tls_fallback_origin:
+        type: dict
+        description:
+          - Sets the origin that receives traffic for every custom hostname without its own origin.
+          - See M(talorh.cloudflare.custom_hostname_fallback_origin) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          origin:
+            type: str
+            description: A proxied hostname in this zone.
+          state:
+            type: str
+            description: Whether the fallback origin should exist.
+            choices:
+              - present
+              - absent
+      tls_custom_hostnames:
+        type: list
+        description:
+          - Lets your customers use their own domain with your service (Cloudflare for SaaS).
+          - See M(talorh.cloudflare.custom_hostname) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing custom hostname.
+          custom_metadata:
+            type: dict
+            description: Unique key/value metadata for this hostname. These are per-hostname (customer)
+              settings.
+          custom_origin_server:
+            type: str
+            description: A valid hostname that's been added to your DNS zone as an A, AAAA, or CNAME record.
+          custom_origin_sni:
+            type: str
+            description: A hostname that will be sent to your custom origin server as SNI for TLS handshake.
+              This can be a valid subdomain of the zone or custom origin server name or the string
+              ':request_host_header:' which will cause the host header in the request to be used as SNI. Not
+              configurable with default/fallback origin server.
+          hostname:
+            type: str
+            description: The customer's hostname that points at your service.
+          ssl:
+            type: dict
+            description: The certificate to issue or upload for the hostname.
+          match_on:
+            type: list
+            description: The options that identify an existing custom hostname when O(id) isn't set.
+            elements: str
+            choices:
+              - custom_origin_server
+              - custom_origin_sni
+              - hostname
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the custom hostname should exist.
+            choices:
+              - present
+              - absent
+      tls_hostname_settings:
+        type: list
+        description:
+          - Sets the minimum TLS version, ciphers or HTTP/2 for one hostname.
+          - See M(talorh.cloudflare.hostname_tls_setting) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          hostname:
+            type: str
+            description: The hostname to change it for.
+            required: true
+          setting_id:
+            type: str
+            description: The setting to change.
+            choices:
+              - ciphers
+              - min_tls_version
+              - http2
+            required: true
+          value:
+            type: raw
+            description: The setting's value. V(min_tls_version) takes a version such as V(1.2), V(ciphers)
+              takes a list, and V(http2) takes V(on) or V(off).
+          state:
+            type: str
+            description: Whether the hostname TLS setting should exist.
+            choices:
+              - present
+              - absent
+      tls_origin_compliance_modes:
+        type: dict
+        description:
+          - Limits the key exchanges Cloudflare uses with your origin to ones that meet a standard, such as
+            FIPS or post-quantum.
+          - See M(talorh.cloudflare.origin_tls_compliance_modes) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          value:
+            type: list
+            description: The standards to follow. An empty list has no limits.
+            elements: str
+          state:
+            type: str
+            description: Whether the origin TLS compliance setting should exist.
+            choices:
+              - present
+              - absent
+      tls_origin_key_exchange:
+        type: dict
+        description:
+          - Lets Cloudflare pick the best key exchange for your origin, including post-quantum ones.
+          - See M(talorh.cloudflare.zone_auto_origin_tls_kex) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          enabled:
+            type: bool
+            description: Controls enablement of Auto-Origin TLS KEX selection for the zone.
+      tls_transparency_alerts:
+        type: dict
+        description:
+          - Emails you when a certificate authority issues a certificate for your domain.
+          - See M(talorh.cloudflare.ct_alerting) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          emails:
+            type: list
+            description: Who to email. Needs a Business or Enterprise plan. Other plans email the account
+              owner.
+            elements: str
+          enabled:
+            type: bool
+            description: Whether CT alerting is enabled for the zone.

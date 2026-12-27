@@ -97,7 +97,6 @@ EXAMPLES = r"""
     account_id: Example Bank
     title: app-settings
     state: present
-  register: settings_namespace
 """
 
 RETURN = r"""

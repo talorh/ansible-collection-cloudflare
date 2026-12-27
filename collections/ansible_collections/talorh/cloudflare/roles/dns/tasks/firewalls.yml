@@ -1,0 +1,27 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage DNS Firewall clusters
+  talorh.cloudflare.dns_firewall:
+    account_id: "{{ item['account_id'] | default(dns_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    attack_mitigation: "{{ item['attack_mitigation'] | default(omit) }}"
+    deprecate_any_requests: "{{ item['deprecate_any_requests'] | default(omit) }}"
+    dns_firewall_ip_count: "{{ item['dns_firewall_ip_count'] | default(omit) }}"
+    ecs_fallback: "{{ item['ecs_fallback'] | default(omit) }}"
+    maximum_cache_ttl: "{{ item['maximum_cache_ttl'] | default(omit) }}"
+    minimum_cache_ttl: "{{ item['minimum_cache_ttl'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    negative_cache_ttl: "{{ item['negative_cache_ttl'] | default(omit) }}"
+    ratelimit: "{{ item['ratelimit'] | default(omit) }}"
+    retries: "{{ item['retries'] | default(omit) }}"
+    upstream_ips: "{{ item['upstream_ips'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ dns_firewalls }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __dns_state
+  register: dns_firewalls_result
+  no_log: "{{ dns_hide_secrets }}"

@@ -1,0 +1,8 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage API Shield session identifiers
+  talorh.cloudflare.api_shield:
+    zone_id: "{{ security_api_session_identifiers['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    auth_id_characteristics: "{{ security_api_session_identifiers['auth_id_characteristics'] | default(omit) }}"
+  when: security_api_session_identifiers | length > 0
+  register: security_api_session_identifiers_result

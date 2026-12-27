@@ -1,0 +1,16 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Pipelines
+  talorh.cloudflare.pipeline:
+    account_id: "{{ item['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    sql: "{{ item['sql'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ storage_pipelines }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['sql'] | default('') }}"
+  when: item['state'] | default('present') == __storage_state
+  register: storage_pipelines_result

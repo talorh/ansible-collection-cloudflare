@@ -1,0 +1,31 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Remove AI Search instances
+  ansible.builtin.import_tasks: search_instances.yml
+  tags:
+    - ai
+    - ai_search_instances
+
+- name: Remove AI Search namespaces
+  ansible.builtin.import_tasks: search_namespaces.yml
+  tags:
+    - ai
+    - ai_search_namespaces
+
+- name: Remove AI Search tokens
+  ansible.builtin.import_tasks: search_tokens.yml
+  tags:
+    - ai
+    - ai_search_tokens
+
+- name: Remove AI Gateway dynamic routes
+  ansible.builtin.import_tasks: gateway_routes.yml
+  tags:
+    - ai
+    - ai_gateway_routes
+
+- name: Remove AI gateways
+  ansible.builtin.import_tasks: gateways.yml
+  tags:
+    - ai
+    - ai_gateways

@@ -96,7 +96,7 @@ EXAMPLES = r"""
     account_id: Example Bank
     integration_type: Okta
     tenant_url: https://example.okta.com
-    reference_id: '{{ okta.id }}'
+    reference_id: Okta
     active: true
     state: present
 """

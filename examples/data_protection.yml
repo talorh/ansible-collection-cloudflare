@@ -1,0 +1,172 @@
+# Data protection: Data Loss Prevention, Cloud Access Security Broker, user risk scores and the application library.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.data_protection role applies them.
+---
+# DLP settings. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_settings
+data_protection_dlp_settings:
+  # Store what was found, but hide part of it
+  payload_logging:
+    public_key: EmpOvSXw8BfbrGCi0fhGiD/3yXk2SiV1Nzg2lru3oj0=
+    masking_level: partial
+
+# DLP datasets. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_dataset
+data_protection_dlp_datasets:
+  # Create a dataset for customer numbers
+  - name: Customer numbers
+    secret: true
+    description: Exported every night from the CRM
+
+# DLP word checks. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_proximity_validator
+data_protection_dlp_word_checks:
+  # Look for words about payroll
+  - name: Payroll words
+    words:
+      - word: salary
+        weight: strong
+      - word: payslip
+        weight: moderate
+
+# Custom DLP detections. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_custom_entry
+data_protection_dlp_detections:
+  # Look for employee numbers
+  - name: Employee number
+    enabled: true
+    pattern:
+      regex: EMP-[0-9]{6}
+
+# Predefined DLP detections. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_predefined_entry
+data_protection_dlp_predefined_detections:
+  # Look for card numbers
+  - name: Visa Card Number
+    enabled: true
+
+# DLP detections from other services. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_integration_entry
+data_protection_dlp_integration_detections:
+  # Look for documents with the Confidential label
+  - name: Confidential
+    enabled: true
+
+# DLP data tag groups. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_data_tag_category
+data_protection_dlp_tag_groups:
+  # Create a group for departments
+  - name: Department
+    description: Who owns the data
+
+# DLP data tags. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_data_tag
+data_protection_dlp_tags:
+  # Create a tag for human resources
+  - category_id: Department
+    name: Human resources
+
+# DLP sensitivity schemas. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_sensitivity_group
+data_protection_dlp_sensitivity_schemas:
+  # Create our sensitivity schema
+  - name: Example Bank data policy
+
+# DLP sensitivity levels. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_sensitivity_level
+data_protection_dlp_sensitivity_levels:
+  # Create the internal level
+  - sensitivity_group_id: Example Bank data policy
+    name: Internal
+  # Create the confidential level
+  - sensitivity_group_id: Example Bank data policy
+    name: Confidential
+
+# The order of DLP sensitivity levels. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_sensitivity_level_order
+data_protection_dlp_sensitivity_orders:
+  # Put the levels in order
+  - sensitivity_group_id: Example Bank data policy
+    level_ids:
+      - Internal
+      - Confidential
+
+# Custom DLP profiles. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_custom_profile
+data_protection_dlp_profiles:
+  # Look for employee numbers
+  - name: Employee data
+    confidence_threshold: medium
+    shared_entries:
+      - enabled: true
+        entry_id: Employee number
+        entry_type: custom
+
+# Predefined DLP profiles. Every option: ansible-doc talorh.cloudflare.zero_trust_dlp_predefined_profile
+data_protection_dlp_predefined_profiles:
+  # Look for card numbers in the financial profile
+  - name: Financial Information
+    enabled_entries:
+      - Visa Card Number
+      - Mastercard Card Number
+    confidence_threshold: high
+
+# CASB integrations. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_casb_integration
+data_protection_casb_integrations:
+  # Look for security problems in an AWS account
+  - name: Production AWS
+    use_cases:
+      - casb
+    aws:
+      aws_iam_role:
+        role_arn: arn:aws:iam::123456789012:role/CloudflareCASB
+        external_id: '{{ vault_casb_external_id }}'
+
+# Custom CASB finding types. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_casb_finding_type
+data_protection_casb_finding_types:
+  # Find disabled Microsoft users
+  - name: Disabled Microsoft user
+    description: Finds Microsoft users whose account is disabled
+    severity: Medium
+    asset_vendor: MICROSOFT
+    asset_class: MicrosoftUser
+    applies_to_all_integrations: true
+    expression: |
+      default result := "pass"
+
+      result := "fail" if {
+        input.asset.isEnabled == false
+      }
+
+# CASB webhooks. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_casb_webhook
+data_protection_casb_webhooks:
+  # Send findings to the SIEM
+  - label: SIEM
+    destination_url: https://siem.example.com/cloudflare
+    authentication_type: Bearer Auth
+    headers:
+      - key: Authorization
+        value: Bearer {{ vault_siem_token }}
+
+# CASB policies. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_casb_policy
+data_protection_casb_policies:
+  # Tell the security team about public files
+  - display_name: Report public files
+    enabled: true
+    applies_to_all_integrations: true
+    finding_type_id: 5a7d9e2f-1b3c-4d5e-8f6a-7b8c9d0e1f2a
+    actions:
+      webhook_configs:
+        - webhook_config_id: SIEM
+
+# Risk behaviours. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_risk_behavior
+data_protection_risk_behaviours:
+  # Treat impossible travel as a high risk
+  behaviors:
+    imp_travel:
+      enabled: true
+      risk_level: high
+
+# Risk score sharing. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_risk_scoring_integration
+data_protection_risk_score_integrations:
+  # Send risk scores to Okta
+  - integration_type: Okta
+    tenant_url: https://example.okta.com
+    reference_id: Okta
+    active: true
+
+# Applications in the application library. Every option: ansible-doc talorh.cloudflare.zero_trust_resource_library_application
+data_protection_applications:
+  # Add the payroll application
+  - human_id: examplePayroll
+    name: Example payroll
+    category_id: 9
+    hostnames:
+      - payroll.example.com

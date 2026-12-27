@@ -1,0 +1,16 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage device settings
+  talorh.cloudflare.zero_trust_device_settings:
+    account_id: "{{ devices_settings['account_id'] | default(devices_account_id, true) | default(omit, true) }}"
+    disable_for_time: "{{ devices_settings['disable_for_time'] | default(omit) }}"
+    external_emergency_signal_enabled: "{{ devices_settings['external_emergency_signal_enabled'] | default(omit) }}"
+    external_emergency_signal_fingerprint: "{{ devices_settings['external_emergency_signal_fingerprint'] | default(omit) }}"
+    external_emergency_signal_interval: "{{ devices_settings['external_emergency_signal_interval'] | default(omit) }}"
+    external_emergency_signal_url: "{{ devices_settings['external_emergency_signal_url'] | default(omit) }}"
+    gateway_proxy_enabled: "{{ devices_settings['gateway_proxy_enabled'] | default(omit) }}"
+    gateway_udp_proxy_enabled: "{{ devices_settings['gateway_udp_proxy_enabled'] | default(omit) }}"
+    root_certificate_installation_enabled: "{{ devices_settings['root_certificate_installation_enabled'] | default(omit) }}"
+    use_zt_virtual_ip: "{{ devices_settings['use_zt_virtual_ip'] | default(omit) }}"
+  when: devices_settings | length > 0
+  register: devices_settings_result

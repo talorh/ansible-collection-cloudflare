@@ -6,6 +6,7 @@ tunnels.cloudflared:
     change_by_id: true
     change: {name: ansible-test-tunnel-2}
   - module: zero_trust_tunnel_cloudflared_config
+    inside_our_object: true
     options:
       account_id: "{{ env.account }}"
       tunnel_id: "{{ tunnel.id }}"
@@ -24,7 +25,7 @@ tunnels.cloudflared:
     options: {account_id: "{{ env.account }}", name: ansible-test-network, comment: One}
     change: {comment: Two}
   - module: zero_trust_tunnel_cloudflared_route
-    options: {account_id: "{{ env.account }}", network: 10.99.0.0/24, tunnel_id: "{{ tunnel.id }}", virtual_network_id: "{{ network.id }}", comment: One}
+    options: {account_id: "{{ env.account }}", network: 10.99.0.0/24, tunnel_id: ansible-test-tunnel-2, virtual_network_id: ansible-test-network, comment: One}
     change: {comment: Two}
   - module: zero_trust_network_hostname_route
     options: {account_id: "{{ env.account }}", hostname: ansible-test.example.internal, tunnel_id: "{{ tunnel.id }}"}

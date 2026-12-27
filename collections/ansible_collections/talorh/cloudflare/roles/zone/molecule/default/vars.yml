@@ -1,0 +1,12 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.zone
+test_lists:
+  - zone_zones
+  - zone_page_assets
+test_dicts:
+  - zone_hold
+test_lasting:
+  zone_subscription: {}
+  zone_settings: {}
+  zone_pages: []

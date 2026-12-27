@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage secondary DNS peers
+  talorh.cloudflare.dns_zone_transfers_peer:
+    account_id: "{{ item['account_id'] | default(dns_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    ip: "{{ item['ip'] | default(omit) }}"
+    ixfr_enable: "{{ item['ixfr_enable'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    port: "{{ item['port'] | default(omit) }}"
+    tsig_id: "{{ item['tsig_id'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ dns_transfer_peers }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __dns_state
+  register: dns_transfer_peers_result

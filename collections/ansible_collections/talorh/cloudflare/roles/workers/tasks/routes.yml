@@ -1,0 +1,15 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Workers routes
+  talorh.cloudflare.workers_route:
+    zone_id: "{{ item['zone_id'] | default(workers_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    pattern: "{{ item['pattern'] | default(omit) }}"
+    script: "{{ item['script'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ workers_routes }}"
+  loop_control:
+    label: "{{ item['pattern'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __workers_state
+  register: workers_routes_result

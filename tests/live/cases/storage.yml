@@ -10,6 +10,7 @@ storage.r2:
     change:
       rules: [{id: one, allowed: {methods: [GET], origins: ["https://www.example.com"]}, max_age_seconds: 60}]
   - module: r2_bucket_lifecycle
+    inside_our_object: true
     options:
       account_id: "{{ env.account }}"
       bucket_name: ansible-test-bucket

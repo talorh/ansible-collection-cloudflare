@@ -46,6 +46,10 @@ class NamedByMeta(Resource):
     def filters(self, name):
         return {}
 
+    def as_named(self, body):
+        name = (body.get("meta") or {}).get("name")
+        return {"name": name} if name else {}
+
 
 class Video(NamedByMeta):
     """A video that Cloudflare Stream copies from an address."""

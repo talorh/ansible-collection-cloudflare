@@ -1,0 +1,31 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Workers
+  talorh.cloudflare.workers_script:
+    account_id: "{{ item['account_id'] | default(workers_account_id, true) | default(omit, true) }}"
+    script_name: "{{ item['script_name'] | default(omit) }}"
+    assets: "{{ item['assets'] | default(omit) }}"
+    bindings: "{{ item['bindings'] | default(omit) }}"
+    cache_options: "{{ item['cache_options'] | default(omit) }}"
+    code_update_strategy: "{{ item['code_update_strategy'] | default(omit) }}"
+    compatibility_date: "{{ item['compatibility_date'] | default(omit) }}"
+    compatibility_flags: "{{ item['compatibility_flags'] | default(omit) }}"
+    limits: "{{ item['limits'] | default(omit) }}"
+    logpush: "{{ item['logpush'] | default(omit) }}"
+    main_module: "{{ item['main_module'] | default(omit) }}"
+    migrations: "{{ item['migrations'] | default(omit) }}"
+    observability: "{{ item['observability'] | default(omit) }}"
+    placement: "{{ item['placement'] | default(omit) }}"
+    tail_consumers: "{{ item['tail_consumers'] | default(omit) }}"
+    usage_model: "{{ item['usage_model'] | default(omit) }}"
+    files: "{{ item['files'] | default(omit) }}"
+    force: "{{ item['force'] | default(omit) }}"
+    message: "{{ item['message'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ workers_scripts }}"
+  loop_control:
+    label: "{{ item['script_name'] | default('') }}"
+  when: item['state'] | default('present') == __workers_state
+  register: workers_scripts_result
+  no_log: "{{ workers_hide_secrets }}"

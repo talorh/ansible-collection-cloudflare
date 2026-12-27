@@ -1,0 +1,20 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.workers
+test_lists:
+  - workers_dispatch_namespaces
+  - workers_vpc_services
+  - workers_flagship_apps
+  - workers_flagship_flags
+  - workers_scripts
+  - workers_workers
+  - workers_subdomains
+  - workers_cron_triggers
+  - workers_custom_domains
+  - workers_routes
+  - workers_workflows
+  - workers_pages_projects
+  - workers_pages_domains
+  - workers_web3_hostnames
+test_dicts: []
+test_lasting: {}

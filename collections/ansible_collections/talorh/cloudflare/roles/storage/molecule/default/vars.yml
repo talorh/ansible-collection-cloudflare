@@ -1,0 +1,24 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.storage
+test_lists:
+  - storage_queues
+  - storage_r2_buckets
+  - storage_r2_cors
+  - storage_r2_lifecycles
+  - storage_r2_locks
+  - storage_r2_notifications
+  - storage_r2_migrations
+  - storage_r2_custom_domains
+  - storage_r2_catalogs
+  - storage_d1_databases
+  - storage_hyperdrive_configurations
+  - storage_kv_namespaces
+  - storage_kv_values
+  - storage_pipeline_streams
+  - storage_pipeline_sinks
+  - storage_pipelines
+  - storage_queue_consumers
+test_dicts: []
+test_lasting:
+  storage_r2_public_addresses: []

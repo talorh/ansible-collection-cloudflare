@@ -6,7 +6,6 @@ _area:
 zero_trust_cws_deployment:
   title: Cloud Workload Security deployments
   singular: deployment
-  plural: cws_deployments
   permissions: [Cloud Workload Security Write]
   about: Creates the settings that a group of C(cws-proxy) servers loads, with the policies to apply.
   docs: cloudflare-one/cloud-workload-security/get-started/
@@ -25,13 +24,12 @@ zero_trust_cws_deployment:
       options:
         name: build-servers
         default_mode: ALLOW
-        policy_set_ids: ["{{ private_buckets.id }}"]
-        basic_auth_credential_ids: ["{{ ci_runner.id }}"]
+        policy_set_ids: [private-buckets]
+        basic_auth_credential_ids: [ci-runner]
 
 zero_trust_cws_policy:
   title: Cloud Workload Security policies
   singular: policy
-  plural: cws_policies
   permissions: [Cloud Workload Security Write]
   about: Creates checks for API requests, written in Rego.
   docs: cloudflare-one/cloud-workload-security/guides/configure-policies/
@@ -57,12 +55,10 @@ zero_trust_cws_policy:
           valid if {
             input.http.request.body.enabled == false
           }
-      task: {register: no_public_buckets}
 
 zero_trust_cws_policy_set:
   title: Cloud Workload Security policy sets
   singular: policy set
-  plural: cws_policy_sets
   permissions: [Cloud Workload Security Write]
   about: Groups policies, and chooses which workloads they apply to.
   docs: cloudflare-one/cloud-workload-security/guides/configure-policies/
@@ -77,13 +73,11 @@ zero_trust_cws_policy_set:
     exclude_workload_ids: {unordered: true, description: "The IDs of the workloads to leave out."}
   examples:
     - name: Block public buckets everywhere
-      options: {name: private-buckets, policies: [{policy_id: "{{ no_public_buckets.id }}", enforce: true}]}
-      task: {register: private_buckets}
+      options: {name: private-buckets, policies: [{policy_id: r2-no-public-access, enforce: true}]}
 
 zero_trust_cws_workload:
   title: Cloud Workload Security workloads
   singular: workload
-  plural: cws_workloads
   permissions: [Cloud Workload Security Write]
   about: Creates named groups of requests that policy sets can use.
   docs: cloudflare-one/cloud-workload-security/guides/configure-policies/
@@ -100,7 +94,6 @@ zero_trust_cws_workload:
 zero_trust_cws_domain_acl:
   title: Cloud Workload Security domain lists
   singular: domain list
-  plural: cws_domain_acls
   permissions: [Cloud Workload Security Write]
   about: Chooses which domains your workloads can reach.
   docs: cloudflare-one/cloud-workload-security/guides/manage-traffic-scope/
@@ -119,7 +112,6 @@ zero_trust_cws_domain_acl:
 zero_trust_cws_basic_auth_credential:
   title: Cloud Workload Security credentials
   singular: credential
-  plural: cws_credentials
   permissions: [Cloud Workload Security Write]
   about: Creates user names for the clients of the proxy.
   docs: cloudflare-one/cloud-workload-security/guides/manage-traffic-scope/
@@ -131,12 +123,10 @@ zero_trust_cws_basic_auth_credential:
   examples:
     - name: Create a credential for the build servers
       options: {username: ci-runner}
-      task: {register: ci_runner}
 
 zero_trust_cws_basic_auth_secret:
   title: Cloud Workload Security passwords
   singular: password
-  plural: cws_passwords
   permissions: [Cloud Workload Security Write]
   about: Adds a password to a credential. A credential can have several, so you can change one without an outage.
   docs: cloudflare-one/cloud-workload-security/guides/manage-traffic-scope/
@@ -152,12 +142,11 @@ zero_trust_cws_basic_auth_secret:
     expires_at: {description: "When the password stops working, such as `2027-07-01T00:00:00Z`."}
   examples:
     - name: Add the password for the first half of the year
-      options: {credential_id: "{{ ci_runner.id }}", password: "{{ vault_ci_runner_password }}", expires_at: "2027-07-01T00:00:00Z"}
+      options: {credential_id: ci-runner, password: "{{ vault_ci_runner_password }}", expires_at: "2027-07-01T00:00:00Z"}
 
 zero_trust_cws_rego_module:
   title: Cloud Workload Security Rego modules
   singular: Rego module
-  plural: cws_rego_modules
   permissions: [Cloud Workload Security Write]
   about: Stores Rego rules that several policies can import.
   docs: cloudflare-one/cloud-workload-security/guides/policy-reference/
@@ -181,7 +170,6 @@ zero_trust_cws_rego_module:
 zero_trust_cws_rego_metadata:
   title: Cloud Workload Security metadata
   singular: metadata
-  plural: cws_rego_metadata
   permissions: [Cloud Workload Security Write]
   about: Stores values that policies can read, so you can change them without editing each policy.
   docs: cloudflare-one/cloud-workload-security/guides/policy-reference/
@@ -199,7 +187,6 @@ zero_trust_cws_rego_metadata:
 zero_trust_cws_tenant_structure:
   title: Cloud Workload Security tenant structures
   singular: tenant structure
-  plural: cws_tenant_structures
   permissions: [Cloud Workload Security Write]
   about: Describes how your cloud accounts are organised, so policies can use it.
   docs: cloudflare-one/cloud-workload-security/guides/policy-reference/
@@ -213,12 +200,10 @@ zero_trust_cws_tenant_structure:
   examples:
     - name: Describe our production AWS organisation
       options: {name: production, application: aws, import_path: tenant.aws.production}
-      task: {register: aws_production}
 
 zero_trust_cws_tenant_structure_node:
   title: Cloud Workload Security tenant structure nodes
   singular: node
-  plural: cws_tenant_structure_nodes
   permissions: [Cloud Workload Security Write]
   about: Adds an account, folder or zone to a tenant structure.
   docs: cloudflare-one/cloud-workload-security/guides/policy-reference/
@@ -233,6 +218,6 @@ zero_trust_cws_tenant_structure_node:
     parent: {description: "The `native_id` of the node above it."}
   examples:
     - name: Add the root of the organisation
-      options: {structure_id: "{{ aws_production.id }}", native_id: r-exmp, node_kind: root, name: Example Bank}
+      options: {structure_id: production, native_id: r-exmp, node_kind: root, name: Example Bank}
     - name: Add the payments account
-      options: {structure_id: "{{ aws_production.id }}", native_id: "123456789012", node_kind: account, name: Payments, parent: r-exmp}
+      options: {structure_id: production, native_id: "123456789012", node_kind: account, name: Payments, parent: r-exmp}

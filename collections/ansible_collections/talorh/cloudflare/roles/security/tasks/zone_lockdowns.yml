@@ -1,0 +1,20 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage zone lockdown rules
+  talorh.cloudflare.zone_lockdown:
+    zone_id: "{{ item['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    configurations: "{{ item['configurations'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    paused: "{{ item['paused'] | default(omit) }}"
+    priority: "{{ item['priority'] | default(omit) }}"
+    urls: "{{ item['urls'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ security_zone_lockdowns }}"
+  loop_control:
+    label: "{{ item['id'] | default('zone lockdown rule') }}"
+  when: item['state'] | default('present') == __security_state
+  register: security_zone_lockdowns_result
+  no_log: "{{ security_hide_secrets }}"

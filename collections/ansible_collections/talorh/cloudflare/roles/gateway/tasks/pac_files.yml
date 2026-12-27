@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Gateway PAC files
+  talorh.cloudflare.zero_trust_gateway_pacfile:
+    account_id: "{{ item['account_id'] | default(gateway_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    contents: "{{ item['contents'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    slug: "{{ item['slug'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ gateway_pac_files }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['contents'] | default('') }}"
+  when: item['state'] | default('present') == __gateway_state
+  register: gateway_pac_files_result

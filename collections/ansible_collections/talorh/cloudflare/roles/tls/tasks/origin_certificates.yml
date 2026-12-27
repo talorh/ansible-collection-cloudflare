@@ -1,0 +1,19 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage origin CA certificates
+  talorh.cloudflare.origin_ca_certificate:
+    zone_id: "{{ item['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    csr: "{{ item['csr'] | default(omit) }}"
+    hostnames: "{{ item['hostnames'] | default(omit) }}"
+    request_type: "{{ item['request_type'] | default(omit) }}"
+    requested_validity: "{{ item['requested_validity'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ tls_origin_certificates }}"
+  loop_control:
+    label: "{{ item['request_type'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __tls_state
+  register: tls_origin_certificates_result
+  no_log: "{{ tls_hide_secrets }}"

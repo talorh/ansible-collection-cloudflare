@@ -1,0 +1,11 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage zone tracing rules
+  talorh.cloudflare.zone_tracing_rules:
+    zone_id: "{{ delivery_tracing_rules['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
+    rules: "{{ delivery_tracing_rules['rules'] | default(omit) }}"
+    state: "{{ delivery_tracing_rules['state'] | default('present') }}"
+  when:
+    - delivery_tracing_rules | length > 0
+    - delivery_tracing_rules['state'] | default('present') == __delivery_state
+  register: delivery_tracing_rules_result

@@ -1,0 +1,17 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage custom error and challenge pages
+  talorh.cloudflare.custom_pages:
+    account_id: >-
+      {{ item['account_id'] | default(omit if (item['zone_id'] | default(zone_zone_id)) | length > 0
+      else zone_account_id, true) | default(omit, true) }}
+    zone_id: >-
+      {{ omit if (item['account_id'] | default('')) | length > 0
+      else item['zone_id'] | default(zone_zone_id, true) | default(omit, true) }}
+    identifier: "{{ item['identifier'] | default(omit) }}"
+    url: "{{ item['url'] | default(omit) }}"
+    page_state: "{{ item['page_state'] | default(omit) }}"
+  loop: "{{ zone_pages }}"
+  loop_control:
+    label: "{{ item['identifier'] | default('') }} {{ item['page_state'] | default('') }}"
+  register: zone_pages_result

@@ -46,7 +46,6 @@ zero_trust_gateway_policy:
 zero_trust_list:
   title: Gateway lists
   singular: list
-  plural: gateway_lists
   permissions: [Zero Trust Write]
   about: Creates lists of domains, addresses, device serial numbers and more, to use in Gateway and Access policies.
   docs: cloudflare-one/reusable-components/lists/
@@ -69,7 +68,6 @@ zero_trust_list:
 zero_trust_dns_location:
   title: Gateway DNS locations
   singular: DNS location
-  plural: gateway_dns_locations
   permissions: [Cloudflare Zero Trust Secure DNS Locations Write]
   about: Creates DNS endpoints for your offices, so Gateway can filter their DNS queries.
   docs: cloudflare-one/traffic-controls/dns-policies/
@@ -116,7 +114,6 @@ zero_trust_gateway_settings:
 zero_trust_gateway_logging:
   title: Gateway logging settings
   singular: logging setting
-  plural: gateway_logging
   permissions: [Zero Trust Write]
   about: Chooses which Gateway activity Cloudflare keeps in its logs.
   docs: cloudflare-one/insights/logs/
@@ -156,7 +153,6 @@ zero_trust_gateway_certificate:
 zero_trust_gateway_pacfile:
   title: Gateway PAC files
   singular: PAC file
-  plural: gateway_pacfiles
   permissions: [Zero Trust Write]
   about: Hosts PAC files, which tell browsers when to use a Gateway proxy endpoint.
   docs: cloudflare-one/networks/
@@ -169,12 +165,11 @@ zero_trust_gateway_pacfile:
     slug: {description: "The name of the file in its address."}
   examples:
     - name: Send web traffic to the proxy endpoint
-      options: {name: Office browsers, slug: office, contents: "{{ lookup('ansible.builtin.file', 'office.pac') }}"}
+      options: {name: Office browsers, slug: office, contents: "{{ lookup('ansible.builtin.file', 'files/office.pac') }}"}
 
 zero_trust_gateway_proxy_endpoint:
   title: Gateway proxy endpoints
   singular: proxy endpoint
-  plural: gateway_proxy_endpoints
   permissions: [Zero Trust Write]
   about: Creates proxy servers for browsers on devices without the Cloudflare One Client.
   docs: cloudflare-one/networks/

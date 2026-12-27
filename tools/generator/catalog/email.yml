@@ -6,7 +6,6 @@ _area:
 email_routing_dns:
   title: Email Routing
   singular: set of Email Routing DNS records
-  plural: email_routing_dns
   permissions: [Zone Settings Write, DNS Read]
   about: Turns on Email Routing for a zone or subdomain by adding the mail records it needs, and locks them so nobody changes them by mistake.
   docs: email-service/configuration/domains/
@@ -43,7 +42,6 @@ email_routing_settings:
 email_routing_address:
   title: Email Routing destination addresses
   singular: destination address
-  plural: email_routing_addresses
   permissions: [Email Routing Addresses Write]
   about: Adds an address that Email Routing can forward to. Cloudflare sends it a message, and somebody has to select the link before it works.
   docs: email-service/configuration/destination-addresses/
@@ -66,6 +64,7 @@ email_routing_rule:
   plans: []
   match: [name]
   query: {}
+  builtin: {matchers.type: [all]}
   drop: [owner_worker_tag, source]
   options:
     name: {description: "A name for the rule. The module uses it to find the rule again."}

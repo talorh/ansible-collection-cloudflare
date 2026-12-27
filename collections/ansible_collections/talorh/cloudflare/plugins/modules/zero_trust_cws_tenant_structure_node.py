@@ -89,7 +89,7 @@ EXAMPLES = r"""
 - name: Add the root of the organisation
   talorh.cloudflare.zero_trust_cws_tenant_structure_node:
     account_id: Example Bank
-    structure_id: '{{ aws_production.id }}'
+    structure_id: production
     native_id: r-exmp
     node_kind: root
     name: Example Bank
@@ -97,7 +97,7 @@ EXAMPLES = r"""
 - name: Add the payments account
   talorh.cloudflare.zero_trust_cws_tenant_structure_node:
     account_id: Example Bank
-    structure_id: '{{ aws_production.id }}'
+    structure_id: production
     native_id: '123456789012'
     node_kind: account
     name: Payments

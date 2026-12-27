@@ -18,6 +18,7 @@ workers.script:
         - {type: secret_text, name: KEY}
         - {type: plain_text, name: GREETING, text: bye}
   - module: workers_script_subdomain
+    inside_our_object: true
     options: {account_id: "{{ env.account }}", script_name: ansible-test-worker, enabled: true, previews_enabled: false}
     change: {previews_enabled: true}
   - module: workers_cron_trigger
@@ -119,10 +120,6 @@ workers.flagship:
       default_variation: "off"
       rules: [{priority: 1, conditions: [], serve_variation: "on", rollout: {percentage: 10}}]
     change: {enabled: false, rules: []}
-
-workers.vpc:
-  - module: connectivity_directory_service
-    options: {account_id: "{{ env.account }}", name: ansible-test-service, type: http, http_port: 8080, host: {ipv4: 10.20.0.5, network: {tunnel_id: 00000000-0000-0000-0000-000000000000}}}
 
 workers.namespace:
   - module: workers_for_platforms_dispatch_namespace

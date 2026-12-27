@@ -1,0 +1,20 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Cloudflare Tunnels
+  talorh.cloudflare.zero_trust_tunnel_cloudflared:
+    account_id: "{{ item['account_id'] | default(tunnels_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    config_src: "{{ item['config_src'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    tunnel_secret: "{{ item['tunnel_secret'] | default(omit) }}"
+    include_token: "{{ item['include_token'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ tunnels_cloudflared }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __tunnels_state
+  register: tunnels_cloudflared_result
+  no_log: "{{ tunnels_hide_secrets }}"

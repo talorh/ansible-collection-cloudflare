@@ -1,0 +1,17 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.workload_security
+test_lists:
+  - workload_security_credentials
+  - workload_security_passwords
+  - workload_security_domain_lists
+  - workload_security_rego_modules
+  - workload_security_rego_metadata
+  - workload_security_workloads
+  - workload_security_policies
+  - workload_security_policy_sets
+  - workload_security_deployments
+  - workload_security_tenant_structures
+  - workload_security_tenant_structure_nodes
+test_dicts: []
+test_lasting: {}

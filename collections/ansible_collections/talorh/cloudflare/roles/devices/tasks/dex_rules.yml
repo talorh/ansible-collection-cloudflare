@@ -1,0 +1,16 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Digital Experience Monitoring rules
+  talorh.cloudflare.zero_trust_dex_rule:
+    account_id: "{{ item['account_id'] | default(devices_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    match: "{{ item['match'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ devices_dex_rules }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['match'] | default('') }}"
+  when: item['state'] | default('present') == __devices_state
+  register: devices_dex_rules_result

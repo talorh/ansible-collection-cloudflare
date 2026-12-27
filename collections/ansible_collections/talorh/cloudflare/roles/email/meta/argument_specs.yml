@@ -1,0 +1,498 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Email
+    description:
+      - Email Routing, Email Sending and Email security.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      email_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      email_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      email_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      email_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      email_zone_id:
+        type: str
+        description:
+          - The ID or name of the zone.
+          - Falls back to C(cloudflare_zone_id).
+      email_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      email_routing:
+        type: dict
+        description:
+          - Turns on Email Routing for a zone or subdomain by adding the mail records it needs, and locks them
+            so nobody changes them by mistake.
+          - See M(talorh.cloudflare.email_routing_dns) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          name:
+            type: str
+            description: The subdomain to use, such as V(mail.example.com). Leave it out for the zone itself.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the set of Email Routing DNS records should exist.
+            choices:
+              - present
+              - absent
+      email_routing_settings:
+        type: dict
+        description:
+          - Changes the Email Routing settings of a zone.
+          - See M(talorh.cloudflare.email_routing_settings) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          support_subaddress:
+            type: bool
+            description: Whether an address also gets mail sent to it with a plus sign, such as
+              V(sales+news@example.com).
+      email_routing_addresses:
+        type: list
+        description:
+          - Adds an address that Email Routing can forward to.
+          - See M(talorh.cloudflare.email_routing_address) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing destination address.
+          email:
+            type: str
+            description: The address to forward to.
+          match_on:
+            type: list
+            description: The options that identify an existing destination address when O(id) isn't set.
+            elements: str
+            choices:
+              - email
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the destination address should exist.
+            choices:
+              - present
+              - absent
+      email_routing_rules:
+        type: list
+        description:
+          - Decides what happens to mail for an address.
+          - See M(talorh.cloudflare.email_routing_rule) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing Email Routing rule.
+          actions:
+            type: list
+            description: What to do with the messages.
+            elements: dict
+          enabled:
+            type: bool
+            description: Routing rule status.
+          matchers:
+            type: list
+            description: Which messages the rule is for.
+            elements: dict
+          name:
+            type: str
+            description: A name for the rule. The module uses it to find the rule again.
+          priority:
+            type: int
+            description: Which rule to use first. The lowest number wins.
+          match_on:
+            type: list
+            description: The options that identify an existing Email Routing rule when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+              - priority
+          state:
+            type: str
+            description: Whether the Email Routing rule should exist.
+            choices:
+              - present
+              - absent
+      email_routing_catch_all:
+        type: dict
+        description:
+          - Decides what happens to mail for addresses that have no rule of their own.
+          - See M(talorh.cloudflare.email_routing_catch_all) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          actions:
+            type: list
+            description: What to do with the messages.
+            elements: dict
+          enabled:
+            type: bool
+            description: Routing rule status.
+          matchers:
+            type: list
+            description: 'Always V([{"type": "all"}]).'
+            elements: dict
+          name:
+            type: str
+            description: A name for the rule.
+      email_sending_domains:
+        type: list
+        description:
+          - Lets Workers and applications send mail from a domain or subdomain.
+          - See M(talorh.cloudflare.email_sending_subdomain) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing Email Sending domain.
+          drop_suppressed_recipients:
+            type: bool
+            description: Whether a send request that includes a recipient suppressed on this subdomain drops
+              that recipient and still delivers to the rest, instead of failing the entire request.
+          name:
+            type: str
+            description: The domain to send from, such as V(notify.example.com).
+          preview_enabled:
+            type: bool
+            description: Whether sent messages from this subdomain can be previewed in the activity log.
+          match_on:
+            type: list
+            description: The options that identify an existing Email Sending domain when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the Email Sending domain should exist.
+            choices:
+              - present
+              - absent
+      email_security_domains:
+        type: list
+        description:
+          - Adds a mail domain to Email security and chooses how Cloudflare scans its messages.
+          - See M(talorh.cloudflare.email_security_domain) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing protected domain.
+          allowed_delivery_modes:
+            type: list
+            description: Delivery modes to onboard the domain through.
+            elements: str
+          domain:
+            type: str
+            description: The domain to protect.
+          drop_dispositions:
+            type: list
+            description: Dispositions to drop instead of delivering, e.g. V(["MALICIOUS", "SPAM"]).
+            elements: str
+          folder:
+            type: str
+            description: The mailbox folder to scan, for API-scanning domains.
+            choices:
+              - AllItems
+              - Inbox
+          integration_id:
+            type: str
+            description: Identifier of the CASB integration that authorizes this domain. The integration also
+              enables API scanning, post-delivery actions, and directory sync.
+          ip_restrictions:
+            type: list
+            description: Source IP ranges mail is accepted from. Any other source is rejected.
+            elements: str
+          lookback_hops:
+            type: int
+            description: Number of hops to trace back through received headers when reconstructing the
+              original message (1-20).
+          regions:
+            type: list
+            description: Regions that process messages for this domain, e.g. V(["GLOBAL"]) or V(["US"]).
+            elements: str
+          require_tls_inbound:
+            type: bool
+            description: Require TLS on inbound connections.
+          require_tls_outbound:
+            type: bool
+            description: Require TLS on outbound connections.
+          transport:
+            type: str
+            description: The mail transport hostname for MX/Inline delivery — the MX record Cloudflare
+              delivers email to (e.g. V(mx.example.com)).
+          match_on:
+            type: list
+            description: The options that identify an existing protected domain when O(id) isn't set.
+            elements: str
+            choices:
+              - domain
+              - folder
+              - integration_id
+              - lookback_hops
+              - transport
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the protected domain should exist.
+            choices:
+              - present
+              - absent
+      email_security_allow_policies:
+        type: list
+        description:
+          - Lets messages from a trusted address, domain or IP range through some or all of the checks.
+          - See M(talorh.cloudflare.email_security_allow_policy) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing allow policy.
+          comments:
+            type: str
+            description: The comments.
+          expires_at:
+            type: str
+            description: Timestamp at which the policy expires. After this time, Email Security ignores the
+              policy. The value must lie in the future. Send V(null) to clear the expiration.
+          is_acceptable_sender:
+            type: bool
+            description: Exempts messages from this sender from Spam, Spoof and Bulk dispositions only;
+              Malicious and Suspicious dispositions still apply.
+          is_exempt_recipient:
+            type: bool
+            description: Bypasses all detections for messages to this recipient.
+          is_regex:
+            type: bool
+            description: The is regex.
+          is_trusted_sender:
+            type: bool
+            description: Bypasses all detections and link following for messages from this sender.
+          pattern:
+            type: str
+            description: The address, domain, IP range or regular expression to match.
+          pattern_type:
+            type: str
+            description: Type of pattern matching.
+            choices:
+              - EMAIL
+              - DOMAIN
+              - IP
+              - UNKNOWN
+          verify_sender:
+            type: bool
+            description: Enforce DMARC, SPF or DKIM authentication. When on, Email Security only honors
+              policies that pass authentication.
+          match_on:
+            type: list
+            description: The options that identify an existing allow policy when O(id) isn't set.
+            elements: str
+            choices:
+              - comments
+              - expires_at
+              - pattern
+              - pattern_type
+          state:
+            type: str
+            description: Whether the allow policy should exist.
+            choices:
+              - present
+              - absent
+      email_security_blocked_senders:
+        type: list
+        description:
+          - Blocks messages from an address, domain or IP range.
+          - See M(talorh.cloudflare.email_security_block_sender) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing blocked sender.
+          comments:
+            type: str
+            description: The comments.
+          expires_at:
+            type: str
+            description: Timestamp at which the pattern expires. After this time, Email Security ignores the
+              pattern. The value must lie in the future. Send V(null) to clear the expiration.
+          is_regex:
+            type: bool
+            description: Whether O(pattern) is a regular expression instead of a literal value.
+          pattern:
+            type: str
+            description: The address, domain, IP range or regular expression to match.
+          pattern_type:
+            type: str
+            description: Type of pattern matching.
+            choices:
+              - EMAIL
+              - DOMAIN
+              - IP
+              - UNKNOWN
+          match_on:
+            type: list
+            description: The options that identify an existing blocked sender when O(id) isn't set.
+            elements: str
+            choices:
+              - comments
+              - expires_at
+              - pattern
+              - pattern_type
+          state:
+            type: str
+            description: Whether the blocked sender should exist.
+            choices:
+              - present
+              - absent
+      email_security_trusted_domains:
+        type: list
+        description:
+          - Stops Email security from treating a domain as suspicious because it is new or looks like yours.
+          - See M(talorh.cloudflare.email_security_trusted_domains) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing trusted domain.
+          comments:
+            type: str
+            description: The comments.
+          is_recent:
+            type: bool
+            description: Select to prevent recently registered domains from triggering a Suspicious or
+              Malicious disposition.
+          is_regex:
+            type: bool
+            description: Whether O(pattern) is a regular expression instead of a literal domain.
+          is_similarity:
+            type: bool
+            description: Select for partner or other approved domains that have similar spelling to your
+              connected domains. Prevents listed domains from triggering a Spoof disposition.
+          pattern:
+            type: str
+            description: The domain or regular expression to match.
+          match_on:
+            type: list
+            description: The options that identify an existing trusted domain when O(id) isn't set.
+            elements: str
+            choices:
+              - comments
+              - pattern
+          state:
+            type: str
+            description: Whether the trusted domain should exist.
+            choices:
+              - present
+              - absent
+      email_security_impersonation_registry:
+        type: list
+        description:
+          - Lists people that attackers are likely to pretend to be, so Email security looks at messages in
+            their name more closely.
+          - See M(talorh.cloudflare.email_security_impersonation_registry) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing registered person.
+          comments:
+            type: str
+            description: Optional note describing the entry.
+          email:
+            type: str
+            description: The person's address.
+          is_email_regex:
+            type: bool
+            description: Whether O(email) is a regular expression instead of a literal address.
+          name:
+            type: str
+            description: The person's name.
+          match_on:
+            type: list
+            description: The options that identify an existing registered person when O(id) isn't set.
+            elements: str
+            choices:
+              - comments
+              - email
+              - name
+          state:
+            type: str
+            description: Whether the registered person should exist.
+            choices:
+              - present
+              - absent

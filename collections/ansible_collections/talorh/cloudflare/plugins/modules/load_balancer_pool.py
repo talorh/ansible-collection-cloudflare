@@ -302,7 +302,7 @@ EXAMPLES = r"""
   talorh.cloudflare.load_balancer_pool:
     account_id: Example Bank
     name: sydney
-    monitor: '{{ https_monitor.id }}'
+    monitor: https-health
     minimum_origins: 1
     check_regions:
       - OC
@@ -316,7 +316,17 @@ EXAMPLES = r"""
         enabled: true
         weight: 1
     state: present
-  register: sydney_pool
+- name: Create a pool for the Melbourne data centre
+  talorh.cloudflare.load_balancer_pool:
+    account_id: Example Bank
+    name: melbourne
+    monitor: https-health
+    origins:
+      - name: mel-web-1
+        address: 198.51.100.11
+        enabled: true
+        weight: 1
+    state: present
 - name: Take one server out for maintenance
   talorh.cloudflare.load_balancer_pool:
     account_id: Example Bank

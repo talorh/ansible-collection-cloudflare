@@ -376,3 +376,31 @@ def test_giving_up_on_a_slow_list_warns(api, make):
     made = make(dict(LIST, slow_list=True), name="blocked", type="IP")
     assert made.present()[0] is True
     assert "Wait a minute" in made.warnings[0]
+
+
+DATABASE = {
+    "name": "database",
+    "fields": {
+        "name": {},
+        "origin": {"fields": {"host": {}, "password": {"secret": True, "needed": True}}},
+    },
+    "create": ["POST", "/accounts/{account_id}/databases"],
+    "read": ["GET", "/accounts/{account_id}/databases/{id}"],
+    "update": ["PUT", "/accounts/{account_id}/databases/{id}"],
+    "list": "/accounts/{account_id}/databases",
+    "match": ["name"],
+}
+
+
+def test_a_needed_secret_is_only_asked_for_when_something_is_sent(api, make):
+    path = "/accounts/%s/databases" % ACCOUNT
+    api.hide = ()
+    api.store[path] = {}
+    with pytest.raises(ResourceError, match="To create this database, set origin.password too"):
+        make(DATABASE, name="orders", origin={"host": "one"}).present()
+    api.add(path, name="orders", origin={"host": "one"})
+    assert make(DATABASE, name="orders", origin={"host": "one"}).present()[0] is False
+    with pytest.raises(ResourceError, match="To change this database, set origin.password too"):
+        make(DATABASE, name="orders", origin={"host": "two"}).present()
+    assert make(DATABASE, name="orders", origin={"host": "two", "password": "p"}).present()[0] is True
+    assert [r[0] for r in api.writes()] == ["PUT"]

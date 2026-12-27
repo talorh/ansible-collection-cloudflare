@@ -60,8 +60,8 @@ options:
           secret_access_key:
             description:
               - Cloudflare Account ID for the bucket.
+              - Needed to create or change this, because Cloudflare doesn't return it.
             type: str
-            required: true
       file_naming:
         description:
           - Controls filename prefix/suffix and strategy.
@@ -598,7 +598,10 @@ DEFINITION = {
             "fields": {
                 "account_id": {},
                 "bucket": {},
-                "credentials": {"hidden": True, "fields": {"access_key_id": {}, "secret_access_key": {"secret": True}}},
+                "credentials": {
+                    "hidden": True,
+                    "fields": {"access_key_id": {}, "secret_access_key": {"secret": True, "needed": True}},
+                },
                 "file_naming": {"fields": {"prefix": {}, "strategy": {"nocase": True}, "suffix": {}}},
                 "jurisdiction": {},
                 "namespace": {},
@@ -659,7 +662,7 @@ ARGUMENT_SPEC = {
                 type="dict",
                 options={
                     "access_key_id": dict(type="str", required=True, no_log=False),
-                    "secret_access_key": dict(type="str", required=True, no_log=True),
+                    "secret_access_key": dict(type="str", no_log=True),
                 },
             ),
             "file_naming": dict(

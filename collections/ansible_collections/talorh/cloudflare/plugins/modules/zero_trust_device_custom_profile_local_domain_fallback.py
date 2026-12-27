@@ -66,7 +66,7 @@ EXAMPLES = r"""
 - name: Look up the names of the partner network
   talorh.cloudflare.zero_trust_device_custom_profile_local_domain_fallback:
     account_id: Example Bank
-    policy_id: '{{ contractors.id }}'
+    policy_id: Contractors
     domains:
       - suffix: partners.example.internal
         dns_server:

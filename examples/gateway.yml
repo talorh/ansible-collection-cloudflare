@@ -1,0 +1,83 @@
+# Gateway: Cloudflare Gateway policies, lists, DNS locations, certificates and settings.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.gateway role applies them.
+---
+# Gateway settings. Every option: ansible-doc talorh.cloudflare.zero_trust_gateway_settings
+gateway_settings:
+  # Inspect HTTPS traffic and scan downloads
+  settings:
+    tls_decrypt:
+      enabled: true
+    antivirus:
+      enabled_download_phase: true
+      enabled_upload_phase: true
+      fail_closed: false
+    activity_log:
+      enabled: true
+
+# Gateway logging settings. Every option: ansible-doc talorh.cloudflare.zero_trust_gateway_logging
+gateway_logging:
+  # Log blocked requests only, without personal details
+  redact_pii: true
+  settings_by_rule_type:
+    dns:
+      log_all: false
+      log_blocks: true
+    http:
+      log_all: false
+      log_blocks: true
+    l4:
+      log_all: false
+      log_blocks: true
+
+# Gateway lists. Every option: ansible-doc talorh.cloudflare.zero_trust_list
+gateway_lists:
+  # List the domains of our banks
+  - name: Banking domains
+    type: DOMAIN
+    items:
+      - value: bank.example.com
+        description: Main bank
+      - value: bank.example.net
+
+# Gateway DNS locations. Every option: ansible-doc talorh.cloudflare.zero_trust_dns_location
+gateway_dns_locations:
+  # Filter the DNS queries of the Sydney office
+  - name: Sydney office
+    networks:
+      - network: 192.0.2.1/32
+
+# Gateway proxy endpoints. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_gateway_proxy_endpoint
+gateway_proxy_endpoints:
+  # Create a proxy for the Sydney office
+  - name: Sydney office
+    ips:
+      - 192.0.2.1/32
+
+# Gateway PAC files. Every option: ansible-doc talorh.cloudflare.zero_trust_gateway_pacfile
+gateway_pac_files:
+  # Send web traffic to the proxy endpoint
+  - name: Office browsers
+    slug: office
+    contents: '{{ lookup(''ansible.builtin.file'', ''files/office.pac'') }}'
+
+# Gateway policies. Every option: ansible-doc talorh.cloudflare.zero_trust_gateway_policy
+gateway_policies:
+  # Block sites that are a security risk
+  - name: Block security risks
+    action: block
+    enabled: true
+    filters:
+      - dns
+    traffic: any(dns.security_category[*] in {68 178 80 83 176 175 117 131 134 151 153})
+    precedence: 10
+    rule_settings:
+      block_page_enabled: true
+      block_reason: This site is a security risk
+  # Don't inspect banking sites
+  - name: Do not inspect banking
+    action: "off"
+    enabled: true
+    filters:
+      - http
+    traffic: any(http.conn.domains[*] in $f174e90afafe4643bbbc4a0ed4fc8415)
+    precedence: 20

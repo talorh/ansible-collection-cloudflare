@@ -1,0 +1,15 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage internal DNS views
+  talorh.cloudflare.account_dns_settings_internal_view:
+    account_id: "{{ item['account_id'] | default(dns_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    zones: "{{ item['zones'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ dns_internal_views }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __dns_state
+  register: dns_internal_views_result

@@ -100,7 +100,7 @@ EXAMPLES = r"""
   talorh.cloudflare.zero_trust_access_mtls_certificate:
     account_id: Example Bank
     name: Partner CA
-    certificate: '{{ lookup(''ansible.builtin.file'', ''partner-ca.pem'') }}'
+    certificate: '{{ lookup(''ansible.builtin.file'', ''files/partner-ca.pem'') }}'
     associated_hostnames:
       - partners.example.com
     state: present

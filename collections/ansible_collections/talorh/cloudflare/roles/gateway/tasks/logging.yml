@@ -1,0 +1,9 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Gateway logging settings
+  talorh.cloudflare.zero_trust_gateway_logging:
+    account_id: "{{ gateway_logging['account_id'] | default(gateway_account_id, true) | default(omit, true) }}"
+    redact_pii: "{{ gateway_logging['redact_pii'] | default(omit) }}"
+    settings_by_rule_type: "{{ gateway_logging['settings_by_rule_type'] | default(omit) }}"
+  when: gateway_logging | length > 0
+  register: gateway_logging_result

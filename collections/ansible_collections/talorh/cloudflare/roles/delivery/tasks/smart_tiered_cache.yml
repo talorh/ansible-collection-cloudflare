@@ -1,0 +1,11 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Smart Tiered Cache
+  talorh.cloudflare.tiered_cache:
+    zone_id: "{{ delivery_smart_tiered_cache['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
+    value: "{{ delivery_smart_tiered_cache['value'] | default(omit) }}"
+    state: "{{ delivery_smart_tiered_cache['state'] | default('present') }}"
+  when:
+    - delivery_smart_tiered_cache | length > 0
+    - delivery_smart_tiered_cache['state'] | default('present') == __delivery_state
+  register: delivery_smart_tiered_cache_result

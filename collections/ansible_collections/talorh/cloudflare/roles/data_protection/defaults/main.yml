@@ -1,0 +1,76 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+data_protection_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+data_protection_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+data_protection_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+data_protection_account_id: "{{ cloudflare_account_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+data_protection_hide_secrets: true
+
+# DLP settings. Options: talorh.cloudflare.zero_trust_dlp_settings
+data_protection_dlp_settings: {}
+
+# DLP datasets. Options: talorh.cloudflare.zero_trust_dlp_dataset
+data_protection_dlp_datasets: []
+
+# DLP word checks. Options: talorh.cloudflare.zero_trust_dlp_proximity_validator
+data_protection_dlp_word_checks: []
+
+# Custom DLP detections. Options: talorh.cloudflare.zero_trust_dlp_custom_entry
+data_protection_dlp_detections: []
+
+# Predefined DLP detections. Options: talorh.cloudflare.zero_trust_dlp_predefined_entry
+data_protection_dlp_predefined_detections: []
+
+# DLP detections from other services. Options: talorh.cloudflare.zero_trust_dlp_integration_entry
+data_protection_dlp_integration_detections: []
+
+# DLP data tag groups. Options: talorh.cloudflare.zero_trust_dlp_data_tag_category
+data_protection_dlp_tag_groups: []
+
+# DLP data tags. Options: talorh.cloudflare.zero_trust_dlp_data_tag
+data_protection_dlp_tags: []
+
+# DLP sensitivity schemas. Options: talorh.cloudflare.zero_trust_dlp_sensitivity_group
+data_protection_dlp_sensitivity_schemas: []
+
+# DLP sensitivity levels. Options: talorh.cloudflare.zero_trust_dlp_sensitivity_level
+data_protection_dlp_sensitivity_levels: []
+
+# The order of DLP sensitivity levels. Options: talorh.cloudflare.zero_trust_dlp_sensitivity_level_order
+data_protection_dlp_sensitivity_orders: []
+
+# DLP data classes. Options: talorh.cloudflare.zero_trust_dlp_data_class
+data_protection_dlp_data_classes: []
+
+# Custom DLP profiles. Options: talorh.cloudflare.zero_trust_dlp_custom_profile
+data_protection_dlp_profiles: []
+
+# Predefined DLP profiles. Options: talorh.cloudflare.zero_trust_dlp_predefined_profile
+data_protection_dlp_predefined_profiles: []
+
+# CASB integrations. Options: talorh.cloudflare.zero_trust_casb_integration
+data_protection_casb_integrations: []
+
+# Custom CASB finding types. Options: talorh.cloudflare.zero_trust_casb_finding_type
+data_protection_casb_finding_types: []
+
+# CASB webhooks. Options: talorh.cloudflare.zero_trust_casb_webhook
+data_protection_casb_webhooks: []
+
+# CASB policies. Options: talorh.cloudflare.zero_trust_casb_policy
+data_protection_casb_policies: []
+
+# Risk behaviours. Options: talorh.cloudflare.zero_trust_risk_behavior
+data_protection_risk_behaviours: {}
+
+# Risk score sharing. Options: talorh.cloudflare.zero_trust_risk_scoring_integration
+data_protection_risk_score_integrations: []
+
+# Applications in the application library. Options: talorh.cloudflare.zero_trust_resource_library_application
+data_protection_applications: []

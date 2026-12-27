@@ -149,7 +149,7 @@ DEFINITION = {
     "name": "r2_bucket",
     "fields": {
         "jurisdiction": {"hidden": True, "nocase": True},
-        "location": {"nocase": True},
+        "location": {"nocase": True, "lower": True},
         "storage_class": {"nocase": True},
         "name": {},
     },

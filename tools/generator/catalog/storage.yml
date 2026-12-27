@@ -25,7 +25,7 @@ r2_bucket:
   options:
     name: {description: "The name of the bucket."}
     jurisdiction: {description: "Where the data must stay. Use the same value in every task for this bucket."}
-    location: {immutable: false, nocase: true, description: "Where most requests come from. Cloudflare only uses this when it creates the bucket."}
+    location: {immutable: false, lower: true, description: "Where most requests come from. Cloudflare only uses this when it creates the bucket."}
     storage_class: {description: "The storage class for new objects."}
   examples:
     - name: Create a bucket for logs that stays in the European Union
@@ -127,7 +127,7 @@ r2_bucket_event_notification:
     - name: Tell the queue about new uploads
       options:
         bucket_name: example-uploads
-        queue_id: "{{ uploads_queue.id }}"
+        queue_id: uploads
         rules: [{actions: [PutObject, CompleteMultipartUpload], prefix: incoming/}]
 
 r2_bucket_sippy:
@@ -194,7 +194,6 @@ r2_custom_domain:
 r2_managed_domain:
   title: the public r2.dev address of a bucket
   singular: public address setting
-  plural: r2_managed_domains
   permissions: [Workers R2 Storage Write]
   about: Turns a bucket's public `r2.dev` address on or off. The address is limited and only meant for testing.
   docs: r2/buckets/public-buckets/
@@ -212,7 +211,6 @@ r2_managed_domain:
 r2_data_catalog:
   title: Basin Catalog
   singular: catalog
-  plural: catalogs
   permissions: [Workers R2 Data Catalog Write, Workers R2 Storage Write]
   about: Turns a bucket into an Apache Iceberg catalog, so query engines can read it as tables. Basin Catalog used to be called R2 Data Catalog.
   docs: basin-catalog/
@@ -295,7 +293,6 @@ queue:
   examples:
     - name: Create a queue that keeps messages for a day
       options: {queue_name: uploads, settings: {message_retention_period: 86400}}
-      task: {register: uploads_queue}
 
 queue_consumer:
   title: queue consumers
@@ -320,7 +317,7 @@ queue_consumer:
     settings.visibility_timeout_ms: {type: int}
   examples:
     - name: Let our own application pull messages
-      options: {queue_id: "{{ uploads_queue.id }}", type: http_pull, settings: {batch_size: 50, max_retries: 5, visibility_timeout_ms: 30000}}
+      options: {queue_id: uploads, type: http_pull, settings: {batch_size: 50, max_retries: 5, visibility_timeout_ms: 30000}}
 
 workers_kv_namespace:
   title: Workers KV namespaces
@@ -336,7 +333,6 @@ workers_kv_namespace:
   examples:
     - name: Create a namespace for settings
       options: {title: app-settings}
-      task: {register: settings_namespace}
 
 workers_kv:
   title: Workers KV values
@@ -358,7 +354,7 @@ workers_kv:
     expiration_ttl: {type: int, description: "How many seconds to keep the key, at least 60. It is only sent when the value changes."}
   examples:
     - name: Turn on maintenance mode
-      options: {namespace_id: "{{ settings_namespace.id }}", key_name: maintenance, value: "on", metadata: {changed_by: ansible}}
+      options: {namespace_id: app-settings, key_name: maintenance, value: "on", metadata: {changed_by: ansible}}
 
 pipeline_stream:
   title: Pipelines streams

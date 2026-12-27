@@ -1,0 +1,15 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Realtime TURN keys
+  talorh.cloudflare.calls_turn_app:
+    account_id: "{{ item['account_id'] | default(media_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ media_realtime_turn_keys }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __media_state
+  register: media_realtime_turn_keys_result
+  no_log: "{{ media_hide_secrets }}"

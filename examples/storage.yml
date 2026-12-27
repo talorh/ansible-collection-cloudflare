@@ -1,0 +1,185 @@
+# Storage and databases: R2, D1, Hyperdrive, Workers KV, Queues and Pipelines.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.storage role applies them.
+---
+# Queues. Every option: ansible-doc talorh.cloudflare.queue
+storage_queues:
+  # Create a queue that keeps messages for a day
+  - queue_name: uploads
+    settings:
+      message_retention_period: 86400
+
+# R2 buckets. Every option: ansible-doc talorh.cloudflare.r2_bucket
+storage_r2_buckets:
+  # Create a bucket for logs that stays in the European Union
+  - name: example-logs
+    jurisdiction: eu
+
+# R2 CORS policies. Every option: ansible-doc talorh.cloudflare.r2_bucket_cors
+storage_r2_cors:
+  # Let the website read images
+  - bucket_name: example-images
+    rules:
+      - id: website
+        allowed:
+          methods:
+            - GET
+          origins:
+            - https://www.example.com
+        max_age_seconds: 3600
+
+# R2 lifecycle rules. Every option: ansible-doc talorh.cloudflare.r2_bucket_lifecycle
+storage_r2_lifecycles:
+  # Delete logs after 90 days
+  - bucket_name: example-logs
+    rules:
+      - id: expire-logs
+        enabled: true
+        conditions:
+          prefix: http/
+        delete_objects_transition:
+          condition:
+            type: Age
+            max_age: 7776000
+
+# R2 bucket locks. Every option: ansible-doc talorh.cloudflare.r2_bucket_lock
+storage_r2_locks:
+  # Keep audit logs for seven years
+  - bucket_name: example-logs
+    rules:
+      - id: audit
+        enabled: true
+        prefix: audit/
+        condition:
+          type: Age
+          max_age_seconds: 220752000
+
+# R2 event notifications. Every option: ansible-doc talorh.cloudflare.r2_bucket_event_notification
+storage_r2_notifications:
+  # Tell the queue about new uploads
+  - bucket_name: example-uploads
+    queue_id: uploads
+    rules:
+      - actions:
+          - PutObject
+          - CompleteMultipartUpload
+        prefix: incoming/
+
+# R2 incremental migration (Sippy). Every option: ansible-doc talorh.cloudflare.r2_bucket_sippy
+storage_r2_migrations:
+  # Copy from S3 as objects are requested
+  - bucket_name: example-images
+    source:
+      cloud_provider: aws
+      bucket: example-images-old
+      region: ap-southeast-2
+      access_key_id: '{{ vault_aws_access_key_id }}'
+      secret_access_key: '{{ vault_aws_secret_access_key }}'
+    destination:
+      cloud_provider: r2
+      access_key_id: '{{ vault_r2_access_key_id }}'
+      secret_access_key: '{{ vault_r2_secret_access_key }}'
+
+# R2 custom domains. Every option: ansible-doc talorh.cloudflare.r2_custom_domain
+storage_r2_custom_domains:
+  # Serve images from our own hostname
+  - bucket_name: example-images
+    domain: images.example.com
+    zone_id: 023e105f4ecef8ad9ca31a8372d0c353
+    enabled: true
+    min_tls: '1.2'
+
+# The public r2.dev address of a bucket. Every option: ansible-doc talorh.cloudflare.r2_managed_domain
+storage_r2_public_addresses:
+  # Make sure the bucket has no public address
+  - bucket_name: example-logs
+    enabled: false
+
+# Basin Catalog. Every option: ansible-doc talorh.cloudflare.r2_data_catalog
+storage_r2_catalogs:
+  # Turn the analytics bucket into a catalog
+  - bucket_name: example-analytics
+
+# D1 databases. Every option: ansible-doc talorh.cloudflare.d1_database
+storage_d1_databases:
+  # Create the orders database
+  - name: orders
+    primary_location_hint: oc
+
+# Hyperdrive configurations. Every option: ansible-doc talorh.cloudflare.hyperdrive_config
+storage_hyperdrive_configurations:
+  # Connect to the orders database
+  - name: orders-db
+    origin:
+      scheme: postgres
+      host: orders-db.example.com
+      port: 5432
+      database: orders
+      user: worker
+      password: '{{ vault_orders_db_password }}'
+    caching:
+      disabled: false
+      max_age: 60
+
+# Workers KV namespaces. Every option: ansible-doc talorh.cloudflare.workers_kv_namespace
+storage_kv_namespaces:
+  # Create a namespace for settings
+  - title: app-settings
+
+# Workers KV values. Every option: ansible-doc talorh.cloudflare.workers_kv
+storage_kv_values:
+  # Turn on maintenance mode
+  - namespace_id: app-settings
+    key_name: maintenance
+    value: "on"
+    metadata:
+      changed_by: ansible
+
+# Pipelines streams. Every option: ansible-doc talorh.cloudflare.pipeline_stream
+storage_pipeline_streams:
+  # Accept click events
+  - name: clicks
+    http:
+      enabled: true
+      authentication: true
+    worker_binding:
+      enabled: true
+    schema:
+      fields:
+        - name: url
+          type: string
+          required: true
+        - name: clicked_at
+          type: timestamp
+          unit: millisecond
+
+# Pipelines sinks. Every option: ansible-doc talorh.cloudflare.pipeline_sink
+storage_pipeline_sinks:
+  # Write events to a bucket as Parquet files
+  - name: clicks_bucket
+    type: r2
+    format:
+      type: parquet
+      compression: zstd
+    config:
+      account_id: 01a7362d577a6c3019a474fd6f485823
+      bucket: example-analytics
+      path: clicks/
+      credentials:
+        access_key_id: '{{ vault_r2_access_key_id }}'
+        secret_access_key: '{{ vault_r2_secret_access_key }}'
+
+# Pipelines. Every option: ansible-doc talorh.cloudflare.pipeline
+storage_pipelines:
+  # Store clicks in the bucket
+  - name: clicks
+    sql: INSERT INTO clicks_bucket SELECT * FROM clicks
+
+# Queue consumers. Every option: ansible-doc talorh.cloudflare.queue_consumer
+storage_queue_consumers:
+  # Let our own application pull messages
+  - queue_id: uploads
+    type: http_pull
+    settings:
+      batch_size: 50
+      max_retries: 5
+      visibility_timeout_ms: 30000

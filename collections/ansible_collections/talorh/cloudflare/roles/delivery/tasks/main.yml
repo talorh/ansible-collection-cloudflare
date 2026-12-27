@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Performance and delivery
+  module_defaults:
+    group/talorh.cloudflare.all:
+      api_token: "{{ delivery_api_token | default(omit, true) }}"
+      api_base_url: "{{ delivery_api_base_url | default(omit, true) }}"
+      ca_path: "{{ delivery_ca_path | default(omit, true) }}"
+  block:
+    - name: Create and update objects
+      ansible.builtin.import_tasks: create.yml
+      vars:
+        __delivery_state: present
+
+    - name: Remove objects
+      ansible.builtin.import_tasks: remove.yml
+      vars:
+        __delivery_state: absent

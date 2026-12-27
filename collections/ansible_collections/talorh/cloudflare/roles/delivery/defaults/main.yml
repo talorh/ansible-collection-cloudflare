@@ -1,0 +1,75 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+delivery_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+delivery_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+delivery_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+delivery_account_id: "{{ cloudflare_account_id | default('') }}"
+# The ID or name of the zone.
+delivery_zone_id: "{{ cloudflare_zone_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+delivery_hide_secrets: true
+
+# Managed Transforms. Options: talorh.cloudflare.managed_transforms
+delivery_managed_transforms: {}
+
+# URL normalization. Options: talorh.cloudflare.url_normalization_settings
+delivery_url_normalization: {}
+
+# Argo Smart Routing. Options: talorh.cloudflare.argo_smart_routing
+delivery_argo_smart_routing: {}
+
+# Tiered Cache. Options: talorh.cloudflare.argo_tiered_caching
+delivery_tiered_cache: {}
+
+# Smart Tiered Cache. Options: talorh.cloudflare.tiered_cache
+delivery_smart_tiered_cache: {}
+
+# Regional Tiered Cache. Options: talorh.cloudflare.regional_tiered_cache
+delivery_regional_tiered_cache: {}
+
+# Cache Reserve. Options: talorh.cloudflare.zone_cache_reserve
+delivery_cache_reserve: {}
+
+# Vary for Images. Options: talorh.cloudflare.zone_cache_variants
+delivery_cache_variants: {}
+
+# Origin cloud regions. Options: talorh.cloudflare.origin_cloud_region
+delivery_origin_cloud_regions: []
+
+# Cloud Connector rules. Options: talorh.cloudflare.cloud_connector_rules
+delivery_cloud_connector_rules: {}
+
+# Snippets. Options: talorh.cloudflare.snippet
+delivery_snippets: []
+
+# Snippet rules. Options: talorh.cloudflare.snippet_rules
+delivery_snippet_rules: {}
+
+# Regional hostnames. Options: talorh.cloudflare.regional_hostname
+delivery_regional_hostnames: []
+
+# Scheduled speed tests. Options: talorh.cloudflare.observatory_scheduled_test
+delivery_speed_tests: []
+
+# Web Analytics sites. Options: talorh.cloudflare.web_analytics_site
+delivery_web_analytics_sites: []
+
+# Web Analytics rules. Options: talorh.cloudflare.web_analytics_rule
+delivery_web_analytics_rules: []
+
+# Google tag gateway. Options: talorh.cloudflare.google_tag_gateway
+delivery_google_tag_gateway: {}
+
+# Network Error Logging. Options: talorh.cloudflare.nel_setting
+delivery_network_error_logging: {}
+
+# Zone tracing settings. Options: talorh.cloudflare.zone_tracing
+delivery_tracing: {}
+
+# Zone tracing rules. Options: talorh.cloudflare.zone_tracing_rules
+delivery_tracing_rules: {}

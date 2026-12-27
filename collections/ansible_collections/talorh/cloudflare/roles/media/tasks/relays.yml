@@ -1,0 +1,17 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Media over QUIC relays
+  talorh.cloudflare.moq_relay:
+    account_id: "{{ item['account_id'] | default(media_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    config: "{{ item['config'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ media_relays }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __media_state
+  register: media_relays_result
+  no_log: "{{ media_hide_secrets }}"

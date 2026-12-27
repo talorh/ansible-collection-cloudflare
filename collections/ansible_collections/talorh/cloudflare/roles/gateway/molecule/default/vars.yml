@@ -1,0 +1,13 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.gateway
+test_lists:
+  - gateway_lists
+  - gateway_dns_locations
+  - gateway_proxy_endpoints
+  - gateway_pac_files
+  - gateway_policies
+test_dicts: []
+test_lasting:
+  gateway_settings: {}
+  gateway_logging: {}

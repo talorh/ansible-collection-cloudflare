@@ -13,6 +13,8 @@ unordered  true when the order of a list means nothing
 secret     true when the API may hide or leave out the value
 hidden     true when the API may leave out the value
 nocase     true when case means nothing
+needed     true for a secret that Cloudflare has to be given, on top of what it already knows
+lower      true when the option is in lower case but the API may answer in upper case
 duration   true for a length of time, because Cloudflare may return 5m as 5m0s
 txt        true for DNS record content, which Cloudflare may return in quotes
 pick       key to compare when the API returns objects where the option takes their IDs
@@ -106,7 +108,7 @@ def _value_from_wire(field, value):
     value = _picked(field, value)
     nested = field.get("fields")
     if nested is None:
-        return value
+        return value.lower() if field.get("lower") and hasattr(value, "lower") else value
     if field.get("map") and isinstance(value, dict):
         return dict((k, from_wire(nested, v)) for k, v in value.items())
     if isinstance(value, list):
@@ -283,7 +285,7 @@ def _same_scalar(field, desired, current):
     left, right = to_text(desired), to_text(current)
     if left == right:
         return True
-    if field.get("nocase") and left.lower() == right.lower():
+    if (field.get("nocase") or field.get("lower")) and left.lower() == right.lower():
         return True
     if ("." in left or ":" in left) and as_address(left) is not None and as_address(left) == as_address(right):
         return True

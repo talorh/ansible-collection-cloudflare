@@ -109,8 +109,8 @@ options:
       password:
         description:
           - The password. Cloudflare never returns it.
+          - Needed to create or change this, because Cloudflare doesn't return it.
         type: str
-        required: true
       port:
         description:
           - Defines the port of your origin database. Defaults to 5432 for PostgreSQL or 3306 for MySQL if not
@@ -392,7 +392,7 @@ DEFINITION = {
                 "access_client_secret": {"secret": True},
                 "database": {},
                 "host": {},
-                "password": {"secret": True},
+                "password": {"secret": True, "needed": True},
                 "port": {},
                 "scheme": {"nocase": True, "accepts": {"postgres": ["postgresql"], "postgresql": ["postgres"]}},
                 "service_id": {},
@@ -446,7 +446,7 @@ ARGUMENT_SPEC = {
             "access_client_secret": dict(type="str", no_log=True),
             "database": dict(type="str", required=True),
             "host": dict(type="str"),
-            "password": dict(type="str", required=True, no_log=True),
+            "password": dict(type="str", no_log=True),
             "port": dict(type="int"),
             "scheme": dict(type="str", choices=["postgres", "postgresql", "mysql"], required=True),
             "service_id": dict(type="str"),

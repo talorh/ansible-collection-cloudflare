@@ -37,7 +37,6 @@ dns_record:
 zone_dnssec:
   title: DNSSEC
   singular: DNSSEC configuration
-  plural: dnssec
   about: >-
     Turns DNSSEC on or off for a zone.
     The returned DS record must be added at your registrar before DNSSEC protects the zone.
@@ -73,7 +72,6 @@ account_dns_settings:
 account_dns_settings_internal_view:
   title: internal DNS views
   singular: internal DNS view
-  plural: internal_views
   about: Groups internal DNS zones into a view that Gateway resolver policies can use to answer private queries.
   docs: dns/internal-dns/dns-views/
   options:
@@ -85,7 +83,6 @@ account_dns_settings_internal_view:
 dns_firewall:
   title: DNS Firewall clusters
   singular: DNS Firewall cluster
-  plural: firewalls
   about: Puts Cloudflare in front of your own authoritative nameservers to cache answers and absorb attacks.
   docs: dns/dns-firewall/
   options:
@@ -97,7 +94,6 @@ dns_firewall:
 dns_zone_transfers_acl:
   title: secondary DNS access lists
   singular: secondary DNS access list
-  plural: transfer_acls
   plans: [enterprise]
   about: Lists the addresses that may ask Cloudflare for a zone transfer or send it NOTIFY messages.
   docs: dns/zone-setups/zone-transfers/
@@ -109,7 +105,6 @@ dns_zone_transfers_incoming:
   title: incoming zone transfers
   permissions: [DNS Write]
   singular: incoming zone transfer
-  plural: transfer_incoming
   plans: [enterprise]
   about: Makes Cloudflare a secondary for a zone, copying its records from your primary nameservers.
   docs: dns/zone-setups/zone-transfers/cloudflare-as-secondary/
@@ -123,7 +118,6 @@ dns_zone_transfers_outgoing:
   title: outgoing zone transfers
   permissions: [DNS Write]
   singular: outgoing zone transfer
-  plural: transfer_outgoing
   plans: [enterprise]
   about: Makes Cloudflare the primary for a zone and lets your secondary nameservers copy it.
   docs: dns/zone-setups/zone-transfers/cloudflare-as-primary/
@@ -136,7 +130,6 @@ dns_zone_transfers_outgoing:
 dns_zone_transfers_peer:
   title: secondary DNS peers
   singular: secondary DNS peer
-  plural: transfer_peers
   plans: [enterprise]
   about: Describes a nameserver that exchanges zones with Cloudflare.
   docs: dns/zone-setups/zone-transfers/
@@ -147,7 +140,6 @@ dns_zone_transfers_peer:
 dns_zone_transfers_tsig:
   title: TSIG keys
   singular: TSIG key
-  plural: transfer_tsigs
   plans: [enterprise]
   about: Stores the shared keys that sign zone transfers between Cloudflare and your nameservers.
   docs: dns/zone-setups/zone-transfers/

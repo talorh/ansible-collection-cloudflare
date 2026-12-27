@@ -1,0 +1,17 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.email
+test_lists:
+  - email_routing_addresses
+  - email_routing_rules
+  - email_sending_domains
+  - email_security_domains
+  - email_security_allow_policies
+  - email_security_blocked_senders
+  - email_security_trusted_domains
+  - email_security_impersonation_registry
+test_dicts:
+  - email_routing
+test_lasting:
+  email_routing_settings: {}
+  email_routing_catch_all: {}

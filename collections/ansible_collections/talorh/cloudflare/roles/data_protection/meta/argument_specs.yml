@@ -1,0 +1,936 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare Data protection
+    description:
+      - Data Loss Prevention, Cloud Access Security Broker, user risk scores and the application library.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      data_protection_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      data_protection_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      data_protection_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      data_protection_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      data_protection_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      data_protection_dlp_settings:
+        type: dict
+        description:
+          - Changes the DLP settings of the whole account, such as reading text in images and storing what was
+            found.
+          - See M(talorh.cloudflare.zero_trust_dlp_settings) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          ai_context_analysis:
+            type: bool
+            description: Whether to use AI to look at the text around a match and make fewer mistakes.
+          ocr:
+            type: bool
+            description: Whether to look for text in images.
+          payload_logging:
+            type: dict
+            description: How to store the text that was found.
+      data_protection_dlp_datasets:
+        type: list
+        description:
+          - Creates datasets, which look for exact values such as your customer numbers.
+          - See M(talorh.cloudflare.zero_trust_dlp_dataset) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing DLP dataset.
+          case_sensitive:
+            type: bool
+            description: Whether capital letters matter.
+          description:
+            type: str
+            description: The description of the dataset.
+          encoding_version:
+            type: int
+            description: How the values are encoded, which is V(0) or V(1). A dataset with several columns
+              needs V(1).
+          name:
+            type: str
+            description: The name of the dataset.
+          secret:
+            type: bool
+            description: Whether the values are hashed before they are uploaded, so Cloudflare never sees
+              them. Use V(true) for exact data match and V(false) for a custom word list.
+          match_on:
+            type: list
+            description: The options that identify an existing DLP dataset when O(id) isn't set.
+            elements: str
+            choices:
+              - encoding_version
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the DLP dataset should exist.
+            choices:
+              - present
+              - absent
+      data_protection_dlp_word_checks:
+        type: list
+        description:
+          - Creates checks that a detection only counts when certain words are near it.
+          - See M(talorh.cloudflare.zero_trust_dlp_proximity_validator) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing DLP word check.
+          name:
+            type: str
+            description: The name of the check.
+          words:
+            type: list
+            description: The words to look for.
+            elements: dict
+          match_on:
+            type: list
+            description: The options that identify an existing DLP word check when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the DLP word check should exist.
+            choices:
+              - present
+              - absent
+      data_protection_dlp_detections:
+        type: list
+        description:
+          - Creates detections that look for your own kinds of sensitive data, using a regular expression.
+          - See M(talorh.cloudflare.zero_trust_dlp_custom_entry) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing DLP detection.
+          description:
+            type: str
+            description: The description.
+          enabled:
+            type: bool
+            description: The enabled.
+          name:
+            type: str
+            description: The name of the detection.
+          pattern:
+            type: dict
+            description: The pattern.
+          profile_id:
+            type: str
+            description: The ID or name of a custom profile to add the detection to. It's better to add it
+              with V(shared_entries) in the profile.
+          validator_ids:
+            type: list
+            description: Validators the new entry should reference, by id, at most 10.
+            elements: str
+          match_on:
+            type: list
+            description: The options that identify an existing DLP detection when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the DLP detection should exist.
+            choices:
+              - present
+              - absent
+      data_protection_dlp_predefined_detections:
+        type: list
+        description:
+          - Turns a detection that Cloudflare provides on or off.
+          - See M(talorh.cloudflare.zero_trust_dlp_predefined_entry) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          entry_id:
+            type: str
+            description: The ID of the detection. You can use O(name) instead.
+          enabled:
+            type: bool
+            description: Whether the detection is on.
+          name:
+            type: str
+            description: The name of the detection, such as V(Visa Card Number).
+      data_protection_dlp_integration_detections:
+        type: list
+        description:
+          - Turns a detection that comes from another service on or off, such as a Microsoft Purview
+            sensitivity label.
+          - See M(talorh.cloudflare.zero_trust_dlp_integration_entry) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          entry_id:
+            type: str
+            description: The ID of the detection. You can use O(name) instead.
+          enabled:
+            type: bool
+            description: Whether the detection is on.
+          name:
+            type: str
+            description: The name of the detection, such as the name of the label.
+      data_protection_dlp_tag_groups:
+        type: list
+        description:
+          - Creates groups of data tags, such as one for the departments that own data.
+          - See M(talorh.cloudflare.zero_trust_dlp_data_tag_category) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing data tag group.
+          description:
+            type: str
+            description: The description.
+          name:
+            type: str
+            description: The name of the group.
+          match_on:
+            type: list
+            description: The options that identify an existing data tag group when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the data tag group should exist.
+            choices:
+              - present
+              - absent
+      data_protection_dlp_tags:
+        type: list
+        description:
+          - Creates tags that say what kind of data was found.
+          - See M(talorh.cloudflare.zero_trust_dlp_data_tag) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing data tag.
+          category_id:
+            type: str
+            description: The ID or name of the group the tag is in.
+            required: true
+          description:
+            type: str
+            description: The description.
+          name:
+            type: str
+            description: The name of the tag.
+          match_on:
+            type: list
+            description: The options that identify an existing data tag when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the data tag should exist.
+            choices:
+              - present
+              - absent
+      data_protection_dlp_sensitivity_schemas:
+        type: list
+        description:
+          - Creates schemas that hold your sensitivity levels, such as public, internal and confidential.
+          - See M(talorh.cloudflare.zero_trust_dlp_sensitivity_group) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing sensitivity schema.
+          description:
+            type: str
+            description: The description.
+          name:
+            type: str
+            description: The name of the schema.
+          match_on:
+            type: list
+            description: The options that identify an existing sensitivity schema when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the sensitivity schema should exist.
+            choices:
+              - present
+              - absent
+      data_protection_dlp_sensitivity_levels:
+        type: list
+        description:
+          - Creates the levels of a sensitivity schema.
+          - See M(talorh.cloudflare.zero_trust_dlp_sensitivity_level) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing sensitivity level.
+          sensitivity_group_id:
+            type: str
+            description: The ID or name of the schema the level is in.
+            required: true
+          description:
+            type: str
+            description: The description.
+          name:
+            type: str
+            description: The name of the level.
+          match_on:
+            type: list
+            description: The options that identify an existing sensitivity level when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the sensitivity level should exist.
+            choices:
+              - present
+              - absent
+      data_protection_dlp_sensitivity_orders:
+        type: list
+        description:
+          - Puts the levels of a sensitivity schema in order.
+          - See M(talorh.cloudflare.zero_trust_dlp_sensitivity_level_order) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          sensitivity_group_id:
+            type: str
+            description: The ID or name of the schema.
+            required: true
+          level_ids:
+            type: list
+            description: The IDs or names of every level in the schema, from the least to the most sensitive.
+            elements: str
+      data_protection_dlp_data_classes:
+        type: list
+        description:
+          - Creates rules that combine several detections, and give what they find a sensitivity level and
+            tags.
+          - See M(talorh.cloudflare.zero_trust_dlp_data_class) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing data class.
+          data_tags:
+            type: list
+            description: The IDs of the data tags to give what is found.
+            elements: str
+          description:
+            type: str
+            description: The description.
+          expression:
+            type: str
+            description: The expression.
+          name:
+            type: str
+            description: The name of the data class.
+          sensitivity_levels:
+            type: list
+            description: The sensitivity levels to give what is found.
+            elements: dict
+          match_on:
+            type: list
+            description: The options that identify an existing data class when O(id) isn't set.
+            elements: str
+            choices:
+              - expression
+              - name
+          state:
+            type: str
+            description: Whether the data class should exist.
+            choices:
+              - present
+              - absent
+      data_protection_dlp_profiles:
+        type: list
+        description:
+          - Groups the detections you want to use together, so Gateway policies can look for them.
+          - See M(talorh.cloudflare.zero_trust_dlp_custom_profile) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing DLP profile.
+          ai_context_enabled:
+            type: bool
+            description: The AI context enabled.
+          allowed_match_count:
+            type: int
+            description: How many matches to allow before the profile counts as matched. With V(0), one match
+              is enough.
+          confidence_threshold:
+            type: str
+            description: How sure Cloudflare has to be. A higher value finds less, with fewer mistakes.
+            choices:
+              - low
+              - medium
+              - high
+              - very_high
+          data_classes:
+            type: list
+            description: The IDs or names of the data classes in the profile.
+            elements: str
+          data_tags:
+            type: list
+            description: The IDs of the data tags in the profile.
+            elements: str
+          description:
+            type: str
+            description: The description of the profile.
+          name:
+            type: str
+            description: The name of the profile.
+          ocr_enabled:
+            type: bool
+            description: Whether to look for text in images.
+          sensitivity_levels:
+            type: list
+            description: The sensitivity levels in the profile. A level also matches every higher level.
+            elements: dict
+          shared_entries:
+            type: list
+            description: The detections in the profile. This is the complete list. Create your own with
+              V(talorh.cloudflare.zero_trust_dlp_custom_entry).
+            elements: dict
+          match_on:
+            type: list
+            description: The options that identify an existing DLP profile when O(id) isn't set.
+            elements: str
+            choices:
+              - allowed_match_count
+              - confidence_threshold
+              - name
+          state:
+            type: str
+            description: Whether the DLP profile should exist.
+            choices:
+              - present
+              - absent
+      data_protection_dlp_predefined_profiles:
+        type: list
+        description:
+          - Chooses which detections are on in a DLP profile that Cloudflare provides, such as the one for
+            financial information.
+          - See M(talorh.cloudflare.zero_trust_dlp_predefined_profile) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          profile_id:
+            type: str
+            description: The ID of the profile. You can use O(name) instead.
+          ai_context_enabled:
+            type: bool
+            description: The AI context enabled.
+          allowed_match_count:
+            type: int
+            description: How many matches to allow before the profile counts as matched. With V(0), one match
+              is enough.
+          confidence_threshold:
+            type: str
+            description: How sure Cloudflare has to be. A higher value finds less, with fewer mistakes.
+            choices:
+              - low
+              - medium
+              - high
+              - very_high
+          enabled_entries:
+            type: list
+            description: The names or IDs of the detections that are on. Every other detection in the profile
+              is off.
+            elements: str
+          ocr_enabled:
+            type: bool
+            description: Whether to look for text in images.
+          name:
+            type: str
+            description: The name of the profile, such as V(Financial Information).
+      data_protection_casb_integrations:
+        type: list
+        description:
+          - Connects Cloudflare to a cloud or SaaS service, to find security problems in its settings and
+            files.
+          - See M(talorh.cloudflare.zero_trust_casb_integration) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing CASB integration.
+          anthropic:
+            type: dict
+            description: How to sign in to Anthropic.
+          aws:
+            type: dict
+            description: How to sign in to AWS.
+          box:
+            type: dict
+            description: How to sign in to Box.
+          dlp_profiles:
+            type: list
+            description: The IDs or names of the DLP profiles to scan files with.
+            elements: str
+          google_cloud_platform:
+            type: dict
+            description: How to sign in to Google Cloud.
+          google_workspace:
+            type: dict
+            description: How to sign in to Google Workspace.
+          name:
+            type: str
+            description: The name of the integration.
+          openai:
+            type: dict
+            description: How to sign in to OpenAI.
+          paused:
+            type: bool
+            description: Whether the integration is paused.
+          permissions:
+            type: list
+            description: The permissions the integration has in the service.
+            elements: str
+          use_cases:
+            type: list
+            description: What to use the integration for.
+            elements: str
+            choices:
+              - casb
+              - ces
+              - auto_remediation
+          match_on:
+            type: list
+            description: The options that identify an existing CASB integration when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the CASB integration should exist.
+            choices:
+              - present
+              - absent
+      data_protection_casb_finding_types:
+        type: list
+        description:
+          - Creates your own checks for the services that CASB scans, written in Rego.
+          - See M(talorh.cloudflare.zero_trust_casb_finding_type) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing finding type.
+          applies_to_all_integrations:
+            type: bool
+            description: When true, this finding type applies to every current and future integration of the
+              vendor.
+          asset_class:
+            type: str
+            description: Asset class this finding type applies to (PascalCase, e.g. GoogleWorkspaceFile).
+          asset_vendor:
+            type: str
+            description: Canonical vendor enum for the platform whose assets this finding type evaluates.
+            choices:
+              - ANTHROPIC
+              - AWS
+              - BITBUCKET
+              - BOX
+              - CONFLUENCE
+              - DROPBOX
+              - GITHUB
+              - GOOGLE_CLOUD_PLATFORM
+              - GOOGLE_WORKSPACE
+              - JIRA
+              - MICROSOFT
+              - OPENAI
+              - SALESFORCE
+              - SERVICENOW
+              - SLACK
+              - ZOOM
+          description:
+            type: str
+            description: Human-readable description of the finding type. Cannot be empty. Maximum 4096
+              characters.
+          expression:
+            type: str
+            description: The Rego source. It sets V(result) to V(pass) or V(fail).
+          integration_ids:
+            type: list
+            description: The IDs or names of the integrations to check, when O(applies_to_all_integrations) is
+              V(false).
+            elements: str
+          name:
+            type: str
+            description: The name of the finding type.
+          severity:
+            type: str
+            description: How serious a finding is.
+            choices:
+              - Critical
+              - High
+              - Medium
+              - Low
+          match_on:
+            type: list
+            description: The options that identify an existing finding type when O(id) isn't set.
+            elements: str
+            choices:
+              - asset_class
+              - asset_vendor
+              - expression
+              - name
+              - severity
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the finding type should exist.
+            choices:
+              - present
+              - absent
+      data_protection_casb_webhooks:
+        type: list
+        description:
+          - Creates destinations that CASB policies send findings to.
+          - See M(talorh.cloudflare.zero_trust_casb_webhook) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing CASB webhook.
+          authentication_type:
+            type: str
+            description: Type of authentication used for the webhook.
+            choices:
+              - Basic Auth
+              - None
+              - Bearer Auth
+              - Static Headers
+              - HMAC-Signing
+          destination_url:
+            type: str
+            description: The HTTPS address to call.
+          headers:
+            type: list
+            description: The headers to send, when O(authentication_type) needs them.
+            elements: dict
+          label:
+            type: str
+            description: The name of the webhook.
+          signing_secret:
+            type: str
+            description: Secret key used for HMAC signing when authentication_type is "HMAC-Signing".
+            no_log: true
+          status:
+            type: str
+            description: Status of the webhook configuration. Defaults to enabled when omitted.
+            choices:
+              - enabled
+              - disabled
+          match_on:
+            type: list
+            description: The options that identify an existing CASB webhook when O(id) isn't set.
+            elements: str
+            choices:
+              - authentication_type
+              - destination_url
+              - label
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the CASB webhook should exist.
+            choices:
+              - present
+              - absent
+      data_protection_casb_policies:
+        type: list
+        description:
+          - Fixes a problem or calls a webhook every time CASB finds something.
+          - See M(talorh.cloudflare.zero_trust_casb_policy) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing CASB policy.
+          actions:
+            type: dict
+            description: What to do. Set at least one action.
+          applies_to_all_integrations:
+            type: bool
+            description: When true, the policy applies to all integrations for the account. When false,
+              integration_ids must be provided.
+          description:
+            type: str
+            description: Optional description of what this policy does.
+          display_name:
+            type: str
+            description: The name of the policy.
+          enabled:
+            type: bool
+            description: Boolean specifying if the policy is enabled or disabled.
+          finding_type_id:
+            type: str
+            description: The ID or name of the finding type that starts the policy.
+          integration_ids:
+            type: list
+            description: The IDs or names of the integrations, when O(applies_to_all_integrations) is
+              V(false).
+            elements: str
+          match_on:
+            type: list
+            description: The options that identify an existing CASB policy when O(id) isn't set.
+            elements: str
+            choices:
+              - display_name
+              - finding_type_id
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the CASB policy should exist.
+            choices:
+              - present
+              - absent
+      data_protection_risk_behaviours:
+        type: dict
+        description:
+          - Chooses which behaviours raise a user's risk score, such as signing in from two countries at once.
+          - See M(talorh.cloudflare.zero_trust_risk_behavior) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          behaviors:
+            type: dict
+            description: The behaviours to change, with the name Cloudflare gives each one, such as
+              V(imp_travel) or V(high_dlp). The others stay as they are.
+      data_protection_risk_score_integrations:
+        type: list
+        description:
+          - Sends the risk scores of your users to Okta.
+          - See M(talorh.cloudflare.zero_trust_risk_scoring_integration) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing risk score integration.
+          active:
+            type: bool
+            description: Whether Cloudflare sends the scores.
+          integration_type:
+            type: str
+            description: The integration type.
+            choices:
+              - Okta
+          reference_id:
+            type: str
+            description: The ID or name of the Okta identity provider in Cloudflare.
+          tenant_url:
+            type: str
+            description: The address of your Okta organisation, such as V(https://example.okta.com).
+          match_on:
+            type: list
+            description: The options that identify an existing risk score integration when O(id) isn't set.
+            elements: str
+            choices:
+              - integration_type
+              - reference_id
+              - tenant_url
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the risk score integration should exist.
+            choices:
+              - present
+              - absent
+      data_protection_applications:
+        type: list
+        description:
+          - Adds your own applications to the library, so you can choose them by name in Gateway policies.
+          - See M(talorh.cloudflare.zero_trust_resource_library_application) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing library application.
+          category_id:
+            type: int
+            description: The number of the application's category.
+          hostnames:
+            type: list
+            description: The hostnames of the application.
+            elements: str
+          human_id:
+            type: str
+            description: A short name without spaces, such as V(examplePayroll).
+          ip_subnets:
+            type: list
+            description: The addresses of the application.
+            elements: str
+          name:
+            type: str
+            description: The name of the application.
+          port_protocols:
+            type: list
+            description: The ports of the application, such as V(tcp/443).
+            elements: str
+          support_domains:
+            type: list
+            description: Other domains the application uses, for example for its images.
+            elements: str
+          match_on:
+            type: list
+            description: The options that identify an existing library application when O(id) isn't set.
+            elements: str
+            choices:
+              - category_id
+              - human_id
+              - name
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the library application should exist.
+            choices:
+              - present
+              - absent

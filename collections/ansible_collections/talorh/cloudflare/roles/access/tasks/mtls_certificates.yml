@@ -1,0 +1,22 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Access mTLS certificates
+  talorh.cloudflare.zero_trust_access_mtls_certificate:
+    account_id: >-
+      {{ item['account_id'] | default(omit if (item['zone_id'] | default('')) | length > 0
+      else access_account_id, true) | default(omit, true) }}
+    zone_id: "{{ item['zone_id'] | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    associated_hostnames: "{{ item['associated_hostnames'] | default(omit) }}"
+    certificate: "{{ item['certificate'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ access_mtls_certificates }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __access_state
+  register: access_mtls_certificates_result
+  no_log: "{{ access_hide_secrets }}"

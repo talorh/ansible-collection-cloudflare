@@ -1,0 +1,26 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.data_protection
+test_lists:
+  - data_protection_dlp_datasets
+  - data_protection_dlp_word_checks
+  - data_protection_dlp_detections
+  - data_protection_dlp_tag_groups
+  - data_protection_dlp_tags
+  - data_protection_dlp_sensitivity_schemas
+  - data_protection_dlp_sensitivity_levels
+  - data_protection_dlp_profiles
+  - data_protection_casb_integrations
+  - data_protection_casb_finding_types
+  - data_protection_casb_webhooks
+  - data_protection_casb_policies
+  - data_protection_risk_score_integrations
+  - data_protection_applications
+test_dicts: []
+test_lasting:
+  data_protection_dlp_settings: {}
+  data_protection_dlp_predefined_detections: []
+  data_protection_dlp_integration_detections: []
+  data_protection_dlp_sensitivity_orders: []
+  data_protection_dlp_predefined_profiles: []
+  data_protection_risk_behaviours: {}

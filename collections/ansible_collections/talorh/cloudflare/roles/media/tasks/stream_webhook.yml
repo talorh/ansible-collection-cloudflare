@@ -1,0 +1,12 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage the Stream webhook
+  talorh.cloudflare.stream_webhook:
+    account_id: "{{ media_stream_webhook['account_id'] | default(media_account_id, true) | default(omit, true) }}"
+    notification_url: "{{ media_stream_webhook['notification_url'] | default(omit) }}"
+    state: "{{ media_stream_webhook['state'] | default('present') }}"
+  when:
+    - media_stream_webhook | length > 0
+    - media_stream_webhook['state'] | default('present') == __media_state
+  register: media_stream_webhook_result
+  no_log: "{{ media_hide_secrets }}"

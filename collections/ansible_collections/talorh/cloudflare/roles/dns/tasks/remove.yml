@@ -1,0 +1,55 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Remove outgoing zone transfers
+  ansible.builtin.import_tasks: transfer_outgoing.yml
+  tags:
+    - dns
+    - dns_transfer_outgoing
+
+- name: Remove incoming zone transfers
+  ansible.builtin.import_tasks: transfer_incoming.yml
+  tags:
+    - dns
+    - dns_transfer_incoming
+
+- name: Remove secondary DNS peers
+  ansible.builtin.import_tasks: transfer_peers.yml
+  tags:
+    - dns
+    - dns_transfer_peers
+
+- name: Remove secondary DNS access lists
+  ansible.builtin.import_tasks: transfer_acls.yml
+  tags:
+    - dns
+    - dns_transfer_acls
+
+- name: Remove TSIG keys
+  ansible.builtin.import_tasks: transfer_tsigs.yml
+  tags:
+    - dns
+    - dns_transfer_tsigs
+
+- name: Remove DNS Firewall clusters
+  ansible.builtin.import_tasks: firewalls.yml
+  tags:
+    - dns
+    - dns_firewalls
+
+- name: Remove DNSSEC
+  ansible.builtin.import_tasks: dnssec.yml
+  tags:
+    - dns
+    - dns_dnssec
+
+- name: Remove DNS records
+  ansible.builtin.import_tasks: records.yml
+  tags:
+    - dns
+    - dns_records
+
+- name: Remove internal DNS views
+  ansible.builtin.import_tasks: internal_views.yml
+  tags:
+    - dns
+    - dns_internal_views

@@ -1,0 +1,18 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage risk score sharing
+  talorh.cloudflare.zero_trust_risk_scoring_integration:
+    account_id: "{{ item['account_id'] | default(data_protection_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    active: "{{ item['active'] | default(omit) }}"
+    integration_type: "{{ item['integration_type'] | default(omit) }}"
+    reference_id: "{{ item['reference_id'] | default(omit) }}"
+    tenant_url: "{{ item['tenant_url'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ data_protection_risk_score_integrations }}"
+  loop_control:
+    label: "{{ item['integration_type'] | default('') }} {{ item['tenant_url'] | default('') }}"
+  when: item['state'] | default('present') == __data_protection_state
+  register: data_protection_risk_score_integrations_result

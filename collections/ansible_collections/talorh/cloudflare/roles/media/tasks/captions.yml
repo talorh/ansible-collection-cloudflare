@@ -1,0 +1,14 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Stream captions
+  talorh.cloudflare.stream_caption_language:
+    account_id: "{{ item['account_id'] | default(media_account_id, true) | default(omit, true) }}"
+    identifier: "{{ item['identifier'] | default(omit) }}"
+    language: "{{ item['language'] | default(omit) }}"
+    src: "{{ item['src'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ media_captions }}"
+  loop_control:
+    label: "{{ item['identifier'] | default('') }} {{ item['language'] | default('') }}"
+  when: item['state'] | default('present') == __media_state
+  register: media_captions_result

@@ -1,0 +1,17 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage the Email security impersonation registry
+  talorh.cloudflare.email_security_impersonation_registry:
+    account_id: "{{ item['account_id'] | default(email_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    comments: "{{ item['comments'] | default(omit) }}"
+    email: "{{ item['email'] | default(omit) }}"
+    is_email_regex: "{{ item['is_email_regex'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ email_security_impersonation_registry }}"
+  loop_control:
+    label: "{{ item['email'] | default('') }} {{ item['name'] | default('') }}"
+  when: item['state'] | default('present') == __email_state
+  register: email_security_impersonation_registry_result

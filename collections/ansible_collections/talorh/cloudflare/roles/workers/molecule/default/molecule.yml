@@ -1,0 +1,37 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Runs the role with examples/workers.yml against the stand-in API in tests/fake_cloudflare, so it needs no account.
+prerun: false
+driver:
+  name: default
+platforms:
+  - name: localhost
+provisioner:
+  name: ansible
+  playbooks:
+    create: ${MOLECULE_PROJECT_DIRECTORY}/../../tests/molecule/create.yml
+    converge: ${MOLECULE_PROJECT_DIRECTORY}/../../tests/molecule/converge.yml
+    side_effect: ${MOLECULE_PROJECT_DIRECTORY}/../../tests/molecule/export.yml
+    verify: ${MOLECULE_PROJECT_DIRECTORY}/../../tests/molecule/verify.yml
+    destroy: ${MOLECULE_PROJECT_DIRECTORY}/../../tests/molecule/destroy.yml
+  env:
+    ANSIBLE_COLLECTIONS_PATH: ${MOLECULE_PROJECT_DIRECTORY}/../../../../..
+    ANSIBLE_DISPLAY_SKIPPED_HOSTS: "false"
+  inventory:
+    hosts:
+      all:
+        hosts:
+          localhost:
+            ansible_connection: local
+verifier:
+  name: ansible
+scenario:
+  test_sequence:
+    - syntax
+    - destroy
+    - create
+    - converge
+    - idempotence
+    - side_effect
+    - verify
+    - destroy

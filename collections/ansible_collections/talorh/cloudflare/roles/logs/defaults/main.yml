@@ -1,0 +1,24 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+logs_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+logs_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+logs_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+logs_account_id: "{{ cloudflare_account_id | default('') }}"
+# The ID or name of the zone.
+logs_zone_id: "{{ cloudflare_zone_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+logs_hide_secrets: true
+
+# Log retention. Options: talorh.cloudflare.logpull_retention
+logs_retention: {}
+
+# Logpush jobs. Options: talorh.cloudflare.logpush_job
+logs_logpush_jobs: []
+
+# Log Explorer datasets. Options: talorh.cloudflare.log_explorer_dataset
+logs_explorer_datasets: []

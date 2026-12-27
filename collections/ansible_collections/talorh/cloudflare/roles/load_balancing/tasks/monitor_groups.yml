@@ -1,0 +1,15 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage load balancing monitor groups
+  talorh.cloudflare.load_balancer_monitor_group:
+    account_id: "{{ item['account_id'] | default(load_balancing_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    members: "{{ item['members'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ load_balancing_monitor_groups }}"
+  loop_control:
+    label: "{{ item['description'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __load_balancing_state
+  register: load_balancing_monitor_groups_result

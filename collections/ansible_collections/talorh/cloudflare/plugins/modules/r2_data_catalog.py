@@ -39,8 +39,8 @@ options:
       token:
         description:
           - Provides the Cloudflare API token for accessing R2.
+          - Needed to create or change this, because Cloudflare doesn't return it.
         type: str
-        required: true
   recreate:
     description:
       - Whether to delete the object and create it again when an option that can't be changed is different.
@@ -204,7 +204,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "r2_data_catalog",
-    "fields": {"credential": {"hidden": True, "fields": {"token": {"secret": True}}}},
+    "fields": {"credential": {"hidden": True, "fields": {"token": {"secret": True, "needed": True}}}},
     "create": ["POST", "/accounts/{account_id}/basin-catalog/{bucket_name}/enable"],
     "read": ["GET", "/accounts/{account_id}/basin-catalog/{bucket_name}"],
     "delete": ["POST", "/accounts/{account_id}/basin-catalog/{bucket_name}/disable"],
@@ -219,7 +219,7 @@ ARGUMENT_SPEC = {
     "credential": dict(
         type="dict",
         options={
-            "token": dict(type="str", required=True, no_log=True),
+            "token": dict(type="str", no_log=True),
         },
     ),
     "recreate": dict(type="bool", default=False),

@@ -1,0 +1,14 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage hostname-level Authenticated Origin Pulls
+  talorh.cloudflare.authenticated_origin_pulls:
+    zone_id: "{{ item['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
+    hostname: "{{ item['hostname'] | default(omit) }}"
+    cert_id: "{{ item['cert_id'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ tls_origin_pull_hostnames }}"
+  loop_control:
+    label: "{{ item['hostname'] | default('') }} {{ item['cert_id'] | default('') }}"
+  when: item['state'] | default('present') == __tls_state
+  register: tls_origin_pull_hostnames_result

@@ -6,7 +6,6 @@ _area:
 stream:
   title: Stream videos
   singular: video
-  plural: stream_videos
   permissions: [Stream Write]
   about: Copies videos from a web address into Cloudflare Stream and manages their settings.
   docs: stream/
@@ -62,7 +61,6 @@ stream_audio_track:
 stream_caption_language:
   title: Stream captions
   singular: caption file
-  plural: stream_captions
   permissions: [Stream Write]
   about: Uploads captions for a video, or asks Cloudflare to write them.
   docs: stream/edit-videos/adding-captions/
@@ -159,7 +157,6 @@ stream_watermark:
 stream_webhook:
   title: the Stream webhook
   singular: webhook
-  plural: stream_webhooks
   permissions: [Stream Write]
   about: Sets the address that Cloudflare Stream calls when a video is ready or has failed. An account has one.
   docs: stream/manage-video-library/using-webhooks/
@@ -191,13 +188,13 @@ image:
   notes:
     - The module doesn't notice when only the picture changes. Upload the new picture with a new O(id).
   options:
-    id: {description: "The ID of the image. You choose it, and it can look like a path, such as `products/shoe.jpg`."}
+    id: {description: "The ID of the image. You choose it, and it can look like a path, such as `products/shoe.png`."}
     src: {type: path, where: local, description: "The path of the picture. Set this or `url` to upload it."}
     url: {type: str, where: local, description: "The address to copy the picture from."}
     metadata: {type: dict, hidden: false, description: "Your own data about the image."}
   examples:
     - name: Upload a product picture
-      options: {id: products/shoe.jpg, src: "{{ playbook_dir }}/files/shoe.jpg", metadata: {team: shop}}
+      options: {id: products/shoe.png, src: "{{ playbook_dir }}/files/shoe.png", metadata: {team: shop}}
 
 image_variant:
   title: image variants

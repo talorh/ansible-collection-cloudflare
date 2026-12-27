@@ -1,0 +1,23 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage custom DLP profiles
+  talorh.cloudflare.zero_trust_dlp_custom_profile:
+    account_id: "{{ item['account_id'] | default(data_protection_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    ai_context_enabled: "{{ item['ai_context_enabled'] | default(omit) }}"
+    allowed_match_count: "{{ item['allowed_match_count'] | default(omit) }}"
+    confidence_threshold: "{{ item['confidence_threshold'] | default(omit) }}"
+    data_classes: "{{ item['data_classes'] | default(omit) }}"
+    data_tags: "{{ item['data_tags'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    ocr_enabled: "{{ item['ocr_enabled'] | default(omit) }}"
+    sensitivity_levels: "{{ item['sensitivity_levels'] | default(omit) }}"
+    shared_entries: "{{ item['shared_entries'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ data_protection_dlp_profiles }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __data_protection_state
+  register: data_protection_dlp_profiles_result

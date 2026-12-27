@@ -1,0 +1,26 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage CASB integrations
+  talorh.cloudflare.zero_trust_casb_integration:
+    account_id: "{{ item['account_id'] | default(data_protection_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    anthropic: "{{ item['anthropic'] | default(omit) }}"
+    aws: "{{ item['aws'] | default(omit) }}"
+    box: "{{ item['box'] | default(omit) }}"
+    dlp_profiles: "{{ item['dlp_profiles'] | default(omit) }}"
+    google_cloud_platform: "{{ item['google_cloud_platform'] | default(omit) }}"
+    google_workspace: "{{ item['google_workspace'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    openai: "{{ item['openai'] | default(omit) }}"
+    paused: "{{ item['paused'] | default(omit) }}"
+    permissions: "{{ item['permissions'] | default(omit) }}"
+    use_cases: "{{ item['use_cases'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ data_protection_casb_integrations }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __data_protection_state
+  register: data_protection_casb_integrations_result
+  no_log: "{{ data_protection_hide_secrets }}"

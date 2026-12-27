@@ -1,0 +1,211 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Create and update custom lists
+  ansible.builtin.import_tasks: lists.yml
+  tags:
+    - security
+    - security_lists
+
+- name: Create and update custom list items
+  ansible.builtin.import_tasks: list_items.yml
+  tags:
+    - security
+    - security_list_items
+
+- name: Create and update field extractors
+  ansible.builtin.import_tasks: field_extractors.yml
+  tags:
+    - security
+    - security_field_extractors
+
+- name: Create and update leaked credentials detection
+  ansible.builtin.import_tasks: leaked_credentials.yml
+  tags:
+    - security
+    - security_leaked_credentials
+
+- name: Create and update leaked credentials detection locations
+  ansible.builtin.import_tasks: leaked_credentials_locations.yml
+  tags:
+    - security
+    - security_leaked_credentials_locations
+
+- name: Create and update malicious upload scanning
+  ansible.builtin.import_tasks: upload_scanning.yml
+  tags:
+    - security
+    - security_upload_scanning
+
+- name: Create and update malicious upload scanning locations
+  ansible.builtin.import_tasks: upload_scanning_locations.yml
+  tags:
+    - security
+    - security_upload_scanning_locations
+
+- name: Create and update AI Security for Apps
+  ansible.builtin.import_tasks: ai.yml
+  tags:
+    - security
+    - security_ai
+
+- name: Create and update AI Security custom topics
+  ansible.builtin.import_tasks: ai_topics.yml
+  tags:
+    - security
+    - security_ai_topics
+
+- name: Create and update bot settings
+  ansible.builtin.import_tasks: bots.yml
+  tags:
+    - security
+    - security_bots
+
+- name: Create and update Precursor
+  ansible.builtin.import_tasks: precursor.yml
+  tags:
+    - security
+    - security_precursor
+
+- name: Create and update WAF payload logging keys
+  ansible.builtin.import_tasks: payload_logging_key.yml
+  tags:
+    - security
+    - security_payload_logging_key
+
+- name: Create and update rulesets
+  ansible.builtin.import_tasks: rulesets.yml
+  tags:
+    - security
+    - security_rulesets
+
+- name: Create and update AI crawler payment rules
+  ansible.builtin.import_tasks: monetization_rules.yml
+  tags:
+    - security
+    - security_monetization_rules
+
+- name: Create and update IP Access rules
+  ansible.builtin.import_tasks: ip_access_rules.yml
+  tags:
+    - security
+    - security_ip_access_rules
+
+- name: Create and update zone lockdown rules
+  ansible.builtin.import_tasks: zone_lockdowns.yml
+  tags:
+    - security
+    - security_zone_lockdowns
+
+- name: Create and update User Agent Blocking rules
+  ansible.builtin.import_tasks: user_agent_rules.yml
+  tags:
+    - security
+    - security_user_agent_rules
+
+- name: Create and update Page Rules
+  ansible.builtin.import_tasks: page_rules.yml
+  tags:
+    - security
+    - security_page_rules
+
+- name: Create and update client-side security rules
+  ansible.builtin.import_tasks: client_side_rules.yml
+  tags:
+    - security
+    - security_client_side_rules
+
+- name: Create and update Turnstile widgets
+  ansible.builtin.import_tasks: turnstile_widgets.yml
+  tags:
+    - security
+    - security_turnstile_widgets
+
+- name: Create and update security.txt files
+  ansible.builtin.import_tasks: security_txt.yml
+  tags:
+    - security
+    - security_security_txt
+
+- name: Create and update API Shield session identifiers
+  ansible.builtin.import_tasks: api_session_identifiers.yml
+  tags:
+    - security
+    - security_api_session_identifiers
+
+- name: Create and update API Shield endpoints
+  ansible.builtin.import_tasks: api_endpoints.yml
+  tags:
+    - security
+    - security_api_endpoints
+
+- name: Create and update discovered API endpoints
+  ansible.builtin.import_tasks: api_discovered_endpoints.yml
+  tags:
+    - security
+    - security_api_discovered_endpoints
+
+- name: Create and update API schemas
+  ansible.builtin.import_tasks: api_schemas.yml
+  tags:
+    - security
+    - security_api_schemas
+
+- name: Create and update API schema validation settings
+  ansible.builtin.import_tasks: api_schema_settings.yml
+  tags:
+    - security
+    - security_api_schema_settings
+
+- name: Create and update schema validation settings of an API endpoint
+  ansible.builtin.import_tasks: api_endpoint_settings.yml
+  tags:
+    - security
+    - security_api_endpoint_settings
+
+- name: Create and update JWT validation configurations
+  ansible.builtin.import_tasks: jwt_configurations.yml
+  tags:
+    - security
+    - security_jwt_configurations
+
+- name: Create and update JWT validation rules
+  ansible.builtin.import_tasks: jwt_rules.yml
+  tags:
+    - security
+    - security_jwt_rules
+
+- name: Create and update vulnerability scanner credential sets
+  ansible.builtin.import_tasks: scanner_credential_sets.yml
+  tags:
+    - security
+    - security_scanner_credential_sets
+
+- name: Create and update vulnerability scanner credentials
+  ansible.builtin.import_tasks: scanner_credentials.yml
+  tags:
+    - security
+    - security_scanner_credentials
+
+- name: Create and update vulnerability scanner targets
+  ansible.builtin.import_tasks: scanner_targets.yml
+  tags:
+    - security
+    - security_scanner_targets
+
+- name: Create and update Cloudforce One requests
+  ansible.builtin.import_tasks: cloudforce_one_requests.yml
+  tags:
+    - security
+    - security_cloudforce_one_requests
+
+- name: Create and update Cloudforce One request messages
+  ansible.builtin.import_tasks: cloudforce_one_messages.yml
+  tags:
+    - security
+    - security_cloudforce_one_messages
+
+- name: Create and update Cloudforce One priority intelligence requirements
+  ansible.builtin.import_tasks: cloudforce_one_priorities.yml
+  tags:
+    - security
+    - security_cloudforce_one_priorities

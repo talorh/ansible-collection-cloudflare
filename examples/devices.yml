@@ -1,0 +1,129 @@
+# Devices: Cloudflare One Client profiles, posture checks, managed networks and Digital Experience Monitoring.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.devices role applies them.
+---
+# Device settings. Every option: ansible-doc talorh.cloudflare.zero_trust_device_settings
+devices_settings:
+  # Inspect all traffic from devices
+  gateway_proxy_enabled: true
+  gateway_udp_proxy_enabled: true
+  root_certificate_installation_enabled: true
+
+# Managed networks. Every option: ansible-doc talorh.cloudflare.zero_trust_device_managed_networks
+devices_managed_networks:
+  # Recognise the Sydney office
+  - name: Sydney office
+    type: tls
+    config:
+      tls_sockaddr: 10.20.0.10:443
+      sha256: b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c
+
+# Device posture integrations. Every option: ansible-doc talorh.cloudflare.zero_trust_device_posture_integration
+devices_posture_integrations:
+  # Get device scores from CrowdStrike
+  - name: CrowdStrike
+    type: crowdstrike_s2s
+    interval: 10m
+    config:
+      api_url: https://api.crowdstrike.com
+      customer_id: 1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d-10
+      client_id: 1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d
+      client_secret: '{{ vault_crowdstrike_client_secret }}'
+
+# Device posture checks. Every option: ansible-doc talorh.cloudflare.zero_trust_device_posture_rule
+devices_posture_checks:
+  # Check that disks are encrypted
+  - name: Disk encryption
+    type: disk_encryption
+    schedule: 15m
+    match:
+      - platform: windows
+      - platform: mac
+    input:
+      require_all: true
+
+# Device address profiles. Every option: ansible-doc talorh.cloudflare.zero_trust_device_ip_profile
+devices_ip_profiles:
+  # Give contractors addresses from their own range
+  - name: Contractors
+    match: any(identity.groups.name[*] in {"Contractors"})
+    precedence: 10
+    subnet_id: Contractors
+
+# The default device profile. Every option: ansible-doc talorh.cloudflare.zero_trust_device_default_profile
+devices_default_profile:
+  # Lock the client on, and leave the office network out
+  switch_locked: true
+  auto_connect: 15
+  allowed_to_leave: false
+  exclude:
+    - address: 192.0.2.0/24
+      description: Office network
+
+# The default local domain list. Every option: ansible-doc talorh.cloudflare.zero_trust_device_default_profile_local_domain_fallback
+devices_default_local_domains:
+  # Look up internal names with our own DNS servers
+  domains:
+    - suffix: example.internal
+      dns_server:
+        - 10.20.0.53
+        - 10.30.0.53
+      description: Internal names
+
+# Client certificates for devices. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.zero_trust_device_default_profile_certificates
+devices_client_certificates:
+  # Give devices a client certificate
+  zone_id: example.com
+  enabled: true
+
+# Device profiles. Every option: ansible-doc talorh.cloudflare.zero_trust_device_custom_profile
+devices_profiles:
+  # Give contractors access to one network only
+  - name: Contractors
+    match: any(identity.groups.name[*] in {"Contractors"})
+    precedence: 100
+    include:
+      - address: 10.20.0.0/16
+        description: Sydney data centre
+    switch_locked: true
+  # Let the IT team turn the client off for an hour
+  - name: IT team
+    match: any(identity.groups.name[*] in {"IT"})
+    precedence: 200
+    allow_mode_switch: true
+    auto_connect: 3600
+
+# The local domain list of a device profile. Every option: ansible-doc talorh.cloudflare.zero_trust_device_custom_profile_local_domain_fallback
+devices_profile_local_domains:
+  # Look up the names of the partner network
+  - policy_id: Contractors
+    domains:
+      - suffix: partners.example.internal
+        dns_server:
+          - 10.40.0.53
+
+# Client version groups. Every option: ansible-doc talorh.cloudflare.zero_trust_device_deployment_groups
+devices_deployment_groups:
+  # Try a new version on the IT team first
+  - name: Early adopters
+    policy_ids:
+      - IT team
+    version_config:
+      - target_environment: windows
+        version: 2026.9.558.0
+
+# Digital Experience Monitoring rules. Every option: ansible-doc talorh.cloudflare.zero_trust_dex_rule
+devices_dex_rules:
+  # Choose the devices of the operations team
+  - name: Operations
+    match: any(identity.groups.name[*] in {"Operations"})
+
+# Digital Experience Monitoring tests. Every option: ansible-doc talorh.cloudflare.zero_trust_dex_test
+devices_dex_tests:
+  # Test the intranet every half an hour
+  - name: Intranet
+    enabled: true
+    interval: 30m
+    data:
+      host: https://intranet.example.com
+      kind: http
+      method: GET

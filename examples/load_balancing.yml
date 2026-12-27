@@ -1,0 +1,117 @@
+# Load balancing: Load balancers, pools, monitors, standalone health checks and waiting rooms.
+# Copy the parts you need into group_vars or host_vars. The talorh.cloudflare.load_balancing role applies them.
+---
+# Load balancing monitors. Every option: ansible-doc talorh.cloudflare.load_balancer_monitor
+load_balancing_monitors:
+  # Check the health page every minute
+  - description: https-health
+    type: https
+    method: GET
+    path: /healthz
+    expected_codes: '200'
+    interval: 60
+    header:
+      Host:
+        - www.example.com
+
+# Load balancing monitor groups. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.load_balancer_monitor_group
+load_balancing_monitor_groups:
+  # Check the website and its login service together
+  - description: Website and login
+    members:
+      - monitor_id: f1aba936b94213e5b8dca0c0dbf1f9cc
+        enabled: true
+        monitoring_only: false
+        must_be_healthy: true
+      - monitor_id: 0123456789abcdef0123456789abcdef
+        enabled: true
+        monitoring_only: true
+        must_be_healthy: false
+
+# Load balancing pools. Every option: ansible-doc talorh.cloudflare.load_balancer_pool
+load_balancing_pools:
+  # Create a pool for the Sydney data centre
+  - name: sydney
+    monitor: https-health
+    minimum_origins: 1
+    check_regions:
+      - OC
+    origins:
+      - name: syd-web-1
+        address: 192.0.2.11
+        enabled: true
+        weight: 1
+      - name: syd-web-2
+        address: 192.0.2.12
+        enabled: true
+        weight: 1
+  # Create a pool for the Melbourne data centre
+  - name: melbourne
+    monitor: https-health
+    origins:
+      - name: mel-web-1
+        address: 198.51.100.11
+        enabled: true
+        weight: 1
+
+# Load balancers. Every option: ansible-doc talorh.cloudflare.load_balancer
+load_balancing_load_balancers:
+  # Send traffic to Sydney, and to Melbourne if Sydney fails
+  - zone_id: example.com
+    name: www.example.com
+    proxied: true
+    steering_policy: "off"
+    default_pools:
+      - sydney
+      - melbourne
+    fallback_pool: melbourne
+    session_affinity: cookie
+
+# Standalone health checks. Plans: Pro, Business, Enterprise. Every option: ansible-doc talorh.cloudflare.healthcheck
+load_balancing_health_checks:
+  # Watch the payment gateway
+  - name: payment-gateway
+    address: gateway.example.com
+    type: HTTPS
+    interval: 60
+    http_config:
+      method: GET
+      path: /healthz
+      port: 443
+      expected_codes:
+        - '200'
+
+# Waiting room settings. Plans: Business, Enterprise. Every option: ansible-doc talorh.cloudflare.waiting_room_settings
+load_balancing_waiting_room_settings:
+  # Let search engines in
+  search_engine_crawler_bypass: true
+
+# Waiting rooms. Plans: Business, Enterprise. Every option: ansible-doc talorh.cloudflare.waiting_room
+load_balancing_waiting_rooms:
+  # Queue visitors to the ticket shop
+  - name: ticket_shop
+    host: tickets.example.com
+    path: /buy
+    total_active_users: 2000
+    new_users_per_minute: 500
+    session_duration: 10
+
+# Waiting room events. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.waiting_room_event
+load_balancing_waiting_room_events:
+  # Shuffle the queue when tickets go on sale
+  - waiting_room_id: 699d98642c564d2e855e9661899b7252
+    name: ticket_release
+    prequeue_start_time: '2027-03-01T08:45:00Z'
+    event_start_time: '2027-03-01T09:00:00Z'
+    event_end_time: '2027-03-01T17:00:00Z'
+    shuffle_at_event_start: true
+
+# Waiting room bypass rules. Plans: Enterprise. Every option: ansible-doc talorh.cloudflare.waiting_room_rules
+load_balancing_waiting_room_rules:
+  # Let staff skip the queue
+  - waiting_room_id: 699d98642c564d2e855e9661899b7252
+    rules:
+      - action: bypass_waiting_room
+        description: Office
+        expression: ip.src in {192.0.2.0/24}
+        enabled: true

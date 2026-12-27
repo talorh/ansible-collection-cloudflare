@@ -1,0 +1,20 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage notification policies
+  talorh.cloudflare.notification_policy:
+    account_id: "{{ item['account_id'] | default(account_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    alert_interval: "{{ item['alert_interval'] | default(omit) }}"
+    alert_type: "{{ item['alert_type'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    enabled: "{{ item['enabled'] | default(omit) }}"
+    filters: "{{ item['filters'] | default(omit) }}"
+    mechanisms: "{{ item['mechanisms'] | default(omit) }}"
+    name: "{{ item['name'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ account_notifications }}"
+  loop_control:
+    label: "{{ item['name'] | default('') }} {{ item['alert_type'] | default('') }}"
+  when: item['state'] | default('present') == __account_state
+  register: account_notifications_result

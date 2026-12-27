@@ -6,10 +6,10 @@ _area:
 zero_trust_dlp_custom_profile:
   title: custom DLP profiles
   singular: DLP profile
-  plural: dlp_profiles
   permissions: [Zero Trust Write]
   about: Groups the detections you want to use together, so Gateway policies can look for them.
   docs: cloudflare-one/data-loss-prevention/dlp-profiles/
+  only: {type: [custom]}
   plans: []
   match: [name]
   query: {}
@@ -30,7 +30,7 @@ zero_trust_dlp_custom_profile:
       options:
         name: Employee data
         confidence_threshold: medium
-        shared_entries: [{enabled: true, entry_id: "{{ employee_number.id }}", entry_type: custom}]
+        shared_entries: [{enabled: true, entry_id: Employee number, entry_type: custom}]
 
 zero_trust_dlp_predefined_profile:
   title: predefined DLP profiles
@@ -38,6 +38,7 @@ zero_trust_dlp_predefined_profile:
   permissions: [Zero Trust Write]
   about: Chooses which detections are on in a DLP profile that Cloudflare provides, such as the one for financial information.
   docs: cloudflare-one/data-loss-prevention/dlp-profiles/predefined-profiles/
+  only: {type: [predefined]}
   plans: []
   handler: data_protection.PredefinedProfile
   endpoints: {delete: null}
@@ -58,10 +59,10 @@ zero_trust_dlp_predefined_profile:
 zero_trust_dlp_custom_entry:
   title: custom DLP detections
   singular: DLP detection
-  plural: dlp_entries
   permissions: [Zero Trust Write]
   about: Creates detections that look for your own kinds of sensitive data, using a regular expression.
   docs: cloudflare-one/data-loss-prevention/detection-entries/configure-detection-entries/
+  only: {type: [custom]}
   plans: []
   match: [name]
   query: {}
@@ -85,6 +86,7 @@ zero_trust_dlp_predefined_entry:
   permissions: [Zero Trust Write]
   about: Turns a detection that Cloudflare provides on or off.
   docs: cloudflare-one/data-loss-prevention/detection-entries/predefined-detection-entries/
+  only: {type: [predefined], enabled: [true]}
   plans: []
   handler: data_protection.BuiltIn
   endpoints:
@@ -106,6 +108,7 @@ zero_trust_dlp_integration_entry:
   permissions: [Zero Trust Write]
   about: Turns a detection that comes from another service on or off, such as a Microsoft Purview sensitivity label.
   docs: cloudflare-one/data-loss-prevention/dlp-profiles/integration-profiles/
+  only: {type: [integration], enabled: [true]}
   plans: []
   handler: data_protection.BuiltIn
   endpoints:
@@ -144,7 +147,6 @@ zero_trust_dlp_dataset:
 zero_trust_dlp_proximity_validator:
   title: DLP word checks
   singular: DLP word check
-  plural: dlp_proximity_validators
   permissions: [Zero Trust Write]
   about: Creates checks that a detection only counts when certain words are near it.
   docs: cloudflare-one/data-loss-prevention/detection-entries/configure-detection-entries/
@@ -162,7 +164,6 @@ zero_trust_dlp_proximity_validator:
 zero_trust_dlp_data_class:
   title: DLP data classes
   singular: data class
-  plural: dlp_data_classes
   permissions: [Zero Trust Write]
   about: Creates rules that combine several detections, and give what they find a sensitivity level and tags.
   docs: cloudflare-one/data-loss-prevention/data-classification/build-a-data-class/
@@ -178,13 +179,12 @@ zero_trust_dlp_data_class:
       options:
         name: Employee data
         expression: "entry(\"{{ employee_number.id }}\")"
-        data_tags: ["{{ hr_tag.id }}"]
-        sensitivity_levels: [{group_id: "{{ sensitivity.id }}", level_id: "{{ confidential.id }}"}]
+        data_tags: [182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e]
+        sensitivity_levels: [{group_id: Example Bank data policy, level_id: Confidential}]
 
 zero_trust_dlp_data_tag_category:
   title: DLP data tag groups
   singular: data tag group
-  plural: dlp_data_tag_categories
   permissions: [Zero Trust Write]
   about: Creates groups of data tags, such as one for the departments that own data.
   docs: cloudflare-one/data-loss-prevention/data-classification/configure-labels-and-templates/
@@ -196,12 +196,10 @@ zero_trust_dlp_data_tag_category:
   examples:
     - name: Create a group for departments
       options: {name: Department, description: Who owns the data}
-      task: {register: department_tags}
 
 zero_trust_dlp_data_tag:
   title: DLP data tags
   singular: data tag
-  plural: dlp_data_tags
   permissions: [Zero Trust Write]
   about: Creates tags that say what kind of data was found.
   docs: cloudflare-one/data-loss-prevention/data-classification/configure-labels-and-templates/
@@ -213,12 +211,11 @@ zero_trust_dlp_data_tag:
     category_id: {description: "The ID of the group the tag is in."}
   examples:
     - name: Create a tag for human resources
-      options: {category_id: "{{ department_tags.id }}", name: Human resources}
+      options: {category_id: Department, name: Human resources}
 
 zero_trust_dlp_sensitivity_group:
   title: DLP sensitivity schemas
   singular: sensitivity schema
-  plural: dlp_sensitivity_groups
   permissions: [Zero Trust Write]
   about: Creates schemas that hold your sensitivity levels, such as public, internal and confidential.
   docs: cloudflare-one/data-loss-prevention/data-classification/configure-labels-and-templates/
@@ -230,12 +227,10 @@ zero_trust_dlp_sensitivity_group:
   examples:
     - name: Create our sensitivity schema
       options: {name: Example Bank data policy}
-      task: {register: sensitivity}
 
 zero_trust_dlp_sensitivity_level:
   title: DLP sensitivity levels
   singular: sensitivity level
-  plural: dlp_sensitivity_levels
   permissions: [Zero Trust Write]
   about: Creates the levels of a sensitivity schema.
   docs: cloudflare-one/data-loss-prevention/data-classification/configure-labels-and-templates/
@@ -246,14 +241,14 @@ zero_trust_dlp_sensitivity_level:
     name: {description: "The name of the level."}
     sensitivity_group_id: {description: "The ID of the schema the level is in."}
   examples:
+    - name: Create the internal level
+      options: {sensitivity_group_id: Example Bank data policy, name: Internal}
     - name: Create the confidential level
-      options: {sensitivity_group_id: "{{ sensitivity.id }}", name: Confidential}
-      task: {register: confidential}
+      options: {sensitivity_group_id: Example Bank data policy, name: Confidential}
 
 zero_trust_dlp_sensitivity_level_order:
   title: the order of DLP sensitivity levels
   singular: sensitivity level order
-  plural: dlp_sensitivity_level_orders
   permissions: [Zero Trust Write]
   about: Puts the levels of a sensitivity schema in order.
   docs: cloudflare-one/data-loss-prevention/data-classification/configure-labels-and-templates/
@@ -263,12 +258,11 @@ zero_trust_dlp_sensitivity_level_order:
     level_ids: {description: "The IDs of every level in the schema, from the least to the most sensitive."}
   examples:
     - name: Put the levels in order
-      options: {sensitivity_group_id: "{{ sensitivity.id }}", level_ids: ["{{ internal.id }}", "{{ confidential.id }}"]}
+      options: {sensitivity_group_id: Example Bank data policy, level_ids: [Internal, Confidential]}
 
 zero_trust_dlp_settings:
   title: DLP settings
   singular: DLP setting
-  plural: dlp_settings
   permissions: [Zero Trust Write]
   about: Changes the DLP settings of the whole account, such as reading text in images and storing what was found.
   docs: cloudflare-one/data-loss-prevention/dlp-settings/
@@ -327,7 +321,6 @@ zero_trust_casb_integration:
 zero_trust_casb_finding_type:
   title: custom CASB finding types
   singular: finding type
-  plural: casb_finding_types
   permissions: [CASB Write]
   about: Creates your own checks for the services that CASB scans, written in Rego.
   docs: cloudflare-one/cloud-and-saas-findings/custom-finding-types/
@@ -358,7 +351,6 @@ zero_trust_casb_finding_type:
 zero_trust_casb_policy:
   title: CASB policies
   singular: CASB policy
-  plural: casb_policies
   permissions: [CASB Write]
   about: Fixes a problem or calls a webhook every time CASB finds something.
   docs: cloudflare-one/cloud-and-saas-findings/policies/
@@ -379,7 +371,7 @@ zero_trust_casb_policy:
         enabled: true
         applies_to_all_integrations: true
         finding_type_id: 5a7d9e2f-1b3c-4d5e-8f6a-7b8c9d0e1f2a
-        actions: {webhook_configs: [{webhook_config_id: "{{ siem_webhook.id }}"}]}
+        actions: {webhook_configs: [{webhook_config_id: SIEM}]}
 
 zero_trust_casb_webhook:
   title: CASB webhooks
@@ -390,6 +382,8 @@ zero_trust_casb_webhook:
   plans: [enterprise]
   match: [label]
   query: {}
+  notes:
+    - Cloudflare keeps the label of a deleted webhook, so a new webhook needs a different one.
   options:
     label: {description: "The name of the webhook."}
     destination_url: {description: "The HTTPS address to call."}
@@ -401,7 +395,6 @@ zero_trust_casb_webhook:
         destination_url: https://siem.example.com/cloudflare
         authentication_type: Bearer Auth
         headers: [{key: Authorization, value: "Bearer {{ vault_siem_token }}"}]
-      task: {register: siem_webhook}
 
 zero_trust_risk_behavior:
   title: risk behaviours
@@ -434,7 +427,7 @@ zero_trust_risk_scoring_integration:
     active: {description: "Whether Cloudflare sends the scores."}
   examples:
     - name: Send risk scores to Okta
-      options: {integration_type: Okta, tenant_url: "https://example.okta.com", reference_id: "{{ okta.id }}", active: true}
+      options: {integration_type: Okta, tenant_url: "https://example.okta.com", reference_id: Okta, active: true}
 
 zero_trust_resource_library_application:
   title: applications in the application library
@@ -444,6 +437,7 @@ zero_trust_resource_library_application:
   docs: cloudflare-one/team-and-resources/app-library/custom-applications/
   plans: []
   match: [human_id]
+  builtin: {application_source: [cloudflare]}
   query: {}
   list_query: {limit: 250}
   required: [human_id, name, category_id]

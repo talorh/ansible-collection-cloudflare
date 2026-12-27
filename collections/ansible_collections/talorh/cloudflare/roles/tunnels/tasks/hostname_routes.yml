@@ -1,0 +1,16 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage private hostname routes
+  talorh.cloudflare.zero_trust_network_hostname_route:
+    account_id: "{{ item['account_id'] | default(tunnels_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    comment: "{{ item['comment'] | default(omit) }}"
+    hostname: "{{ item['hostname'] | default(omit) }}"
+    tunnel_id: "{{ item['tunnel_id'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ tunnels_hostname_routes }}"
+  loop_control:
+    label: "{{ item['hostname'] | default('') }} {{ item['tunnel_id'] | default('') }}"
+  when: item['state'] | default('present') == __tunnels_state
+  register: tunnels_hostname_routes_result

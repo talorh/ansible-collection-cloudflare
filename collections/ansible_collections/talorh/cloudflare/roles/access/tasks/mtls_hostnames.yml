@@ -1,0 +1,13 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Access mTLS hostname settings
+  talorh.cloudflare.zero_trust_access_mtls_hostname_settings:
+    account_id: >-
+      {{ access_mtls_hostnames['account_id'] | default(omit if (access_mtls_hostnames['zone_id'] | default('')) | length > 0
+      else access_account_id, true) | default(omit, true) }}
+    zone_id: "{{ access_mtls_hostnames['zone_id'] | default(omit, true) }}"
+    settings: "{{ access_mtls_hostnames['settings'] | default(omit) }}"
+    update_secrets: "{{ access_mtls_hostnames['update_secrets'] | default(omit) }}"
+  when: access_mtls_hostnames | length > 0
+  register: access_mtls_hostnames_result
+  no_log: "{{ access_hide_secrets }}"

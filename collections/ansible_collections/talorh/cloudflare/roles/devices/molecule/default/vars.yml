@@ -1,0 +1,19 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.devices
+test_lists:
+  - devices_managed_networks
+  - devices_posture_integrations
+  - devices_posture_checks
+  - devices_ip_profiles
+  - devices_profiles
+  - devices_deployment_groups
+  - devices_dex_rules
+  - devices_dex_tests
+test_dicts: []
+test_lasting:
+  devices_settings: {}
+  devices_default_profile: {}
+  devices_default_local_domains: {}
+  devices_client_certificates: {}
+  devices_profile_local_domains: []

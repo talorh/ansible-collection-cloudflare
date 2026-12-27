@@ -1,0 +1,19 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Create and update log retention
+  ansible.builtin.import_tasks: retention.yml
+  tags:
+    - logs
+    - logs_retention
+
+- name: Create and update Logpush jobs
+  ansible.builtin.import_tasks: logpush_jobs.yml
+  tags:
+    - logs
+    - logs_logpush_jobs
+
+- name: Create and update Log Explorer datasets
+  ansible.builtin.import_tasks: explorer_datasets.yml
+  tags:
+    - logs
+    - logs_explorer_datasets

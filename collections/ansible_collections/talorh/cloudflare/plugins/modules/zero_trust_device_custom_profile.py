@@ -374,6 +374,15 @@ EXAMPLES = r"""
         description: Sydney data centre
     switch_locked: true
     state: present
+- name: Let the IT team turn the client off for an hour
+  talorh.cloudflare.zero_trust_device_custom_profile:
+    account_id: Example Bank
+    name: IT team
+    match: any(identity.groups.name[*] in {"IT"})
+    precedence: 200
+    allow_mode_switch: true
+    auto_connect: 3600
+    state: present
 """
 
 RETURN = r"""

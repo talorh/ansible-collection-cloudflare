@@ -1,0 +1,21 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage static routes
+  talorh.cloudflare.magic_wan_static_route:
+    account_id: "{{ item['account_id'] | default(network_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    description: "{{ item['description'] | default(omit) }}"
+    nexthop: "{{ item['nexthop'] | default(omit) }}"
+    prefix: "{{ item['prefix'] | default(omit) }}"
+    priority: "{{ item['priority'] | default(omit) }}"
+    scope: "{{ item['scope'] | default(omit) }}"
+    weight: "{{ item['weight'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ network_static_routes }}"
+  loop_control:
+    label: "{{ item['prefix'] | default('') }} {{ item['nexthop'] | default('') }}"
+  when: item['state'] | default('present') == __network_state
+  register: network_static_routes_result
+  no_log: "{{ network_hide_secrets }}"

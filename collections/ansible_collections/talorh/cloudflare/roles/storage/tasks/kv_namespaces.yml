@@ -1,0 +1,17 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage Workers KV namespaces
+  talorh.cloudflare.workers_kv_namespace:
+    account_id: "{{ item['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
+    id: "{{ item['id'] | default(omit) }}"
+    jurisdiction: "{{ item['jurisdiction'] | default(omit) }}"
+    mode: "{{ item['mode'] | default(omit) }}"
+    title: "{{ item['title'] | default(omit) }}"
+    match_on: "{{ item['match_on'] | default(omit) }}"
+    recreate: "{{ item['recreate'] | default(omit) }}"
+    state: "{{ item['state'] | default('present') }}"
+  loop: "{{ storage_kv_namespaces }}"
+  loop_control:
+    label: "{{ item['title'] | default('') }} {{ item['id'] | default('') }}"
+  when: item['state'] | default('present') == __storage_state
+  register: storage_kv_namespaces_result

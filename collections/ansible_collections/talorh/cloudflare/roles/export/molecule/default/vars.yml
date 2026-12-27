@@ -1,0 +1,17 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+test_role: talorh.cloudflare.dns
+test_lists:
+  - dns_internal_views
+  - dns_records
+  - dns_firewalls
+  - dns_transfer_tsigs
+  - dns_transfer_acls
+  - dns_transfer_peers
+test_dicts:
+  - dns_dnssec
+  - dns_transfer_incoming
+  - dns_transfer_outgoing
+test_lasting:
+  dns_account_settings: {}
+  dns_settings: {}

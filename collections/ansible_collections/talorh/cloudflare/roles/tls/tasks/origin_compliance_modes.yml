@@ -1,0 +1,11 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Manage origin TLS compliance modes
+  talorh.cloudflare.origin_tls_compliance_modes:
+    zone_id: "{{ tls_origin_compliance_modes['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
+    value: "{{ tls_origin_compliance_modes['value'] | default(omit) }}"
+    state: "{{ tls_origin_compliance_modes['state'] | default('present') }}"
+  when:
+    - tls_origin_compliance_modes | length > 0
+    - tls_origin_compliance_modes['state'] | default('present') == __tls_state
+  register: tls_origin_compliance_modes_result

@@ -1,0 +1,536 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+argument_specs:
+  main:
+    short_description: Manage Cloudflare DNS
+    description:
+      - DNS records, DNSSEC, zone and account DNS settings, internal DNS views, DNS Firewall and secondary
+        DNS.
+      - Objects you don't list are left alone.
+    author: Talor Holloway (@talorh)
+    options:
+      dns_api_token:
+        type: str
+        description:
+          - A Cloudflare API token.
+          - Falls back to C(cloudflare_api_token).
+        no_log: true
+      dns_api_base_url:
+        type: str
+        description:
+          - The address of the Cloudflare API, when it isn't the usual one.
+          - Falls back to C(cloudflare_api_base_url).
+      dns_ca_path:
+        type: str
+        description:
+          - Path to a file of CA certificates to trust.
+          - Falls back to C(cloudflare_ca_path).
+      dns_account_id:
+        type: str
+        description:
+          - The ID or name of the account.
+          - Falls back to C(cloudflare_account_id).
+      dns_zone_id:
+        type: str
+        description:
+          - The ID or name of the zone.
+          - Falls back to C(cloudflare_zone_id).
+      dns_hide_secrets:
+        type: bool
+        default: true
+        description:
+          - Whether to hide the results of tasks that handle secrets.
+      dns_account_settings:
+        type: dict
+        description:
+          - Sets the DNS defaults that new zones in an account start with.
+          - See M(talorh.cloudflare.account_dns_settings) for details.
+        default: {}
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          enforce_dns_only:
+            type: bool
+            description: When enabled, forces all proxied DNS records in the account to behave as DNS-only at
+              the edge, regardless of each record's individual proxy setting. Note that this account-level
+              override does not modify the records themselves; it only affects how they are served at the
+              edge. See more on L(Enforce DNS-only,
+              https://developers.cloudflare.com/dns/proxy-status/enforce-dns-only).
+          zone_defaults:
+            type: dict
+            description: Default settings for new zones created in this account.
+      dns_internal_views:
+        type: list
+        description:
+          - Groups internal DNS zones into a view that Gateway resolver policies can use to answer private
+            queries.
+          - See M(talorh.cloudflare.account_dns_settings_internal_view) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing internal DNS view.
+          name:
+            type: str
+            description: The name of the view.
+          zones:
+            type: list
+            description: The IDs or names of the internal zones in this view.
+            elements: str
+          match_on:
+            type: list
+            description: The options that identify an existing internal DNS view when O(id) isn't set.
+            elements: str
+            choices:
+              - name
+          state:
+            type: str
+            description: Whether the internal DNS view should exist.
+            choices:
+              - present
+              - absent
+      dns_settings:
+        type: dict
+        description:
+          - Sets how Cloudflare answers DNS queries for a zone, including its nameservers, SOA record and
+            CNAME flattening.
+          - See M(talorh.cloudflare.zone_dns_settings) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          flatten_all_cnames:
+            type: bool
+            description: Whether to flatten all CNAME records in the zone. Note that, due to DNS limitations,
+              a CNAME record at the zone apex will always be flattened.
+          internal_dns:
+            type: dict
+            description: Settings for this internal zone.
+          multi_provider:
+            type: bool
+            description: Whether to enable multi-provider DNS, which causes Cloudflare to activate the zone
+              even when non-Cloudflare NS records exist, and to respect NS records at the zone apex during
+              outbound zone transfers.
+          nameservers:
+            type: dict
+            description: Controls the nameservers through which the zone is available.
+          ns_ttl:
+            type: float
+            description: The time to live (TTL) of the zone's nameserver (NS) records.
+          secondary_overrides:
+            type: bool
+            description: Allows a Secondary DNS zone to use (proxied) override records and CNAME flattening at
+              the zone apex.
+          soa:
+            type: dict
+            description: Components of the zone's SOA record.
+          zone_mode:
+            type: str
+            description: Whether the zone mode is a regular or CDN/DNS only zone.
+            choices:
+              - standard
+              - cdn_only
+              - dns_only
+      dns_records:
+        type: list
+        description:
+          - Creates, updates and deletes DNS records in a zone.
+          - See M(talorh.cloudflare.dns_record) for details.
+        elements: dict
+        default: []
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          id:
+            type: str
+            description: The ID of an existing DNS record.
+          comment:
+            type: str
+            description: Comments or notes about the DNS record. This field has no effect on DNS responses.
+          content:
+            type: str
+            description: The record's value, such as an IP address or a hostname. For types made of several
+              parts, such as V(SRV) or V(CAA), set O(data) instead.
+          data:
+            type: dict
+            description: 'For V(type: CAA): Components of a CAA record.'
+          name:
+            type: str
+            description: The name of the record, in Punycode. Use the full name, such as V(www.example.com). A
+              short name such as V(www), or V(@) for the zone itself, also works.
+          priority:
+            type: float
+            description: Required for MX, SRV and URI records; unused by other record types. Records with
+              lower priorities are preferred.
+          private_routing:
+            type: bool
+            description: 'For V(type: A) or V(type: AAAA): Enables private network routing to the origin.'
+          proxied:
+            type: bool
+            description: Whether the record is receiving the performance and security benefits of Cloudflare.
+          settings:
+            type: dict
+            description: Settings for the DNS record.
+          tags:
+            type: list
+            description: Custom tags for the DNS record. This field has no effect on DNS responses.
+            elements: str
+          ttl:
+            type: float
+            description: How long resolvers may cache the record, in seconds. Use V(1) for automatic, which
+              new records get when you leave this out. Otherwise use 60 to 86400, or 30 or more on an
+              Enterprise zone.
+          type:
+            type: str
+            description: Record type.
+            choices:
+              - A
+              - AAAA
+              - CNAME
+              - MX
+              - NS
+              - OPENPGPKEY
+              - PTR
+              - TXT
+              - CAA
+              - CERT
+              - DNSKEY
+              - DS
+              - HTTPS
+              - LOC
+              - NAPTR
+              - SMIMEA
+              - SRV
+              - SSHFP
+              - SVCB
+              - TLSA
+              - URI
+          match_on:
+            type: list
+            description: The options that identify an existing DNS record when O(id) isn't set.
+            elements: str
+            choices:
+              - content
+              - data
+              - name
+              - priority
+              - ttl
+              - type
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          state:
+            type: str
+            description: Whether the DNS record should exist.
+            choices:
+              - present
+              - absent
+      dns_dnssec:
+        type: dict
+        description:
+          - Turns DNSSEC on or off for a zone.
+          - See M(talorh.cloudflare.zone_dnssec) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          dnssec_multi_signer:
+            type: bool
+            description: If true, multi-signer DNSSEC is enabled on the zone, allowing multiple providers to
+              serve a DNSSEC-signed zone at the same time. This is required for DNSKEY records (except those
+              automatically generated by Cloudflare) to be added to the zone.
+          dnssec_presigned:
+            type: bool
+            description: If true, allows Cloudflare to transfer in a DNSSEC-signed zone including signatures
+              from an external provider, without requiring Cloudflare to sign any records on the fly.
+          dnssec_use_nsec3:
+            type: bool
+            description: If true, enables the use of NSEC3 together with DNSSEC on the zone. Combined with
+              setting dnssec_presigned to true, this enables the use of NSEC3 records when transferring in
+              from an external provider. If dnssec_presigned is instead set to false (default), NSEC3 records
+              will be generated and signed at request time.
+          status:
+            type: str
+            description: Status of DNSSEC, based on user-desired state and presence of necessary records.
+            choices:
+              - active
+              - disabled
+          state:
+            type: str
+            description: Whether the DNSSEC configuration should exist.
+            choices:
+              - present
+              - absent
+      dns_firewalls:
+        type: list
+        description:
+          - Puts Cloudflare in front of your own authoritative nameservers to cache answers and absorb
+            attacks.
+          - See M(talorh.cloudflare.dns_firewall) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing DNS Firewall cluster.
+          attack_mitigation:
+            type: dict
+            description: Attack mitigation settings.
+          deprecate_any_requests:
+            type: bool
+            description: Whether to refuse to answer queries for the ANY type.
+          dns_firewall_ip_count:
+            type: int
+            description: Number of IPv4 addresses to assign to the DNS Firewall cluster. Only used during
+              cluster creation and cannot be changed later.
+          ecs_fallback:
+            type: bool
+            description: Whether to forward client IP (resolver) subnet if no EDNS Client Subnet is sent.
+          maximum_cache_ttl:
+            type: float
+            description: By default, Cloudflare attempts to cache responses for as long as indicated by the
+              TTL received from upstream nameservers. This setting sets an upper bound on this duration. For
+              caching purposes, higher TTLs will be decreased to the maximum value defined by this setting.
+          minimum_cache_ttl:
+            type: float
+            description: By default, Cloudflare attempts to cache responses for as long as indicated by the
+              TTL received from upstream nameservers. This setting sets a lower bound on this duration. For
+              caching purposes, lower TTLs will be increased to the minimum value defined by this setting.
+          name:
+            type: str
+            description: DNS Firewall cluster name.
+          negative_cache_ttl:
+            type: float
+            description: This setting controls how long DNS Firewall should cache negative responses (e.g.,
+              NXDOMAIN) from the upstream servers.
+          ratelimit:
+            type: float
+            description: Maximum number of DNS queries per second that will be forwarded to your upstream
+              nameservers. The limit is enforced per server, where each server receives a fraction of the
+              configured value. The actual aggregate rate for a data center may vary depending on how many
+              servers are present. Responses served from cache do not count toward this limit. Set to null to
+              disable rate limiting.
+          retries:
+            type: float
+            description: Number of retries for fetching DNS responses from upstream nameservers (not counting
+              the initial attempt).
+          upstream_ips:
+            type: list
+            description: The upstream IPs.
+            elements: str
+          match_on:
+            type: list
+            description: The options that identify an existing DNS Firewall cluster when O(id) isn't set.
+            elements: str
+            choices:
+              - maximum_cache_ttl
+              - minimum_cache_ttl
+              - name
+              - negative_cache_ttl
+              - ratelimit
+              - retries
+          recreate:
+            type: bool
+            description: Whether to delete the object and create it again when an option that can't be changed
+              is different.
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the DNS Firewall cluster should exist.
+            choices:
+              - present
+              - absent
+      dns_transfer_tsigs:
+        type: list
+        description:
+          - Stores the shared keys that sign zone transfers between Cloudflare and your nameservers.
+          - See M(talorh.cloudflare.dns_zone_transfers_tsig) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing TSIG key.
+          algo:
+            type: str
+            description: TSIG algorithm.
+          name:
+            type: str
+            description: TSIG key name.
+          secret:
+            type: str
+            description: TSIG secret.
+            no_log: true
+          match_on:
+            type: list
+            description: The options that identify an existing TSIG key when O(id) isn't set.
+            elements: str
+            choices:
+              - algo
+              - name
+          update_secrets:
+            type: str
+            description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
+            choices:
+              - on_create
+              - always
+          state:
+            type: str
+            description: Whether the TSIG key should exist.
+            choices:
+              - present
+              - absent
+      dns_transfer_acls:
+        type: list
+        description:
+          - Lists the addresses that may ask Cloudflare for a zone transfer or send it NOTIFY messages.
+          - See M(talorh.cloudflare.dns_zone_transfers_acl) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing secondary DNS access list.
+          ip_range:
+            type: str
+            description: Allowed IPv4/IPv6 address range of primary or secondary nameservers. This will be
+              applied for the entire account. The IP range is used to allow additional NOTIFY IPs for
+              secondary zones and IPs Cloudflare allows AXFR/IXFR requests from for primary zones. CIDRs are
+              limited to a maximum of /24 for IPv4 and /64 for IPv6 respectively.
+          name:
+            type: str
+            description: The name of the acl.
+          match_on:
+            type: list
+            description: The options that identify an existing secondary DNS access list when O(id) isn't set.
+            elements: str
+            choices:
+              - ip_range
+              - name
+          state:
+            type: str
+            description: Whether the secondary DNS access list should exist.
+            choices:
+              - present
+              - absent
+      dns_transfer_peers:
+        type: list
+        description:
+          - Describes a nameserver that exchanges zones with Cloudflare.
+          - See M(talorh.cloudflare.dns_zone_transfers_peer) for details.
+        elements: dict
+        default: []
+        options:
+          account_id:
+            type: str
+            description: The ID or name of the account.
+          id:
+            type: str
+            description: The ID of an existing secondary DNS peer.
+          ip:
+            type: str
+            description: IPv4/IPv6 address of primary or secondary nameserver, depending on what zone this
+              peer is linked to. For primary zones this IP defines the IP of the secondary nameserver
+              Cloudflare will NOTIFY upon zone changes. For secondary zones this IP defines the IP of the
+              primary nameserver Cloudflare will send AXFR/IXFR requests to.
+          ixfr_enable:
+            type: bool
+            description: Enable IXFR transfer protocol, default is AXFR. Only applicable to secondary zones.
+          name:
+            type: str
+            description: The name of the peer.
+          port:
+            type: float
+            description: DNS port of primary or secondary nameserver, depending on what zone this peer is
+              linked to.
+          tsig_id:
+            type: str
+            description: TSIG authentication will be used for zone transfer if configured.
+          match_on:
+            type: list
+            description: The options that identify an existing secondary DNS peer when O(id) isn't set.
+            elements: str
+            choices:
+              - ip
+              - name
+              - port
+              - tsig_id
+          state:
+            type: str
+            description: Whether the secondary DNS peer should exist.
+            choices:
+              - present
+              - absent
+      dns_transfer_incoming:
+        type: dict
+        description:
+          - Makes Cloudflare a secondary for a zone, copying its records from your primary nameservers.
+          - See M(talorh.cloudflare.dns_zone_transfers_incoming) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          auto_refresh_seconds:
+            type: float
+            description: How often should a secondary zone auto refresh regardless of DNS NOTIFY. Not
+              applicable for primary zones.
+          name:
+            type: str
+            description: Zone name.
+          peers:
+            type: list
+            description: A list of peer tags.
+            elements: str
+          state:
+            type: str
+            description: Whether the incoming zone transfer should exist.
+            choices:
+              - present
+              - absent
+      dns_transfer_outgoing:
+        type: dict
+        description:
+          - Makes Cloudflare the primary for a zone and lets your secondary nameservers copy it.
+          - See M(talorh.cloudflare.dns_zone_transfers_outgoing) for details.
+        default: {}
+        options:
+          zone_id:
+            type: str
+            description: The ID or name of the zone.
+          name:
+            type: str
+            description: Zone name.
+          peers:
+            type: list
+            description: A list of peer tags.
+            elements: str
+          state:
+            type: str
+            description: Whether the outgoing zone transfer should exist.
+            choices:
+              - present
+              - absent

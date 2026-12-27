@@ -31,7 +31,10 @@ build_ignore:
   - .ruff_cache
   - .github
   - changelogs/.plugin-cache.yaml
+  - roles/*/molecule
+  - tests/fake_cloudflare
   - tests/integration
+  - tests/molecule
   - tests/output
   - tests/unit
   - "*.tar.gz"

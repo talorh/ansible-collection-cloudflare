@@ -315,6 +315,9 @@ def _items(reply):
         lists = [v for v in result.values() if isinstance(v, list)]
         if len(lists) == 1:
             return lists[0]
+        only = list(result.values())[0] if len(result) == 1 else None
+        if isinstance(only, dict) and only and all(isinstance(v, dict) for v in only.values()):
+            return list(only.values())  # such as {"variants": {"hero": {"id": "hero"}}}
     return []
 
 

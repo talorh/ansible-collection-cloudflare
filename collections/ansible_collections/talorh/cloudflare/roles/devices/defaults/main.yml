@@ -1,0 +1,54 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
+# A Cloudflare API token.
+devices_api_token: "{{ cloudflare_api_token | default('') }}"
+# The address of the Cloudflare API, when it isn't the usual one.
+devices_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# Path to a file of CA certificates to trust.
+devices_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# The ID or name of the account.
+devices_account_id: "{{ cloudflare_account_id | default('') }}"
+# The ID or name of the zone.
+devices_zone_id: "{{ cloudflare_zone_id | default('') }}"
+# Set this to false to see full results while you look into a problem. Secrets then show up too.
+devices_hide_secrets: true
+
+# Device settings. Options: talorh.cloudflare.zero_trust_device_settings
+devices_settings: {}
+
+# Managed networks. Options: talorh.cloudflare.zero_trust_device_managed_networks
+devices_managed_networks: []
+
+# Device posture integrations. Options: talorh.cloudflare.zero_trust_device_posture_integration
+devices_posture_integrations: []
+
+# Device posture checks. Options: talorh.cloudflare.zero_trust_device_posture_rule
+devices_posture_checks: []
+
+# Device address profiles. Options: talorh.cloudflare.zero_trust_device_ip_profile
+devices_ip_profiles: []
+
+# The default device profile. Options: talorh.cloudflare.zero_trust_device_default_profile
+devices_default_profile: {}
+
+# The default local domain list. Options: talorh.cloudflare.zero_trust_device_default_profile_local_domain_fallback
+devices_default_local_domains: {}
+
+# Client certificates for devices. Options: talorh.cloudflare.zero_trust_device_default_profile_certificates
+devices_client_certificates: {}
+
+# Device profiles. Options: talorh.cloudflare.zero_trust_device_custom_profile
+devices_profiles: []
+
+# The local domain list of a device profile. Options: talorh.cloudflare.zero_trust_device_custom_profile_local_domain_fallback
+devices_profile_local_domains: []
+
+# Client version groups. Options: talorh.cloudflare.zero_trust_device_deployment_groups
+devices_deployment_groups: []
+
+# Digital Experience Monitoring rules. Options: talorh.cloudflare.zero_trust_dex_rule
+devices_dex_rules: []
+
+# Digital Experience Monitoring tests. Options: talorh.cloudflare.zero_trust_dex_test
+devices_dex_tests: []

@@ -1,0 +1,6 @@
+---
+# What the role runs with: the project's own example, and made-up values for the secrets it takes from a vault.
+cloudflare_api_token: not-a-real-token
+cloudflare_api_base_url: "{{ test_api }}"
+cloudflare_account_id: Example Bank
+cloudflare_zone_id: example.com

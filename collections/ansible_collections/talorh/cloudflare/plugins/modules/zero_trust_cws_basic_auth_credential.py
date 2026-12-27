@@ -76,7 +76,6 @@ EXAMPLES = r"""
     account_id: Example Bank
     username: ci-runner
     state: present
-  register: ci_runner
 """
 
 RETURN = r"""

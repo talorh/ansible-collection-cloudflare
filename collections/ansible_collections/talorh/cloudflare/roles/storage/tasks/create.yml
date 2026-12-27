@@ -1,0 +1,109 @@
+# Written by tools/generator in the source repository. Change the generator, not this file.
+---
+- name: Create and update queues
+  ansible.builtin.import_tasks: queues.yml
+  tags:
+    - storage
+    - storage_queues
+
+- name: Create and update R2 buckets
+  ansible.builtin.import_tasks: r2_buckets.yml
+  tags:
+    - storage
+    - storage_r2_buckets
+
+- name: Create and update R2 CORS policies
+  ansible.builtin.import_tasks: r2_cors.yml
+  tags:
+    - storage
+    - storage_r2_cors
+
+- name: Create and update R2 lifecycle rules
+  ansible.builtin.import_tasks: r2_lifecycles.yml
+  tags:
+    - storage
+    - storage_r2_lifecycles
+
+- name: Create and update R2 bucket locks
+  ansible.builtin.import_tasks: r2_locks.yml
+  tags:
+    - storage
+    - storage_r2_locks
+
+- name: Create and update R2 event notifications
+  ansible.builtin.import_tasks: r2_notifications.yml
+  tags:
+    - storage
+    - storage_r2_notifications
+
+- name: Create and update R2 incremental migration (Sippy)
+  ansible.builtin.import_tasks: r2_migrations.yml
+  tags:
+    - storage
+    - storage_r2_migrations
+
+- name: Create and update R2 custom domains
+  ansible.builtin.import_tasks: r2_custom_domains.yml
+  tags:
+    - storage
+    - storage_r2_custom_domains
+
+- name: Create and update the public r2.dev address of a bucket
+  ansible.builtin.import_tasks: r2_public_addresses.yml
+  tags:
+    - storage
+    - storage_r2_public_addresses
+
+- name: Create and update Basin Catalog
+  ansible.builtin.import_tasks: r2_catalogs.yml
+  tags:
+    - storage
+    - storage_r2_catalogs
+
+- name: Create and update D1 databases
+  ansible.builtin.import_tasks: d1_databases.yml
+  tags:
+    - storage
+    - storage_d1_databases
+
+- name: Create and update Hyperdrive configurations
+  ansible.builtin.import_tasks: hyperdrive_configurations.yml
+  tags:
+    - storage
+    - storage_hyperdrive_configurations
+
+- name: Create and update Workers KV namespaces
+  ansible.builtin.import_tasks: kv_namespaces.yml
+  tags:
+    - storage
+    - storage_kv_namespaces
+
+- name: Create and update Workers KV values
+  ansible.builtin.import_tasks: kv_values.yml
+  tags:
+    - storage
+    - storage_kv_values
+
+- name: Create and update Pipelines streams
+  ansible.builtin.import_tasks: pipeline_streams.yml
+  tags:
+    - storage
+    - storage_pipeline_streams
+
+- name: Create and update Pipelines sinks
+  ansible.builtin.import_tasks: pipeline_sinks.yml
+  tags:
+    - storage
+    - storage_pipeline_sinks
+
+- name: Create and update Pipelines
+  ansible.builtin.import_tasks: pipelines.yml
+  tags:
+    - storage
+    - storage_pipelines
+
+- name: Create and update queue consumers
+  ansible.builtin.import_tasks: queue_consumers.yml
+  tags:
+    - storage
+    - storage_queue_consumers
