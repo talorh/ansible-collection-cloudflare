@@ -99,7 +99,7 @@ resource:
         - The date and time the destination address has been created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     dkim_selector:
       description:
         - The DKIM selector used for email signing. Wildcard rows publish the selector and sign with V(d=).
@@ -124,7 +124,7 @@ resource:
         - The date and time the destination address was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     name:
       description:
         - The domain to send from, such as V(notify.example.com).

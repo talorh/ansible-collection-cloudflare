@@ -259,7 +259,7 @@ options:
     type: bool
   service_mode_v2:
     description:
-      - The service mode v2.
+      - "What the client does: everything, only DNS, or only a local proxy."
     type: dict
     suboptions:
       mode:
@@ -372,6 +372,7 @@ EXAMPLES = r"""
         description: Sydney data centre
     switch_locked: true
     state: present
+
 - name: Let the IT team turn the client off for an hour
   talorh.cloudflare.zero_trust_device_custom_profile:
     account_id: Example Company
@@ -700,7 +701,7 @@ resource:
       sample: false
     service_mode_v2:
       description:
-        - The service mode v2.
+        - "What the client does: everything, only DNS, or only a local proxy."
       returned: when Cloudflare returns it
       type: dict
       contains:

@@ -142,7 +142,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Load Balancing: Monitors and Pools Write) permission.'
+  - "The API token needs the C(Load Balancing: Monitors and Pools Write) permission."
 seealso:
   - name: Cloudflare documentation for load balancing monitors
     description: Product guide, limits and plan details.
@@ -158,11 +158,21 @@ EXAMPLES = r"""
     type: https
     method: GET
     path: /healthz
-    expected_codes: '200'
+    expected_codes: "200"
     interval: 60
     header:
       Host:
         - www.example.com
+    state: present
+
+- name: Check the login service, which only has to accept a connection
+  talorh.cloudflare.load_balancer_monitor:
+    account_id: Example Company
+    description: login-tcp
+    type: tcp
+    method: connection_established
+    port: 443
+    interval: 60
     state: present
 """
 
@@ -201,7 +211,7 @@ resource:
         - The created on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     description:
       description:
         - A name for the monitor. The module uses it to find the monitor again.
@@ -256,7 +266,7 @@ resource:
         - The modified on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     path:
       description:
         - The path to request.

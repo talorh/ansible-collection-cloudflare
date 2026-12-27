@@ -87,14 +87,15 @@ class BatchApi(FakeApi):
     def answer(self, method, path, query, sent):
         if not path.endswith("/batch"):
             return super().answer(method, path, query, sent)
-        records = self.store[RECORDS]
+        folder = path[: -len("/batch")]
+        records = self.store[folder]
         if any(c["id"] not in records for kind in ("deletes", "puts") for c in sent.get(kind, [])):
             return error(404, 81044, "Record does not exist.")
         done = {"deletes": [records.pop(c["id"]) for c in sent.get("deletes", [])], "puts": [], "posts": []}
         for change in sent.get("puts", []):
             records[change["id"]] = change
             done["puts"].append(change)
-        done["posts"] = [self.add(RECORDS, **change) for change in sent.get("posts", [])]
+        done["posts"] = [self.add(folder, **change) for change in sent.get("posts", [])]
         return self.reply(done)
 
 
@@ -111,9 +112,9 @@ def batch():
 
 def apply(fake, records, zone=ZONE, send=True):
     client = CloudflareClient(api_token="test", base_url=BASE, opener=fake, sleep=lambda s: None)
-    zone_id, book, outcomes = dns.plan_records(client, BULK, {"zone_id": zone, "records": records})
-    if book.changes and send:
-        dns.send_records(client, zone_id, book, outcomes)
+    plans, outcomes = dns.plan_records(client, BULK, {"zone_id": zone, "records": records})
+    if send:
+        dns.send_records(client, plans, outcomes)
     return dns.records_result(BULK, outcomes)
 
 
@@ -233,3 +234,47 @@ def test_a_failure_after_the_first_200_changes_says_what_was_applied(batch):
         apply(batch, wanted)
     assert "200 of 250 changes were applied before this failed" in caught.value.message
     assert len(batch.store[RECORDS]) == 200
+
+
+OTHER = "c" * 32
+
+
+@pytest.fixture
+def two_zones(batch):
+    batch.add("/zones", id=OTHER, name="example.net")
+    batch.store["/zones/%s/dns_records" % OTHER] = {}
+    return batch
+
+
+def test_a_record_can_name_its_own_zone(two_zones):
+    result = apply(
+        two_zones, [a("www", "192.0.2.1"), a("www", "192.0.2.2", zone_id="example.net"), a("api", "192.0.2.3")]
+    )
+    assert [r["resource"]["name"] for r in result["records"]] == [
+        "www.example.com",
+        "www.example.net",
+        "api.example.com",
+    ]
+    assert all(r["id"] for r in result["records"])
+    assert [w[1] for w in two_zones.writes()] == [RECORDS + "/batch", "/zones/%s/dns_records/batch" % OTHER]
+
+
+def test_a_zone_given_by_name_and_by_id_is_one_zone(two_zones):
+    apply(two_zones, [a("www", "192.0.2.1"), a("api", "192.0.2.2", zone_id="example.com")])
+    assert len(two_zones.writes()) == 1
+    with pytest.raises(dns.ResourceError, match="are the same record"):
+        apply(two_zones, [a("new", "192.0.2.1"), a("new", "192.0.2.1", zone_id="example.com")])
+
+
+def test_a_record_without_a_zone_is_named_in_the_error(two_zones):
+    with pytest.raises(dns.ResourceError, match=r"records\[1\] \(www A 192.0.2.1\) has no zone"):
+        apply(two_zones, [a("www", "192.0.2.1", zone_id=ZONE), a("www", "192.0.2.1")], zone=None)
+
+
+def test_a_failure_in_the_second_zone_says_what_was_applied(two_zones):
+    wanted = [a("www", "192.0.2.1"), a("www", "192.0.2.2", zone_id=OTHER)]
+    refused = error(400, 9005, "Content for A record is invalid.")
+    two_zones.failures = [None, None, None, None, None, refused]
+    with pytest.raises(dns.CloudflareError) as caught:
+        apply(two_zones, wanted)
+    assert "1 of 2 changes were applied before this failed" in caught.value.message

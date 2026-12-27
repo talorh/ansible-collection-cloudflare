@@ -147,7 +147,7 @@ resource:
         - The timestamp of when the rule was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     description:
       description:
         - What the rule is for.
@@ -165,7 +165,7 @@ resource:
         - The timestamp of when the rule was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     paused:
       description:
         - Whether the rule is turned off.

@@ -75,7 +75,7 @@ resource:
         - The date and time the webhook was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     notification_url:
       description:
         - The address to call.

@@ -31,16 +31,16 @@ The token needs the permissions for the parts you use:
       - type: advanced
         hosts:
           - example.com
-          - '*.example.com'
-          - '*.api.example.com'
+          - "*.example.com"
+          - "*.api.example.com"
         certificate_authority: google
         validation_method: txt
         validity_days: 90
     tls_origin_certificates:
-      - csr: '{{ lookup(''ansible.builtin.file'', ''files/origin.csr'') }}'
+      - csr: "{{ lookup('ansible.builtin.file', 'files/origin.csr') }}"
         hostnames:
           - example.com
-          - '*.example.com'
+          - "*.example.com"
         request_type: origin-ecc
         requested_validity: 365
   roles:

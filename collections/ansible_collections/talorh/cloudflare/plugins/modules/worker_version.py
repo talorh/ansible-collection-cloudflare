@@ -41,69 +41,69 @@ options:
     suboptions:
       algorithm:
         description:
-          - 'For V(type: secret_key): Algorithm-specific key parameters. L(Learn more,
-            https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#algorithm).'
+          - "For V(type: secret_key): Algorithm-specific key parameters. L(Learn more,
+            https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#algorithm)."
         type: str
       allowed_destination_addresses:
         description:
-          - 'For V(type: send_email): List of allowed destination addresses.'
+          - "For V(type: send_email): List of allowed destination addresses."
         type: list
         elements: str
       allowed_sender_addresses:
         description:
-          - 'For V(type: send_email): List of allowed sender addresses.'
+          - "For V(type: send_email): List of allowed sender addresses."
         type: list
         elements: str
       app_id:
         description:
-          - 'For V(type: flagship): ID of the Flagship app to bind to for feature flag evaluation.'
+          - "For V(type: flagship): ID of the Flagship app to bind to for feature flag evaluation."
         type: str
       bucket_name:
         description:
-          - 'For V(type: r2_bucket): R2 bucket to bind to.'
+          - "For V(type: r2_bucket): R2 bucket to bind to."
         type: str
       certificate_id:
         description:
-          - 'For V(type: mtls_certificate): Identifier of the certificate to bind to.'
+          - "For V(type: mtls_certificate): Identifier of the certificate to bind to."
           - You can use a name in place of an ID.
         type: str
       class_name:
         description:
-          - 'For V(type: durable_object_namespace): The exported class name of the Durable Object.'
-          - 'For V(type: workflow): Class name of the Workflow. Should only be provided if the Workflow
-            belongs to this script.'
+          - "For V(type: durable_object_namespace): The exported class name of the Durable Object."
+          - "For V(type: workflow): Class name of the Workflow. Should only be provided if the Workflow
+            belongs to this script."
         type: str
       database_id:
         description:
-          - 'For V(type: d1): Identifier of the D1 database to bind to.'
+          - "For V(type: d1): Identifier of the D1 database to bind to."
           - You can use a name in place of an ID.
         type: str
       dataset:
         description:
-          - 'For V(type: analytics_engine): The name of the dataset to bind to.'
+          - "For V(type: analytics_engine): The name of the dataset to bind to."
         type: str
       destination_address:
         description:
-          - 'For V(type: send_email): Destination address for the email.'
+          - "For V(type: send_email): Destination address for the email."
         type: str
       dispatch_namespace:
         description:
-          - 'For V(type: durable_object_namespace): The dispatch namespace the Durable Object script belongs
-            to.'
+          - "For V(type: durable_object_namespace): The dispatch namespace the Durable Object script belongs
+            to."
         type: str
       entrypoint:
         description:
-          - 'For V(type: service): Entrypoint to invoke on the target Worker.'
+          - "For V(type: service): Entrypoint to invoke on the target Worker."
         type: str
       environment:
         description:
-          - 'For V(type: durable_object_namespace): The environment of the script_name to bind to.'
-          - 'For V(type: service): Optional environment if the Worker utilizes one.'
+          - "For V(type: durable_object_namespace): The environment of the script_name to bind to."
+          - "For V(type: service): Optional environment if the Worker utilizes one."
         type: str
       format:
         description:
-          - 'For V(type: secret_key): Data format of the key. L(Learn more,
-            https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#format).'
+          - "For V(type: secret_key): Data format of the key. L(Learn more,
+            https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#format)."
         type: str
         choices:
           - raw
@@ -112,8 +112,8 @@ options:
           - jwk
       id:
         description:
-          - 'For V(type: d1): Identifier of the D1 database to bind to.'
-          - 'For V(type: hyperdrive): Identifier of the Hyperdrive connection to bind to.'
+          - "For V(type: d1): Identifier of the D1 database to bind to."
+          - "For V(type: hyperdrive): Identifier of the Hyperdrive connection to bind to."
         type: str
       identity:
         description:
@@ -124,12 +124,12 @@ options:
           - runtime-email-alpha
       index_name:
         description:
-          - 'For V(type: vectorize): Name of the Vectorize index to bind to.'
+          - "For V(type: vectorize): Name of the Vectorize index to bind to."
         type: str
       instance_name:
         description:
-          - 'For V(type: ai_search): The user-chosen instance name. Must exist at deploy time. The worker can
-            search, chat, update, and manage items/jobs on this instance.'
+          - "For V(type: ai_search): The user-chosen instance name. Must exist at deploy time. The worker can
+            search, chat, update, and manage items/jobs on this instance."
         type: str
       json:
         description:
@@ -137,9 +137,9 @@ options:
         type: raw
       jurisdiction:
         description:
-          - 'For V(type: r2_bucket): The L(jurisdiction,
+          - "For V(type: r2_bucket): The L(jurisdiction,
             https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the
-            R2 bucket.'
+            R2 bucket."
         type: str
         choices:
           - eu
@@ -157,7 +157,7 @@ options:
         type: raw
       name:
         description:
-          - 'For V(type: ai) or V(type: ai_search) or V(type: ai_search_namespace) or V(type: messaging) or
+          - "For V(type: ai) or V(type: ai_search) or V(type: ai_search_namespace) or V(type: messaging) or
             V(type: analytics_engine) or V(type: artifacts) or V(type: assets) or V(type: browser) or V(type:
             d1) or V(type: data_blob) or V(type: dispatch_namespace) or V(type: durable_object_namespace) or
             V(type: hyperdrive) or V(type: images) or V(type: json) or V(type: kv_namespace) or V(type: media)
@@ -166,8 +166,8 @@ options:
             send_email) or V(type: service) or V(type: text_blob) or V(type: vectorize) or V(type:
             version_metadata) or V(type: secrets_store_secret) or V(type: flagship) or V(type: secret_key) or
             V(type: workflow) or V(type: wasm_module) or V(type: vpc_service) or V(type: vpc_network) or
-            V(type: worker_loader): A JavaScript variable name for the binding.'
-          - 'For V(type: inherit): The name of the inherited binding.'
+            V(type: worker_loader): A JavaScript variable name for the binding."
+          - "For V(type: inherit): The name of the inherited binding."
         type: str
         required: true
       namespace:
@@ -178,17 +178,17 @@ options:
             Wrangler handles auto-creation on deploy failure (R2 bucket pattern). The "default" namespace is
             auto-created by config-api for new accounts. Grants full access (CRUD + search + chat) to all
             instances within the namespace.'
-          - 'For V(type: messaging): The Messaging namespace to bind to.'
-          - 'For V(type: artifacts): The Artifacts namespace exposed to the Worker in the Worker''s account.
+          - "For V(type: messaging): The Messaging namespace to bind to."
+          - "For V(type: artifacts): The Artifacts namespace exposed to the Worker in the Worker's account.
             Must be 2-63 characters, start with an ASCII alphanumeric character, contain only ASCII
             alphanumeric characters, dots, underscores, and hyphens, and must not end with a hyphen. The
-            namespace does not need to be created before binding it.'
-          - 'For V(type: dispatch_namespace): The name of the dispatch namespace.'
+            namespace does not need to be created before binding it."
+          - "For V(type: dispatch_namespace): The name of the dispatch namespace."
         type: str
       namespace_id:
         description:
-          - 'For V(type: durable_object_namespace) or V(type: kv_namespace): Namespace identifier tag.'
-          - 'For V(type: ratelimit): Identifier of the rate limit namespace to bind to.'
+          - "For V(type: durable_object_namespace) or V(type: kv_namespace): Namespace identifier tag."
+          - "For V(type: ratelimit): Identifier of the rate limit namespace to bind to."
           - You can use a name in place of an ID.
         type: str
       network_id:
@@ -199,13 +199,13 @@ options:
         type: str
       old_name:
         description:
-          - 'For V(type: inherit): The old name of the inherited binding. If set, the binding will be renamed
+          - "For V(type: inherit): The old name of the inherited binding. If set, the binding will be renamed
             from O(bindings.old_name) to O(bindings.name) in the new version. If not set, the binding will
-            keep the same name between versions.'
+            keep the same name between versions."
         type: str
       outbound:
         description:
-          - 'For V(type: dispatch_namespace): Outbound worker.'
+          - "For V(type: dispatch_namespace): Outbound worker."
         type: dict
         suboptions:
           params:
@@ -238,44 +238,44 @@ options:
                 type: str
       part:
         description:
-          - 'For V(type: data_blob): The name of the file containing the data content. Only accepted for
-            V(service worker syntax) Workers.'
-          - 'For V(type: text_blob): The name of the file containing the text content. Only accepted for
-            V(service worker syntax) Workers.'
-          - 'For V(type: wasm_module): The name of the file containing the WebAssembly module content. Only
-            accepted for V(service worker syntax) Workers.'
+          - "For V(type: data_blob): The name of the file containing the data content. Only accepted for
+            V(service worker syntax) Workers."
+          - "For V(type: text_blob): The name of the file containing the text content. Only accepted for
+            V(service worker syntax) Workers."
+          - "For V(type: wasm_module): The name of the file containing the WebAssembly module content. Only
+            accepted for V(service worker syntax) Workers."
         type: str
       pipeline:
         description:
-          - 'For V(type: pipelines): Name of the Pipeline to bind to.'
+          - "For V(type: pipelines): Name of the Pipeline to bind to."
         type: str
       queue_name:
         description:
-          - 'For V(type: queue): Name of the Queue to bind to.'
+          - "For V(type: queue): Name of the Queue to bind to."
         type: str
       script_name:
         description:
-          - 'For V(type: durable_object_namespace): The script where the Durable Object is defined, if it is
-            external to this Worker.'
-          - 'For V(type: workflow): Script name that contains the Workflow. If not provided, defaults to this
-            script name.'
+          - "For V(type: durable_object_namespace): The script where the Durable Object is defined, if it is
+            external to this Worker."
+          - "For V(type: workflow): Script name that contains the Workflow. If not provided, defaults to this
+            script name."
         type: str
       secret_name:
         description:
-          - 'For V(type: secrets_store_secret): Name of the secret in the store.'
+          - "For V(type: secrets_store_secret): Name of the secret in the store."
         type: str
       service:
         description:
-          - 'For V(type: service): Name of Worker to bind to.'
+          - "For V(type: service): Name of Worker to bind to."
         type: str
       service_id:
         description:
-          - 'For V(type: vpc_service): Identifier of the VPC service to bind to.'
+          - "For V(type: vpc_service): Identifier of the VPC service to bind to."
           - You can use a name in place of an ID.
         type: str
       simple:
         description:
-          - 'For V(type: ratelimit): The rate limit configuration.'
+          - "For V(type: ratelimit): The rate limit configuration."
         type: dict
         suboptions:
           limit:
@@ -296,12 +296,12 @@ options:
             required: true
       store_id:
         description:
-          - 'For V(type: secrets_store_secret): ID of the store containing the secret.'
+          - "For V(type: secrets_store_secret): ID of the store containing the secret."
           - You can use a name in place of an ID.
         type: str
       stream:
         description:
-          - 'For V(type: k2): ID of a K2 stream owned by the account deploying the Worker.'
+          - "For V(type: k2): ID of a K2 stream owned by the account deploying the Worker."
         type: str
       text:
         description:
@@ -309,8 +309,8 @@ options:
         type: str
       tunnel_id:
         description:
-          - 'For V(type: vpc_network): UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with
-            network_id.'
+          - "For V(type: vpc_network): UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with
+            network_id."
           - You can use a name in place of an ID.
         type: str
       type:
@@ -360,8 +360,8 @@ options:
         required: true
       usages:
         description:
-          - 'For V(type: secret_key): Allowed operations with the key. L(Learn more,
-            https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).'
+          - "For V(type: secret_key): Allowed operations with the key. L(Learn more,
+            https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages)."
         type: list
         elements: str
       version_id:
@@ -375,7 +375,7 @@ options:
         type: str
       workflow_name:
         description:
-          - 'For V(type: workflow): Name of the Workflow to bind to.'
+          - "For V(type: workflow): Name of the Workflow to bind to."
         type: str
       secret:
         description:
@@ -384,9 +384,9 @@ options:
         type: str
   cache_options:
     description:
-      - 'Global CacheW configuration for the Worker. When caching is on, the platform provisions a
+      - "Global CacheW configuration for the Worker. When caching is on, the platform provisions a
         V(cloudflare.app) zone for the Worker. A V(type: worker) entry in the V(exports) map can override this
-        value for a single entrypoint.'
+        value for a single entrypoint."
       - Can't be changed once it is set.
     type: dict
     suboptions:
@@ -476,11 +476,11 @@ options:
         suboptions:
           from:
             description:
-              - The from.
+              - The old name of the class.
             type: str
           to:
             description:
-              - The to.
+              - The new name of the class.
             type: str
       steps:
         description:
@@ -511,11 +511,11 @@ options:
             suboptions:
               from:
                 description:
-                  - The from.
+                  - The old name of the class.
                 type: str
               to:
                 description:
-                  - The to.
+                  - The new name of the class.
                 type: str
           transferred_classes:
             description:
@@ -526,15 +526,15 @@ options:
             suboptions:
               from:
                 description:
-                  - The from.
+                  - The name of the class in the other Worker.
                 type: str
               from_script:
                 description:
-                  - The from script.
+                  - The Worker that has the class now.
                 type: str
               to:
                 description:
-                  - The to.
+                  - The name of the class in this Worker.
                 type: str
       transferred_classes:
         description:
@@ -545,15 +545,15 @@ options:
         suboptions:
           from:
             description:
-              - The from.
+              - The name of the class in the other Worker.
             type: str
           from_script:
             description:
-              - The from script.
+              - The Worker that has the class now.
             type: str
           to:
             description:
-              - The to.
+              - The name of the class in this Worker.
             type: str
   modules:
     description:
@@ -666,8 +666,8 @@ EXAMPLES = r"""
     worker_id: orders-api
     modules:
       - name: index.js
-        src: '{{ playbook_dir }}/files/orders-api/index.js'
-    compatibility_date: '2026-12-01'
+        src: "{{ playbook_dir }}/files/orders-api/index.js"
+    compatibility_date: "2026-12-01"
   register: orders_version
 """
 
@@ -705,86 +705,86 @@ resource:
       contains:
         algorithm:
           description:
-            - 'For V(type: secret_key): Algorithm-specific key parameters. L(Learn more,
-              https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#algorithm).'
+            - "For V(type: secret_key): Algorithm-specific key parameters. L(Learn more,
+              https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#algorithm)."
           returned: when Cloudflare returns it
           type: str
         allowed_destination_addresses:
           description:
-            - 'For V(type: send_email): List of allowed destination addresses.'
+            - "For V(type: send_email): List of allowed destination addresses."
           returned: when Cloudflare returns it
           type: list
           elements: str
         allowed_sender_addresses:
           description:
-            - 'For V(type: send_email): List of allowed sender addresses.'
+            - "For V(type: send_email): List of allowed sender addresses."
           returned: when Cloudflare returns it
           type: list
           elements: str
         app_id:
           description:
-            - 'For V(type: flagship): ID of the Flagship app to bind to for feature flag evaluation.'
+            - "For V(type: flagship): ID of the Flagship app to bind to for feature flag evaluation."
           returned: when Cloudflare returns it
           type: str
         bucket_name:
           description:
-            - 'For V(type: r2_bucket): R2 bucket to bind to.'
+            - "For V(type: r2_bucket): R2 bucket to bind to."
           returned: when Cloudflare returns it
           type: str
         certificate_id:
           description:
-            - 'For V(type: mtls_certificate): Identifier of the certificate to bind to.'
+            - "For V(type: mtls_certificate): Identifier of the certificate to bind to."
           returned: when Cloudflare returns it
           type: str
         class_name:
           description:
-            - 'For V(type: durable_object_namespace): The exported class name of the Durable Object.'
-            - 'For V(type: workflow): Class name of the Workflow. Should only be provided if the Workflow
-              belongs to this script.'
+            - "For V(type: durable_object_namespace): The exported class name of the Durable Object."
+            - "For V(type: workflow): Class name of the Workflow. Should only be provided if the Workflow
+              belongs to this script."
           returned: when Cloudflare returns it
           type: str
         database_id:
           description:
-            - 'For V(type: d1): Identifier of the D1 database to bind to.'
+            - "For V(type: d1): Identifier of the D1 database to bind to."
           returned: when Cloudflare returns it
           type: str
         dataset:
           description:
-            - 'For V(type: analytics_engine): The name of the dataset to bind to.'
+            - "For V(type: analytics_engine): The name of the dataset to bind to."
           returned: when Cloudflare returns it
           type: str
         destination_address:
           description:
-            - 'For V(type: send_email): Destination address for the email.'
+            - "For V(type: send_email): Destination address for the email."
           returned: when Cloudflare returns it
           type: str
         dispatch_namespace:
           description:
-            - 'For V(type: durable_object_namespace): The dispatch namespace the Durable Object script belongs
-              to.'
+            - "For V(type: durable_object_namespace): The dispatch namespace the Durable Object script belongs
+              to."
           returned: when Cloudflare returns it
           type: str
         entrypoint:
           description:
-            - 'For V(type: service): Entrypoint to invoke on the target Worker.'
+            - "For V(type: service): Entrypoint to invoke on the target Worker."
           returned: when Cloudflare returns it
           type: str
         environment:
           description:
-            - 'For V(type: durable_object_namespace): The environment of the script_name to bind to.'
-            - 'For V(type: service): Optional environment if the Worker utilizes one.'
+            - "For V(type: durable_object_namespace): The environment of the script_name to bind to."
+            - "For V(type: service): Optional environment if the Worker utilizes one."
           returned: when Cloudflare returns it
           type: str
         format:
           description:
-            - 'For V(type: secret_key): Data format of the key. L(Learn more,
-              https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#format).'
+            - "For V(type: secret_key): Data format of the key. L(Learn more,
+              https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#format)."
           returned: when Cloudflare returns it
           type: str
         id:
           description:
-            - 'For V(type: d1): Identifier of the D1 database to bind to.'
-            - 'For V(type: hyperdrive): Identifier of the Hyperdrive connection to bind to.'
+            - "For V(type: d1): Identifier of the D1 database to bind to."
+            - "For V(type: hyperdrive): Identifier of the Hyperdrive connection to bind to."
           returned: when Cloudflare returns it
           type: str
         identity:
@@ -795,13 +795,13 @@ resource:
           type: str
         index_name:
           description:
-            - 'For V(type: vectorize): Name of the Vectorize index to bind to.'
+            - "For V(type: vectorize): Name of the Vectorize index to bind to."
           returned: when Cloudflare returns it
           type: str
         instance_name:
           description:
-            - 'For V(type: ai_search): The user-chosen instance name. Must exist at deploy time. The worker
-              can search, chat, update, and manage items/jobs on this instance.'
+            - "For V(type: ai_search): The user-chosen instance name. Must exist at deploy time. The worker
+              can search, chat, update, and manage items/jobs on this instance."
           returned: when Cloudflare returns it
           type: str
         json:
@@ -811,9 +811,9 @@ resource:
           type: raw
         jurisdiction:
           description:
-            - 'For V(type: r2_bucket): The L(jurisdiction,
+            - "For V(type: r2_bucket): The L(jurisdiction,
               https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of
-              the R2 bucket.'
+              the R2 bucket."
           returned: when Cloudflare returns it
           type: str
         key_base64:
@@ -829,7 +829,7 @@ resource:
           type: raw
         name:
           description:
-            - 'For V(type: ai) or V(type: ai_search) or V(type: ai_search_namespace) or V(type: messaging) or
+            - "For V(type: ai) or V(type: ai_search) or V(type: ai_search_namespace) or V(type: messaging) or
               V(type: analytics_engine) or V(type: artifacts) or V(type: assets) or V(type: browser) or
               V(type: d1) or V(type: data_blob) or V(type: dispatch_namespace) or V(type:
               durable_object_namespace) or V(type: hyperdrive) or V(type: images) or V(type: json) or V(type:
@@ -838,8 +838,8 @@ resource:
               V(type: secret_text) or V(type: send_email) or V(type: service) or V(type: text_blob) or V(type:
               vectorize) or V(type: version_metadata) or V(type: secrets_store_secret) or V(type: flagship) or
               V(type: secret_key) or V(type: workflow) or V(type: wasm_module) or V(type: vpc_service) or
-              V(type: vpc_network) or V(type: worker_loader): A JavaScript variable name for the binding.'
-            - 'For V(type: inherit): The name of the inherited binding.'
+              V(type: vpc_network) or V(type: worker_loader): A JavaScript variable name for the binding."
+            - "For V(type: inherit): The name of the inherited binding."
           returned: when Cloudflare returns it
           type: str
         namespace:
@@ -854,8 +854,8 @@ resource:
           type: str
         namespace_id:
           description:
-            - 'For V(type: durable_object_namespace) or V(type: kv_namespace): Namespace identifier tag.'
-            - 'For V(type: ratelimit): Identifier of the rate limit namespace to bind to.'
+            - "For V(type: durable_object_namespace) or V(type: kv_namespace): Namespace identifier tag."
+            - "For V(type: ratelimit): Identifier of the rate limit namespace to bind to."
           returned: when Cloudflare returns it
           type: str
         network_id:
@@ -867,14 +867,14 @@ resource:
           type: str
         old_name:
           description:
-            - 'For V(type: inherit): The old name of the inherited binding. If set, the binding will be
+            - "For V(type: inherit): The old name of the inherited binding. If set, the binding will be
               renamed from V(old_name) to V(name) in the new version. If not set, the binding will keep the
-              same name between versions.'
+              same name between versions."
           returned: when Cloudflare returns it
           type: str
         outbound:
           description:
-            - 'For V(type: dispatch_namespace): Outbound worker.'
+            - "For V(type: dispatch_namespace): Outbound worker."
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -913,48 +913,48 @@ resource:
                   type: str
         part:
           description:
-            - 'For V(type: data_blob): The name of the file containing the data content. Only accepted for
-              V(service worker syntax) Workers.'
-            - 'For V(type: text_blob): The name of the file containing the text content. Only accepted for
-              V(service worker syntax) Workers.'
+            - "For V(type: data_blob): The name of the file containing the data content. Only accepted for
+              V(service worker syntax) Workers."
+            - "For V(type: text_blob): The name of the file containing the text content. Only accepted for
+              V(service worker syntax) Workers."
           returned: when Cloudflare returns it
           type: str
         pipeline:
           description:
-            - 'For V(type: pipelines): Name of the Pipeline to bind to.'
+            - "For V(type: pipelines): Name of the Pipeline to bind to."
           returned: when Cloudflare returns it
           type: str
         queue_name:
           description:
-            - 'For V(type: queue): Name of the Queue to bind to.'
+            - "For V(type: queue): Name of the Queue to bind to."
           returned: when Cloudflare returns it
           type: str
         script_name:
           description:
-            - 'For V(type: durable_object_namespace): The script where the Durable Object is defined, if it is
-              external to this Worker.'
-            - 'For V(type: workflow): Script name that contains the Workflow. If not provided, defaults to
-              this script name.'
+            - "For V(type: durable_object_namespace): The script where the Durable Object is defined, if it is
+              external to this Worker."
+            - "For V(type: workflow): Script name that contains the Workflow. If not provided, defaults to
+              this script name."
           returned: when Cloudflare returns it
           type: str
         secret_name:
           description:
-            - 'For V(type: secrets_store_secret): Name of the secret in the store.'
+            - "For V(type: secrets_store_secret): Name of the secret in the store."
           returned: when Cloudflare returns it
           type: str
         service:
           description:
-            - 'For V(type: service): Name of Worker to bind to.'
+            - "For V(type: service): Name of Worker to bind to."
           returned: when Cloudflare returns it
           type: str
         service_id:
           description:
-            - 'For V(type: vpc_service): Identifier of the VPC service to bind to.'
+            - "For V(type: vpc_service): Identifier of the VPC service to bind to."
           returned: when Cloudflare returns it
           type: str
         simple:
           description:
-            - 'For V(type: ratelimit): The rate limit configuration.'
+            - "For V(type: ratelimit): The rate limit configuration."
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -977,12 +977,12 @@ resource:
               type: int
         store_id:
           description:
-            - 'For V(type: secrets_store_secret): ID of the store containing the secret.'
+            - "For V(type: secrets_store_secret): ID of the store containing the secret."
           returned: when Cloudflare returns it
           type: str
         stream:
           description:
-            - 'For V(type: k2): ID of a K2 stream owned by the account deploying the Worker.'
+            - "For V(type: k2): ID of a K2 stream owned by the account deploying the Worker."
           returned: when Cloudflare returns it
           type: str
         text:
@@ -992,8 +992,8 @@ resource:
           type: str
         tunnel_id:
           description:
-            - 'For V(type: vpc_network): UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with
-              network_id.'
+            - "For V(type: vpc_network): UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with
+              network_id."
           returned: when Cloudflare returns it
           type: str
         type:
@@ -1003,8 +1003,8 @@ resource:
           type: str
         usages:
           description:
-            - 'For V(type: secret_key): Allowed operations with the key. L(Learn more,
-              https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).'
+            - "For V(type: secret_key): Allowed operations with the key. L(Learn more,
+              https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages)."
           returned: when Cloudflare returns it
           type: list
           elements: str
@@ -1020,7 +1020,7 @@ resource:
           type: str
         workflow_name:
           description:
-            - 'For V(type: workflow): Name of the Workflow to bind to.'
+            - "For V(type: workflow): Name of the Workflow to bind to."
           returned: when Cloudflare returns it
           type: str
         secret:
@@ -1031,9 +1031,9 @@ resource:
           type: str
     cache_options:
       description:
-        - 'Global CacheW configuration for the Worker. When caching is on, the platform provisions a
+        - "Global CacheW configuration for the Worker. When caching is on, the platform provisions a
           V(cloudflare.app) zone for the Worker. A V(type: worker) entry in the V(exports) map can override
-          this value for a single entrypoint.'
+          this value for a single entrypoint."
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -1055,7 +1055,7 @@ resource:
           following this date will not affect this Worker.
       returned: when Cloudflare returns it
       type: str
-      sample: '2021-01-01'
+      sample: "2021-01-01"
     compatibility_flags:
       description:
         - Enables or disables specific Workers runtime features, such as upcoming features or changes outside
@@ -1073,9 +1073,9 @@ resource:
       type: str
     exports_reconciliation:
       description:
-        - 'Summary of the declarative exports reconciliation that ran on this upload. Populated only when the
+        - "Summary of the declarative exports reconciliation that ran on this upload. Populated only when the
           uploaded metadata included an V(exports) block. Durable Object entries drive reconciliation; V(type:
-          worker) entries do not contribute to this summary.'
+          worker) entries do not contribute to this summary."
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -1116,9 +1116,9 @@ resource:
               type: str
             referencing_scripts:
               description:
-                - 'Other Workers in the account that still bind to the affected class. Advisory: while
+                - "Other Workers in the account that still bind to the affected class. Advisory: while
                   non-empty the tombstone is not yet safe to remove — redeploy these Workers with bindings
-                  re-pointed first.'
+                  re-pointed first."
               returned: when Cloudflare returns it
               type: list
               elements: str
@@ -1310,12 +1310,12 @@ resource:
           contains:
             from:
               description:
-                - The from.
+                - The old name of the class.
               returned: when Cloudflare returns it
               type: str
             to:
               description:
-                - The to.
+                - The new name of the class.
               returned: when Cloudflare returns it
               type: str
         steps:
@@ -1352,12 +1352,12 @@ resource:
               contains:
                 from:
                   description:
-                    - The from.
+                    - The old name of the class.
                   returned: when Cloudflare returns it
                   type: str
                 to:
                   description:
-                    - The to.
+                    - The new name of the class.
                   returned: when Cloudflare returns it
                   type: str
             transferred_classes:
@@ -1370,17 +1370,17 @@ resource:
               contains:
                 from:
                   description:
-                    - The from.
+                    - The name of the class in the other Worker.
                   returned: when Cloudflare returns it
                   type: str
                 from_script:
                   description:
-                    - The from script.
+                    - The Worker that has the class now.
                   returned: when Cloudflare returns it
                   type: str
                 to:
                   description:
-                    - The to.
+                    - The name of the class in this Worker.
                   returned: when Cloudflare returns it
                   type: str
         transferred_classes:
@@ -1393,17 +1393,17 @@ resource:
           contains:
             from:
               description:
-                - The from.
+                - The name of the class in the other Worker.
               returned: when Cloudflare returns it
               type: str
             from_script:
               description:
-                - The from script.
+                - The Worker that has the class now.
               returned: when Cloudflare returns it
               type: str
             to:
               description:
-                - The to.
+                - The name of the class in this Worker.
               returned: when Cloudflare returns it
               type: str
     modules:

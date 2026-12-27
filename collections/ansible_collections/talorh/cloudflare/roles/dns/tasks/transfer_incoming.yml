@@ -2,14 +2,14 @@
 ---
 - name: Manage incoming zone transfers
   talorh.cloudflare.dns_zone_transfers_incoming:
-    zone_id: "{{ dns_transfer_incoming['zone_id'] | default(dns_zone_id, true) | default(omit, true) }}"
-    auto_refresh_seconds: "{{ dns_transfer_incoming['auto_refresh_seconds'] | default(omit) }}"
-    name: "{{ dns_transfer_incoming['name'] | default(omit) }}"
-    peers: "{{ dns_transfer_incoming['peers'] | default(omit) }}"
-    state: "{{ dns_transfer_incoming['state'] | default('present') }}"
+    zone_id: "{{ dns_transfer_incoming.zone_id | default(dns_zone_id, true) | default(omit, true) }}"
+    auto_refresh_seconds: "{{ dns_transfer_incoming.auto_refresh_seconds | default(omit) }}"
+    name: "{{ dns_transfer_incoming.name | default(omit) }}"
+    peers: "{{ dns_transfer_incoming.peers | default(omit) }}"
+    state: "{{ dns_transfer_incoming.state | default('present') }}"
   when:
     - dns_transfer_incoming | length > 0
-    - dns_transfer_incoming['state'] | default('present') == __dns_state
+    - dns_transfer_incoming.state | default('present') == __dns_state
   register: dns_transfer_incoming_result
   tags:
     - dns

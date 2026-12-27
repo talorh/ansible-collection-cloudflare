@@ -80,7 +80,7 @@ argument_specs:
             description: The ID of an existing queue.
           jurisdiction:
             type: str
-            description: The jurisdiction.
+            description: The jurisdiction that the messages stay in.
             choices:
               - eu
               - us
@@ -346,10 +346,10 @@ argument_specs:
             description: Minimum TLS Version the custom domain will accept for incoming connections. If not
               set, defaults to 1.0.
             choices:
-              - '1.0'
-              - '1.1'
-              - '1.2'
-              - '1.3'
+              - "1.0"
+              - "1.1"
+              - "1.2"
+              - "1.3"
           zone_id:
             type: str
             description: The ID of the zone the hostname is in.
@@ -498,7 +498,7 @@ argument_specs:
             description: The ID of an existing Hyperdrive configuration.
           caching:
             type: dict
-            description: The caching.
+            description: How query results are cached.
           integration:
             type: str
             description: Selects a PlanetScale database and provisions credentials managed by Cloudflare when
@@ -647,7 +647,7 @@ argument_specs:
             description: Defines the data format of the events.
           http:
             type: dict
-            description: The HTTP.
+            description: The address that events can be sent to.
           name:
             type: str
             description: The name of the stream. Use letters, numbers and underscores.
@@ -656,7 +656,7 @@ argument_specs:
             description: Defines the schema of the events in the data stream.
           worker_binding:
             type: dict
-            description: The worker binding.
+            description: Whether Workers can send events.
           match_on:
             type: list
             description: The options that identify an existing stream when O(id) isn't set.
@@ -792,10 +792,10 @@ argument_specs:
             description: The Worker that reads the messages, when O(type=worker).
           settings:
             type: dict
-            description: The settings.
+            description: How messages are delivered.
           type:
             type: str
-            description: The type.
+            description: What reads the messages, a Worker or your own code.
             choices:
               - worker
               - http_pull

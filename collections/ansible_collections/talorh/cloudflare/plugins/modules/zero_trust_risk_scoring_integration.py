@@ -33,7 +33,7 @@ options:
     type: bool
   integration_type:
     description:
-      - The integration type.
+      - The service that gets the risk scores.
       - Required when the object doesn't exist yet.
       - Can't be changed on an existing object. See O(recreate).
     type: str
@@ -133,7 +133,7 @@ resource:
       type: str
     integration_type:
       description:
-        - The integration type.
+        - The service that gets the risk scores.
       returned: when Cloudflare returns it
       type: str
     reference_id:

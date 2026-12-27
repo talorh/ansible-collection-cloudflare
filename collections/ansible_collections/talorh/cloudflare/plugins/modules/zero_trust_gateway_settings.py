@@ -121,7 +121,7 @@ options:
                 URI.
             type: str
             choices:
-              - ''
+              - ""
               - customized_block_page
               - redirect_uri
           name:
@@ -228,10 +228,10 @@ options:
         suboptions:
           mode:
             description:
-              - 'Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on
+              - "Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on
                 TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2.
                 dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS
-                decryption must remain on to inspect HTTPS traffic.'
+                decryption must remain on to inspect HTTPS traffic."
             type: str
             choices:
               - static
@@ -331,7 +331,7 @@ resource:
         - The created at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     settings:
       description:
         - The settings to change.
@@ -587,10 +587,10 @@ resource:
           contains:
             mode:
               description:
-                - 'Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on
+                - "Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on
                   TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2.
                   dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port.
-                  TLS decryption must remain on to inspect HTTPS traffic.'
+                  TLS decryption must remain on to inspect HTTPS traffic."
               returned: when Cloudflare returns it
               type: str
         max_ttl_secs:
@@ -651,7 +651,7 @@ resource:
         - The updated at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
 """
 
 from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import run_module, scope_argument_spec

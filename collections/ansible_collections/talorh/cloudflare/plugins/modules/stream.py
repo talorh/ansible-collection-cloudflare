@@ -46,15 +46,15 @@ options:
     suboptions:
       channel_link:
         description:
-          - The channel link.
+          - The address of the channel.
         type: str
       logo:
         description:
-          - The logo.
+          - The address of a logo.
         type: str
       share_link:
         description:
-          - The share link.
+          - The address to share.
         type: str
       title:
         description:
@@ -165,7 +165,7 @@ resource:
         - The date and time the media item was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     creator:
       description:
         - A user-defined identifier for the media creator.
@@ -229,7 +229,7 @@ resource:
         - The date and time the media item was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     playback:
       description:
         - The playback.
@@ -266,17 +266,17 @@ resource:
       contains:
         channel_link:
           description:
-            - The channel link.
+            - The address of the channel.
           returned: when Cloudflare returns it
           type: str
         logo:
           description:
-            - The logo.
+            - The address of a logo.
           returned: when Cloudflare returns it
           type: str
         share_link:
           description:
-            - The share link.
+            - The address to share.
           returned: when Cloudflare returns it
           type: str
         title:
@@ -297,7 +297,7 @@ resource:
           for viewing or the live stream is still in progress.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     require_signed_urls:
       description:
         - Indicates whether the video can be a accessed using the UID. When set to V(true), a signed token
@@ -310,7 +310,7 @@ resource:
         - When to delete the video, at least 30 days after it was uploaded.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     size:
       description:
         - The size of the media item in bytes.
@@ -368,7 +368,7 @@ resource:
         - The date and time the media item was uploaded.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     watermark:
       description:
         - The watermark.
@@ -412,8 +412,8 @@ resource:
           type: float
         position:
           description:
-            - 'The location of the image. Valid positions are: V(upperRight), V(upperLeft), V(lowerLeft),
-              V(lowerRight), and V(center). Note that V(center) ignores the V(padding) parameter.'
+            - "The location of the image. Valid positions are: V(upperRight), V(upperLeft), V(lowerLeft),
+              V(lowerRight), and V(center). Note that V(center) ignores the V(padding) parameter."
           returned: when Cloudflare returns it
           type: str
         scale:

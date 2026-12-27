@@ -42,7 +42,7 @@ options:
         type: str
       cloud_provider:
         description:
-          - The cloud provider.
+          - The service that the bucket is in.
         type: str
         choices:
           - r2
@@ -61,35 +61,35 @@ options:
     suboptions:
       access_key_id:
         description:
-          - 'For V(r2_bucket_sippy_provider: aws) or V(r2_bucket_sippy_provider: s3): Access Key ID of an IAM
-            credential (ideally scoped to a single S3 bucket).'
+          - "For V(r2_bucket_sippy_provider: aws) or V(r2_bucket_sippy_provider: s3): Access Key ID of an IAM
+            credential (ideally scoped to a single S3 bucket)."
         type: str
       account_key:
         description:
-          - 'For V(r2_bucket_sippy_provider: azure): Access key for the Azure Storage account. Mutually
-            exclusive with sasToken.'
+          - "For V(r2_bucket_sippy_provider: azure): Access key for the Azure Storage account. Mutually
+            exclusive with sasToken."
         type: str
       account_name:
         description:
-          - 'For V(r2_bucket_sippy_provider: azure): Name of the Azure Storage account.'
+          - "For V(r2_bucket_sippy_provider: azure): Name of the Azure Storage account."
         type: str
       bucket:
         description:
-          - 'For V(r2_bucket_sippy_provider: aws): Name of the AWS S3 bucket.'
-          - 'For V(r2_bucket_sippy_provider: gcs): Name of the GCS bucket.'
+          - "For V(r2_bucket_sippy_provider: aws): Name of the AWS S3 bucket."
+          - "For V(r2_bucket_sippy_provider: gcs): Name of the GCS bucket."
         type: str
       bucket_url:
         description:
-          - 'For V(r2_bucket_sippy_provider: s3): URL to the S3-compatible API of the bucket.'
+          - "For V(r2_bucket_sippy_provider: s3): URL to the S3-compatible API of the bucket."
         type: str
       client_email:
         description:
-          - 'For V(r2_bucket_sippy_provider: gcs): Client email of an IAM credential (ideally scoped to a
-            single GCS bucket).'
+          - "For V(r2_bucket_sippy_provider: gcs): Client email of an IAM credential (ideally scoped to a
+            single GCS bucket)."
         type: str
       cloud_provider:
         description:
-          - The cloud provider.
+          - The service that the bucket is in.
         type: str
         choices:
           - aws
@@ -98,26 +98,26 @@ options:
           - azure
       container:
         description:
-          - 'For V(r2_bucket_sippy_provider: azure): Name of the Azure Blob Storage container.'
+          - "For V(r2_bucket_sippy_provider: azure): Name of the Azure Blob Storage container."
         type: str
       private_key:
         description:
-          - 'For V(r2_bucket_sippy_provider: gcs): Private Key of an IAM credential (ideally scoped to a
-            single GCS bucket).'
+          - "For V(r2_bucket_sippy_provider: gcs): Private Key of an IAM credential (ideally scoped to a
+            single GCS bucket)."
         type: str
       region:
         description:
-          - 'For V(r2_bucket_sippy_provider: aws): AWS region containing the source S3 bucket.'
+          - "For V(r2_bucket_sippy_provider: aws): AWS region containing the source S3 bucket."
         type: str
       sas_token:
         description:
-          - 'For V(r2_bucket_sippy_provider: azure): Shared Access Signature token for the Azure Storage
-            account. Mutually exclusive with accountKey.'
+          - "For V(r2_bucket_sippy_provider: azure): Shared Access Signature token for the Azure Storage
+            account. Mutually exclusive with accountKey."
         type: str
       secret_access_key:
         description:
-          - 'For V(r2_bucket_sippy_provider: aws) or V(r2_bucket_sippy_provider: s3): Secret Access Key of an
-            IAM credential (ideally scoped to a single S3 bucket).'
+          - "For V(r2_bucket_sippy_provider: aws) or V(r2_bucket_sippy_provider: s3): Secret Access Key of an
+            IAM credential (ideally scoped to a single S3 bucket)."
         type: str
   jurisdiction:
     description:
@@ -161,12 +161,12 @@ EXAMPLES = r"""
       cloud_provider: aws
       bucket: example-images-old
       region: ap-southeast-2
-      access_key_id: '{{ vault_aws_access_key_id }}'
-      secret_access_key: '{{ vault_aws_secret_access_key }}'
+      access_key_id: "{{ vault_aws_access_key_id }}"
+      secret_access_key: "{{ vault_aws_secret_access_key }}"
     destination:
       cloud_provider: r2
-      access_key_id: '{{ vault_r2_access_key_id }}'
-      secret_access_key: '{{ vault_r2_secret_access_key }}'
+      access_key_id: "{{ vault_r2_access_key_id }}"
+      secret_access_key: "{{ vault_r2_secret_access_key }}"
     state: present
 """
 
@@ -199,7 +199,7 @@ resource:
           type: str
         cloud_provider:
           description:
-            - The cloud provider.
+            - The service that the bucket is in.
           returned: when Cloudflare returns it
           type: str
         secret_access_key:
@@ -223,69 +223,69 @@ resource:
       contains:
         access_key_id:
           description:
-            - 'For V(r2_bucket_sippy_provider: aws) or V(r2_bucket_sippy_provider: s3): Access Key ID of an
-              IAM credential (ideally scoped to a single S3 bucket).'
+            - "For V(r2_bucket_sippy_provider: aws) or V(r2_bucket_sippy_provider: s3): Access Key ID of an
+              IAM credential (ideally scoped to a single S3 bucket)."
           returned: when Cloudflare returns it
           type: str
         account_key:
           description:
-            - 'For V(r2_bucket_sippy_provider: azure): Access key for the Azure Storage account. Mutually
-              exclusive with sasToken.'
+            - "For V(r2_bucket_sippy_provider: azure): Access key for the Azure Storage account. Mutually
+              exclusive with sasToken."
           returned: when Cloudflare returns it
           type: str
         account_name:
           description:
-            - 'For V(r2_bucket_sippy_provider: azure): Name of the Azure Storage account.'
+            - "For V(r2_bucket_sippy_provider: azure): Name of the Azure Storage account."
           returned: when Cloudflare returns it
           type: str
         bucket:
           description:
-            - 'For V(r2_bucket_sippy_provider: aws): Name of the AWS S3 bucket.'
-            - 'For V(r2_bucket_sippy_provider: gcs): Name of the GCS bucket.'
+            - "For V(r2_bucket_sippy_provider: aws): Name of the AWS S3 bucket."
+            - "For V(r2_bucket_sippy_provider: gcs): Name of the GCS bucket."
           returned: when Cloudflare returns it
           type: str
         bucket_url:
           description:
-            - 'For V(r2_bucket_sippy_provider: s3): URL to the S3-compatible API of the bucket.'
+            - "For V(r2_bucket_sippy_provider: s3): URL to the S3-compatible API of the bucket."
           returned: when Cloudflare returns it
           type: str
         client_email:
           description:
-            - 'For V(r2_bucket_sippy_provider: gcs): Client email of an IAM credential (ideally scoped to a
-              single GCS bucket).'
+            - "For V(r2_bucket_sippy_provider: gcs): Client email of an IAM credential (ideally scoped to a
+              single GCS bucket)."
           returned: when Cloudflare returns it
           type: str
         cloud_provider:
           description:
-            - The cloud provider.
+            - The service that the bucket is in.
           returned: when Cloudflare returns it
           type: str
         container:
           description:
-            - 'For V(r2_bucket_sippy_provider: azure): Name of the Azure Blob Storage container.'
+            - "For V(r2_bucket_sippy_provider: azure): Name of the Azure Blob Storage container."
           returned: when Cloudflare returns it
           type: str
         private_key:
           description:
-            - 'For V(r2_bucket_sippy_provider: gcs): Private Key of an IAM credential (ideally scoped to a
-              single GCS bucket).'
+            - "For V(r2_bucket_sippy_provider: gcs): Private Key of an IAM credential (ideally scoped to a
+              single GCS bucket)."
           returned: when Cloudflare returns it
           type: str
         region:
           description:
-            - 'For V(r2_bucket_sippy_provider: aws): AWS region containing the source S3 bucket.'
+            - "For V(r2_bucket_sippy_provider: aws): AWS region containing the source S3 bucket."
           returned: when Cloudflare returns it
           type: str
         sas_token:
           description:
-            - 'For V(r2_bucket_sippy_provider: azure): Shared Access Signature token for the Azure Storage
-              account. Mutually exclusive with accountKey.'
+            - "For V(r2_bucket_sippy_provider: azure): Shared Access Signature token for the Azure Storage
+              account. Mutually exclusive with accountKey."
           returned: when Cloudflare returns it
           type: str
         secret_access_key:
           description:
-            - 'For V(r2_bucket_sippy_provider: aws) or V(r2_bucket_sippy_provider: s3): Secret Access Key of
-              an IAM credential (ideally scoped to a single S3 bucket).'
+            - "For V(r2_bucket_sippy_provider: aws) or V(r2_bucket_sippy_provider: s3): Secret Access Key of
+              an IAM credential (ideally scoped to a single S3 bucket)."
           returned: when Cloudflare returns it
           type: str
     jurisdiction:

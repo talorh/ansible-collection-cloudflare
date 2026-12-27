@@ -42,7 +42,7 @@ options:
         type: dict
       auth_context:
         description:
-          - The auth context.
+          - Matches a Microsoft Entra ID authentication context.
         type: dict
         suboptions:
           ac_id:
@@ -62,7 +62,7 @@ options:
             required: true
       auth_method:
         description:
-          - The auth method.
+          - Matches people by how they signed in, such as with a hardware key.
         type: dict
         suboptions:
           auth_method:
@@ -72,7 +72,7 @@ options:
             required: true
       azure_ad:
         description:
-          - The azure ad.
+          - Matches everyone in a Microsoft Entra ID group.
         type: dict
         suboptions:
           id:
@@ -87,11 +87,11 @@ options:
             required: true
       certificate:
         description:
-          - The certificate.
+          - Matches anyone with a valid client certificate. Use an empty dictionary.
         type: dict
       cloudflare_account_member:
         description:
-          - The cloudflare account member.
+          - Matches members of a Cloudflare account.
         type: dict
         suboptions:
           account_id:
@@ -100,7 +100,7 @@ options:
             type: str
       common_name:
         description:
-          - The common name.
+          - Matches a client certificate by its common name.
         type: dict
         suboptions:
           common_name:
@@ -110,7 +110,7 @@ options:
             required: true
       device_posture:
         description:
-          - The device posture.
+          - Matches devices that pass a posture check.
         type: dict
         suboptions:
           account_id:
@@ -124,7 +124,7 @@ options:
             required: true
       email:
         description:
-          - The email.
+          - Matches one person by email address.
         type: dict
         suboptions:
           email:
@@ -134,7 +134,7 @@ options:
             required: true
       email_domain:
         description:
-          - The email domain.
+          - Matches everyone whose email address is at one domain.
         type: dict
         suboptions:
           domain:
@@ -144,7 +144,7 @@ options:
             required: true
       email_list:
         description:
-          - The email list.
+          - Matches everyone in a list of email addresses.
         type: dict
         suboptions:
           id:
@@ -158,7 +158,7 @@ options:
         type: dict
       external_evaluation:
         description:
-          - The external evaluation.
+          - Asks a service of yours whether to let the person in.
         type: dict
         suboptions:
           evaluate_url:
@@ -174,7 +174,7 @@ options:
             required: true
       geo:
         description:
-          - The geo.
+          - Matches people who connect from a country.
         type: dict
         suboptions:
           country_code:
@@ -184,7 +184,7 @@ options:
             required: true
       github_organization:
         description:
-          - The github organization.
+          - Matches everyone in a GitHub organisation, or in one of its teams.
         type: dict
         suboptions:
           identity_provider_id:
@@ -203,7 +203,7 @@ options:
             type: str
       group:
         description:
-          - The group.
+          - Matches everyone in an Access group.
         type: dict
         suboptions:
           id:
@@ -213,7 +213,7 @@ options:
             required: true
       gsuite:
         description:
-          - The gsuite.
+          - Matches everyone in a Google Workspace group.
         type: dict
         suboptions:
           email:
@@ -228,7 +228,7 @@ options:
             required: true
       ip:
         description:
-          - The IP.
+          - Matches people who connect from an address range.
         type: dict
         suboptions:
           ip:
@@ -238,7 +238,7 @@ options:
             required: true
       ip_list:
         description:
-          - The IP list.
+          - Matches people who connect from an address in a list.
         type: dict
         suboptions:
           id:
@@ -248,7 +248,7 @@ options:
             required: true
       linked_app_token:
         description:
-          - The linked app token.
+          - Matches requests that carry a token from another Access application.
         type: dict
         suboptions:
           app_uid:
@@ -258,7 +258,7 @@ options:
             required: true
       login_method:
         description:
-          - The login method.
+          - Matches people who signed in with one identity provider.
         type: dict
         suboptions:
           id:
@@ -268,7 +268,7 @@ options:
             required: true
       oidc:
         description:
-          - The OIDC.
+          - Matches a claim that an OpenID Connect identity provider sends.
         type: dict
         suboptions:
           claim_name:
@@ -288,7 +288,7 @@ options:
             required: true
       okta:
         description:
-          - The okta.
+          - Matches everyone in an Okta group.
         type: dict
         suboptions:
           identity_provider_id:
@@ -303,7 +303,7 @@ options:
             required: true
       saml:
         description:
-          - The SAML.
+          - Matches a value that a SAML identity provider sends.
         type: dict
         suboptions:
           attribute_name:
@@ -323,7 +323,7 @@ options:
             required: true
       service_token:
         description:
-          - The service token.
+          - Matches requests that carry one service token.
         type: dict
         suboptions:
           token_id:
@@ -333,7 +333,7 @@ options:
             required: true
       service_token_tag:
         description:
-          - The service token tag.
+          - Matches requests that carry a service token with a tag.
         type: dict
         suboptions:
           key:
@@ -350,7 +350,7 @@ options:
             required: true
       user_risk_score:
         description:
-          - The user risk score.
+          - Matches people by their risk score.
         type: dict
         suboptions:
           user_risk_score:
@@ -377,7 +377,7 @@ options:
         type: dict
       auth_context:
         description:
-          - The auth context.
+          - Matches a Microsoft Entra ID authentication context.
         type: dict
         suboptions:
           ac_id:
@@ -397,7 +397,7 @@ options:
             required: true
       auth_method:
         description:
-          - The auth method.
+          - Matches people by how they signed in, such as with a hardware key.
         type: dict
         suboptions:
           auth_method:
@@ -407,7 +407,7 @@ options:
             required: true
       azure_ad:
         description:
-          - The azure ad.
+          - Matches everyone in a Microsoft Entra ID group.
         type: dict
         suboptions:
           id:
@@ -422,11 +422,11 @@ options:
             required: true
       certificate:
         description:
-          - The certificate.
+          - Matches anyone with a valid client certificate. Use an empty dictionary.
         type: dict
       cloudflare_account_member:
         description:
-          - The cloudflare account member.
+          - Matches members of a Cloudflare account.
         type: dict
         suboptions:
           account_id:
@@ -435,7 +435,7 @@ options:
             type: str
       common_name:
         description:
-          - The common name.
+          - Matches a client certificate by its common name.
         type: dict
         suboptions:
           common_name:
@@ -445,7 +445,7 @@ options:
             required: true
       device_posture:
         description:
-          - The device posture.
+          - Matches devices that pass a posture check.
         type: dict
         suboptions:
           account_id:
@@ -459,7 +459,7 @@ options:
             required: true
       email:
         description:
-          - The email.
+          - Matches one person by email address.
         type: dict
         suboptions:
           email:
@@ -469,7 +469,7 @@ options:
             required: true
       email_domain:
         description:
-          - The email domain.
+          - Matches everyone whose email address is at one domain.
         type: dict
         suboptions:
           domain:
@@ -479,7 +479,7 @@ options:
             required: true
       email_list:
         description:
-          - The email list.
+          - Matches everyone in a list of email addresses.
         type: dict
         suboptions:
           id:
@@ -493,7 +493,7 @@ options:
         type: dict
       external_evaluation:
         description:
-          - The external evaluation.
+          - Asks a service of yours whether to let the person in.
         type: dict
         suboptions:
           evaluate_url:
@@ -509,7 +509,7 @@ options:
             required: true
       geo:
         description:
-          - The geo.
+          - Matches people who connect from a country.
         type: dict
         suboptions:
           country_code:
@@ -519,7 +519,7 @@ options:
             required: true
       github_organization:
         description:
-          - The github organization.
+          - Matches everyone in a GitHub organisation, or in one of its teams.
         type: dict
         suboptions:
           identity_provider_id:
@@ -538,7 +538,7 @@ options:
             type: str
       group:
         description:
-          - The group.
+          - Matches everyone in an Access group.
         type: dict
         suboptions:
           id:
@@ -548,7 +548,7 @@ options:
             required: true
       gsuite:
         description:
-          - The gsuite.
+          - Matches everyone in a Google Workspace group.
         type: dict
         suboptions:
           email:
@@ -563,7 +563,7 @@ options:
             required: true
       ip:
         description:
-          - The IP.
+          - Matches people who connect from an address range.
         type: dict
         suboptions:
           ip:
@@ -573,7 +573,7 @@ options:
             required: true
       ip_list:
         description:
-          - The IP list.
+          - Matches people who connect from an address in a list.
         type: dict
         suboptions:
           id:
@@ -583,7 +583,7 @@ options:
             required: true
       linked_app_token:
         description:
-          - The linked app token.
+          - Matches requests that carry a token from another Access application.
         type: dict
         suboptions:
           app_uid:
@@ -593,7 +593,7 @@ options:
             required: true
       login_method:
         description:
-          - The login method.
+          - Matches people who signed in with one identity provider.
         type: dict
         suboptions:
           id:
@@ -603,7 +603,7 @@ options:
             required: true
       oidc:
         description:
-          - The OIDC.
+          - Matches a claim that an OpenID Connect identity provider sends.
         type: dict
         suboptions:
           claim_name:
@@ -623,7 +623,7 @@ options:
             required: true
       okta:
         description:
-          - The okta.
+          - Matches everyone in an Okta group.
         type: dict
         suboptions:
           identity_provider_id:
@@ -638,7 +638,7 @@ options:
             required: true
       saml:
         description:
-          - The SAML.
+          - Matches a value that a SAML identity provider sends.
         type: dict
         suboptions:
           attribute_name:
@@ -658,7 +658,7 @@ options:
             required: true
       service_token:
         description:
-          - The service token.
+          - Matches requests that carry one service token.
         type: dict
         suboptions:
           token_id:
@@ -668,7 +668,7 @@ options:
             required: true
       service_token_tag:
         description:
-          - The service token tag.
+          - Matches requests that carry a service token with a tag.
         type: dict
         suboptions:
           key:
@@ -685,7 +685,7 @@ options:
             required: true
       user_risk_score:
         description:
-          - The user risk score.
+          - Matches people by their risk score.
         type: dict
         suboptions:
           user_risk_score:
@@ -720,7 +720,7 @@ options:
         type: dict
       auth_context:
         description:
-          - The auth context.
+          - Matches a Microsoft Entra ID authentication context.
         type: dict
         suboptions:
           ac_id:
@@ -740,7 +740,7 @@ options:
             required: true
       auth_method:
         description:
-          - The auth method.
+          - Matches people by how they signed in, such as with a hardware key.
         type: dict
         suboptions:
           auth_method:
@@ -750,7 +750,7 @@ options:
             required: true
       azure_ad:
         description:
-          - The azure ad.
+          - Matches everyone in a Microsoft Entra ID group.
         type: dict
         suboptions:
           id:
@@ -765,11 +765,11 @@ options:
             required: true
       certificate:
         description:
-          - The certificate.
+          - Matches anyone with a valid client certificate. Use an empty dictionary.
         type: dict
       cloudflare_account_member:
         description:
-          - The cloudflare account member.
+          - Matches members of a Cloudflare account.
         type: dict
         suboptions:
           account_id:
@@ -778,7 +778,7 @@ options:
             type: str
       common_name:
         description:
-          - The common name.
+          - Matches a client certificate by its common name.
         type: dict
         suboptions:
           common_name:
@@ -788,7 +788,7 @@ options:
             required: true
       device_posture:
         description:
-          - The device posture.
+          - Matches devices that pass a posture check.
         type: dict
         suboptions:
           account_id:
@@ -802,7 +802,7 @@ options:
             required: true
       email:
         description:
-          - The email.
+          - Matches one person by email address.
         type: dict
         suboptions:
           email:
@@ -812,7 +812,7 @@ options:
             required: true
       email_domain:
         description:
-          - The email domain.
+          - Matches everyone whose email address is at one domain.
         type: dict
         suboptions:
           domain:
@@ -822,7 +822,7 @@ options:
             required: true
       email_list:
         description:
-          - The email list.
+          - Matches everyone in a list of email addresses.
         type: dict
         suboptions:
           id:
@@ -836,7 +836,7 @@ options:
         type: dict
       external_evaluation:
         description:
-          - The external evaluation.
+          - Asks a service of yours whether to let the person in.
         type: dict
         suboptions:
           evaluate_url:
@@ -852,7 +852,7 @@ options:
             required: true
       geo:
         description:
-          - The geo.
+          - Matches people who connect from a country.
         type: dict
         suboptions:
           country_code:
@@ -862,7 +862,7 @@ options:
             required: true
       github_organization:
         description:
-          - The github organization.
+          - Matches everyone in a GitHub organisation, or in one of its teams.
         type: dict
         suboptions:
           identity_provider_id:
@@ -881,7 +881,7 @@ options:
             type: str
       group:
         description:
-          - The group.
+          - Matches everyone in an Access group.
         type: dict
         suboptions:
           id:
@@ -891,7 +891,7 @@ options:
             required: true
       gsuite:
         description:
-          - The gsuite.
+          - Matches everyone in a Google Workspace group.
         type: dict
         suboptions:
           email:
@@ -906,7 +906,7 @@ options:
             required: true
       ip:
         description:
-          - The IP.
+          - Matches people who connect from an address range.
         type: dict
         suboptions:
           ip:
@@ -916,7 +916,7 @@ options:
             required: true
       ip_list:
         description:
-          - The IP list.
+          - Matches people who connect from an address in a list.
         type: dict
         suboptions:
           id:
@@ -926,7 +926,7 @@ options:
             required: true
       linked_app_token:
         description:
-          - The linked app token.
+          - Matches requests that carry a token from another Access application.
         type: dict
         suboptions:
           app_uid:
@@ -936,7 +936,7 @@ options:
             required: true
       login_method:
         description:
-          - The login method.
+          - Matches people who signed in with one identity provider.
         type: dict
         suboptions:
           id:
@@ -946,7 +946,7 @@ options:
             required: true
       oidc:
         description:
-          - The OIDC.
+          - Matches a claim that an OpenID Connect identity provider sends.
         type: dict
         suboptions:
           claim_name:
@@ -966,7 +966,7 @@ options:
             required: true
       okta:
         description:
-          - The okta.
+          - Matches everyone in an Okta group.
         type: dict
         suboptions:
           identity_provider_id:
@@ -981,7 +981,7 @@ options:
             required: true
       saml:
         description:
-          - The SAML.
+          - Matches a value that a SAML identity provider sends.
         type: dict
         suboptions:
           attribute_name:
@@ -1001,7 +1001,7 @@ options:
             required: true
       service_token:
         description:
-          - The service token.
+          - Matches requests that carry one service token.
         type: dict
         suboptions:
           token_id:
@@ -1011,7 +1011,7 @@ options:
             required: true
       service_token_tag:
         description:
-          - The service token tag.
+          - Matches requests that carry a service token with a tag.
         type: dict
         suboptions:
           key:
@@ -1028,7 +1028,7 @@ options:
             required: true
       user_risk_score:
         description:
-          - The user risk score.
+          - Matches people by their risk score.
         type: dict
         suboptions:
           user_risk_score:
@@ -1073,7 +1073,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Access: Organizations, Identity Providers, and Groups Write) permission.'
+  - "The API token needs the C(Access: Organizations, Identity Providers, and Groups Write) permission."
 seealso:
   - name: Cloudflare documentation for Access groups
     description: Product guide, limits and plan details.
@@ -1123,7 +1123,7 @@ resource:
           type: dict
         auth_context:
           description:
-            - The auth context.
+            - Matches a Microsoft Entra ID authentication context.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1144,7 +1144,7 @@ resource:
               type: str
         auth_method:
           description:
-            - The auth method.
+            - Matches people by how they signed in, such as with a hardware key.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1156,7 +1156,7 @@ resource:
               type: str
         azure_ad:
           description:
-            - The azure ad.
+            - Matches everyone in a Microsoft Entra ID group.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1172,12 +1172,12 @@ resource:
               type: str
         certificate:
           description:
-            - The certificate.
+            - Matches anyone with a valid client certificate. Use an empty dictionary.
           returned: when Cloudflare returns it
           type: dict
         cloudflare_account_member:
           description:
-            - The cloudflare account member.
+            - Matches members of a Cloudflare account.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1188,7 +1188,7 @@ resource:
               type: str
         common_name:
           description:
-            - The common name.
+            - Matches a client certificate by its common name.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1199,7 +1199,7 @@ resource:
               type: str
         device_posture:
           description:
-            - The device posture.
+            - Matches devices that pass a posture check.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1215,7 +1215,7 @@ resource:
               type: str
         email:
           description:
-            - The email.
+            - Matches one person by email address.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1226,7 +1226,7 @@ resource:
               type: str
         email_domain:
           description:
-            - The email domain.
+            - Matches everyone whose email address is at one domain.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1237,7 +1237,7 @@ resource:
               type: str
         email_list:
           description:
-            - The email list.
+            - Matches everyone in a list of email addresses.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1253,7 +1253,7 @@ resource:
           type: dict
         external_evaluation:
           description:
-            - The external evaluation.
+            - Asks a service of yours whether to let the person in.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1270,7 +1270,7 @@ resource:
               type: str
         geo:
           description:
-            - The geo.
+            - Matches people who connect from a country.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1281,7 +1281,7 @@ resource:
               type: str
         github_organization:
           description:
-            - The github organization.
+            - Matches everyone in a GitHub organisation, or in one of its teams.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1302,7 +1302,7 @@ resource:
               type: str
         group:
           description:
-            - The group.
+            - Matches everyone in an Access group.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1313,7 +1313,7 @@ resource:
               type: str
         gsuite:
           description:
-            - The gsuite.
+            - Matches everyone in a Google Workspace group.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1329,7 +1329,7 @@ resource:
               type: str
         ip:
           description:
-            - The IP.
+            - Matches people who connect from an address range.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1340,7 +1340,7 @@ resource:
               type: str
         ip_list:
           description:
-            - The IP list.
+            - Matches people who connect from an address in a list.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1351,7 +1351,7 @@ resource:
               type: str
         linked_app_token:
           description:
-            - The linked app token.
+            - Matches requests that carry a token from another Access application.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1362,7 +1362,7 @@ resource:
               type: str
         login_method:
           description:
-            - The login method.
+            - Matches people who signed in with one identity provider.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1373,7 +1373,7 @@ resource:
               type: str
         oidc:
           description:
-            - The OIDC.
+            - Matches a claim that an OpenID Connect identity provider sends.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1394,7 +1394,7 @@ resource:
               type: str
         okta:
           description:
-            - The okta.
+            - Matches everyone in an Okta group.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1410,7 +1410,7 @@ resource:
               type: str
         saml:
           description:
-            - The SAML.
+            - Matches a value that a SAML identity provider sends.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1431,7 +1431,7 @@ resource:
               type: str
         service_token:
           description:
-            - The service token.
+            - Matches requests that carry one service token.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1442,7 +1442,7 @@ resource:
               type: str
         service_token_tag:
           description:
-            - The service token tag.
+            - Matches requests that carry a service token with a tag.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1460,7 +1460,7 @@ resource:
               type: str
         user_risk_score:
           description:
-            - The user risk score.
+            - Matches people by their risk score.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1490,7 +1490,7 @@ resource:
           type: dict
         auth_context:
           description:
-            - The auth context.
+            - Matches a Microsoft Entra ID authentication context.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1511,7 +1511,7 @@ resource:
               type: str
         auth_method:
           description:
-            - The auth method.
+            - Matches people by how they signed in, such as with a hardware key.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1523,7 +1523,7 @@ resource:
               type: str
         azure_ad:
           description:
-            - The azure ad.
+            - Matches everyone in a Microsoft Entra ID group.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1539,12 +1539,12 @@ resource:
               type: str
         certificate:
           description:
-            - The certificate.
+            - Matches anyone with a valid client certificate. Use an empty dictionary.
           returned: when Cloudflare returns it
           type: dict
         cloudflare_account_member:
           description:
-            - The cloudflare account member.
+            - Matches members of a Cloudflare account.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1555,7 +1555,7 @@ resource:
               type: str
         common_name:
           description:
-            - The common name.
+            - Matches a client certificate by its common name.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1566,7 +1566,7 @@ resource:
               type: str
         device_posture:
           description:
-            - The device posture.
+            - Matches devices that pass a posture check.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1582,7 +1582,7 @@ resource:
               type: str
         email:
           description:
-            - The email.
+            - Matches one person by email address.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1593,7 +1593,7 @@ resource:
               type: str
         email_domain:
           description:
-            - The email domain.
+            - Matches everyone whose email address is at one domain.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1604,7 +1604,7 @@ resource:
               type: str
         email_list:
           description:
-            - The email list.
+            - Matches everyone in a list of email addresses.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1620,7 +1620,7 @@ resource:
           type: dict
         external_evaluation:
           description:
-            - The external evaluation.
+            - Asks a service of yours whether to let the person in.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1637,7 +1637,7 @@ resource:
               type: str
         geo:
           description:
-            - The geo.
+            - Matches people who connect from a country.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1648,7 +1648,7 @@ resource:
               type: str
         github_organization:
           description:
-            - The github organization.
+            - Matches everyone in a GitHub organisation, or in one of its teams.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1669,7 +1669,7 @@ resource:
               type: str
         group:
           description:
-            - The group.
+            - Matches everyone in an Access group.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1680,7 +1680,7 @@ resource:
               type: str
         gsuite:
           description:
-            - The gsuite.
+            - Matches everyone in a Google Workspace group.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1696,7 +1696,7 @@ resource:
               type: str
         ip:
           description:
-            - The IP.
+            - Matches people who connect from an address range.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1707,7 +1707,7 @@ resource:
               type: str
         ip_list:
           description:
-            - The IP list.
+            - Matches people who connect from an address in a list.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1718,7 +1718,7 @@ resource:
               type: str
         linked_app_token:
           description:
-            - The linked app token.
+            - Matches requests that carry a token from another Access application.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1729,7 +1729,7 @@ resource:
               type: str
         login_method:
           description:
-            - The login method.
+            - Matches people who signed in with one identity provider.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1740,7 +1740,7 @@ resource:
               type: str
         oidc:
           description:
-            - The OIDC.
+            - Matches a claim that an OpenID Connect identity provider sends.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1761,7 +1761,7 @@ resource:
               type: str
         okta:
           description:
-            - The okta.
+            - Matches everyone in an Okta group.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1777,7 +1777,7 @@ resource:
               type: str
         saml:
           description:
-            - The SAML.
+            - Matches a value that a SAML identity provider sends.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1798,7 +1798,7 @@ resource:
               type: str
         service_token:
           description:
-            - The service token.
+            - Matches requests that carry one service token.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1809,7 +1809,7 @@ resource:
               type: str
         service_token_tag:
           description:
-            - The service token tag.
+            - Matches requests that carry a service token with a tag.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1827,7 +1827,7 @@ resource:
               type: str
         user_risk_score:
           description:
-            - The user risk score.
+            - Matches people by their risk score.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1862,7 +1862,7 @@ resource:
           type: dict
         auth_context:
           description:
-            - The auth context.
+            - Matches a Microsoft Entra ID authentication context.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1883,7 +1883,7 @@ resource:
               type: str
         auth_method:
           description:
-            - The auth method.
+            - Matches people by how they signed in, such as with a hardware key.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1895,7 +1895,7 @@ resource:
               type: str
         azure_ad:
           description:
-            - The azure ad.
+            - Matches everyone in a Microsoft Entra ID group.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1911,12 +1911,12 @@ resource:
               type: str
         certificate:
           description:
-            - The certificate.
+            - Matches anyone with a valid client certificate. Use an empty dictionary.
           returned: when Cloudflare returns it
           type: dict
         cloudflare_account_member:
           description:
-            - The cloudflare account member.
+            - Matches members of a Cloudflare account.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1927,7 +1927,7 @@ resource:
               type: str
         common_name:
           description:
-            - The common name.
+            - Matches a client certificate by its common name.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1938,7 +1938,7 @@ resource:
               type: str
         device_posture:
           description:
-            - The device posture.
+            - Matches devices that pass a posture check.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1954,7 +1954,7 @@ resource:
               type: str
         email:
           description:
-            - The email.
+            - Matches one person by email address.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1965,7 +1965,7 @@ resource:
               type: str
         email_domain:
           description:
-            - The email domain.
+            - Matches everyone whose email address is at one domain.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1976,7 +1976,7 @@ resource:
               type: str
         email_list:
           description:
-            - The email list.
+            - Matches everyone in a list of email addresses.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1992,7 +1992,7 @@ resource:
           type: dict
         external_evaluation:
           description:
-            - The external evaluation.
+            - Asks a service of yours whether to let the person in.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2009,7 +2009,7 @@ resource:
               type: str
         geo:
           description:
-            - The geo.
+            - Matches people who connect from a country.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2020,7 +2020,7 @@ resource:
               type: str
         github_organization:
           description:
-            - The github organization.
+            - Matches everyone in a GitHub organisation, or in one of its teams.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2041,7 +2041,7 @@ resource:
               type: str
         group:
           description:
-            - The group.
+            - Matches everyone in an Access group.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2052,7 +2052,7 @@ resource:
               type: str
         gsuite:
           description:
-            - The gsuite.
+            - Matches everyone in a Google Workspace group.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2068,7 +2068,7 @@ resource:
               type: str
         ip:
           description:
-            - The IP.
+            - Matches people who connect from an address range.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2079,7 +2079,7 @@ resource:
               type: str
         ip_list:
           description:
-            - The IP list.
+            - Matches people who connect from an address in a list.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2090,7 +2090,7 @@ resource:
               type: str
         linked_app_token:
           description:
-            - The linked app token.
+            - Matches requests that carry a token from another Access application.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2101,7 +2101,7 @@ resource:
               type: str
         login_method:
           description:
-            - The login method.
+            - Matches people who signed in with one identity provider.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2112,7 +2112,7 @@ resource:
               type: str
         oidc:
           description:
-            - The OIDC.
+            - Matches a claim that an OpenID Connect identity provider sends.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2133,7 +2133,7 @@ resource:
               type: str
         okta:
           description:
-            - The okta.
+            - Matches everyone in an Okta group.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2149,7 +2149,7 @@ resource:
               type: str
         saml:
           description:
-            - The SAML.
+            - Matches a value that a SAML identity provider sends.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2170,7 +2170,7 @@ resource:
               type: str
         service_token:
           description:
-            - The service token.
+            - Matches requests that carry one service token.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2181,7 +2181,7 @@ resource:
               type: str
         service_token_tag:
           description:
-            - The service token tag.
+            - Matches requests that carry a service token with a tag.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -2199,7 +2199,7 @@ resource:
               type: str
         user_risk_score:
           description:
-            - The user risk score.
+            - Matches people by their risk score.
           returned: when Cloudflare returns it
           type: dict
           contains:

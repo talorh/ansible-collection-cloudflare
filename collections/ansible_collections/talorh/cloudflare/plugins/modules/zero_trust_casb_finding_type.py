@@ -205,7 +205,7 @@ resource:
         - Timestamp when the finding type was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2024-01-15T10:30:00Z'
+      sample: "2024-01-15T10:30:00Z"
     description:
       description:
         - Human-readable description of the finding type. Cannot be empty. Maximum 4096 characters.
@@ -262,7 +262,7 @@ resource:
         - Timestamp when the finding type was last updated.
       returned: when Cloudflare returns it
       type: str
-      sample: '2024-01-15T10:30:00Z'
+      sample: "2024-01-15T10:30:00Z"
     vendor:
       description:
         - The SaaS/Cloud vendor of the platform with which the finding is associated.

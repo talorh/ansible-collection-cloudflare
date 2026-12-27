@@ -93,7 +93,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(IP Prefixes: Write) permission.'
+  - "The API token needs the C(IP Prefixes: Write) permission."
   - Available on these zone plans - Enterprise.
 seealso:
   - name: Cloudflare documentation for bring your own IP prefixes
@@ -139,7 +139,7 @@ resource:
           enabled.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     approved:
       description:
         - Approval state of the prefix (P = pending, V = approved). Approval does not advertise the prefix or
@@ -189,7 +189,7 @@ resource:
         - The created at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     delegate_loa_creation:
       description:
         - Whether Cloudflare writes the letter of agency for you.
@@ -225,7 +225,7 @@ resource:
         - The modified at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     on_demand_enabled:
       description:
         - Whether advertisement of the prefix to the Internet may be dynamically enabled or disabled.

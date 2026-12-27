@@ -43,8 +43,8 @@ class EventNotification(Resource):
     def update(self, current, object_id, desired, changed):
         if self.check_mode:
             return super().update(current, object_id, desired, changed)
-        self.call("delete")
-        return True, current, self.settle(self.call("create", body=desired), desired)
+        self.check_create(desired)
+        return True, current, self.replace(None, lambda: self.settle(self.call("create", body=desired), desired))
 
 
 class R2CustomDomain(Resource):

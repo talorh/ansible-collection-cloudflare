@@ -88,7 +88,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Account: SSL and Certificates Write) permission.'
+  - "The API token needs the C(Account: SSL and Certificates Write) permission."
 seealso:
   - name: Cloudflare documentation for mTLS certificates
     description: Product guide, limits and plan details.
@@ -102,7 +102,7 @@ EXAMPLES = r"""
     account_id: Example Company
     name: device-ca
     ca: true
-    certificates: '{{ lookup(''ansible.builtin.file'', ''files/device-ca.pem'') }}'
+    certificates: "{{ lookup('ansible.builtin.file', 'files/device-ca.pem') }}"
     state: present
 """
 
@@ -158,7 +158,7 @@ resource:
         - When the certificate expires.
       returned: when Cloudflare returns it
       type: str
-      sample: '2122-10-29T16:59:47Z'
+      sample: "2122-10-29T16:59:47Z"
     id:
       description:
         - Identifier.
@@ -187,7 +187,7 @@ resource:
         - The certificate serial number.
       returned: when Cloudflare returns it
       type: str
-      sample: '235217144297995885180570755458463043449861756659'
+      sample: "235217144297995885180570755458463043449861756659"
     signature:
       description:
         - The type of hash used for the certificate.
@@ -199,13 +199,13 @@ resource:
         - This is the time the certificate was updated.
       returned: when Cloudflare returns it
       type: str
-      sample: '2022-11-22T17:32:30.467938Z'
+      sample: "2022-11-22T17:32:30.467938Z"
     uploaded_on:
       description:
         - This is the time the certificate was uploaded.
       returned: when Cloudflare returns it
       type: str
-      sample: '2022-11-22T17:32:30.467938Z'
+      sample: "2022-11-22T17:32:30.467938Z"
 id:
   description: The object's ID.
   returned: when the object exists or was deleted

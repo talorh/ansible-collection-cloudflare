@@ -100,11 +100,11 @@ options:
         description:
           - Enable SAML assertion encryption. When enabled, the Identity Provider will encrypt SAML assertions
             using the certificate from the assigned certificate set.
-          - 'To enable encryption:'
+          - "To enable encryption:"
           - 1. Create a certificate set via POST to V(/identity_providers/{id}/saml_certificate).
           - 2. Set this field to V(true) and include O(saml_certificate_set_id) in the PUT request.
           - 3. Configure the public certificate in your external Identity Provider.
-          - 'Note: Requires O(saml_certificate_set_id) to be set when V(true).'
+          - "Note: Requires O(saml_certificate_set_id) to be set when V(true)."
         type: bool
       force_authn:
         description:
@@ -333,7 +333,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Access: Organizations, Identity Providers, and Groups Write) permission.'
+  - "The API token needs the C(Access: Organizations, Identity Providers, and Groups Write) permission."
 seealso:
   - name: Cloudflare documentation for Access identity providers
     description: Product guide, limits and plan details.
@@ -349,7 +349,7 @@ EXAMPLES = r"""
     type: azureAD
     config:
       client_id: 5e0f1d0c-3c55-4e16-9ee1-2b1d8f8b9c51
-      client_secret: '{{ vault_entra_client_secret }}'
+      client_secret: "{{ vault_entra_client_secret }}"
       directory_id: 0d2a1f0a-7a7c-4b5e-a7d0-4e0d5a0c1f11
       support_groups: true
     scim_config:
@@ -357,6 +357,7 @@ EXAMPLES = r"""
       user_deprovision: true
       identity_update_behavior: automatic
     state: present
+
 - name: Sign in with Okta
   talorh.cloudflare.zero_trust_access_identity_provider:
     account_id: Example Company
@@ -364,9 +365,10 @@ EXAMPLES = r"""
     type: okta
     config:
       client_id: 0oa1example2client3id
-      client_secret: '{{ vault_okta_client_secret }}'
+      client_secret: "{{ vault_okta_client_secret }}"
       okta_account: https://example.okta.com
     state: present
+
 - name: Let people sign in with a code sent by email
   talorh.cloudflare.zero_trust_access_identity_provider:
     account_id: Example Company
@@ -473,7 +475,7 @@ resource:
           description:
             - Enable SAML assertion encryption. When enabled, the Identity Provider will encrypt SAML
               assertions using the certificate from the assigned certificate set.
-            - 'To enable encryption:'
+            - "To enable encryption:"
           returned: when Cloudflare returns it
           type: bool
         force_authn:

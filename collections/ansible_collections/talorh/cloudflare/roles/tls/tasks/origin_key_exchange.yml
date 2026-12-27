@@ -2,8 +2,8 @@
 ---
 - name: Manage automatic origin key exchange
   talorh.cloudflare.zone_auto_origin_tls_kex:
-    zone_id: "{{ tls_origin_key_exchange['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
-    enabled: "{{ tls_origin_key_exchange['enabled'] | default(omit) }}"
+    zone_id: "{{ tls_origin_key_exchange.zone_id | default(tls_zone_id, true) | default(omit, true) }}"
+    enabled: "{{ tls_origin_key_exchange.enabled | default(omit) }}"
   when: tls_origin_key_exchange | length > 0
   register: tls_origin_key_exchange_result
   tags:

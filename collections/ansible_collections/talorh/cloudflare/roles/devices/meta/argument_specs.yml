@@ -413,7 +413,7 @@ argument_specs:
               boundary. (Windows only).
           service_mode_v2:
             type: dict
-            description: The service mode v2.
+            description: "What the client does: everything, only DNS, or only a local proxy."
           speed_test_settings:
             type: dict
             description: Deprecated and unused. This field is ignored by the server.
@@ -587,7 +587,7 @@ argument_specs:
               boundary. (Windows only).
           service_mode_v2:
             type: dict
-            description: The service mode v2.
+            description: "What the client does: everything, only DNS, or only a local proxy."
           speed_test_settings:
             type: dict
             description: Deprecated and unused. This field is ignored by the server.
@@ -707,7 +707,7 @@ argument_specs:
             description: The ID of an existing DEX rule.
           description:
             type: str
-            description: The description.
+            description: A note about what it is for.
           match:
             type: str
             description: An expression that chooses the people and devices.

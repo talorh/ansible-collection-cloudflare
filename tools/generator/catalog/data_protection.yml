@@ -371,7 +371,7 @@ zero_trust_casb_policy:
         display_name: Report public files
         enabled: true
         applies_to_all_integrations: true
-        finding_type_id: 5a7d9e2f-1b3c-4d5e-8f6a-7b8c9d0e1f2a
+        finding_type_id: Disabled Microsoft user
         actions: {webhook_configs: [{webhook_config_id: SIEM}]}
 
 zero_trust_casb_webhook:

@@ -75,7 +75,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Access: Custom Pages Write) permission.'
+  - "The API token needs the C(Access: Custom Pages Write) permission."
   - Available on these zone plans - Enterprise.
 seealso:
   - name: Cloudflare documentation for Access custom pages
@@ -90,7 +90,7 @@ EXAMPLES = r"""
     account_id: Example Company
     name: No access
     type: forbidden
-    custom_html: '{{ lookup(''ansible.builtin.file'', ''files/no-access.html'') }}'
+    custom_html: "{{ lookup('ansible.builtin.file', 'files/no-access.html') }}"
     state: present
 """
 

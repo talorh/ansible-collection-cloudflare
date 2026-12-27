@@ -2,13 +2,13 @@
 ---
 - name: Manage Managed Transforms
   talorh.cloudflare.managed_transforms:
-    zone_id: "{{ delivery_managed_transforms['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
-    managed_request_headers: "{{ delivery_managed_transforms['managed_request_headers'] | default(omit) }}"
-    managed_response_headers: "{{ delivery_managed_transforms['managed_response_headers'] | default(omit) }}"
-    state: "{{ delivery_managed_transforms['state'] | default('present') }}"
+    zone_id: "{{ delivery_managed_transforms.zone_id | default(delivery_zone_id, true) | default(omit, true) }}"
+    managed_request_headers: "{{ delivery_managed_transforms.managed_request_headers | default(omit) }}"
+    managed_response_headers: "{{ delivery_managed_transforms.managed_response_headers | default(omit) }}"
+    state: "{{ delivery_managed_transforms.state | default('present') }}"
   when:
     - delivery_managed_transforms | length > 0
-    - delivery_managed_transforms['state'] | default('present') == __delivery_state
+    - delivery_managed_transforms.state | default('present') == __delivery_state
   register: delivery_managed_transforms_result
   tags:
     - delivery

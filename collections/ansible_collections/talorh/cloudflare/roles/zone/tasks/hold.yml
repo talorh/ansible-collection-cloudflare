@@ -2,13 +2,13 @@
 ---
 - name: Manage zone holds
   talorh.cloudflare.zone_hold:
-    zone_id: "{{ zone_hold['zone_id'] | default(zone_zone_id, true) | default(omit, true) }}"
-    hold_after: "{{ zone_hold['hold_after'] | default(omit) }}"
-    include_subdomains: "{{ zone_hold['include_subdomains'] | default(omit) }}"
-    state: "{{ zone_hold['state'] | default('present') }}"
+    zone_id: "{{ zone_hold.zone_id | default(zone_zone_id, true) | default(omit, true) }}"
+    hold_after: "{{ zone_hold.hold_after | default(omit) }}"
+    include_subdomains: "{{ zone_hold.include_subdomains | default(omit) }}"
+    state: "{{ zone_hold.state | default('present') }}"
   when:
     - zone_hold | length > 0
-    - zone_hold['state'] | default('present') == __zone_state
+    - zone_hold.state | default('present') == __zone_state
   register: zone_hold_result
   tags:
     - zone

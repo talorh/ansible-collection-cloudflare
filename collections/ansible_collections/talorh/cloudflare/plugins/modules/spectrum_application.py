@@ -66,7 +66,7 @@ options:
     suboptions:
       connectivity:
         description:
-          - 'For V(type: dynamic): The IP versions supported for inbound connections on Spectrum anycast IPs.'
+          - "For V(type: dynamic): The IP versions supported for inbound connections on Spectrum anycast IPs."
         type: str
         choices:
           - all
@@ -74,24 +74,24 @@ options:
           - ipv6
       ips:
         description:
-          - 'For V(type: static): The array of customer owned IPs we broadcast via anycast for this hostname
-            and application.'
+          - "For V(type: static): The array of customer owned IPs we broadcast via anycast for this hostname
+            and application."
         type: list
         elements: str
       type:
         description:
-          - 'For V(type: dynamic): The type of edge IP configuration specified. Dynamically allocated edge IPs
+          - "For V(type: dynamic): The type of edge IP configuration specified. Dynamically allocated edge IPs
             use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME
-            DNS names.'
-          - 'For V(type: static): The type of edge IP configuration specified. Statically allocated edge IPs
-            use customer IPs in accordance with the ips array you specify. Only valid with ADDRESS DNS names.'
+            DNS names."
+          - "For V(type: static): The type of edge IP configuration specified. Statically allocated edge IPs
+            use customer IPs in accordance with the ips array you specify. Only valid with ADDRESS DNS names."
         type: str
         choices:
           - dynamic
           - static
   ip_firewall:
     description:
-      - 'Enables IP Access Rules for this application. Notes: Only available for TCP applications.'
+      - "Enables IP Access Rules for this application. Notes: Only available for TCP applications."
       - Cloudflare uses V(false) if you never set it.
     type: bool
   origin_direct:
@@ -118,7 +118,7 @@ options:
             records.
         type: str
         choices:
-          - ''
+          - ""
           - A
           - AAAA
           - SRV
@@ -290,25 +290,25 @@ resource:
       contains:
         connectivity:
           description:
-            - 'For V(type: dynamic): The IP versions supported for inbound connections on Spectrum anycast
-              IPs.'
+            - "For V(type: dynamic): The IP versions supported for inbound connections on Spectrum anycast
+              IPs."
           returned: when Cloudflare returns it
           type: str
         ips:
           description:
-            - 'For V(type: static): The array of customer owned IPs we broadcast via anycast for this hostname
-              and application.'
+            - "For V(type: static): The array of customer owned IPs we broadcast via anycast for this hostname
+              and application."
           returned: when Cloudflare returns it
           type: list
           elements: str
         type:
           description:
-            - 'For V(type: dynamic): The type of edge IP configuration specified. Dynamically allocated edge
+            - "For V(type: dynamic): The type of edge IP configuration specified. Dynamically allocated edge
               IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with
-              CNAME DNS names.'
-            - 'For V(type: static): The type of edge IP configuration specified. Statically allocated edge IPs
+              CNAME DNS names."
+            - "For V(type: static): The type of edge IP configuration specified. Statically allocated edge IPs
               use customer IPs in accordance with the ips array you specify. Only valid with ADDRESS DNS
-              names.'
+              names."
           returned: when Cloudflare returns it
           type: str
     id:
@@ -318,7 +318,7 @@ resource:
       type: str
     ip_firewall:
       description:
-        - 'Enables IP Access Rules for this application. Notes: Only available for TCP applications.'
+        - "Enables IP Access Rules for this application. Notes: Only available for TCP applications."
       returned: when Cloudflare returns it
       type: bool
     modified_on:

@@ -142,7 +142,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Access: Device Posture Write) permission.'
+  - "The API token needs the C(Access: Device Posture Write) permission."
 seealso:
   - name: Cloudflare documentation for device posture integrations
     description: Product guide, limits and plan details.
@@ -161,7 +161,7 @@ EXAMPLES = r"""
       api_url: https://api.crowdstrike.com
       customer_id: 1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d-10
       client_id: 1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d
-      client_secret: '{{ vault_crowdstrike_client_secret }}'
+      client_secret: "{{ vault_crowdstrike_client_secret }}"
     state: present
 """
 

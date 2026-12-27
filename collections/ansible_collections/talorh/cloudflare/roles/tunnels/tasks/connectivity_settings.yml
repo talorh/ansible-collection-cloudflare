@@ -2,9 +2,9 @@
 ---
 - name: Manage private network settings
   talorh.cloudflare.zero_trust_connectivity_settings:
-    account_id: "{{ tunnels_connectivity_settings['account_id'] | default(tunnels_account_id, true) | default(omit, true) }}"
-    icmp_proxy_enabled: "{{ tunnels_connectivity_settings['icmp_proxy_enabled'] | default(omit) }}"
-    offramp_warp_enabled: "{{ tunnels_connectivity_settings['offramp_warp_enabled'] | default(omit) }}"
+    account_id: "{{ tunnels_connectivity_settings.account_id | default(tunnels_account_id, true) | default(omit, true) }}"
+    icmp_proxy_enabled: "{{ tunnels_connectivity_settings.icmp_proxy_enabled | default(omit) }}"
+    offramp_warp_enabled: "{{ tunnels_connectivity_settings.offramp_warp_enabled | default(omit) }}"
   when: tunnels_connectivity_settings | length > 0
   register: tunnels_connectivity_settings_result
   tags:

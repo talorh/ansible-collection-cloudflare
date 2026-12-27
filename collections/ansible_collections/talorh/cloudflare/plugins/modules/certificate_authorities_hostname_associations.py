@@ -58,7 +58,7 @@ EXAMPLES = r"""
     zone_id: example.com
     hostnames:
       - api.example.com
-    mtls_certificate_id: b2134436-2555-4acf-be5b-26c48136575e
+    mtls_certificate_id: device-ca
 """
 
 RETURN = r"""

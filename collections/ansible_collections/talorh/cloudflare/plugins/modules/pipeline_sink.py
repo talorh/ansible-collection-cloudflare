@@ -46,7 +46,7 @@ options:
         required: true
       credentials:
         description:
-          - The credentials.
+          - The keys that let the sink write to the bucket.
         type: dict
         suboptions:
           access_key_id:
@@ -121,7 +121,7 @@ options:
             type: int
       table_name:
         description:
-          - Table name.
+          - The name of the table to write to.
         type: str
       token:
         description:
@@ -135,7 +135,7 @@ options:
     suboptions:
       compression:
         description:
-          - 'For V(type: json): Specifies the compression applied to JSON sink output.'
+          - "For V(type: json): Specifies the compression applied to JSON sink output."
         type: str
         choices:
           - uncompressed
@@ -145,7 +145,7 @@ options:
           - lz4
       decimal_encoding:
         description:
-          - The decimal encoding.
+          - How decimal numbers are written.
         type: str
         choices:
           - number
@@ -153,18 +153,18 @@ options:
           - bytes
       row_group_bytes:
         description:
-          - The row group bytes.
+          - How large each group of rows is, in bytes.
         type: int
       timestamp_format:
         description:
-          - The timestamp format.
+          - How times are written.
         type: str
         choices:
           - rfc3339
           - unix_millis
       type:
         description:
-          - The type.
+          - The file format.
         type: str
         choices:
           - json
@@ -172,7 +172,7 @@ options:
         required: true
       unstructured:
         description:
-          - The unstructured.
+          - Whether events have no fixed fields.
         type: bool
   name:
     description:
@@ -188,29 +188,29 @@ options:
     suboptions:
       fields:
         description:
-          - The fields.
+          - The fields of each event.
         type: list
         elements: dict
         suboptions:
           metadata_key:
             description:
-              - The metadata key.
+              - Fill the field from this piece of information about the event.
             type: str
           name:
             description:
-              - The name.
+              - The name of the field.
             type: str
           required:
             description:
-              - The required.
+              - Whether every event has the field.
             type: bool
           sql_name:
             description:
-              - The SQL name.
+              - The name to use for the field in SQL.
             type: str
           type:
             description:
-              - The type.
+              - What the field holds.
             type: str
             choices:
               - int32
@@ -225,7 +225,7 @@ options:
             required: true
           unit:
             description:
-              - The unit.
+              - The unit of a time.
             type: str
             choices:
               - second
@@ -234,7 +234,7 @@ options:
               - nanosecond
       inferred:
         description:
-          - The inferred.
+          - Whether to work the fields out from the data.
         type: bool
   type:
     description:
@@ -306,8 +306,8 @@ EXAMPLES = r"""
       bucket: example-analytics
       path: clicks/
       credentials:
-        access_key_id: '{{ vault_r2_access_key_id }}'
-        secret_access_key: '{{ vault_r2_secret_access_key }}'
+        access_key_id: "{{ vault_r2_access_key_id }}"
+        secret_access_key: "{{ vault_r2_secret_access_key }}"
     state: present
 """
 
@@ -344,7 +344,7 @@ resource:
           type: str
         credentials:
           description:
-            - The credentials.
+            - The keys that let the sink write to the bucket.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -428,7 +428,7 @@ resource:
               type: int
         table_name:
           description:
-            - Table name.
+            - The name of the table to write to.
           returned: when Cloudflare returns it
           type: str
         token:
@@ -449,32 +449,32 @@ resource:
       contains:
         compression:
           description:
-            - 'For V(type: json): Specifies the compression applied to JSON sink output.'
+            - "For V(type: json): Specifies the compression applied to JSON sink output."
           returned: when Cloudflare returns it
           type: str
         decimal_encoding:
           description:
-            - The decimal encoding.
+            - How decimal numbers are written.
           returned: when Cloudflare returns it
           type: str
         row_group_bytes:
           description:
-            - The row group bytes.
+            - How large each group of rows is, in bytes.
           returned: when Cloudflare returns it
           type: int
         timestamp_format:
           description:
-            - The timestamp format.
+            - How times are written.
           returned: when Cloudflare returns it
           type: str
         type:
           description:
-            - The type.
+            - The file format.
           returned: when Cloudflare returns it
           type: str
         unstructured:
           description:
-            - The unstructured.
+            - Whether events have no fixed fields.
           returned: when Cloudflare returns it
           type: bool
     id:
@@ -507,44 +507,44 @@ resource:
       contains:
         fields:
           description:
-            - The fields.
+            - The fields of each event.
           returned: when Cloudflare returns it
           type: list
           elements: dict
           contains:
             metadata_key:
               description:
-                - The metadata key.
+                - Fill the field from this piece of information about the event.
               returned: when Cloudflare returns it
               type: str
             name:
               description:
-                - The name.
+                - The name of the field.
               returned: when Cloudflare returns it
               type: str
             required:
               description:
-                - The required.
+                - Whether every event has the field.
               returned: when Cloudflare returns it
               type: bool
             sql_name:
               description:
-                - The SQL name.
+                - The name to use for the field in SQL.
               returned: when Cloudflare returns it
               type: str
             type:
               description:
-                - The type.
+                - What the field holds.
               returned: when Cloudflare returns it
               type: str
             unit:
               description:
-                - The unit.
+                - The unit of a time.
               returned: when Cloudflare returns it
               type: str
         inferred:
           description:
-            - The inferred.
+            - Whether to work the fields out from the data.
           returned: when Cloudflare returns it
           type: bool
     type:

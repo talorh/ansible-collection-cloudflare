@@ -2,11 +2,11 @@
 ---
 - name: Manage the Email Routing catch-all rule
   talorh.cloudflare.email_routing_catch_all:
-    zone_id: "{{ email_routing_catch_all['zone_id'] | default(email_zone_id, true) | default(omit, true) }}"
-    actions: "{{ email_routing_catch_all['actions'] | default(omit) }}"
-    enabled: "{{ email_routing_catch_all['enabled'] | default(omit) }}"
-    matchers: "{{ email_routing_catch_all['matchers'] | default(omit) }}"
-    name: "{{ email_routing_catch_all['name'] | default(omit) }}"
+    zone_id: "{{ email_routing_catch_all.zone_id | default(email_zone_id, true) | default(omit, true) }}"
+    actions: "{{ email_routing_catch_all.actions | default(omit) }}"
+    enabled: "{{ email_routing_catch_all.enabled | default(omit) }}"
+    matchers: "{{ email_routing_catch_all.matchers | default(omit) }}"
+    name: "{{ email_routing_catch_all.name | default(omit) }}"
   when: email_routing_catch_all | length > 0
   register: email_routing_catch_all_result
   tags:

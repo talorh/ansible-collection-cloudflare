@@ -5,7 +5,7 @@ galaxy_info:
   description: Workers scripts, versions, routes, cron triggers, Workflows, Pages, Workers VPC, Flagship and
     Web3 gateways.
   license: GPL-3.0-or-later
-  min_ansible_version: '2.16'
+  min_ansible_version: "2.16"
   platforms:
     - name: GenericLinux
       versions:

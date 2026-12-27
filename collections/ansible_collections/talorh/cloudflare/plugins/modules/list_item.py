@@ -53,7 +53,7 @@ options:
         type: bool
       url_hostname:
         description:
-          - The URL hostname.
+          - The hostname, such as V(example.com) or V(*.example.com).
         type: str
         required: true
   ip:
@@ -67,27 +67,27 @@ options:
     suboptions:
       include_subdomains:
         description:
-          - The include subdomains.
+          - Whether to redirect subdomains too.
           - Cloudflare uses V(false) if you never set it.
         type: bool
       preserve_path_suffix:
         description:
-          - The preserve path suffix.
+          - Whether to keep the rest of the path. Used with O(redirect.subpath_matching).
           - Cloudflare uses V(false) if you never set it.
         type: bool
       preserve_query_string:
         description:
-          - The preserve query string.
+          - Whether to keep the query string.
           - Cloudflare uses V(false) if you never set it.
         type: bool
       source_url:
         description:
-          - The source URL.
+          - The address to redirect, without V(https://).
         type: str
         required: true
       status_code:
         description:
-          - The status code.
+          - The redirect's status code.
           - Cloudflare uses V(301) if you never set it.
         type: int
         choices:
@@ -97,12 +97,12 @@ options:
           - 308
       subpath_matching:
         description:
-          - The subpath matching.
+          - Whether to redirect everything below the address too.
           - Cloudflare uses V(false) if you never set it.
         type: bool
       target_url:
         description:
-          - The target URL.
+          - Where to send visitors.
         type: str
         required: true
   state:
@@ -128,14 +128,15 @@ EXAMPLES = r"""
 - name: Block an address during an incident
   talorh.cloudflare.list_item:
     account_id: Example Company
-    list_id: 2c0fc9fa937b11eaa1b71c4d701ab86e
+    list_id: incident_blocks
     ip: 203.0.113.7
     comment: INC-1042
     state: present
+
 - name: Unblock it again
   talorh.cloudflare.list_item:
     account_id: Example Company
-    list_id: 2c0fc9fa937b11eaa1b71c4d701ab86e
+    list_id: incident_blocks
     ip: 203.0.113.7
     state: absent
 """
@@ -182,7 +183,7 @@ resource:
           type: bool
         url_hostname:
           description:
-            - The URL hostname.
+            - The hostname, such as V(example.com) or V(*.example.com).
           returned: when Cloudflare returns it
           type: str
     id:
@@ -213,37 +214,37 @@ resource:
       contains:
         include_subdomains:
           description:
-            - The include subdomains.
+            - Whether to redirect subdomains too.
           returned: when Cloudflare returns it
           type: bool
         preserve_path_suffix:
           description:
-            - The preserve path suffix.
+            - Whether to keep the rest of the path. Used with V(subpath_matching).
           returned: when Cloudflare returns it
           type: bool
         preserve_query_string:
           description:
-            - The preserve query string.
+            - Whether to keep the query string.
           returned: when Cloudflare returns it
           type: bool
         source_url:
           description:
-            - The source URL.
+            - The address to redirect, without V(https://).
           returned: when Cloudflare returns it
           type: str
         status_code:
           description:
-            - The status code.
+            - The redirect's status code.
           returned: when Cloudflare returns it
           type: int
         subpath_matching:
           description:
-            - The subpath matching.
+            - Whether to redirect everything below the address too.
           returned: when Cloudflare returns it
           type: bool
         target_url:
           description:
-            - The target URL.
+            - Where to send visitors.
           returned: when Cloudflare returns it
           type: str
 id:

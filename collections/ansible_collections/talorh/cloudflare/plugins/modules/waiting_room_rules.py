@@ -78,7 +78,7 @@ EXAMPLES = r"""
 - name: Let staff skip the queue
   talorh.cloudflare.waiting_room_rules:
     zone_id: example.com
-    waiting_room_id: 699d98642c564d2e855e9661899b7252
+    waiting_room_id: booking_site
     rules:
       - action: bypass_waiting_room
         description: Office

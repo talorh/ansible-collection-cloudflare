@@ -194,11 +194,11 @@ options:
         elements: str
         choices:
           - <
-          - '>'
+          - ">"
           - <=
-          - '>='
+          - ">="
           - ==
-          - '!='
+          - "!="
       alert_trigger_preferences_short_window:
         description:
           - Usage depends on specific alert type. Takes at most one value, a duration such as V(5m).
@@ -527,6 +527,7 @@ EXAMPLES = r"""
       email:
         - id: netops@example.com
     state: present
+
 - name: Alert the on-call team about large HTTP DDoS attacks
   talorh.cloudflare.notification_policy:
     account_id: Example Company
@@ -535,7 +536,7 @@ EXAMPLES = r"""
     enabled: true
     mechanisms:
       webhooks:
-        - id: b115d5ec15c641ee8b7692c449b5227b
+        - id: Operations channel
     state: present
 """
 
@@ -549,7 +550,7 @@ resource:
   contains:
     account_id:
       description:
-        - The account id.
+        - The account ID.
       returned: when Cloudflare returns it
       type: str
     alert_interval:

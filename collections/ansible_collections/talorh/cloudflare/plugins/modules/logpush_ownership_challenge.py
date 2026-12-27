@@ -93,7 +93,7 @@ resource:
         - The message.
       returned: when Cloudflare returns it
       type: str
-      sample: ''
+      sample: ""
     valid:
       description:
         - The valid.

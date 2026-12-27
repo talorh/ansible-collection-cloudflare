@@ -106,7 +106,7 @@ argument_specs:
             description: The ID of an existing Workers VPC service.
           app_protocol:
             type: str
-            description: The app protocol.
+            description: What the service speaks over TCP, such as V(postgresql).
             choices:
               - postgresql
               - mysql
@@ -115,22 +115,22 @@ argument_specs:
             description: The private address or hostname of the service.
           http_port:
             type: int
-            description: The HTTP port.
+            description: The port for HTTP.
           https_port:
             type: int
-            description: The HTTPS port.
+            description: The port for HTTPS.
           name:
             type: str
             description: The name of the service.
           tcp_port:
             type: int
-            description: The TCP port.
+            description: The port for TCP.
           tls_settings:
             type: dict
             description: TLS settings for a connectivity service.
           type:
             type: str
-            description: The type.
+            description: Whether the service speaks HTTP or TCP.
             choices:
               - tcp
               - http
@@ -263,9 +263,9 @@ argument_specs:
             elements: dict
           cache_options:
             type: dict
-            description: 'Global CacheW configuration for the Worker. When caching is on, the platform
+            description: "Global CacheW configuration for the Worker. When caching is on, the platform
               provisions a V(cloudflare.app) zone for the Worker. A V(type: worker) entry in the V(exports)
-              map can override this value for a single entrypoint.'
+              map can override this value for a single entrypoint."
           code_update_strategy:
             type: dict
             description: Choose whether to apply Durable Object code updates immediately or defer them. When
@@ -462,7 +462,7 @@ argument_specs:
               routable.
           hostname:
             type: str
-            description: The hostname.
+            description: The hostname that the Worker answers on.
           previews_enabled:
             type: bool
             description: Whether previews are routable for the domain. If enabled, previews will be routable
@@ -556,7 +556,7 @@ argument_specs:
             description: The name of the class in the Worker.
           concurrency:
             type: dict
-            description: The concurrency.
+            description: How many instances can run at once.
           default_retention:
             type: dict
             description: Default retention applied to instances of this version when they do not set their own
@@ -572,10 +572,10 @@ argument_specs:
               - us
           limits:
             type: dict
-            description: The limits.
+            description: The most that one instance may do.
           schedules:
             type: list
-            description: The schedules.
+            description: When to start an instance.
             elements: dict
           script_name:
             type: str

@@ -44,7 +44,7 @@ options:
     type: bool
   lan_1:
     description:
-      - The LAN 1.
+      - The first network.
       - Required when the object doesn't exist yet.
     type: dict
     suboptions:
@@ -77,7 +77,7 @@ options:
         elements: str
   lan_2:
     description:
-      - The LAN 2.
+      - The second network.
       - Required when the object doesn't exist yet.
     type: dict
     suboptions:
@@ -115,7 +115,7 @@ options:
     type: str
   protocols:
     description:
-      - The protocols.
+      - The protocols that the rule covers. Leave it empty for all of them.
     type: list
     elements: str
     choices:
@@ -211,7 +211,7 @@ resource:
       sample: 023e105f4ecef8ad9ca31a8372d0c353
     lan_1:
       description:
-        - The LAN 1.
+        - The first network.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -248,7 +248,7 @@ resource:
           elements: str
     lan_2:
       description:
-        - The LAN 2.
+        - The second network.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -291,7 +291,7 @@ resource:
       sample: PIN Pad - Cash Register
     protocols:
       description:
-        - The protocols.
+        - The protocols that the rule covers. Leave it empty for all of them.
       returned: when Cloudflare returns it
       type: list
       elements: str

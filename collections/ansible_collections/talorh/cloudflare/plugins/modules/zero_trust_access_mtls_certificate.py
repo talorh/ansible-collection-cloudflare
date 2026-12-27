@@ -83,7 +83,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Access: Mutual TLS Certificates Write) permission.'
+  - "The API token needs the C(Access: Mutual TLS Certificates Write) permission."
   - Available on these zone plans - Enterprise.
 seealso:
   - name: Cloudflare documentation for Access mTLS certificates
@@ -97,7 +97,7 @@ EXAMPLES = r"""
   talorh.cloudflare.zero_trust_access_mtls_certificate:
     account_id: Example Company
     name: Partner CA
-    certificate: '{{ lookup(''ansible.builtin.file'', ''files/partner-ca.pem'') }}'
+    certificate: "{{ lookup('ansible.builtin.file', 'files/partner-ca.pem') }}"
     associated_hostnames:
       - partners.example.com
     state: present
@@ -132,7 +132,7 @@ resource:
         - The expires on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     fingerprint:
       description:
         - The MD5 fingerprint of the certificate.

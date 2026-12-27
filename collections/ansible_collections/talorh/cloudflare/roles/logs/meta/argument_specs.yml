@@ -161,7 +161,7 @@ argument_specs:
             description: The kind parameter (optional) is used to differentiate between Logpush and Edge Log
               Delivery jobs (when supported by the dataset).
             choices:
-              - ''
+              - ""
               - edge
           max_upload_bytes:
             type: int

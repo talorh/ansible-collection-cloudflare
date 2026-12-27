@@ -67,8 +67,8 @@ resource:
       type: str
     case_sensitive:
       description:
-        - 'For V(type: exact_data): Only applies to custom word lists. Determines if the words should be
-          matched in a case-sensitive manner Cannot be set to false if secret is true.'
+        - "For V(type: exact_data): Only applies to custom word lists. Determines if the words should be
+          matched in a case-sensitive manner Cannot be set to false if secret is true."
       returned: when Cloudflare returns it
       type: bool
     confidence:
@@ -94,14 +94,14 @@ resource:
       type: str
     deprecated:
       description:
-        - 'For V(type: predefined): Whether this entry is deprecated for new use. This is computed from the
-          static catalog and emitted only when true.'
+        - "For V(type: predefined): Whether this entry is deprecated for new use. This is computed from the
+          static catalog and emitted only when true."
       returned: when Cloudflare returns it
       type: bool
     description:
       description:
-        - 'For V(type: custom_prompt_topic): The optional description of the custom prompt topic entry.'
-        - 'For V(type: exact_data): The optional description of the exact data entry.'
+        - "For V(type: custom_prompt_topic): The optional description of the custom prompt topic entry."
+        - "For V(type: exact_data): The optional description of the exact data entry."
       returned: when Cloudflare returns it
       type: str
     enabled:
@@ -174,8 +174,8 @@ resource:
       type: str
     validator_ids:
       description:
-        - 'For V(type: custom): Validators this entry references, by id, at most 10. An empty list means the
-          entry references none.'
+        - "For V(type: custom): Validators this entry references, by id, at most 10. An empty list means the
+          entry references none."
         - Returned by the entry endpoints. Not returned on entries embedded in other responses, such as
           profiles.
       returned: when Cloudflare returns it
@@ -183,15 +183,15 @@ resource:
       elements: str
     variant:
       description:
-        - 'For V(type: predefined): A Predefined AI prompt classification topic entry.'
+        - "For V(type: predefined): A Predefined AI prompt classification topic entry."
       returned: when Cloudflare returns it
       type: dict
       contains:
         description:
           description:
-            - 'For V(type: PromptTopic): A customer-facing explanation of what this predefined AI prompt topic
-              represents.'
-            - 'For V(type: General): A customer-facing explanation of what this predefined entry represents.'
+            - "For V(type: PromptTopic): A customer-facing explanation of what this predefined AI prompt topic
+              represents."
+            - "For V(type: General): A customer-facing explanation of what this predefined entry represents."
           returned: when Cloudflare returns it
           type: str
         topic_type:

@@ -60,7 +60,7 @@ EXAMPLES = r"""
   talorh.cloudflare.authenticated_origin_pulls:
     zone_id: example.com
     hostname: api.example.com
-    cert_id: '{{ api_pull_certificate.id }}'
+    cert_id: "{{ api_pull_certificate.id }}"
     enabled: true
     state: present
 """

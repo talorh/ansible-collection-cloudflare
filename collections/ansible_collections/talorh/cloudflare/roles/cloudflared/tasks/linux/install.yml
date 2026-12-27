@@ -57,5 +57,16 @@
       {{ __cloudflared_apt_package_result | default({}) is changed
          or __cloudflared_dnf_package_result | default({}) is changed
          or __cloudflared_binary_result | default({}) is changed }}
+  # Every other part needs to know this too.
   tags:
-    - always
+    - cloudflared
+    - cloudflared.install
+    - cloudflared.sysctl
+    - cloudflared.service
+    - cloudflared.configure
+    - cloudflared.tunnels
+    - cloudflared.verify
+    - cloudflared.remove
+    - install
+    - configure
+    - deploy

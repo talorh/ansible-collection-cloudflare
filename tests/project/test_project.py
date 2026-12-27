@@ -98,6 +98,8 @@ def test_an_export_describes_what_is_there(project):
     vars_file.unlink()
     project.run("export.yml", "--limit", "example.com")
     assert "www.example.com" in vars_file.read_text(encoding="utf-8")
+    settings = (project.folder / "host_vars/example.com/zone.yml").read_text(encoding="utf-8")
+    assert 'http2: "on"' in settings and "ciphers" not in settings  # a setting without a value stopped the export once
     assert set(project.changed("site.yml").values()) == {0}
 
 
@@ -142,6 +144,40 @@ def test_a_zone_that_fails_does_not_stop_the_others(project):
     recap = project.run("site.yml", ok=False).rpartition("PLAY RECAP")[2]
     assert re.search(r"^missing.example\s*:.*failed=1", recap, re.M), recap
     assert re.search(r"^example.com\s*:.*changed=[1-9].*failed=0", recap, re.M), recap
+
+
+def write_dns(project, records: str) -> None:
+    (project.folder / "host_vars/example.com/dns.yml").write_text(f"---\ndns_records:\n{records}", encoding="utf-8")
+
+
+def test_removing_a_record_and_adding_one_in_its_place(project):
+    write_dns(project, "  - {name: shop, type: CNAME, content: www.example.com}\n")
+    assert project.changed("site.yml", "--tags", "dns")["example.com"] == 1
+    write_dns(
+        project,
+        "  - {name: shop, type: CNAME, content: www.example.com, state: absent}\n"
+        "  - {name: shop, type: A, content: 192.0.2.7}\n",
+    )
+    assert project.changed("site.yml", "--tags", "dns")["example.com"] == 1
+    assert project.changed("site.yml", "--tags", "dns")["example.com"] == 0
+
+
+def test_a_record_can_name_its_own_zone(project):
+    write_dns(project, "  - {name: www, type: A, content: 192.0.2.7, zone_id: example.net}\n")
+    shown = project.run("site.yml", "--tags", "dns", "--diff")
+    assert "www.example.net" in shown and "www.example.com" not in shown
+
+
+def test_a_mistyped_option_is_refused_before_anything_changes(project):
+    write_dns(project, "  - {name: www, type: A, content: 192.0.2.7, proxed: true}\n")
+    shown = project.run("site.yml", "--tags", "dns", ok=False)
+    assert "proxed" in shown and "Manage DNS records" not in shown
+
+
+def test_the_tag_of_one_role_leaves_the_tunnel_servers_alone(project):
+    args = ["--list-tasks", "--limit", "all"]
+    assert "Gather the facts the role relies on" in project.run("site.yml", *args, "--tags", "cloudflared")
+    assert "Gather the facts the role relies on" not in project.run("site.yml", *args, "--tags", "dns")
 
 
 def test_a_mistyped_inventory_stops_the_run(project):

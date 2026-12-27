@@ -22,5 +22,16 @@
   ansible.builtin.set_fact:
     __cloudflared_binary: "{{ cloudflared_windows_install_dir }}\\{{ __cloudflared_windows_exe_name }}"
     __cloudflared_binary_changed: "{{ __cloudflared_binary_result | default({}) is changed }}"
+  # Every other part needs to know this too.
   tags:
-    - always
+    - cloudflared
+    - cloudflared.install
+    - cloudflared.sysctl
+    - cloudflared.service
+    - cloudflared.configure
+    - cloudflared.tunnels
+    - cloudflared.verify
+    - cloudflared.remove
+    - install
+    - configure
+    - deploy

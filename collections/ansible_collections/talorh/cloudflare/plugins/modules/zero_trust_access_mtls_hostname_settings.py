@@ -59,7 +59,7 @@ options:
       - always
     default: on_create
 notes:
-  - 'The API token needs the C(Access: Mutual TLS Certificates Write) permission.'
+  - "The API token needs the C(Access: Mutual TLS Certificates Write) permission."
   - Available on these zone plans - Enterprise.
   - Cloudflare has no way to delete this setting, so the module has no O(ignore:state) option.
 seealso:

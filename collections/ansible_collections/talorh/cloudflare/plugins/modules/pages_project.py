@@ -70,7 +70,7 @@ options:
             description:
               - Constellation bindings used for Pages Functions.
               - Each key is a name you choose. Each value is a dictionary with these keys.
-              - C(project_id) - The project ID.
+              - C(project_id) - The ID of the Workers AI project.
             type: dict
           always_use_latest_compatibility_date:
             description:
@@ -118,7 +118,7 @@ options:
             description:
               - Environment variables used for builds and Pages Functions.
               - Each key is a name you choose. Each value is a dictionary with these keys.
-              - C(type) - The type.
+              - C(type) - Whether the value is V(plain_text) or V(secret_text).
               - C(value) - The value of a variable, when the type is V(plain_text). Use V(secret) for a
                 secret.
               - C(secret) - The value, when the type is V(secret_text). Cloudflare never returns it. Leave it
@@ -133,7 +133,7 @@ options:
             description:
               - Hyperdrive bindings used for Pages Functions.
               - Each key is a name you choose. Each value is a dictionary with these keys.
-              - C(id) - The ID.
+              - C(id) - The ID of the Hyperdrive configuration.
             type: dict
           kv_namespaces:
             description:
@@ -155,7 +155,7 @@ options:
             description:
               - MTLS bindings used for Pages Functions.
               - Each key is a name you choose. Each value is a dictionary with these keys.
-              - C(certificate_id) - The certificate ID.
+              - C(certificate_id) - The ID of the client certificate.
             type: dict
           placement:
             description:
@@ -200,7 +200,7 @@ options:
             description:
               - Vectorize bindings used for Pages Functions.
               - Each key is a name you choose. Each value is a dictionary with these keys.
-              - C(index_name) - The index name.
+              - C(index_name) - The name of the Vectorize index.
             type: dict
           wrangler_config_hash:
             description:
@@ -215,7 +215,7 @@ options:
             description:
               - Constellation bindings used for Pages Functions.
               - Each key is a name you choose. Each value is a dictionary with these keys.
-              - C(project_id) - The project ID.
+              - C(project_id) - The ID of the Workers AI project.
             type: dict
           always_use_latest_compatibility_date:
             description:
@@ -263,7 +263,7 @@ options:
             description:
               - Environment variables used for builds and Pages Functions.
               - Each key is a name you choose. Each value is a dictionary with these keys.
-              - C(type) - The type.
+              - C(type) - Whether the value is V(plain_text) or V(secret_text).
               - C(value) - The value of a variable, when the type is V(plain_text). Use V(secret) for a
                 secret.
               - C(secret) - The value, when the type is V(secret_text). Cloudflare never returns it. Leave it
@@ -278,7 +278,7 @@ options:
             description:
               - Hyperdrive bindings used for Pages Functions.
               - Each key is a name you choose. Each value is a dictionary with these keys.
-              - C(id) - The ID.
+              - C(id) - The ID of the Hyperdrive configuration.
             type: dict
           kv_namespaces:
             description:
@@ -300,7 +300,7 @@ options:
             description:
               - MTLS bindings used for Pages Functions.
               - Each key is a name you choose. Each value is a dictionary with these keys.
-              - C(certificate_id) - The certificate ID.
+              - C(certificate_id) - The ID of the client certificate.
             type: dict
           placement:
             description:
@@ -345,7 +345,7 @@ options:
             description:
               - Vectorize bindings used for Pages Functions.
               - Each key is a name you choose. Each value is a dictionary with these keys.
-              - C(index_name) - The index name.
+              - C(index_name) - The name of the Vectorize index.
             type: dict
           wrangler_config_hash:
             description:
@@ -363,7 +363,7 @@ options:
     suboptions:
       config:
         description:
-          - The config.
+          - Which repository to build from, and when.
         type: dict
         required: true
         suboptions:
@@ -489,11 +489,11 @@ EXAMPLES = r"""
       destination_dir: dist
     deployment_configs:
       production:
-        compatibility_date: '2026-12-01'
+        compatibility_date: "2026-12-01"
         env_vars:
           API_KEY:
             type: secret_text
-            secret: '{{ vault_docs_api_key }}'
+            secret: "{{ vault_docs_api_key }}"
     state: present
 """
 
@@ -854,7 +854,7 @@ resource:
         - When the project was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2017-01-01T00:00:00Z'
+      sample: "2017-01-01T00:00:00Z"
     deployment_configs:
       description:
         - Configs for deployments in a project.
@@ -1456,7 +1456,7 @@ resource:
       contains:
         config:
           description:
-            - The config.
+            - Which repository to build from, and when.
           returned: when Cloudflare returns it
           type: dict
           contains:

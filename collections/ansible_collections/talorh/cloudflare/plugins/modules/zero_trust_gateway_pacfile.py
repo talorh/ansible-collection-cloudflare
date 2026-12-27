@@ -88,7 +88,7 @@ EXAMPLES = r"""
     account_id: Example Company
     name: Office browsers
     slug: office
-    contents: '{{ lookup(''ansible.builtin.file'', ''files/office.pac'') }}'
+    contents: "{{ lookup('ansible.builtin.file', 'files/office.pac') }}"
     state: present
 """
 
@@ -116,7 +116,7 @@ resource:
         - The created at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     description:
       description:
         - Detailed description of the PAC file.
@@ -146,7 +146,7 @@ resource:
         - The updated at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     url:
       description:
         - Unique URL to download the PAC file.

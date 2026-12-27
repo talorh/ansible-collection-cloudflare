@@ -78,8 +78,8 @@ class Certificate:
             _tag, whole, _end = _read(base64.b64decode("".join(match.group(1).split())), 0)
             parts = _children(_children(whole)[0][1])
             parts = parts[1:] if parts[0][0] == 0xA0 else parts
-            start, end = _children(parts[3][1])[:2]
-            self.not_before, self.not_after = _time(*start), _time(*end)
+            _start, end = _children(parts[3][1])[:2]
+            self.not_after = _time(*end)
             extensions = [content for tag, content in parts[6:] if tag == 0xA3]
             names = _alt_names(_read(extensions[0], 0)[1]) if extensions else []
             self.names = sorted(set(names or _common_name(parts[4][1])))
@@ -98,7 +98,7 @@ def request_key(pem):
         raise ResourceError("The csr isn't a certificate signing request in PEM format.")
 
 
-def _day(text):
+def _moment(text):
     """Return the date and time of an API timestamp, to the second."""
     try:
         return datetime.strptime((text or "")[:19].replace(" ", "T"), "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
@@ -122,13 +122,13 @@ class UploadedCertificate(Resource):
         if given is None or self.params.get("match_on"):
             return super().matches()
         found = [i for i in self.all() if sorted(h.lower() for h in i.get(self.NAMES) or []) == given.names]
-        same_day = [i for i in found if _day(i.get("expires_on")) == given.not_after]
-        return same_day[:1] or found
+        same_expiry = [i for i in found if _moment(i.get("expires_on")) == given.not_after]
+        return same_expiry[:1] or found
 
     def present(self):
         current = self.existing()
         given = self.given()
-        if current is None or given is None or _day(current.get("expires_on")) in (None, given.not_after):
+        if current is None or given is None or _moment(current.get("expires_on")) in (None, given.not_after):
             return super().present()
         desired = self.wanted(current)
         changed = [n for n in differences(self.fields, desired, current) if n != "certificate"] + ["certificate"]
@@ -144,8 +144,9 @@ class OriginPullHostname(Resource):
 
     def call(self, action, object_id=None, body=None):
         if action == "delete":
-            # Cloudflare removes the setting when enabled is null.
-            body = {"cert_id": self.params.get("cert_id"), "enabled": None}
+            # Cloudflare removes the setting when enabled is null. The certificate is the one that is there now.
+            current = self.get(None) or {}
+            body = {"cert_id": current.get("cert_id") or self.params.get("cert_id"), "enabled": None}
         if action != "read":
             entry = dict(body or {}, hostname=self.params["hostname"])
             body = {"config": [dict((k, v) for k, v in entry.items() if v is not None or k == "enabled")]}
@@ -164,6 +165,8 @@ class OriginCertificate(Resource):
         now = datetime.now(timezone.utc)
         found = []
         for item in self.all({"zone_id": self.params["zone_id"]}):
+            if not item.get("certificate"):
+                continue
             certificate = Certificate(item.get("certificate"))
             if certificate.public_key == key and certificate.not_after > now:
                 found.append(dict(item, csr=self.params["csr"]))

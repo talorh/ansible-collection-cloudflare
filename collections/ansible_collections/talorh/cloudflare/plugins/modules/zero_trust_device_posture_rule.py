@@ -77,7 +77,7 @@ options:
         type: str
       compliance_status:
         description:
-          - Compliance Status.
+          - What the device management service has to say about the device.
         type: str
         choices:
           - compliant
@@ -95,17 +95,17 @@ options:
         type: str
       count_operator:
         description:
-          - Count Operator.
+          - How to compare the number of issues.
         type: str
         choices:
           - <
           - <=
-          - '>'
-          - '>='
+          - ">"
+          - ">="
           - ==
       domain:
         description:
-          - Domain.
+          - The Active Directory domain that the device has to be in.
         type: str
       eid_last_seen:
         description:
@@ -113,7 +113,7 @@ options:
         type: str
       enabled:
         description:
-          - Enabled.
+          - Whether it is on.
         type: bool
       exists:
         description:
@@ -151,7 +151,7 @@ options:
         type: str
       locations:
         description:
-          - The locations.
+          - Where to look for the client certificate.
         type: dict
         suboptions:
           paths:
@@ -208,8 +208,8 @@ options:
         choices:
           - <
           - <=
-          - '>'
-          - '>='
+          - ">"
+          - ">="
           - ==
       os:
         description:
@@ -230,7 +230,7 @@ options:
         type: str
       overall:
         description:
-          - Overall.
+          - The overall score that the device needs.
         type: str
       path:
         description:
@@ -256,21 +256,21 @@ options:
         type: float
       score_operator:
         description:
-          - Score Operator.
+          - How to compare the score.
         type: str
         choices:
           - <
           - <=
-          - '>'
-          - '>='
+          - ">"
+          - ">="
           - ==
       sensor_config:
         description:
-          - SensorConfig.
+          - The score that the sensor's settings need.
         type: str
       sha256:
         description:
-          - SHA-256.
+          - The SHA-256 checksum of the file.
         type: str
       state:
         description:
@@ -304,13 +304,13 @@ options:
         type: str
       version_operator:
         description:
-          - Version Operator.
+          - How to compare the version.
         type: str
         choices:
           - <
           - <=
-          - '>'
-          - '>='
+          - ">"
+          - ">="
           - ==
   match:
     description:
@@ -320,7 +320,7 @@ options:
     suboptions:
       platform:
         description:
-          - The platform.
+          - The operating system that the check is for.
         type: str
         choices:
           - windows
@@ -401,7 +401,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Access: Device Posture Write) permission.'
+  - "The API token needs the C(Access: Device Posture Write) permission."
 seealso:
   - name: Cloudflare documentation for device posture checks
     description: Product guide, limits and plan details.
@@ -507,7 +507,7 @@ resource:
           type: str
         compliance_status:
           description:
-            - Compliance Status.
+            - What the device management service has to say about the device.
           returned: when Cloudflare returns it
           type: str
         connection_id:
@@ -517,12 +517,12 @@ resource:
           type: str
         count_operator:
           description:
-            - Count Operator.
+            - How to compare the number of issues.
           returned: when Cloudflare returns it
           type: str
         domain:
           description:
-            - Domain.
+            - The Active Directory domain that the device has to be in.
           returned: when Cloudflare returns it
           type: str
         eid_last_seen:
@@ -532,7 +532,7 @@ resource:
           type: str
         enabled:
           description:
-            - Enabled.
+            - Whether it is on.
           returned: when Cloudflare returns it
           type: bool
         exists:
@@ -574,7 +574,7 @@ resource:
           type: str
         locations:
           description:
-            - The locations.
+            - Where to look for the client certificate.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -635,7 +635,7 @@ resource:
           type: str
         overall:
           description:
-            - Overall.
+            - The overall score that the device needs.
           returned: when Cloudflare returns it
           type: str
         path:
@@ -661,17 +661,17 @@ resource:
           type: float
         score_operator:
           description:
-            - Score Operator.
+            - How to compare the score.
           returned: when Cloudflare returns it
           type: str
         sensor_config:
           description:
-            - SensorConfig.
+            - The score that the sensor's settings need.
           returned: when Cloudflare returns it
           type: str
         sha256:
           description:
-            - SHA-256.
+            - The SHA-256 checksum of the file.
           returned: when Cloudflare returns it
           type: str
         state:
@@ -708,7 +708,7 @@ resource:
           type: str
         version_operator:
           description:
-            - Version Operator.
+            - How to compare the version.
           returned: when Cloudflare returns it
           type: str
     match:
@@ -720,7 +720,7 @@ resource:
       contains:
         platform:
           description:
-            - The platform.
+            - The operating system that the check is for.
           returned: when Cloudflare returns it
           type: str
     name:

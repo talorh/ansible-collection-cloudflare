@@ -72,7 +72,7 @@ EXAMPLES = r"""
   talorh.cloudflare.image:
     account_id: Example Company
     id: pictures/logo-large.png
-    src: '{{ playbook_dir }}/files/picture.png'
+    src: "{{ playbook_dir }}/files/picture.png"
     metadata:
       team: web
     state: present
@@ -131,7 +131,7 @@ resource:
         - When the media item was uploaded.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00.123Z'
+      sample: "2014-01-02T02:20:00.123Z"
     url:
       description:
         - The address to copy the picture from.

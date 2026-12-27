@@ -34,7 +34,7 @@ options:
     suboptions:
       compression:
         description:
-          - The compression.
+          - How files are compressed.
         type: str
         choices:
           - uncompressed
@@ -44,7 +44,7 @@ options:
           - lz4
       decimal_encoding:
         description:
-          - The decimal encoding.
+          - How decimal numbers are written.
         type: str
         choices:
           - number
@@ -52,18 +52,18 @@ options:
           - bytes
       row_group_bytes:
         description:
-          - The row group bytes.
+          - How large each group of rows is, in bytes.
         type: int
       timestamp_format:
         description:
-          - The timestamp format.
+          - How times are written.
         type: str
         choices:
           - rfc3339
           - unix_millis
       type:
         description:
-          - The type.
+          - The file format.
         type: str
         choices:
           - json
@@ -71,11 +71,11 @@ options:
         required: true
       unstructured:
         description:
-          - The unstructured.
+          - Whether events have no fixed fields.
         type: bool
   http:
     description:
-      - The HTTP.
+      - The address that events can be sent to.
     type: dict
     suboptions:
       authentication:
@@ -90,7 +90,7 @@ options:
         suboptions:
           origins:
             description:
-              - The origins.
+              - The addresses of the websites.
             type: list
             elements: str
       enabled:
@@ -112,29 +112,29 @@ options:
     suboptions:
       fields:
         description:
-          - The fields.
+          - The fields of each event.
         type: list
         elements: dict
         suboptions:
           metadata_key:
             description:
-              - The metadata key.
+              - Fill the field from this piece of information about the event.
             type: str
           name:
             description:
-              - The name.
+              - The name of the field.
             type: str
           required:
             description:
-              - The required.
+              - Whether every event has the field.
             type: bool
           sql_name:
             description:
-              - The SQL name.
+              - The name to use for the field in SQL.
             type: str
           type:
             description:
-              - The type.
+              - What the field holds.
             type: str
             choices:
               - int32
@@ -149,7 +149,7 @@ options:
             required: true
           unit:
             description:
-              - The unit.
+              - The unit of a time.
             type: str
             choices:
               - second
@@ -158,11 +158,11 @@ options:
               - nanosecond
       inferred:
         description:
-          - The inferred.
+          - Whether to work the fields out from the data.
         type: bool
   worker_binding:
     description:
-      - The worker binding.
+      - Whether Workers can send events.
     type: dict
     suboptions:
       enabled:
@@ -258,37 +258,37 @@ resource:
       contains:
         compression:
           description:
-            - The compression.
+            - How files are compressed.
           returned: when Cloudflare returns it
           type: str
         decimal_encoding:
           description:
-            - The decimal encoding.
+            - How decimal numbers are written.
           returned: when Cloudflare returns it
           type: str
         row_group_bytes:
           description:
-            - The row group bytes.
+            - How large each group of rows is, in bytes.
           returned: when Cloudflare returns it
           type: int
         timestamp_format:
           description:
-            - The timestamp format.
+            - How times are written.
           returned: when Cloudflare returns it
           type: str
         type:
           description:
-            - The type.
+            - The file format.
           returned: when Cloudflare returns it
           type: str
         unstructured:
           description:
-            - The unstructured.
+            - Whether events have no fixed fields.
           returned: when Cloudflare returns it
           type: bool
     http:
       description:
-        - The HTTP.
+        - The address that events can be sent to.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -305,7 +305,7 @@ resource:
           contains:
             origins:
               description:
-                - The origins.
+                - The addresses of the websites.
               returned: when Cloudflare returns it
               type: list
               elements: str
@@ -339,44 +339,44 @@ resource:
       contains:
         fields:
           description:
-            - The fields.
+            - The fields of each event.
           returned: when Cloudflare returns it
           type: list
           elements: dict
           contains:
             metadata_key:
               description:
-                - The metadata key.
+                - Fill the field from this piece of information about the event.
               returned: when Cloudflare returns it
               type: str
             name:
               description:
-                - The name.
+                - The name of the field.
               returned: when Cloudflare returns it
               type: str
             required:
               description:
-                - The required.
+                - Whether every event has the field.
               returned: when Cloudflare returns it
               type: bool
             sql_name:
               description:
-                - The SQL name.
+                - The name to use for the field in SQL.
               returned: when Cloudflare returns it
               type: str
             type:
               description:
-                - The type.
+                - What the field holds.
               returned: when Cloudflare returns it
               type: str
             unit:
               description:
-                - The unit.
+                - The unit of a time.
               returned: when Cloudflare returns it
               type: str
         inferred:
           description:
-            - The inferred.
+            - Whether to work the fields out from the data.
           returned: when Cloudflare returns it
           type: bool
     version:
@@ -387,7 +387,7 @@ resource:
       sample: 3
     worker_binding:
       description:
-        - The worker binding.
+        - Whether Workers can send events.
       returned: when Cloudflare returns it
       type: dict
       contains:

@@ -26,12 +26,6 @@ options:
       - The ID of the video.
     type: str
     required: true
-  recreate:
-    description:
-      - Whether to delete the object and create it again when an option that can't be changed is different.
-      - The new object has a new ID, and anything that uses the old one is affected.
-    type: bool
-    default: false
   state:
     description:
       - Whether the download should exist.
@@ -55,7 +49,7 @@ EXAMPLES = r"""
 - name: Let people download the product tour
   talorh.cloudflare.stream_download:
     account_id: Example Company
-    identifier: '{{ product_tour.id }}'
+    identifier: "{{ product_tour.id }}"
     state: present
 """
 
@@ -129,7 +123,6 @@ DEFINITION = {
 ARGUMENT_SPEC = {
     **scope_argument_spec("account_id"),
     "identifier": dict(type="str", required=True),
-    "recreate": dict(type="bool", default=False),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }
 

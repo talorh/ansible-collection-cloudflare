@@ -100,7 +100,7 @@ workers_cron_trigger:
     schedules.cron: {description: "A cron expression in UTC, such as `0 3 * * *`."}
   examples:
     - name: Run the clean-up every night at 03:00 UTC
-      options: {script_name: orders-cleanup, schedules: [{cron: "0 3 * * *"}]}
+      options: {script_name: orders-api, schedules: [{cron: "0 3 * * *"}]}
 
 workers_custom_domain:
   title: Workers custom domains
@@ -341,7 +341,7 @@ connectivity_directory_service:
         name: orders-internal
         type: http
         http_port: 8080
-        host: {ipv4: 10.20.0.5, network: {tunnel_id: f70ff985-a4ef-4643-bbbc-4a0ed4fc8415}}
+        host: {ipv4: 10.20.0.5, network: {tunnel_id: sydney-dc1}}
 
 flagship_app:
   title: Flagship apps

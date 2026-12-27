@@ -17,7 +17,6 @@ class Call:
     path: str
     # Path placeholder -> Go field on the resource model, in path order.
     fields: list[tuple[str, str]] = field(default_factory=list)
-    paged: bool = False
     has_body: bool = False
 
 
@@ -87,7 +86,7 @@ def resolve(sdk: SDK, target: str, args: list) -> Call | None:
     parts = iter(fields)
     rendered = re.sub(r"%[sv]", lambda _: "{" + next(parts)[0] + "}", template)
     has_body = any(isinstance(a, dict) and "WithRequestBody" in str(a.get("$call")) for a in args)
-    return Call(found["http"], "/" + rendered.lstrip("/"), fields, found.get("paged", False), has_body)
+    return Call(found["http"], "/" + rendered.lstrip("/"), fields, has_body)
 
 
 def resource_calls(sdk: SDK, service: dict) -> tuple[dict[str, list[Call]], list[str]]:

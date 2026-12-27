@@ -2,13 +2,13 @@
 ---
 - name: Manage AI crawler payment rules
   talorh.cloudflare.monetization_rules:
-    zone_id: "{{ security_monetization_rules['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
-    rules: "{{ security_monetization_rules['rules'] | default(omit) }}"
-    update_secrets: "{{ security_monetization_rules['update_secrets'] | default(omit) }}"
-    state: "{{ security_monetization_rules['state'] | default('present') }}"
+    zone_id: "{{ security_monetization_rules.zone_id | default(security_zone_id, true) | default(omit, true) }}"
+    rules: "{{ security_monetization_rules.rules | default(omit) }}"
+    update_secrets: "{{ security_monetization_rules.update_secrets | default(omit) }}"
+    state: "{{ security_monetization_rules.state | default('present') }}"
   when:
     - security_monetization_rules | length > 0
-    - security_monetization_rules['state'] | default('present') == __security_state
+    - security_monetization_rules.state | default('present') == __security_state
   register: security_monetization_rules_result
   tags:
     - security

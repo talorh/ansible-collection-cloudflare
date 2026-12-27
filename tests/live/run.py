@@ -26,7 +26,6 @@ import yaml
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 MODULES = ROOT / "collections/ansible_collections/talorh/cloudflare/plugins/modules"
-PREFIX = "ansible-test-"
 
 sys.path.insert(0, str(ROOT / "collections"))
 

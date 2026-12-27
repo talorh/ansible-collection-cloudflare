@@ -69,7 +69,7 @@ resource:
       type: str
     bucket_id:
       description:
-        - Bucket ID.
+        - The bucket ID.
       returned: when Cloudflare returns it
       type: str
     domain:

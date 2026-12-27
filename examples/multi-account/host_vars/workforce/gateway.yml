@@ -5,5 +5,7 @@ gateway_policies:
     enabled: true
     filters:
       - dns
+    # Each number is a category, such as 80 for command and control, 117 for malware and 131 for phishing. The list:
+    # https://developers.cloudflare.com/cloudflare-one/traffic-controls/domain-categories/
     traffic: any(dns.security_category[*] in {68 178 80 83 176 175 117 131 134 151 153})
     precedence: 10

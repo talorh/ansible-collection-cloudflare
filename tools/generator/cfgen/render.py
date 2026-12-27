@@ -63,6 +63,12 @@ class Dumper(yaml.SafeDumper):
     def increase_indent(self, flow=False, indentless=False):
         return super().increase_indent(flow, False)
 
+    def choose_scalar_style(self):
+        """Use double quotes, as people do. Single ones would double every quote in a template."""
+        style, text = super().choose_scalar_style(), self.event.value
+        plain = text.isprintable() and '"' not in text and "\\" not in text
+        return '"' if style == "'" and plain else style
+
     def _write_words(self, text):
         """Break lines before a long word, not after it, so links stay within the line limit."""
         for index, word in enumerate(text.split(" ")):
@@ -90,6 +96,13 @@ class Dumper(yaml.SafeDumper):
         self._write_words(text.replace("'", "''"))
         return self.write_indicator("'", False)
 
+    def write_double_quoted(self, text, split=True):
+        if not split or not text.isprintable() or '"' in text or "\\" in text or "  " in text or text != text.strip():
+            return super().write_double_quoted(text, split)
+        self.write_indicator('"', True)
+        self._write_words(text)
+        return self.write_indicator('"', False)
+
 
 def _string(dumper, value):
     ambiguous = value.lower() in ("on", "off", "yes", "no", "y", "n", "true", "false", "null", "~")
@@ -102,6 +115,11 @@ Dumper.add_representer(str, _string)
 
 def dump(value) -> str:
     return yaml.dump(value, Dumper=Dumper, sort_keys=False, width=110, allow_unicode=True)
+
+
+def tasks(found: list[dict]) -> str:
+    """Return tasks with a blank line between them."""
+    return "\n".join(dump([task]) for task in found)
 
 
 class Module:
@@ -173,7 +191,11 @@ class Module:
 
     @property
     def can_recreate(self) -> bool:
-        return bool(self.made.delete and self.made.create and (self.immutable or not self.made.update))
+        """Say whether an option can differ in a way that only a new object fixes."""
+        if not self.made.delete or not self.made.create:
+            return False
+        fixed = set(self.body_options) - set(self.made.match or []) - set(self.path_options) - {"id"}
+        return bool(self.immutable or (not self.made.update and fixed))
 
     @property
     def has_secrets(self) -> bool:
@@ -266,6 +288,7 @@ class Module:
             "partial",
             "missing",
             "slow_list",
+            "complete_list",
         ):
             if self.entry.get(key):
                 out[key] = self.entry[key]
@@ -350,7 +373,7 @@ class Module:
             elif name in RESERVED and not (self.own_id and name == "id"):
                 docs[name] = {"description": self.common_doc(name), **doc_rules(rules)}
             else:
-                docs[name] = option_doc(name, field, rules)
+                docs[name] = option_doc(name, field, rules, self.name)
                 if name in self.required and self.made.create:
                     docs[name]["description"].append(
                         "Required when the object doesn't exist yet." if self.made.delete else "Required."
@@ -481,7 +504,7 @@ class Module:
                 continue
             if name in DICT_METHODS:
                 continue  # see bracket_note
-            contains[name] = return_doc(name, field)
+            contains[name] = return_doc(name, field, self.name)
             sample = self.api.resolve(samples.get(field.wire) or {}).get("example")
             if isinstance(sample, (str, int, float, bool)) and _fits(sample, field.type) and not field.secret:
                 contains[name]["sample"] = sample
@@ -552,7 +575,7 @@ class Module:
             + NOTICE
             + MODULE.format(
                 documentation=dump(self.documentation()),
-                examples=dump(self.examples()),
+                examples=tasks(self.examples()),
                 returns=dump(self.returns()),
                 collection=f"ansible_collections.{NAMESPACE}",
                 handler_file=handler_file,
@@ -660,8 +683,9 @@ def or_name(lines: list[str]) -> list[str]:
     return [first, *rest, "You can use a name in place of an ID."]
 
 
-def option_doc(name: str, field: Field, rules: dict) -> dict:
-    lines = describe(name, field.description, field.limits, field.elements)
+def option_doc(name: str, field: Field, rules: dict, inside: str) -> dict:
+    path = f"{inside}.{name}"
+    lines = describe(name, field.description, field.limits, field.elements, path)
     if field.deprecated:
         lines += [f"Deprecated by Cloudflare. {p}" for p in paragraphs(field.deprecated)[:1]]
     known = str(field.default).lower() in " ".join(lines).lower()
@@ -676,13 +700,13 @@ def option_doc(name: str, field: Field, rules: dict) -> dict:
     if field.is_map and field.fields:
         lines.append("Each key is a name you choose. Each value is a dictionary with these keys.")
         lines += [
-            f"C({n}) - {describe(n, f.description, f.limits, f.elements)[0]}"
+            f"C({n}) - {describe(n, f.description, f.limits, f.elements, f'{path}.{n}')[0]}"
             for n, f in field.fields.items()
             if f.is_option
         ]
     doc = {"description": lines, **doc_rules(rules)}
     if "options" in rules:
-        doc["suboptions"] = {n: option_doc(n, field.fields[n], inner) for n, inner in rules["options"].items()}
+        doc["suboptions"] = {n: option_doc(n, field.fields[n], inner, path) for n, inner in rules["options"].items()}
     return doc
 
 
@@ -704,17 +728,19 @@ def link_options(docs: dict, top: set[str], path: str = "") -> None:
             link_options(doc["suboptions"], top, f"{path}{name}.")
 
 
-def return_doc(name: str, field: Field) -> dict:
+def return_doc(name: str, field: Field, inside: str) -> dict:
     kind = "str" if field.type == "path" else field.type
     doc = {
-        "description": describe(name, field.description, {}, None)[:2],
+        "description": describe(name, field.description, {}, None, f"{inside}.{name}" if field.is_option else "")[:2],
         "returned": "when Cloudflare returns it",
         "type": kind,
     }
     if field.elements:
         doc["elements"] = field.elements
     if field.fields and not field.is_map:
-        doc["contains"] = {n: return_doc(n, f) for n, f in field.fields.items() if n not in DICT_METHODS}
+        doc["contains"] = {
+            n: return_doc(n, f, f"{inside}.{name}") for n, f in field.fields.items() if n not in DICT_METHODS
+        }
         doc["description"] += bracket_note(field.fields)
     return doc
 
@@ -728,7 +754,9 @@ def bracket_note(names) -> list[str]:
     if not clash:
         return []
     listed = " and ".join(f"C({n})" for n in clash)
-    return [f"It also has {listed}. Read {'it' if len(clash) == 1 else 'them'} with brackets, such as C(['{clash[0]}'])."]
+    return [
+        f"It also has {listed}. Read {'it' if len(clash) == 1 else 'them'} with brackets, such as C(['{clash[0]}'])."
+    ]
 
 
 def reserved(spec: dict, where: str = "") -> list[str]:
@@ -776,7 +804,8 @@ def spec_text(spec: dict, depth: int = 0) -> str:
     pad = "    " * (depth + 1)
     for name, rules in spec.items():
         if "_env" in rules:
-            parts.append(f'{pad}**scope_argument_spec("{name}"),\n')
+            optional = ", required=False" if rules.get("_optional") else ""
+            parts.append(f'{pad}**scope_argument_spec("{name}"{optional}),\n')
             continue
         inner = []
         for key, value in rules.items():

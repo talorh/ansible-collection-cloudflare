@@ -69,7 +69,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Cloud Email Security: Write) permission.'
+  - "The API token needs the C(Cloud Email Security: Write) permission."
   - Available on these zone plans - Enterprise.
 seealso:
   - name: Cloudflare documentation for the Email security impersonation registry
@@ -130,7 +130,7 @@ resource:
       sample: false
     last_modified:
       description:
-        - 'Deprecated, use V(modified_at) instead. End of life: November 1, 2026.'
+        - "Deprecated, use V(modified_at) instead. End of life: November 1, 2026."
       returned: when Cloudflare returns it
       type: str
     modified_at:

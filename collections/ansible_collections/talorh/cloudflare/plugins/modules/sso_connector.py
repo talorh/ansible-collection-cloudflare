@@ -129,7 +129,7 @@ resource:
         - Timestamp for the creation of the SSO connector.
       returned: when Cloudflare returns it
       type: str
-      sample: '2025-01-01T12:21:02.0000Z'
+      sample: "2025-01-01T12:21:02.0000Z"
     email_domain:
       description:
         - Email domain of the new SSO connector.
@@ -152,7 +152,7 @@ resource:
         - Timestamp for the last update of the SSO connector.
       returned: when Cloudflare returns it
       type: str
-      sample: '2025-01-01T12:21:02.0000Z'
+      sample: "2025-01-01T12:21:02.0000Z"
     use_fedramp_language:
       description:
         - Controls the display of FedRAMP language to the user during SSO login.

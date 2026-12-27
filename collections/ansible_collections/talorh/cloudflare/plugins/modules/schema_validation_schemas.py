@@ -95,7 +95,7 @@ EXAMPLES = r"""
     zone_id: example.com
     name: orders-api
     kind: openapi_v3
-    source: '{{ lookup(''ansible.builtin.file'', ''files/orders-openapi.yaml'') }}'
+    source: "{{ lookup('ansible.builtin.file', 'files/orders-openapi.yaml') }}"
     validation_enabled: true
     state: present
 """

@@ -91,11 +91,12 @@ EXAMPLES = r"""
     node_kind: root
     name: Example Company
     state: present
+
 - name: Add an account
   talorh.cloudflare.zero_trust_cws_tenant_structure_node:
     account_id: Example Company
     structure_id: production
-    native_id: '123456789012'
+    native_id: "123456789012"
     node_kind: account
     name: Platform
     parent: r-exmp

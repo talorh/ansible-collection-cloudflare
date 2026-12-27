@@ -2,8 +2,8 @@
 ---
 - name: Manage malicious upload scanning
   talorh.cloudflare.content_scanning:
-    zone_id: "{{ security_upload_scanning['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
-    value: "{{ security_upload_scanning['value'] | default(omit) }}"
+    zone_id: "{{ security_upload_scanning.zone_id | default(security_zone_id, true) | default(omit, true) }}"
+    value: "{{ security_upload_scanning.value | default(omit) }}"
   when: security_upload_scanning | length > 0
   register: security_upload_scanning_result
   tags:

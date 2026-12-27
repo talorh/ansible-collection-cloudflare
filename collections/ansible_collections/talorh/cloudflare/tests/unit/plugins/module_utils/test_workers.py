@@ -324,3 +324,17 @@ def test_a_pages_secret_is_not_sent_again():
 def test_an_empty_pages_variable_can_be_changed():
     api = Pages({"A": {"type": "plain_text", "value": ""}})
     assert pages(api, {"A": {"type": "plain_text", "value": "1"}}).present()[0] is True
+
+
+def test_a_worker_is_read_without_saying_which():
+    # resource_info reads an object with get(), so what find() knows about Workers has to be there too.
+    api = Workers(settings={"compatibility_date": "2026-12-01"}, files={"index.js": CODE})
+    found = make(WorkerScript, workers_script, api, script_name="shop").get(None)
+    assert found["script_name"] == "shop" and found["files"] == [{"name": "index.js", "content": CODE}]
+
+
+def test_a_worker_can_only_be_uploaded_with_its_files():
+    api = Workers(settings={}, files={"index.js": CODE})
+    with pytest.raises(ResourceError, match="needs files"):
+        make(WorkerScript, workers_script, api, script_name="shop").call("create", body={})
+    assert [r[0] for r in api.requests] == []

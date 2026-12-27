@@ -77,7 +77,7 @@ resource:
         - Pause the hold until this time, such as V(2027-01-31T15:56:36Z).
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-01-31T15:56:36+00:00'
+      sample: "2023-01-31T15:56:36+00:00"
     include_subdomains:
       description:
         - Whether the hold also covers subdomains and domains that belong to SSL for SaaS.

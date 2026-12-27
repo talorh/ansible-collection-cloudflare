@@ -165,7 +165,7 @@ resource:
         - When the widget was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.123123Z'
+      sample: "2014-01-01T05:20:00.123123Z"
     deployed_via:
       description:
         - Origin that created this widget, recorded at creation time and immutable afterward. Server-derived
@@ -204,7 +204,7 @@ resource:
         - When the widget was modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.123123Z'
+      sample: "2014-01-01T05:20:00.123123Z"
     name:
       description:
         - A name for the widget.

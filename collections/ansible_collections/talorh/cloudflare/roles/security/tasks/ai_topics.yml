@@ -2,8 +2,8 @@
 ---
 - name: Manage AI Security custom topics
   talorh.cloudflare.ai_security_custom_topics:
-    zone_id: "{{ security_ai_topics['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
-    topics: "{{ security_ai_topics['topics'] | default(omit) }}"
+    zone_id: "{{ security_ai_topics.zone_id | default(security_zone_id, true) | default(omit, true) }}"
+    topics: "{{ security_ai_topics.topics | default(omit) }}"
   when: security_ai_topics | length > 0
   register: security_ai_topics_result
   tags:

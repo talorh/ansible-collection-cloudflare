@@ -67,8 +67,9 @@ EXAMPLES = r"""
     zone_id: example.com
     setting_id: min_tls_version
     hostname: login.example.com
-    value: '1.3'
+    value: "1.3"
     state: present
+
 - name: Limit the ciphers of a legacy hostname
   talorh.cloudflare.hostname_tls_setting:
     zone_id: example.com
@@ -93,7 +94,7 @@ resource:
         - This is the time the tls setting was originally created for this hostname.
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-07-10T20:01:50.219171Z'
+      sample: "2023-07-10T20:01:50.219171Z"
     status:
       description:
         - Deployment status for the given tls setting.
@@ -105,7 +106,7 @@ resource:
         - This is the time the tls setting was updated.
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-07-10T20:01:50.219171Z'
+      sample: "2023-07-10T20:01:50.219171Z"
     value:
       description:
         - The setting's value. V(min_tls_version) takes a version such as V(1.2), V(ciphers) takes a list, and

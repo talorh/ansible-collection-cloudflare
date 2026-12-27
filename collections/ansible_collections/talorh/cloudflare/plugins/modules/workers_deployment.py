@@ -41,14 +41,14 @@ options:
     suboptions:
       max_delay:
         description:
-          - 'For V(mode: deferred): Set the maximum number of seconds to wait before forcing the update. When
-            omitted, the default maximum delay applies.'
+          - "For V(mode: deferred): Set the maximum number of seconds to wait before forcing the update. When
+            omitted, the default maximum delay applies."
           - Between 0 and 86400.
         type: float
       mode:
         description:
-          - 'For V(mode: immediate): Apply Durable Object code updates immediately.'
-          - 'For V(mode: deferred): Allow active Durable Objects to hibernate before updating their code.'
+          - "For V(mode: immediate): Apply Durable Object code updates immediately."
+          - "For V(mode: deferred): Allow active Durable Objects to hibernate before updating their code."
         type: str
         choices:
           - immediate
@@ -117,7 +117,7 @@ EXAMPLES = r"""
     script_name: orders-api
     strategy: percentage
     versions:
-      - version_id: '{{ orders_version.id }}'
+      - version_id: "{{ orders_version.id }}"
         percentage: 10
       - version_id: bcf48806-b317-4351-9ee7-36e7d557d4de
         percentage: 90
@@ -150,14 +150,14 @@ resource:
       contains:
         max_delay:
           description:
-            - 'For V(mode: deferred): Set the maximum number of seconds to wait before forcing the update.
-              When omitted, the default maximum delay applies.'
+            - "For V(mode: deferred): Set the maximum number of seconds to wait before forcing the update.
+              When omitted, the default maximum delay applies."
           returned: when Cloudflare returns it
           type: float
         mode:
           description:
-            - 'For V(mode: immediate): Apply Durable Object code updates immediately.'
-            - 'For V(mode: deferred): Allow active Durable Objects to hibernate before updating their code.'
+            - "For V(mode: immediate): Apply Durable Object code updates immediately."
+            - "For V(mode: deferred): Allow active Durable Objects to hibernate before updating their code."
           returned: when Cloudflare returns it
           type: str
     created_on:

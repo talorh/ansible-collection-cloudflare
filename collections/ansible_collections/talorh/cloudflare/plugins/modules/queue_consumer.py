@@ -42,7 +42,7 @@ options:
     type: str
   settings:
     description:
-      - The settings.
+      - How messages are delivered.
     type: dict
     suboptions:
       batch_size:
@@ -51,7 +51,7 @@ options:
         type: int
       email:
         description:
-          - The email.
+          - The email addresses to notify.
         type: list
         elements: dict
         suboptions:
@@ -106,7 +106,7 @@ options:
             required: true
   type:
     description:
-      - The type.
+      - What reads the messages, a Worker or your own code.
       - Required when the object doesn't exist yet.
     type: str
     choices:
@@ -198,7 +198,7 @@ resource:
       type: str
     settings:
       description:
-        - The settings.
+        - How messages are delivered.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -209,7 +209,7 @@ resource:
           type: int
         email:
           description:
-            - The email.
+            - The email addresses to notify.
           returned: when Cloudflare returns it
           type: list
           elements: dict
@@ -272,7 +272,7 @@ resource:
               type: str
     type:
       description:
-        - The type.
+        - What reads the messages, a Worker or your own code.
       returned: when Cloudflare returns it
       type: str
 id:

@@ -112,13 +112,13 @@ resource:
         - Timestamp of when the resource was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2021-01-25T18:22:34.317854Z'
+      sample: "2021-01-25T18:22:34.317854Z"
     deleted_at:
       description:
         - Timestamp of when the resource was deleted. If V(null), the resource has not been deleted.
       returned: when Cloudflare returns it
       type: str
-      sample: '2009-11-10T23:00:00.000000Z'
+      sample: "2009-11-10T23:00:00.000000Z"
     id:
       description:
         - UUID of the route.

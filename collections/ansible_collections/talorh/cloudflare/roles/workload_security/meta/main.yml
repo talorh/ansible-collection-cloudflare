@@ -4,7 +4,7 @@ galaxy_info:
   author: Talor Holloway
   description: Policies for the API requests that your servers and pipelines send to cloud providers.
   license: GPL-3.0-or-later
-  min_ansible_version: '2.16'
+  min_ansible_version: "2.16"
   platforms:
     - name: GenericLinux
       versions:

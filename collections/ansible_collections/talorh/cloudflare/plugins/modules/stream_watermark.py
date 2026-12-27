@@ -49,8 +49,8 @@ options:
     type: float
   position:
     description:
-      - 'The location of the image. Valid positions are: V(upperRight), V(upperLeft), V(lowerLeft),
-        V(lowerRight), and V(center). Note that V(center) ignores the O(padding) parameter.'
+      - "The location of the image. Valid positions are: V(upperRight), V(upperLeft), V(lowerLeft),
+        V(lowerRight), and V(center). Note that V(center) ignores the O(padding) parameter."
       - Can't be changed on an existing object. See O(recreate).
     type: str
   scale:
@@ -124,7 +124,7 @@ EXAMPLES = r"""
   talorh.cloudflare.stream_watermark:
     account_id: Example Company
     name: Logo
-    src: '{{ playbook_dir }}/files/logo.png'
+    src: "{{ playbook_dir }}/files/logo.png"
     position: lowerRight
     scale: 0.1
     state: present
@@ -148,7 +148,7 @@ resource:
         - The date and a time a watermark profile was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     downloaded_from:
       description:
         - The source URL for a downloaded image. If the watermark profile was created via direct upload, this
@@ -185,8 +185,8 @@ resource:
       sample: 0.1
     position:
       description:
-        - 'The location of the image. Valid positions are: V(upperRight), V(upperLeft), V(lowerLeft),
-          V(lowerRight), and V(center). Note that V(center) ignores the V(padding) parameter.'
+        - "The location of the image. Valid positions are: V(upperRight), V(upperLeft), V(lowerLeft),
+          V(lowerRight), and V(center). Note that V(center) ignores the V(padding) parameter."
       returned: when Cloudflare returns it
       type: str
       sample: center

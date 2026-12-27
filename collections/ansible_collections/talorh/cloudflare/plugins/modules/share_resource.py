@@ -51,7 +51,7 @@ options:
     type: str
   resource_type:
     description:
-      - Resource Type.
+      - The kind of object to share.
       - Required when the object doesn't exist yet.
       - Can't be changed on an existing object. See O(recreate).
     type: str
@@ -105,7 +105,7 @@ EXAMPLES = r"""
 - name: Add a ruleset to the share
   talorh.cloudflare.share_resource:
     account_id: Example Company
-    share_id: 3fd85f74b32742f1bff64a85009dda07
+    share_id: baseline-dns-policy
     resource_type: custom-ruleset
     resource_account_id: 9a7806061c88ada191ed06f989cc3dac
     resource_id: 2f2feab2026849078ba485f918791bdc
@@ -131,7 +131,7 @@ resource:
         - When the object was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-09-21T18:56:32.624632Z'
+      sample: "2023-09-21T18:56:32.624632Z"
     id:
       description:
         - Share Resource identifier.
@@ -148,7 +148,7 @@ resource:
         - When the object was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-09-21T18:56:32.624632Z'
+      sample: "2023-09-21T18:56:32.624632Z"
     resource_account_id:
       description:
         - The account that owns the resource. Must match the V(account_id) in the path.
@@ -163,12 +163,12 @@ resource:
       sample: 0a679032-bbb2-4b7e-9acc-dd5c5cb27a17
     resource_type:
       description:
-        - Resource Type.
+        - The kind of object to share.
       returned: when Cloudflare returns it
       type: str
     resource_version:
       description:
-        - Resource Version.
+        - The resource version.
       returned: when Cloudflare returns it
       type: int
     status:

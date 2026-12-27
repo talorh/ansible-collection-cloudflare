@@ -112,9 +112,9 @@ EXAMPLES = r"""
 - name: Store a database password for Workers
   talorh.cloudflare.secrets_store_secret:
     account_id: Example Company
-    store_id: 0123456789abcdef0123456789abcdef
+    store_id: default_secrets_store
     name: app_db_password
-    value: '{{ vault_app_db_password }}'
+    value: "{{ vault_app_db_password }}"
     scopes:
       - workers
     comment: Managed by Ansible

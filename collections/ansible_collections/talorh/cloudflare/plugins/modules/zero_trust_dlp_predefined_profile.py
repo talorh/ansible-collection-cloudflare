@@ -28,8 +28,7 @@ options:
     type: str
   ai_context_enabled:
     description:
-      - The AI context enabled.
-      - Cloudflare uses V(false) if you never set it.
+      - Whether a model looks at the text around a match, to find fewer false ones.
     type: bool
   allowed_match_count:
     description:
@@ -96,7 +95,7 @@ resource:
       type: str
     ai_context_enabled:
       description:
-        - The AI context enabled.
+        - Whether a model looks at the text around a match, to find fewer false ones.
       returned: when Cloudflare returns it
       type: bool
     allowed_match_count:

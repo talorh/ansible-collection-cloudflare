@@ -2,8 +2,8 @@
 ---
 - name: Manage Cache Reserve
   talorh.cloudflare.zone_cache_reserve:
-    zone_id: "{{ delivery_cache_reserve['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
-    value: "{{ delivery_cache_reserve['value'] | default(omit) }}"
+    zone_id: "{{ delivery_cache_reserve.zone_id | default(delivery_zone_id, true) | default(omit, true) }}"
+    value: "{{ delivery_cache_reserve.value | default(omit) }}"
   when: delivery_cache_reserve | length > 0
   register: delivery_cache_reserve_result
   tags:

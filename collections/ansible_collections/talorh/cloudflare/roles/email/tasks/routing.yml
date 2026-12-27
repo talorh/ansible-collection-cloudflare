@@ -2,13 +2,13 @@
 ---
 - name: Manage Email Routing
   talorh.cloudflare.email_routing_dns:
-    zone_id: "{{ email_routing['zone_id'] | default(email_zone_id, true) | default(omit, true) }}"
-    name: "{{ email_routing['name'] | default(omit) }}"
-    update_secrets: "{{ email_routing['update_secrets'] | default(omit) }}"
-    state: "{{ email_routing['state'] | default('present') }}"
+    zone_id: "{{ email_routing.zone_id | default(email_zone_id, true) | default(omit, true) }}"
+    name: "{{ email_routing.name | default(omit) }}"
+    update_secrets: "{{ email_routing.update_secrets | default(omit) }}"
+    state: "{{ email_routing.state | default('present') }}"
   when:
     - email_routing | length > 0
-    - email_routing['state'] | default('present') == __email_state
+    - email_routing.state | default('present') == __email_state
   register: email_routing_result
   tags:
     - email

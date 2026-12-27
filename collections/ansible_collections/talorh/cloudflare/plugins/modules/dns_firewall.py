@@ -107,7 +107,7 @@ options:
     type: float
   upstream_ips:
     description:
-      - The upstream IPs.
+      - The addresses of your own DNS servers.
       - Required when the object doesn't exist yet.
     type: list
     elements: str
@@ -259,7 +259,7 @@ resource:
         - Last modification of DNS Firewall cluster.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     name:
       description:
         - DNS Firewall cluster name.
@@ -293,7 +293,7 @@ resource:
       sample: 2
     upstream_ips:
       description:
-        - The upstream IPs.
+        - The addresses of your own DNS servers.
       returned: when Cloudflare returns it
       type: list
       elements: str

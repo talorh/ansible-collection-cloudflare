@@ -99,9 +99,11 @@ EXAMPLES = r"""
     type: full
     state: present
   register: new_zone
+
 - name: Show the nameservers to set at the registrar
   ansible.builtin.debug:
     var: new_zone.resource.name_servers
+
 - name: Pause Cloudflare on a zone
   talorh.cloudflare.zone:
     account_id: Example Company
@@ -123,7 +125,7 @@ resource:
         - The last time proof of ownership was detected and the zone was made active.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T00:01:00.12345Z'
+      sample: "2014-01-02T00:01:00.12345Z"
     cname_suffix:
       description:
         - Allows the customer to use a custom apex. *Tenants Only Configuration*.
@@ -135,7 +137,7 @@ resource:
         - When the zone was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     development_mode:
       description:
         - The interval (in seconds) from when development mode expires (positive integer) or last expired
@@ -195,7 +197,7 @@ resource:
         - When the zone was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     name:
       description:
         - The domain name, such as V(example.com).

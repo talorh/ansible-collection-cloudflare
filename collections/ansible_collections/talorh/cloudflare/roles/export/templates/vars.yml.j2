@@ -1,16 +1,17 @@
 # The {{ item }} settings of {{ export_zone_id or export_account_id }}, written by the talorh.cloudflare.export role.
 # The talorh.cloudflare.{{ item }} role applies them. Check with --check --diff before you change anything.
 ---
-{% for found in __export_read | selectattr('item.role', 'equalto', item) %}
+{% for found in __export_read | selectattr('role', 'equalto', item) %}
 {% for missing in found['secrets'] %}
-# {{ found['item']['variable'] }}[{{ missing['index'] }}] has secrets that Cloudflare doesn't return. Add them from a vault: {{ missing['options'] | join(', ') }}
+# {{ found['variable'] }}[{{ missing['index'] }}] has secrets that Cloudflare doesn't return. Add them from a vault: {{ missing['options'] | join(', ') }}
 {% endfor %}
-{% set here = {'zone_id': export_zone_id} if found['item']['own_zone'] and export_zone_id | length > 0 else {} %}
-{% if found['item']['kind'] == 'one' %}
-{{ {found['item']['variable']: found['resources_options'][0] | combine(here)} | talorh.cloudflare.to_vars }}
-{% elif found['item']['kind'] == 'values' %}
-{{ {found['item']['variable']: found['resources_options'] | items2dict(key_name='setting_id', value_name='value')} | talorh.cloudflare.to_vars }}
+{% set here = {'zone_id': export_zone_id} if found['own_zone'] and export_zone_id | length > 0 else {} %}
+{% if found['kind'] == 'one' %}
+{{ {found['variable']: found['resources_options'][0] | combine(here)} | talorh.cloudflare.to_vars }}
+{% elif found['kind'] == 'values' %}
+{# A setting without a value, such as an empty list of ciphers, has never been changed. #}
+{{ {found['variable']: found['resources_options'] | selectattr('value', 'defined') | items2dict(key_name='setting_id', value_name='value')} | talorh.cloudflare.to_vars }}
 {% else %}
-{{ {found['item']['variable']: found['resources_options'] | map('combine', here)} | talorh.cloudflare.to_vars }}
+{{ {found['variable']: found['resources_options'] | map('combine', here)} | talorh.cloudflare.to_vars }}
 {% endif %}
 {% endfor %}

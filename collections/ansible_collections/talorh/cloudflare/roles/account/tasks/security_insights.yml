@@ -2,8 +2,8 @@
 ---
 - name: Manage Security Insights scans
   talorh.cloudflare.security_insights_configuration:
-    account_id: "{{ account_security_insights['account_id'] | default(account_account_id, true) | default(omit, true) }}"
-    scans_enabled: "{{ account_security_insights['scans_enabled'] | default(omit) }}"
+    account_id: "{{ account_security_insights.account_id | default(account_account_id, true) | default(omit, true) }}"
+    scans_enabled: "{{ account_security_insights.scans_enabled | default(omit) }}"
   when: account_security_insights | length > 0
   register: account_security_insights_result
   tags:

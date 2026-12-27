@@ -79,7 +79,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Load Balancing: Monitors and Pools Write) permission.'
+  - "The API token needs the C(Load Balancing: Monitors and Pools Write) permission."
   - Available on these zone plans - Enterprise.
 seealso:
   - name: Cloudflare documentation for load balancing monitor groups
@@ -94,11 +94,11 @@ EXAMPLES = r"""
     account_id: Example Company
     description: Website and login
     members:
-      - monitor_id: f1aba936b94213e5b8dca0c0dbf1f9cc
+      - monitor_id: https-health
         enabled: true
         monitoring_only: false
         must_be_healthy: true
-      - monitor_id: 0123456789abcdef0123456789abcdef
+      - monitor_id: login-tcp
         enabled: true
         monitoring_only: true
         must_be_healthy: false
@@ -123,7 +123,7 @@ resource:
         - The timestamp of when the monitor group was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     description:
       description:
         - A name for the group. The module uses it to find the group again.
@@ -177,7 +177,7 @@ resource:
         - The timestamp of when the monitor group was last updated.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
 id:
   description: The object's ID.
   returned: when the object exists or was deleted

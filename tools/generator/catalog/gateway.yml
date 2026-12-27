@@ -26,6 +26,7 @@ zero_trust_gateway_policy:
     rule_settings.quarantine.file_types: {unordered: true}
   examples:
     - name: Block sites that are a security risk
+      hint: "Each number is a category: 68 anonymizers, 80 command and control, 83 cryptomining, 117 malware, 131 phishing, 134 private addresses, 151 spam, 153 spyware, 175 DNS tunnelling, 176 generated domains and 178 brand imitation."
       options:
         name: Block security risks
         action: block
@@ -35,6 +36,7 @@ zero_trust_gateway_policy:
         precedence: 10
         rule_settings: {block_page_enabled: true, block_reason: This site is a security risk}
     - name: Don't inspect apps that pin their certificate
+      hint: What follows the $ is the ID of a Gateway list, without its dashes.
       options:
         name: Do not inspect pinned apps
         action: "off"

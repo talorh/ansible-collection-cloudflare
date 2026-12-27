@@ -1938,13 +1938,14 @@ __export_wanted: >-
   {{ __export_resources | selectattr('scopes', 'contains', __export_scope)
      | selectattr('role', 'in', export_roles or __export_resources | map(attribute='role') | unique)
      | rejectattr('resource', 'in', [] if export_kv_values else ['workers_kv']) }}
-# What was read, and what a plan or a token doesn't cover.
+
+# Each part together with what came back for it.
+__export_all: "{{ __export_wanted | zip(__export_found['kinds'] | default([])) | map('combine') }}"
+# What there is something to write for.
 __export_read: >-
-  {{ __export_found['results'] | selectattr('resources_options', 'defined')
-     | rejectattr('resources_options', 'equalto', []) }}
-__export_secrets: "{{ __export_read | rejectattr('secrets', 'equalto', []) | map(attribute='item.variable') }}"
-__export_failed: >-
-  {{ __export_found['results'] | selectattr('msg', 'defined') | selectattr('status', 'undefined')
-     + __export_found['results'] | selectattr('msg', 'defined') | selectattr('status', 'defined')
-     | rejectattr('status', 'in', [400, 401, 403, 404]) }}
-__export_refused: "{{ __export_found['results'] | selectattr('resources_options', 'undefined') | map(attribute='item.resource') }}"
+  {{ __export_all | selectattr('resources_options', 'defined')
+     | rejectattr('resources_options', 'in', [[], [{}]]) }}
+# What a plan or a token doesn't cover. That is normal, so the role carries on.
+__export_refused: "{{ __export_all | selectattr('status', 'defined') | selectattr('status', 'in', [400, 401, 403, 404]) }}"
+# Anything else went wrong, so the role stops.
+__export_failed: "{{ __export_all | selectattr('msg', 'defined') | difference(__export_refused) }}"

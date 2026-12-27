@@ -276,7 +276,7 @@ options:
         suboptions:
           ipv4:
             description:
-              - The IPv4.
+              - The DNS servers to ask, by IPv4 address.
             type: list
             elements: dict
             suboptions:
@@ -302,7 +302,7 @@ options:
                 type: str
           ipv6:
             description:
-              - The IPv6.
+              - The DNS servers to ask, by IPv6 address.
             type: list
             elements: dict
             suboptions:
@@ -639,6 +639,7 @@ EXAMPLES = r"""
       block_page_enabled: true
       block_reason: This site is a security risk
     state: present
+
 - name: Don't inspect apps that pin their certificate
   talorh.cloudflare.zero_trust_gateway_policy:
     account_id: Example Company
@@ -676,7 +677,7 @@ resource:
         - The created at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     deleted_at:
       description:
         - Indicate the date of deletion, if any.
@@ -928,7 +929,7 @@ resource:
           contains:
             ipv4:
               description:
-                - The IPv4.
+                - The DNS servers to ask, by IPv4 address.
               returned: when Cloudflare returns it
               type: list
               elements: dict
@@ -957,7 +958,7 @@ resource:
                   type: str
             ipv6:
               description:
-                - The IPv6.
+                - The DNS servers to ask, by IPv6 address.
               returned: when Cloudflare returns it
               type: list
               elements: dict
@@ -1290,7 +1291,7 @@ resource:
         - The updated at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     version:
       description:
         - Indicate the version number of the rule(read-only).

@@ -97,13 +97,13 @@ resource:
         - The end of the current period and also when the next billing is due.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-03-31T12:20:00Z'
+      sample: "2014-03-31T12:20:00Z"
     current_period_start:
       description:
         - When the current billing period started. May match initial_period_start if this is the first period.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-05-11T12:20:00Z'
+      sample: "2014-05-11T12:20:00Z"
     frequency:
       description:
         - 'How often the subscription is renewed automatically. Note: Some plans may not support frequency

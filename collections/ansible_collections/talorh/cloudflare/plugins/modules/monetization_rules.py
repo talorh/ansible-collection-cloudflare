@@ -37,11 +37,11 @@ options:
         required: true
       description:
         description:
-          - The description.
+          - A note about what it is for.
         type: str
       enabled:
         description:
-          - The enabled.
+          - Whether it is on.
           - Cloudflare uses V(true) if you never set it.
         type: bool
       expression:
@@ -120,8 +120,8 @@ EXAMPLES = r"""
       - description: Articles
         expression: starts_with(http.request.uri.path, "/articles/")
         scheme: exact
-        price: '0.01'
-        address: '0x0000000000000000000000000000000000000000'
+        price: "0.01"
+        address: "0x0000000000000000000000000000000000000000"
     state: present
 """
 
@@ -149,12 +149,12 @@ resource:
           type: str
         description:
           description:
-            - The description.
+            - A note about what it is for.
           returned: when Cloudflare returns it
           type: str
         enabled:
           description:
-            - The enabled.
+            - Whether it is on.
           returned: when Cloudflare returns it
           type: bool
         expression:

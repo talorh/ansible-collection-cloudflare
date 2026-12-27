@@ -113,7 +113,7 @@ resource:
         - The RFC3339Nano timestamp when the deployment group was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2026-02-14T13:17:00.123456789Z'
+      sample: "2026-02-14T13:17:00.123456789Z"
     id:
       description:
         - The ID of the deployment group.
@@ -137,7 +137,7 @@ resource:
         - The RFC3339Nano timestamp when the deployment group was last updated.
       returned: when Cloudflare returns it
       type: str
-      sample: '2026-02-14T13:17:00.123456789Z'
+      sample: "2026-02-14T13:17:00.123456789Z"
     version_config:
       description:
         - Contains at least one version configuration.

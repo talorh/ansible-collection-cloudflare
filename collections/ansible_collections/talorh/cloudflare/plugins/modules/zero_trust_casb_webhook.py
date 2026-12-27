@@ -154,7 +154,7 @@ resource:
         - Timestamp when the webhook configuration was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2024-01-15T10:30:00Z'
+      sample: "2024-01-15T10:30:00Z"
     destination_url:
       description:
         - The HTTPS address to call.
@@ -207,7 +207,7 @@ resource:
         - Timestamp when the webhook configuration was last updated.
       returned: when Cloudflare returns it
       type: str
-      sample: '2024-01-20T14:45:00Z'
+      sample: "2024-01-20T14:45:00Z"
     version:
       description:
         - Version number of the configuration.

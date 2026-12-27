@@ -28,8 +28,7 @@ options:
     type: str
   ai_context_enabled:
     description:
-      - The AI context enabled.
-      - Cloudflare uses V(false) if you never set it.
+      - Whether a model looks at the text around a match, to find fewer false ones.
     type: bool
   allowed_match_count:
     description:
@@ -78,13 +77,13 @@ options:
     suboptions:
       group_id:
         description:
-          - The group ID.
+          - The sensitivity schema.
           - You can use a name in place of an ID.
         type: str
         required: true
       level_id:
         description:
-          - The level ID.
+          - The level in that schema.
           - You can use a name in place of an ID.
         type: str
         required: true
@@ -97,18 +96,17 @@ options:
     suboptions:
       enabled:
         description:
-          - The enabled.
+          - Whether the profile looks for it.
         type: bool
         required: true
       entry_id:
         description:
-          - The entry ID.
-          - You can use a name in place of an ID.
+          - The ID or name of the detection.
         type: str
         required: true
       entry_type:
         description:
-          - The entry type.
+          - The kind of detection.
         type: str
         choices:
           - custom
@@ -176,7 +174,7 @@ resource:
       type: str
     ai_context_enabled:
       description:
-        - The AI context enabled.
+        - Whether a model looks at the text around a match, to find fewer false ones.
       returned: when Cloudflare returns it
       type: bool
     allowed_match_count:
@@ -191,7 +189,7 @@ resource:
       type: str
     created_at:
       description:
-        - 'For V(type: custom): When the profile was created.'
+        - "For V(type: custom): When the profile was created."
       returned: when Cloudflare returns it
       type: str
     data_classes:
@@ -233,7 +231,7 @@ resource:
       type: bool
     open_access:
       description:
-        - 'For V(type: predefined): Whether this profile can be accessed by anyone.'
+        - "For V(type: predefined): Whether this profile can be accessed by anyone."
       returned: when Cloudflare returns it
       type: bool
     sensitivity_levels:
@@ -245,12 +243,12 @@ resource:
       contains:
         group_id:
           description:
-            - The group ID.
+            - The sensitivity schema.
           returned: when Cloudflare returns it
           type: str
         level_id:
           description:
-            - The level ID.
+            - The level in that schema.
           returned: when Cloudflare returns it
           type: str
     shared_entries:
@@ -263,17 +261,17 @@ resource:
       contains:
         enabled:
           description:
-            - The enabled.
+            - Whether the profile looks for it.
           returned: when Cloudflare returns it
           type: bool
         entry_id:
           description:
-            - The entry ID.
+            - The ID of the detection.
           returned: when Cloudflare returns it
           type: str
         entry_type:
           description:
-            - The entry type.
+            - The kind of detection.
           returned: when Cloudflare returns it
           type: str
     type:
@@ -283,7 +281,7 @@ resource:
       type: str
     updated_at:
       description:
-        - 'For V(type: custom): When the profile was lasted updated.'
+        - "For V(type: custom): When the profile was lasted updated."
       returned: when Cloudflare returns it
       type: str
 id:

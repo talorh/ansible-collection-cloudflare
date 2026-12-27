@@ -78,6 +78,7 @@ EXAMPLES = r"""
     zone_id: example.com
     status: active
     state: present
+
 - name: Turn off DNSSEC, after removing the DS record at the registrar
   talorh.cloudflare.zone_dnssec:
     zone_id: example.com
@@ -97,7 +98,7 @@ resource:
         - Algorithm key code.
       returned: when Cloudflare returns it
       type: str
-      sample: '13'
+      sample: "13"
     digest:
       description:
         - Digest hash.
@@ -115,7 +116,7 @@ resource:
         - Coded type for digest algorithm.
       returned: when Cloudflare returns it
       type: str
-      sample: '2'
+      sample: "2"
     dnssec_multi_signer:
       description:
         - If true, multi-signer DNSSEC is enabled on the zone, allowing multiple providers to serve a
@@ -176,7 +177,7 @@ resource:
         - When DNSSEC was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00Z'
+      sample: "2014-01-01T05:20:00Z"
     public_key:
       description:
         - Public key for DS record.

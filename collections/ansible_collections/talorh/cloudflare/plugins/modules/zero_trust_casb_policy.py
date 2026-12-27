@@ -129,7 +129,7 @@ EXAMPLES = r"""
     display_name: Report public files
     enabled: true
     applies_to_all_integrations: true
-    finding_type_id: 5a7d9e2f-1b3c-4d5e-8f6a-7b8c9d0e1f2a
+    finding_type_id: Disabled Microsoft user
     actions:
       webhook_configs:
         - webhook_config_id: SIEM
@@ -191,7 +191,7 @@ resource:
         - Timestamp when the policy was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2025-03-18T17:25:38.700541Z'
+      sample: "2025-03-18T17:25:38.700541Z"
     description:
       description:
         - Optional description of what this policy does.
@@ -203,7 +203,7 @@ resource:
         - Timestamp when the policy was disabled. Omitted from the response when the policy is enabled.
       returned: when Cloudflare returns it
       type: str
-      sample: '2025-03-18T17:25:38.700541Z'
+      sample: "2025-03-18T17:25:38.700541Z"
     display_name:
       description:
         - The name of the policy.
@@ -241,13 +241,13 @@ resource:
           create/update endpoints.
       returned: when Cloudflare returns it
       type: str
-      sample: '2025-03-18T17:25:38.700541Z'
+      sample: "2025-03-18T17:25:38.700541Z"
     updated_at:
       description:
         - Timestamp when the policy was last updated.
       returned: when Cloudflare returns it
       type: str
-      sample: '2025-03-18T17:25:38.700541Z'
+      sample: "2025-03-18T17:25:38.700541Z"
 id:
   description: The object's ID.
   returned: when the object exists or was deleted

@@ -83,7 +83,7 @@ These say where to connect. Each falls back to a variable that all roles share:
 - DNS records go to Cloudflare together, with the `dns_records` module. A zone with a thousand records takes a handful of requests, and a change that Cloudflare refuses changes nothing.
 - To delete something, set `state: absent` on it. Removing it from the list only makes Ansible stop managing it.
 - An object can have its own `zone_id`, so one list can cover several zones.
-- Results are in `<variable>_result`. For example, `dns_records_result.results[0].records[0].id` is the ID of the first object. A run that also removes something from that list leaves the removals there instead.
+- Results are in `<variable>_result`. For example, `dns_records_result.records[0].id` is the ID of the first record.
 - To run one part, use its variable as a tag, such as `--tags dns_records`.
 
 ## Licence

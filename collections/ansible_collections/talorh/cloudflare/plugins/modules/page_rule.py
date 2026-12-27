@@ -36,133 +36,133 @@ options:
     suboptions:
       always_use_https:
         description:
-          - The always use HTTPS.
+          - Whether to send HTTP visitors to HTTPS.
         type: bool
       automatic_https_rewrites:
         description:
-          - The automatic HTTPS rewrites.
+          - Whether to change HTTP links in pages to HTTPS, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       browser_cache_ttl:
         description:
-          - The browser cache TTL.
+          - How many seconds browsers keep a copy.
           - Between 0 and 31536000.
         type: int
       browser_check:
         description:
-          - The browser check.
+          - Whether to refuse visitors whose headers look like a bot's, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       bypass_cache_on_cookie:
         description:
-          - The bypass cache on cookie.
+          - A regular expression. A request with a matching cookie goes to the origin.
         type: str
       cache_by_device_type:
         description:
-          - The cache by device type.
+          - Whether to cache separately for phones, tablets and computers, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       cache_deception_armor:
         description:
-          - The cache deception armor.
+          - Whether to check that a file's extension matches its content type, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       cache_key_fields:
         description:
-          - The cache key fields.
+          - Which parts of a request decide whether two visitors get the same cached copy.
         type: dict
         suboptions:
           cookie:
             description:
-              - The cookie.
+              - Which cookies count.
             type: dict
             suboptions:
               check_presence:
                 description:
-                  - The check presence.
+                  - Cookies that count only by being there, whatever their value.
                 type: list
                 elements: str
               include:
                 description:
-                  - The include.
+                  - Cookies whose values count.
                 type: list
                 elements: str
           header:
             description:
-              - The header.
+              - Which request headers count.
             type: dict
             suboptions:
               check_presence:
                 description:
-                  - The check presence.
+                  - Headers that count only by being there, whatever their value.
                 type: list
                 elements: str
               exclude:
                 description:
-                  - The exclude.
+                  - Headers that don't count.
                 type: list
                 elements: str
               include:
                 description:
-                  - The include.
+                  - Headers whose values count.
                 type: list
                 elements: str
           host:
             description:
-              - The host.
+              - Which hostname counts.
             type: dict
             suboptions:
               resolved:
                 description:
-                  - The resolved.
+                  - Whether to use the origin's hostname in place of the one the visitor asked for.
                   - Cloudflare uses V(false) if you never set it.
                 type: bool
           query_string:
             description:
-              - The query string.
+              - Which query string parameters count.
             type: dict
             suboptions:
               exclude:
                 description:
-                  - The exclude.
+                  - Parameters that don't count. Use V(*) for all of them.
                 type: list
                 elements: str
               include:
                 description:
-                  - The include.
+                  - Parameters that count. Use V(*) for all of them.
                 type: list
                 elements: str
           user:
             description:
-              - The user.
+              - What about the visitor counts.
             type: dict
             suboptions:
               device_type:
                 description:
-                  - The device type.
+                  - Whether to cache separately for each kind of device.
                   - Cloudflare uses V(false) if you never set it.
                 type: bool
               geo:
                 description:
-                  - The geo.
+                  - Whether to cache separately for each visitor's country.
                   - Cloudflare uses V(false) if you never set it.
                 type: bool
               lang:
                 description:
-                  - The lang.
+                  - Whether to cache separately for each language.
                   - Cloudflare uses V(false) if you never set it.
                 type: bool
       cache_level:
         description:
-          - The cache level.
+          - How much to cache.
         type: str
         choices:
           - bypass
@@ -172,97 +172,97 @@ options:
           - cache_everything
       cache_on_cookie:
         description:
-          - The cache on cookie.
+          - A regular expression. Only a request with a matching cookie is cached.
         type: str
       cache_ttl_by_status:
         description:
-          - The cache TTL by status.
+          - How many seconds to cache a reply for, by its status code.
         type: dict
       disable_apps:
         description:
-          - The disable apps.
+          - Whether to turn Cloudflare Apps off.
         type: bool
       disable_performance:
         description:
-          - The disable performance.
+          - Whether to turn features that make pages faster off.
         type: bool
       disable_security:
         description:
-          - The disable security.
+          - Whether to turn some security features off.
         type: bool
       disable_zaraz:
         description:
-          - The disable zaraz.
+          - Whether to turn Zaraz off.
         type: bool
       edge_cache_ttl:
         description:
-          - The edge cache TTL.
+          - How many seconds Cloudflare keeps a copy.
           - Between 0 and 31536000.
         type: int
       email_obfuscation:
         description:
-          - The email obfuscation.
+          - Whether to hide email addresses in pages from bots, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       explicit_cache_control:
         description:
-          - The explicit cache control.
+          - Whether to follow the origin's V(Cache-Control) header, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       forwarding_url:
         description:
-          - The forwarding URL.
+          - Where to send visitors in place of the page.
         type: dict
         suboptions:
           status_code:
             description:
-              - The status code.
+              - The redirect's status code, V(301) or V(302).
             type: int
             required: true
           url:
             description:
-              - The URL.
+              - The address to send visitors to.
             type: str
             required: true
       host_header_override:
         description:
-          - The host header override.
+          - The V(Host) header to send to the origin.
         type: str
       ip_geolocation:
         description:
-          - The IP geolocation.
+          - Whether to tell the origin the visitor's country, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       mirage:
         description:
-          - The mirage.
+          - Whether to load images in a way that suits the visitor's device, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       opportunistic_encryption:
         description:
-          - The opportunistic encryption.
+          - Whether to let browsers use HTTP/2 over TLS for HTTP addresses, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       origin_error_page_pass_thru:
         description:
-          - The origin error page pass thru.
+          - Whether to show the origin's own error pages, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       polish:
         description:
-          - The polish.
+          - How to make images smaller.
         type: str
         choices:
           - "off"
@@ -270,32 +270,32 @@ options:
           - lossy
       resolve_override:
         description:
-          - The resolve override.
+          - The hostname to find the origin by, in place of the one the visitor asked for.
         type: str
       respect_strong_etag:
         description:
-          - The respect strong etag.
+          - Whether to keep strong V(ETag) headers as they are, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       response_buffering:
         description:
-          - The response buffering.
+          - Whether to wait for the whole reply before sending it on, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       rocket_loader:
         description:
-          - The rocket loader.
+          - Whether to load JavaScript after the page, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       security_level:
         description:
-          - The security level.
+          - How suspicious a visitor has to look before they are challenged.
         type: str
         choices:
           - "off"
@@ -306,14 +306,14 @@ options:
           - under_attack
       sort_query_string_for_cache:
         description:
-          - The sort query string for cache.
+          - Whether parameters in a different order share a cached copy, V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       ssl:
         description:
-          - The SSL.
+          - How Cloudflare connects to the origin.
         type: str
         choices:
           - "off"
@@ -323,14 +323,14 @@ options:
           - origin_pull
       true_client_ip_header:
         description:
-          - The true client IP header.
+          - Whether to send the visitor's address in V(True-Client-IP), V(on) or V(off).
         type: str
         choices:
           - "on"
           - "off"
       waf:
         description:
-          - The WAF.
+          - Whether the older managed rules run, V(on) or V(off).
         type: str
         choices:
           - "on"
@@ -412,276 +412,276 @@ resource:
       contains:
         always_use_https:
           description:
-            - The always use HTTPS.
+            - Whether to send HTTP visitors to HTTPS.
           returned: when Cloudflare returns it
           type: bool
         automatic_https_rewrites:
           description:
-            - The automatic HTTPS rewrites.
+            - Whether to change HTTP links in pages to HTTPS, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         browser_cache_ttl:
           description:
-            - The browser cache TTL.
+            - How many seconds browsers keep a copy.
           returned: when Cloudflare returns it
           type: int
         browser_check:
           description:
-            - The browser check.
+            - Whether to refuse visitors whose headers look like a bot's, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         bypass_cache_on_cookie:
           description:
-            - The bypass cache on cookie.
+            - A regular expression. A request with a matching cookie goes to the origin.
           returned: when Cloudflare returns it
           type: str
         cache_by_device_type:
           description:
-            - The cache by device type.
+            - Whether to cache separately for phones, tablets and computers, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         cache_deception_armor:
           description:
-            - The cache deception armor.
+            - Whether to check that a file's extension matches its content type, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         cache_key_fields:
           description:
-            - The cache key fields.
+            - Which parts of a request decide whether two visitors get the same cached copy.
           returned: when Cloudflare returns it
           type: dict
           contains:
             cookie:
               description:
-                - The cookie.
+                - Which cookies count.
               returned: when Cloudflare returns it
               type: dict
               contains:
                 check_presence:
                   description:
-                    - The check presence.
+                    - Cookies that count only by being there, whatever their value.
                   returned: when Cloudflare returns it
                   type: list
                   elements: str
                 include:
                   description:
-                    - The include.
+                    - Cookies whose values count.
                   returned: when Cloudflare returns it
                   type: list
                   elements: str
             header:
               description:
-                - The header.
+                - Which request headers count.
               returned: when Cloudflare returns it
               type: dict
               contains:
                 check_presence:
                   description:
-                    - The check presence.
+                    - Headers that count only by being there, whatever their value.
                   returned: when Cloudflare returns it
                   type: list
                   elements: str
                 exclude:
                   description:
-                    - The exclude.
+                    - Headers that don't count.
                   returned: when Cloudflare returns it
                   type: list
                   elements: str
                 include:
                   description:
-                    - The include.
+                    - Headers whose values count.
                   returned: when Cloudflare returns it
                   type: list
                   elements: str
             host:
               description:
-                - The host.
+                - Which hostname counts.
               returned: when Cloudflare returns it
               type: dict
               contains:
                 resolved:
                   description:
-                    - The resolved.
+                    - Whether to use the origin's hostname in place of the one the visitor asked for.
                   returned: when Cloudflare returns it
                   type: bool
             query_string:
               description:
-                - The query string.
+                - Which query string parameters count.
               returned: when Cloudflare returns it
               type: dict
               contains:
                 exclude:
                   description:
-                    - The exclude.
+                    - Parameters that don't count. Use V(*) for all of them.
                   returned: when Cloudflare returns it
                   type: list
                   elements: str
                 include:
                   description:
-                    - The include.
+                    - Parameters that count. Use V(*) for all of them.
                   returned: when Cloudflare returns it
                   type: list
                   elements: str
             user:
               description:
-                - The user.
+                - What about the visitor counts.
               returned: when Cloudflare returns it
               type: dict
               contains:
                 device_type:
                   description:
-                    - The device type.
+                    - Whether to cache separately for each kind of device.
                   returned: when Cloudflare returns it
                   type: bool
                 geo:
                   description:
-                    - The geo.
+                    - Whether to cache separately for each visitor's country.
                   returned: when Cloudflare returns it
                   type: bool
                 lang:
                   description:
-                    - The lang.
+                    - Whether to cache separately for each language.
                   returned: when Cloudflare returns it
                   type: bool
         cache_level:
           description:
-            - The cache level.
+            - How much to cache.
           returned: when Cloudflare returns it
           type: str
         cache_on_cookie:
           description:
-            - The cache on cookie.
+            - A regular expression. Only a request with a matching cookie is cached.
           returned: when Cloudflare returns it
           type: str
         cache_ttl_by_status:
           description:
-            - The cache TTL by status.
+            - How many seconds to cache a reply for, by its status code.
           returned: when Cloudflare returns it
           type: dict
         disable_apps:
           description:
-            - The disable apps.
+            - Whether to turn Cloudflare Apps off.
           returned: when Cloudflare returns it
           type: bool
         disable_performance:
           description:
-            - The disable performance.
+            - Whether to turn features that make pages faster off.
           returned: when Cloudflare returns it
           type: bool
         disable_security:
           description:
-            - The disable security.
+            - Whether to turn some security features off.
           returned: when Cloudflare returns it
           type: bool
         disable_zaraz:
           description:
-            - The disable zaraz.
+            - Whether to turn Zaraz off.
           returned: when Cloudflare returns it
           type: bool
         edge_cache_ttl:
           description:
-            - The edge cache TTL.
+            - How many seconds Cloudflare keeps a copy.
           returned: when Cloudflare returns it
           type: int
         email_obfuscation:
           description:
-            - The email obfuscation.
+            - Whether to hide email addresses in pages from bots, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         explicit_cache_control:
           description:
-            - The explicit cache control.
+            - Whether to follow the origin's V(Cache-Control) header, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         forwarding_url:
           description:
-            - The forwarding URL.
+            - Where to send visitors in place of the page.
           returned: when Cloudflare returns it
           type: dict
           contains:
             status_code:
               description:
-                - The status code.
+                - The redirect's status code, V(301) or V(302).
               returned: when Cloudflare returns it
               type: int
             url:
               description:
-                - The URL.
+                - The address to send visitors to.
               returned: when Cloudflare returns it
               type: str
         host_header_override:
           description:
-            - The host header override.
+            - The V(Host) header to send to the origin.
           returned: when Cloudflare returns it
           type: str
         ip_geolocation:
           description:
-            - The IP geolocation.
+            - Whether to tell the origin the visitor's country, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         mirage:
           description:
-            - The mirage.
+            - Whether to load images in a way that suits the visitor's device, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         opportunistic_encryption:
           description:
-            - The opportunistic encryption.
+            - Whether to let browsers use HTTP/2 over TLS for HTTP addresses, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         origin_error_page_pass_thru:
           description:
-            - The origin error page pass thru.
+            - Whether to show the origin's own error pages, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         polish:
           description:
-            - The polish.
+            - How to make images smaller.
           returned: when Cloudflare returns it
           type: str
         resolve_override:
           description:
-            - The resolve override.
+            - The hostname to find the origin by, in place of the one the visitor asked for.
           returned: when Cloudflare returns it
           type: str
         respect_strong_etag:
           description:
-            - The respect strong etag.
+            - Whether to keep strong V(ETag) headers as they are, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         response_buffering:
           description:
-            - The response buffering.
+            - Whether to wait for the whole reply before sending it on, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         rocket_loader:
           description:
-            - The rocket loader.
+            - Whether to load JavaScript after the page, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         security_level:
           description:
-            - The security level.
+            - How suspicious a visitor has to look before they are challenged.
           returned: when Cloudflare returns it
           type: str
         sort_query_string_for_cache:
           description:
-            - The sort query string for cache.
+            - Whether parameters in a different order share a cached copy, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         ssl:
           description:
-            - The SSL.
+            - How Cloudflare connects to the origin.
           returned: when Cloudflare returns it
           type: str
         true_client_ip_header:
           description:
-            - The true client IP header.
+            - Whether to send the visitor's address in V(True-Client-IP), V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
         waf:
           description:
-            - The WAF.
+            - Whether the older managed rules run, V(on) or V(off).
           returned: when Cloudflare returns it
           type: str
     created_on:
@@ -689,7 +689,7 @@ resource:
         - The timestamp of when the Page Rule was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     id:
       description:
         - Identifier.
@@ -701,7 +701,7 @@ resource:
         - The timestamp of when the Page Rule was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     priority:
       description:
         - Rules with a higher number run first.

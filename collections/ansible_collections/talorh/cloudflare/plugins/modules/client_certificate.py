@@ -78,7 +78,7 @@ EXAMPLES = r"""
 - name: Issue a certificate for the mobile application
   talorh.cloudflare.client_certificate:
     zone_id: example.com
-    csr: '{{ lookup(''ansible.builtin.file'', ''files/mobile-app.csr'') }}'
+    csr: "{{ lookup('ansible.builtin.file', 'files/mobile-app.csr') }}"
     validity_days: 3650
     state: present
 """
@@ -142,7 +142,7 @@ resource:
         - Date that the Client Certificate expires.
       returned: when Cloudflare returns it
       type: str
-      sample: '2033-02-20T23:18:00Z'
+      sample: "2033-02-20T23:18:00Z"
     fingerprint_sha256:
       description:
         - Unique identifier of the Client Certificate.
@@ -160,7 +160,7 @@ resource:
         - Date that the Client Certificate was issued by the Certificate Authority.
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-02-23T23:18:00Z'
+      sample: "2023-02-23T23:18:00Z"
     location:
       description:
         - Location, provided by the CSR.

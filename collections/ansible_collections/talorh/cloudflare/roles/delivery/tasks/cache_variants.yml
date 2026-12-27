@@ -2,12 +2,12 @@
 ---
 - name: Manage Vary for Images
   talorh.cloudflare.zone_cache_variants:
-    zone_id: "{{ delivery_cache_variants['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
-    value: "{{ delivery_cache_variants['value'] | default(omit) }}"
-    state: "{{ delivery_cache_variants['state'] | default('present') }}"
+    zone_id: "{{ delivery_cache_variants.zone_id | default(delivery_zone_id, true) | default(omit, true) }}"
+    value: "{{ delivery_cache_variants.value | default(omit) }}"
+    state: "{{ delivery_cache_variants.state | default('present') }}"
   when:
     - delivery_cache_variants | length > 0
-    - delivery_cache_variants['state'] | default('present') == __delivery_state
+    - delivery_cache_variants.state | default('present') == __delivery_state
   register: delivery_cache_variants_result
   tags:
     - delivery

@@ -2,17 +2,14 @@
 ---
 - name: Manage WAF payload logging keys
   talorh.cloudflare.waf_payload_logging_key:
-    account_id: >-
-      {{ security_payload_logging_key['account_id'] | default(omit if (security_payload_logging_key['zone_id'] | default(security_zone_id)) | length > 0
-      else security_account_id, true) | default(omit, true) }}
-    zone_id: >-
-      {{ omit if (security_payload_logging_key['account_id'] | default('')) | length > 0
-      else security_payload_logging_key['zone_id'] | default(security_zone_id, true) | default(omit, true) }}
-    public_key: "{{ security_payload_logging_key['public_key'] | default(omit) }}"
-    state: "{{ security_payload_logging_key['state'] | default('present') }}"
+    # It belongs to the zone when there is one, unless it names an account.
+    account_id: "{{ security_payload_logging_key.account_id | default('' if security_payload_logging_key.zone_id | default(security_zone_id) else security_account_id, true) | default(omit, true) }}"
+    zone_id: "{{ omit if security_payload_logging_key.account_id | default('') else security_payload_logging_key.zone_id | default(security_zone_id, true) | default(omit, true) }}"
+    public_key: "{{ security_payload_logging_key.public_key | default(omit) }}"
+    state: "{{ security_payload_logging_key.state | default('present') }}"
   when:
     - security_payload_logging_key | length > 0
-    - security_payload_logging_key['state'] | default('present') == __security_state
+    - security_payload_logging_key.state | default('present') == __security_state
   register: security_payload_logging_key_result
   tags:
     - security

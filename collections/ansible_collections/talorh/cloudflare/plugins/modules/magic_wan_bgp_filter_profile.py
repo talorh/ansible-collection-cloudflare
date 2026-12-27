@@ -45,12 +45,12 @@ options:
     type: str
   targets:
     description:
-      - 'List of CIDR prefixes. Each entry may carry an optional suffix that specifies which prefix lengths to
-        match relative to the prefix length N: ''{X,Y}'' matches prefix lengths in the inclusive range [X, Y]
-        where N <= X <= Y <= max (max is 32 for IPv4, 128 for IPv6), ''{X}'' matches exactly length X
-        (equivalent to {X,X}), ''+'' is shorthand for {N, max} (the prefix and all more-specific subnets,
+      - "List of CIDR prefixes. Each entry may carry an optional suffix that specifies which prefix lengths to
+        match relative to the prefix length N: '{X,Y}' matches prefix lengths in the inclusive range [X, Y]
+        where N <= X <= Y <= max (max is 32 for IPv4, 128 for IPv6), '{X}' matches exactly length X
+        (equivalent to {X,X}), '+' is shorthand for {N, max} (the prefix and all more-specific subnets,
         including at length N itself; valid even when N is the maximum length). Omit the suffix to match the
-        prefix exactly at length N.'
+        prefix exactly at length N."
       - Required when the object doesn't exist yet.
     type: list
     elements: str
@@ -147,12 +147,12 @@ resource:
       sample: Allowed On-Prem Imports
     targets:
       description:
-        - 'List of CIDR prefixes. Each entry may carry an optional suffix that specifies which prefix lengths
-          to match relative to the prefix length N: ''{X,Y}'' matches prefix lengths in the inclusive range
-          [X, Y] where N <= X <= Y <= max (max is 32 for IPv4, 128 for IPv6), ''{X}'' matches exactly length X
-          (equivalent to {X,X}), ''+'' is shorthand for {N, max} (the prefix and all more-specific subnets,
+        - "List of CIDR prefixes. Each entry may carry an optional suffix that specifies which prefix lengths
+          to match relative to the prefix length N: '{X,Y}' matches prefix lengths in the inclusive range [X,
+          Y] where N <= X <= Y <= max (max is 32 for IPv4, 128 for IPv6), '{X}' matches exactly length X
+          (equivalent to {X,X}), '+' is shorthand for {N, max} (the prefix and all more-specific subnets,
           including at length N itself; valid even when N is the maximum length). Omit the suffix to match the
-          prefix exactly at length N.'
+          prefix exactly at length N."
       returned: when Cloudflare returns it
       type: list
       elements: str

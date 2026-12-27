@@ -72,6 +72,7 @@ EXAMPLES = r"""
     identifier: waf_block
     page_state: customized
     url: https://static.example.com/errors/blocked.html
+
 - name: Go back to Cloudflare's page for every zone in the account
   talorh.cloudflare.custom_pages:
     account_id: Example Company
@@ -97,7 +98,7 @@ resource:
         - The created on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     description:
       description:
         - The description.
@@ -109,7 +110,7 @@ resource:
         - The modified on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     preview_target:
       description:
         - The preview target.

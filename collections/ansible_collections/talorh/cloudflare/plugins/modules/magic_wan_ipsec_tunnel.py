@@ -35,7 +35,7 @@ options:
     type: bool
   bgp:
     description:
-      - The BGP.
+      - How to exchange routes with your router.
     type: dict
     suboptions:
       customer_asn:
@@ -65,9 +65,9 @@ options:
           - Note that *this is not a security measure*. MD5 is not a valid security mechanism, and the key is
             not treated as a secret value. This is *only* supported for preventing misconfiguration, not for
             defending against malicious attacks.
-          - 'The MD5 key, if set, must be of non-zero length and consist only of the following types of
-            character:'
-          - 'ASCII alphanumerics: V([a-zA-Z0-9]).'
+          - "The MD5 key, if set, must be of non-zero length and consist only of the following types of
+            character:"
+          - "ASCII alphanumerics: V([a-zA-Z0-9])."
           - Special characters in the set "'!@#$%^&*()+[]{}<>/.,;:_-~"= \|`.
           - In other words, MD5 keys may contain any printable ASCII character aside from newline (0x0A),
             quotation mark (V(")), vertical tab (0x0B), carriage return (0x0D), tab (0x09), form feed (0x0C),
@@ -81,7 +81,7 @@ options:
     type: str
   custom_remote_identities:
     description:
-      - The custom remote identities.
+      - Other names that your router may use when it connects.
     type: dict
     suboptions:
       fqdn_id:
@@ -103,7 +103,7 @@ options:
     type: str
   health_check:
     description:
-      - The health check.
+      - How Cloudflare checks that the tunnel works.
     type: dict
     suboptions:
       direction:
@@ -225,7 +225,7 @@ EXAMPLES = r"""
     cloudflare_endpoint: 203.0.113.1
     customer_endpoint: 198.51.100.2
     interface_address: 10.213.0.11/31
-    psk: '{{ vault_mel_ipsec_psk }}'
+    psk: "{{ vault_mel_ipsec_psk }}"
     health_check:
       enabled: true
       rate: mid
@@ -263,7 +263,7 @@ resource:
       sample: true
     bgp:
       description:
-        - The BGP.
+        - How to exchange routes with your router.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -354,10 +354,10 @@ resource:
         - The date and time the tunnel was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2017-06-14T00:00:00Z'
+      sample: "2017-06-14T00:00:00Z"
     custom_remote_identities:
       description:
-        - The custom remote identities.
+        - Other names that your router may use when it connects.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -382,7 +382,7 @@ resource:
       sample: Tunnel for ISP X
     health_check:
       description:
-        - The health check.
+        - How Cloudflare checks that the tunnel works.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -645,9 +645,9 @@ resource:
           type: str
         interface_address:
           description:
-            - 'A 31-bit prefix (/31 in CIDR notation) supporting two hosts, one for each side of the tunnel.
+            - "A 31-bit prefix (/31 in CIDR notation) supporting two hosts, one for each side of the tunnel.
               Select the subnet from the following private IP space: 10.0.0.0–10.255.255.255,
-              172.16.0.0–172.31.255.255, 192.168.0.0–192.168.255.255.'
+              172.16.0.0–172.31.255.255, 192.168.0.0–192.168.255.255."
           returned: when Cloudflare returns it
           type: str
         interface_address6:
@@ -882,9 +882,9 @@ resource:
           type: str
         interface_address:
           description:
-            - 'A 31-bit prefix (/31 in CIDR notation) supporting two hosts, one for each side of the tunnel.
+            - "A 31-bit prefix (/31 in CIDR notation) supporting two hosts, one for each side of the tunnel.
               Select the subnet from the following private IP space: 10.0.0.0–10.255.255.255,
-              172.16.0.0–172.31.255.255, 192.168.0.0–192.168.255.255.'
+              172.16.0.0–172.31.255.255, 192.168.0.0–192.168.255.255."
           returned: when Cloudflare returns it
           type: str
         interface_address6:
@@ -926,7 +926,7 @@ resource:
         - The date and time the tunnel was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2017-06-14T05:20:00Z'
+      sample: "2017-06-14T05:20:00Z"
     name:
       description:
         - The name of the tunnel. Use at most 15 letters, numbers and hyphens.

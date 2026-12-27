@@ -28,12 +28,12 @@ options:
     type: str
   caching:
     description:
-      - The caching.
+      - How query results are cached.
     type: dict
     suboptions:
       disabled:
         description:
-          - The disabled.
+          - Whether to turn the cache off.
         type: bool
       max_age:
         description:
@@ -136,9 +136,9 @@ options:
   origin_connection_limit:
     description:
       - The (soft) maximum number of connections the Hyperdrive is allowed to make to the origin database.
-      - 'Maximum allowed: 20 for free tier accounts, 100 for paid tier accounts. If not specified, defaults to
+      - "Maximum allowed: 20 for free tier accounts, 100 for paid tier accounts. If not specified, defaults to
         20 for free tier and 60 for paid tier. Certain Cloudflare-managed origins may be permitted a higher
-        limit. Contact Cloudflare if you need a higher limit.'
+        limit. Contact Cloudflare if you need a higher limit."
     type: int
   match_on:
     description:
@@ -192,7 +192,7 @@ EXAMPLES = r"""
       port: 5432
       database: orders
       user: worker
-      password: '{{ vault_orders_db_password }}'
+      password: "{{ vault_orders_db_password }}"
     caching:
       disabled: false
       max_age: 60
@@ -214,13 +214,13 @@ resource:
       type: str
     caching:
       description:
-        - The caching.
+        - How query results are cached.
       returned: when Cloudflare returns it
       type: dict
       contains:
         disabled:
           description:
-            - The disabled.
+            - Whether to turn the cache off.
           returned: when Cloudflare returns it
           type: bool
         max_age:
@@ -240,7 +240,7 @@ resource:
         - Defines the creation time of the Hyperdrive configuration.
       returned: when Cloudflare returns it
       type: str
-      sample: '2017-01-01T00:00:00Z'
+      sample: "2017-01-01T00:00:00Z"
     id:
       description:
         - Define configurations using a unique string identifier.
@@ -260,7 +260,7 @@ resource:
         - Defines the last modified time of the Hyperdrive configuration.
       returned: when Cloudflare returns it
       type: str
-      sample: '2017-01-01T00:00:00Z'
+      sample: "2017-01-01T00:00:00Z"
     mtls:
       description:
         - MTLS configuration for the origin connection. Cannot be used with VPC Service origins; TLS must be
@@ -349,9 +349,9 @@ resource:
     origin_connection_limit:
       description:
         - The (soft) maximum number of connections the Hyperdrive is allowed to make to the origin database.
-        - 'Maximum allowed: 20 for free tier accounts, 100 for paid tier accounts. If not specified, defaults
+        - "Maximum allowed: 20 for free tier accounts, 100 for paid tier accounts. If not specified, defaults
           to 20 for free tier and 60 for paid tier. Certain Cloudflare-managed origins may be permitted a
-          higher limit. Contact Cloudflare if you need a higher limit.'
+          higher limit. Contact Cloudflare if you need a higher limit."
       returned: when Cloudflare returns it
       type: int
       sample: 60
@@ -361,7 +361,7 @@ resource:
           endpoint. Omitted if the pool has never been explicitly restarted.
       returned: when Cloudflare returns it
       type: str
-      sample: '2017-01-01T00:00:00Z'
+      sample: "2017-01-01T00:00:00Z"
 id:
   description: The object's ID.
   returned: when the object exists or was deleted

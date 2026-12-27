@@ -142,10 +142,10 @@ options:
               - The minimum TLS version supported.
             type: str
             choices:
-              - '1.0'
-              - '1.1'
-              - '1.2'
-              - '1.3'
+              - "1.0"
+              - "1.1"
+              - "1.2"
+              - "1.3"
           tls_1_3:
             description:
               - Whether or not TLS 1.3 is enabled.
@@ -219,9 +219,10 @@ EXAMPLES = r"""
       method: txt
       type: dv
       settings:
-        min_tls_version: '1.3'
+        min_tls_version: "1.3"
     state: present
   register: customer
+
 - name: Send one customer to a separate origin
   talorh.cloudflare.custom_hostname:
     zone_id: example.com
@@ -246,7 +247,7 @@ resource:
         - This is the time the hostname was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2020-02-06T18:11:23.531995Z'
+      sample: "2020-02-06T18:11:23.531995Z"
     custom_metadata:
       description:
         - Unique key/value metadata for this hostname. These are per-hostname (customer) settings.
@@ -489,6 +490,7 @@ DEFINITION = {
     "query": {"hostname": "hostname"},
     "required": ["hostname"],
     "immutable": ["hostname"],
+    "complete_list": True,
 }
 
 ARGUMENT_SPEC = {

@@ -31,7 +31,7 @@ The token needs the permissions for the parts you use:
     cloudflare_zone_id: example.com
     zone_settings:
       ssl: strict
-      min_tls_version: '1.3'
+      min_tls_version: "1.3"
       always_use_https: "on"
   roles:
     - talorh.cloudflare.zone

@@ -263,7 +263,7 @@ Start with `journalctl -u cloudflared-<name>`, or `logs\cloudflared.log` on Wind
 | `cloudflared.remove` | Removal when `cloudflared_state: absent` |
 | `install`, `configure`, `deploy` | Grouped by phase |
 
-Facts, platform checks and validation are tagged `always`.
+Facts, platform checks and validation run with any of these tags. With a tag of another role, this role does nothing.
 
 ## Licence
 

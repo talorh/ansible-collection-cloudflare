@@ -55,7 +55,7 @@ options:
     suboptions:
       doh:
         description:
-          - The doh.
+          - DNS over HTTPS.
         type: dict
         required: true
         suboptions:
@@ -82,7 +82,7 @@ options:
             type: bool
       dot:
         description:
-          - The dot.
+          - DNS over TLS.
         type: dict
         required: true
         suboptions:
@@ -105,7 +105,7 @@ options:
                 required: true
       ipv4:
         description:
-          - The IPv4.
+          - DNS over IPv4.
         type: dict
         required: true
         suboptions:
@@ -115,7 +115,7 @@ options:
             type: bool
       ipv6:
         description:
-          - The IPv6.
+          - DNS over IPv6.
         type: dict
         required: true
         suboptions:
@@ -248,7 +248,7 @@ resource:
         - The created at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     dns64_enabled:
       description:
         - Enable DNS64 synthesis for DNS queries matched to this location. When updating a location, omitting
@@ -294,7 +294,7 @@ resource:
       contains:
         doh:
           description:
-            - The doh.
+            - DNS over HTTPS.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -324,7 +324,7 @@ resource:
               type: bool
         dot:
           description:
-            - The dot.
+            - DNS over TLS.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -349,7 +349,7 @@ resource:
                   type: str
         ipv4:
           description:
-            - The IPv4.
+            - DNS over IPv4.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -360,7 +360,7 @@ resource:
               type: bool
         ipv6:
           description:
-            - The IPv6.
+            - DNS over IPv6.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -452,7 +452,7 @@ resource:
         - The updated at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
 id:
   description: The object's ID.
   returned: when the object exists or was deleted

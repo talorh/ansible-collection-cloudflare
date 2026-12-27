@@ -87,7 +87,7 @@ EXAMPLES = r"""
     main_module: main.js
     files:
       - name: main.js
-        content: '{{ lookup(''ansible.builtin.file'', ''files/add_header.js'') }}'
+        content: "{{ lookup('ansible.builtin.file', 'files/add_header.js') }}"
     state: present
 """
 
@@ -104,7 +104,7 @@ resource:
         - Indicates when the snippet was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2000-01-01T00:00:00.000000Z'
+      sample: "2000-01-01T00:00:00.000000Z"
     files:
       description:
         - The files of the snippet.
@@ -127,7 +127,7 @@ resource:
         - Indicates when the snippet was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2000-01-01T00:00:00.000000Z'
+      sample: "2000-01-01T00:00:00.000000Z"
     zone_id:
       description:
         - Use this field to specify the unique ID of the zone.

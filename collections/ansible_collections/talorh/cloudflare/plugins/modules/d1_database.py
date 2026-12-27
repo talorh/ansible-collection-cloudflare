@@ -142,7 +142,7 @@ resource:
         - Specifies the timestamp the resource was created as an ISO8601 string.
       returned: when Cloudflare returns it
       type: str
-      sample: '2022-11-15T18:25:44.442097Z'
+      sample: "2022-11-15T18:25:44.442097Z"
     file_size:
       description:
         - The D1 database's size, in bytes.

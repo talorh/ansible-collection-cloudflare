@@ -32,7 +32,7 @@ options:
     type: str
   description:
     description:
-      - The description.
+      - A note about what it is for.
     type: str
   ha_mode:
     description:
@@ -106,8 +106,8 @@ EXAMPLES = r"""
     name: brisbane-branch
     description: 1 Example Street
     location:
-      lat: '-27.4698'
-      lon: '153.0251'
+      lat: "-27.4698"
+      lon: "153.0251"
     state: present
 """
 
@@ -132,7 +132,7 @@ resource:
       sample: ac60d3d0435248289d446cedd870bcf4
     description:
       description:
-        - The description.
+        - A note about what it is for.
       returned: when Cloudflare returns it
       type: str
     ha_mode:

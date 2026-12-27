@@ -84,10 +84,10 @@ argument_specs:
             description: Whether to keep a log of requests.
           dlp:
             type: dict
-            description: The DLP.
+            description: Which Data Loss Prevention profiles check requests and replies.
           guardrails:
             type: dict
-            description: The guardrails.
+            description: What to do about unsafe content, by the kind of content.
           id:
             type: str
             description: The name of the gateway, which is part of its address. Use lowercase letters, numbers
@@ -95,22 +95,22 @@ argument_specs:
             required: true
           log_classification:
             type: bool
-            description: The log classification.
+            description: Whether to classify what requests are about in the logs.
           log_management:
             type: int
-            description: The log management.
+            description: How many logs to keep.
           log_management_strategy:
             type: str
-            description: The log management strategy.
+            description: What to do when there are that many logs.
             choices:
               - STOP_INSERTING
               - DELETE_OLDEST
           logpush:
             type: bool
-            description: The logpush.
+            description: Whether Logpush can send the gateway's logs.
           logpush_public_key:
             type: str
-            description: The logpush public key.
+            description: The public key to encrypt logs with before Logpush sends them.
             no_log: false
           multiprovider_enabled:
             type: bool
@@ -120,7 +120,7 @@ argument_specs:
               can still use any of them. Model aliases (custom/) are not restricted.
           otel:
             type: list
-            description: The otel.
+            description: Where to send traces, in the OpenTelemetry format.
             elements: dict
           rate_limiting_interval:
             type: int
@@ -130,7 +130,7 @@ argument_specs:
             description: The number of requests to allow in each period. Use V(0) for no limit.
           rate_limiting_technique:
             type: str
-            description: The rate limiting technique.
+            description: Whether the limit counts from fixed times or over a sliding window.
             choices:
               - fixed
               - sliding
@@ -149,14 +149,14 @@ argument_specs:
             description: Maximum number of retry attempts for failed requests (1-5).
           spend_limits:
             type: dict
-            description: The spend limits.
+            description: The most that requests may cost.
           store_id:
             type: str
             description: Secrets Store used by this gateway. Omit on update to keep the current store. Cannot
               be cleared while stored keys or secret references depend on it.
           stripe:
             type: dict
-            description: The stripe.
+            description: How to report use to Stripe, for billing.
           workers_ai_billing_mode:
             type: str
             description: Controls how Workers AI inference calls routed through this gateway are billed.
@@ -167,7 +167,7 @@ argument_specs:
               - unified
           zdr:
             type: bool
-            description: The zdr.
+            description: Whether to only use providers that keep no data.
           update_secrets:
             type: str
             description: When to send values that Cloudflare doesn't show again, such as passwords and keys.
@@ -240,7 +240,7 @@ argument_specs:
             no_log: true
           legacy:
             type: bool
-            description: The legacy.
+            description: Whether it is a token of the older kind.
           name:
             type: str
             description: The name of the token.
@@ -283,7 +283,7 @@ argument_specs:
             description: Optional description for the namespace. Max 256 characters.
           public_endpoint_params:
             type: dict
-            description: The public endpoint params.
+            description: What the public address of the instance allows.
           state:
             type: str
             description: Whether the AI Search namespace should exist.
@@ -307,17 +307,17 @@ argument_specs:
             required: true
           ai_gateway_id:
             type: str
-            description: The AI gateway ID.
+            description: The AI Gateway that requests to models go through.
           aisearch_model:
             type: str
             description: A Workers AI model ID or an AI Gateway model ID compatible with the OpenAI Chat
               Completions API. An empty string uses the configured or default model.
           cache:
             type: bool
-            description: The cache.
+            description: Whether to reuse the answer to a similar question.
           cache_threshold:
             type: str
-            description: The cache threshold.
+            description: How similar two questions have to be to share an answer.
             choices:
               - super_strict_match
               - close_enough
@@ -325,8 +325,8 @@ argument_specs:
               - anything_goes
           cache_ttl:
             type: float
-            description: 'Cache entry TTL in seconds. Allowed values: 600 (10min), 1800 (30min), 3600 (1h),
-              7200 (2h), 21600 (6h), 43200 (12h), 86400 (24h), 172800 (48h), 259200 (72h), 518400 (6d).'
+            description: "Cache entry TTL in seconds. Allowed values: 600 (10min), 1800 (30min), 3600 (1h),
+              7200 (2h), 21600 (6h), 43200 (12h), 86400 (24h), 172800 (48h), 259200 (72h), 518400 (6d)."
             choices:
               - 600
               - 1800
@@ -340,23 +340,23 @@ argument_specs:
               - 518400
           chunk:
             type: bool
-            description: The chunk.
+            description: Whether to split documents into parts before indexing.
           chunk_overlap:
             type: int
-            description: The chunk overlap.
+            description: How much of a part is repeated in the next one, as a percentage.
           chunk_size:
             type: int
-            description: The chunk size.
+            description: How long each part is, in tokens.
           custom_metadata:
             type: list
-            description: The custom metadata.
+            description: Extra fields to store with each document, for filtering.
             elements: dict
           embedding_model:
             type: str
-            description: The embedding model.
+            description: The model that turns text into vectors.
           fusion_method:
             type: str
-            description: The fusion method.
+            description: How to combine the results of vector search and keyword search.
             choices:
               - max
               - rrf
@@ -374,35 +374,35 @@ argument_specs:
               indexing for new instances. When set, both vector and keyword are required.
           indexing_options:
             type: dict
-            description: The indexing options.
+            description: How documents are indexed.
           max_num_results:
             type: int
-            description: The max num results.
+            description: The most results to use.
           metadata:
             type: dict
-            description: The metadata.
+            description: Notes about how the instance was made.
           paused:
             type: bool
-            description: The paused.
+            description: Whether indexing is paused.
           public_endpoint_params:
             type: dict
-            description: The public endpoint params.
+            description: What the public address of the instance allows.
           reranking:
             type: bool
-            description: The reranking.
+            description: Whether a second model puts the results in a better order.
           reranking_model:
             type: str
-            description: The reranking model.
+            description: The model that reorders the results.
           retrieval_options:
             type: dict
-            description: The retrieval options.
+            description: How results are found.
           rewrite_model:
             type: str
             description: A Workers AI model ID or an AI Gateway model ID compatible with the OpenAI Chat
               Completions API. An empty string uses the configured or default model.
           rewrite_query:
             type: bool
-            description: The rewrite query.
+            description: Whether a model rewrites the question before searching.
           score_threshold:
             type: float
             description: Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
@@ -413,7 +413,7 @@ argument_specs:
               d1 database cannot be changed after creation.
           source_params:
             type: dict
-            description: The source params.
+            description: What to index from the source.
           summarization:
             type: bool
             description: Deprecated and ignored during indexing and search; changing it still re-indexes
@@ -424,9 +424,9 @@ argument_specs:
               existing files on the next sync. Use indexing_options.file_summary instead.
           sync_interval:
             type: float
-            description: 'Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
+            description: "Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800
               (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h). Defaults to
-              86400 (24h).'
+              86400 (24h)."
             choices:
               - 900
               - 1800
@@ -438,16 +438,16 @@ argument_specs:
               - 86400
           system_prompt_aisearch:
             type: str
-            description: The system prompt aisearch.
+            description: The instructions for the model that writes the answer.
           system_prompt_index_summarization:
             type: str
             description: Deprecated and has no effect. Use indexing_options.file_summary instead.
           system_prompt_rewrite_query:
             type: str
-            description: The system prompt rewrite query.
+            description: The instructions for the model that rewrites the question.
           token_id:
             type: str
-            description: The token ID.
+            description: The token that lets the instance read its source.
             no_log: false
           type:
             type: str

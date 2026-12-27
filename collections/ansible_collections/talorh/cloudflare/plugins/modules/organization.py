@@ -44,23 +44,23 @@ options:
     suboptions:
       business_address:
         description:
-          - The business address.
+          - The postal address.
         type: str
       business_email:
         description:
-          - The business email.
+          - The email address.
         type: str
       business_name:
         description:
-          - The business name.
+          - The name of the business.
         type: str
       business_phone:
         description:
-          - The business phone.
+          - The phone number.
         type: str
       external_metadata:
         description:
-          - The external metadata.
+          - Anything else you want to keep with it.
         type: str
   match_on:
     description:
@@ -105,9 +105,9 @@ EXAMPLES = r"""
     profile:
       business_name: Example Company
       business_email: cloud@example.com
-      business_phone: '+61255500100'
+      business_phone: "+61255500100"
       business_address: 1 Example St Sydney
-      external_metadata: ''
+      external_metadata: ""
     state: present
 """
 
@@ -229,27 +229,27 @@ resource:
       contains:
         business_address:
           description:
-            - The business address.
+            - The postal address.
           returned: when Cloudflare returns it
           type: str
         business_email:
           description:
-            - The business email.
+            - The email address.
           returned: when Cloudflare returns it
           type: str
         business_name:
           description:
-            - The business name.
+            - The name of the business.
           returned: when Cloudflare returns it
           type: str
         business_phone:
           description:
-            - The business phone.
+            - The phone number.
           returned: when Cloudflare returns it
           type: str
         external_metadata:
           description:
-            - The external metadata.
+            - Anything else you want to keep with it.
           returned: when Cloudflare returns it
           type: str
 id:

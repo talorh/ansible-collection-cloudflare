@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import io
 import json
 from urllib.error import URLError
 
 import pytest
 
+from ansible_collections.talorh.cloudflare.plugins.module_utils import client as client_module
 from ansible_collections.talorh.cloudflare.plugins.module_utils.client import (
     CloudflareClient,
     CloudflareError,
@@ -202,3 +204,65 @@ def test_the_token_only_goes_over_https(address):
 )
 def test_localhost_and_https_addresses_are_accepted(address):
     assert CloudflareClient(api_token="test", base_url=address).base_url == address
+
+
+def test_a_redirect_says_where_to_and_is_not_followed(api, client):
+    api.failures = [(301, {"location": "https://elsewhere.example.com/"}, b"")]
+    with pytest.raises(CloudflareError) as caught:
+        client.result("GET", "/zones")
+    assert "redirects to https://elsewhere.example.com/" in caught.value.message
+    assert len(api.requests) == 1
+
+
+def test_a_web_page_is_not_taken_for_an_answer(api, client):
+    api.failures = [(200, {"content-type": "text/html; charset=utf-8"}, b"<html>Sign in</html>")]
+    with pytest.raises(CloudflareError) as caught:
+        client.result("GET", "/zones")
+    assert "answered with a web page" in caught.value.message
+
+
+def test_a_file_that_holds_html_is_still_a_file(api, client):
+    api.failures = [(200, {"content-type": "application/javascript"}, b"return '<html></html>'")]
+    assert client.result("GET", "/script") == "return '<html></html>'"
+
+
+def test_a_web_page_for_an_outage_keeps_its_status(api, naps):
+    client = CloudflareClient(api_token="t", base_url=BASE, opener=api, sleep=naps.append, retries=0)
+    api.failures = [(502, {"content-type": "text/html"}, b"<html>Bad gateway</html>")]
+    with pytest.raises(CloudflareError) as caught:
+        client.result("GET", "/zones")
+    assert caught.value.status == 502 and "502" in caught.value.message
+
+
+def test_a_reply_has_a_largest_size(monkeypatch):
+    monkeypatch.setattr(client_module, "MAX_REPLY", 10)
+    assert client_module.read_all(io.BytesIO(b"x" * 10)) == b"x" * 10
+    with pytest.raises(CloudflareError, match="isn't from the Cloudflare API"):
+        client_module.read_all(io.BytesIO(b"x" * 11))
+
+
+class Unpaged(FakeApi):
+    """A list that refuses paging options and says nothing about its size."""
+
+    def answer(self, method, path, query, sent):
+        if query:
+            return error(400, 7003, "unexpected parameter")
+        return self.reply([{"id": n} for n in range(self.page_size)])
+
+
+@pytest.mark.parametrize("size", [3, 50, 120])
+def test_a_list_without_pages_is_read_once(size):
+    api = Unpaged(page_size=size)
+    client = CloudflareClient(api_token="t", base_url=BASE, opener=api, sleep=lambda s: None)
+    assert len(list(client.paginate("/things"))) == size
+    assert len(api.requests) == 2  # the second one leaves the page size out
+
+
+def test_a_list_that_only_gives_pages_is_read_to_the_end():
+    class Pages(FakeApi):
+        def answer(self, method, path, query, sent):
+            start = (int(query.get("page", 1)) - 1) * int(query["per_page"])
+            return self.reply([{"id": n} for n in range(120)][start : start + int(query["per_page"])])
+
+    client = CloudflareClient(api_token="t", base_url=BASE, opener=Pages(), sleep=lambda s: None)
+    assert [item["id"] for item in client.paginate("/things")] == list(range(120))

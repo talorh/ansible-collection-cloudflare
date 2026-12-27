@@ -26,12 +26,6 @@ options:
       - The ID of an existing signing key.
       - Without it the module creates a new one on every run.
     type: str
-  recreate:
-    description:
-      - Whether to delete the object and create it again when an option that can't be changed is different.
-      - The new object has a new ID, and anything that uses the old one is affected.
-    type: bool
-    default: false
   state:
     description:
       - Whether the signing key should exist.
@@ -82,7 +76,7 @@ resource:
         - The date and time a signing key was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     id:
       description:
         - Identifier.
@@ -128,7 +122,6 @@ DEFINITION = {
 ARGUMENT_SPEC = {
     **scope_argument_spec("account_id"),
     "id": dict(type="str"),
-    "recreate": dict(type="bool", default=False),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }
 

@@ -860,8 +860,8 @@ argument_specs:
             description: The ID or name of the zone.
           value:
             type: list
-            description: 'The standards to follow: V(pqh) for post-quantum hybrid key exchange, V(fips), or
-              both. An empty list has no limits.'
+            description: "The standards to follow: V(pqh) for post-quantum hybrid key exchange, V(fips), or
+              both. An empty list has no limits."
             elements: str
           state:
             type: str

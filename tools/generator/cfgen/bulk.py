@@ -8,7 +8,7 @@ from __future__ import annotations
 import pprint
 import re
 
-from .render import AUTHOR, FIRST_VERSION, LICENCE, NAMESPACE, NOTICE, Module, dump, spec_text
+from .render import AUTHOR, FIRST_VERSION, LICENCE, NAMESPACE, NOTICE, Module, dump, spec_text, tasks
 
 NAME = "dns_records"
 SOURCE = "dns_record"
@@ -64,6 +64,15 @@ EXAMPLES = [
         },
     },
     {
+        "name": "Change records in two zones",
+        f"{NAMESPACE}.{NAME}": {
+            "records": [
+                {"zone_id": "example.com", "name": "www", "type": "A", "content": "192.0.2.10"},
+                {"zone_id": "example.net", "name": "www", "type": "CNAME", "content": "www.example.com"},
+            ],
+        },
+    },
+    {
         "name": "Load the records from a file",
         f"{NAMESPACE}.{NAME}": {
             "zone_id": "example.com",
@@ -95,19 +104,28 @@ def text(one: Module) -> str:
     """Return the module's source."""
     spec = {n: r for n, r in one.argument_spec().items() if n != "zone_id"}
     docs = {n: d for n, d in one.option_docs().items() if n != "zone_id"}
-    scope = one.option_docs()["zone_id"]
+    own_zone = {
+        "zone_id": {"description": ["The ID or name of the record's zone, when it isn't O(zone_id)."], "type": "str"}
+    }
+    scope = {
+        "description": [
+            "The ID or name of the zone, for every record that doesn't name its own.",
+            "If you leave it out, the module uses the E(CLOUDFLARE_ZONE_ID) environment variable.",
+        ],
+        "type": "str",
+    }
     documentation = {
         "module": NAME,
         "short_description": "Manage many Cloudflare DNS records at once",
         "version_added": FIRST_VERSION,
         "author": AUTHOR,
         "description": [
-            "Creates, updates and deletes a list of DNS records in a zone.",
-            f"It reads the zone's records once and sends every change together, so a thousand records take a "
+            "Creates, updates and deletes a list of DNS records, in one zone or several.",
+            f"It reads each zone's records once and sends every change together, so a thousand records take a "
             f"handful of requests. M({NAMESPACE}.{SOURCE}) takes two or three requests for each record.",
             "Records that aren't in the list are left alone. To delete one, list it with O(records[].state=absent).",
-            "Cloudflare applies up to 200 changes at a time, and either all of them or none. Deletions go first, "
-            "then updates, then new records.",
+            "Cloudflare applies up to 200 changes to a zone at a time, and either all of them or none. Deletions go "
+            "first, then updates, then new records. So an A record can take the place of a CNAME in one run.",
         ],
         "extends_documentation_fragment": [f"{NAMESPACE}.auth", f"{NAMESPACE}.attributes"],
         "options": {
@@ -119,7 +137,7 @@ def text(one: Module) -> str:
                 "type": "list",
                 "elements": "dict",
                 "required": True,
-                "suboptions": _nest(docs, set(docs)),
+                "suboptions": {**own_zone, **_nest(docs, set(docs))},
             },
         },
         "notes": [
@@ -162,8 +180,13 @@ def text(one: Module) -> str:
         "deleted": {"description": "How many records were deleted.", "returned": "success", "type": "int", "sample": 0},
     }
     argument_spec = {
-        "zone_id": {"_env": True},
-        "records": {"type": "list", "elements": "dict", "required": True, "options": spec},
+        "zone_id": {"_env": True, "_optional": True},
+        "records": {
+            "type": "list",
+            "elements": "dict",
+            "required": True,
+            "options": {"zone_id": {"type": "str"}, **spec},
+        },
     }
     return (
         "#!/usr/bin/python\n"
@@ -171,7 +194,7 @@ def text(one: Module) -> str:
         + NOTICE
         + TEMPLATE.format(
             documentation=dump(documentation),
-            examples=dump(EXAMPLES),
+            examples=tasks(EXAMPLES),
             returns=dump(returns),
             namespace=NAMESPACE,
             definition=pprint.pformat(one.definition(), width=110, sort_dicts=False),

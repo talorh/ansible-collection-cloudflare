@@ -66,62 +66,62 @@ options:
         suboptions:
           attribute:
             description:
-              - The attribute.
+              - What to look at, such as V(country).
             type: str
           clauses:
             description:
-              - The clauses.
+              - Conditions to combine.
             type: list
             elements: dict
             suboptions:
               attribute:
                 description:
-                  - The attribute.
+                  - What to look at, such as V(country).
                 type: str
               clauses:
                 description:
-                  - The clauses.
+                  - Conditions to combine.
                 type: list
                 elements: dict
                 suboptions:
                   attribute:
                     description:
-                      - The attribute.
+                      - What to look at, such as V(country).
                     type: str
                   clauses:
                     description:
-                      - The clauses.
+                      - Conditions to combine.
                     type: list
                     elements: dict
                     suboptions:
                       attribute:
                         description:
-                          - The attribute.
+                          - What to look at, such as V(country).
                         type: str
                       clauses:
                         description:
-                          - The clauses.
+                          - Conditions to combine.
                         type: list
                         elements: dict
                         suboptions:
                           attribute:
                             description:
-                              - The attribute.
+                              - What to look at, such as V(country).
                             type: str
                           clauses:
                             description:
-                              - The clauses.
+                              - Conditions to combine.
                             type: list
                             elements: dict
                             suboptions:
                               attribute:
                                 description:
-                                  - The attribute.
+                                  - What to look at, such as V(country).
                                 type: str
                                 required: true
                               operator:
                                 description:
-                                  - The operator.
+                                  - How to compare it.
                                 type: str
                                 choices:
                                   - equals
@@ -147,14 +147,14 @@ options:
                                 required: true
                           logical_operator:
                             description:
-                              - The logical operator.
+                              - Whether all of the clauses have to match, or any one.
                             type: str
                             choices:
                               - AND
                               - OR
                           operator:
                             description:
-                              - The operator.
+                              - How to compare it.
                             type: str
                             choices:
                               - equals
@@ -178,14 +178,14 @@ options:
                             type: str
                       logical_operator:
                         description:
-                          - The logical operator.
+                          - Whether all of the clauses have to match, or any one.
                         type: str
                         choices:
                           - AND
                           - OR
                       operator:
                         description:
-                          - The operator.
+                          - How to compare it.
                         type: str
                         choices:
                           - equals
@@ -209,14 +209,14 @@ options:
                         type: str
                   logical_operator:
                     description:
-                      - The logical operator.
+                      - Whether all of the clauses have to match, or any one.
                     type: str
                     choices:
                       - AND
                       - OR
                   operator:
                     description:
-                      - The operator.
+                      - How to compare it.
                     type: str
                     choices:
                       - equals
@@ -240,14 +240,14 @@ options:
                     type: str
               logical_operator:
                 description:
-                  - The logical operator.
+                  - Whether all of the clauses have to match, or any one.
                 type: str
                 choices:
                   - AND
                   - OR
               operator:
                 description:
-                  - The operator.
+                  - How to compare it.
                 type: str
                 choices:
                   - equals
@@ -270,14 +270,14 @@ options:
                 type: str
           logical_operator:
             description:
-              - The logical operator.
+              - Whether all of the clauses have to match, or any one.
             type: str
             choices:
               - AND
               - OR
           operator:
             description:
-              - The operator.
+              - How to compare it.
             type: str
             choices:
               - equals
@@ -305,7 +305,7 @@ options:
         required: true
       rollout:
         description:
-          - The rollout.
+          - How many of the people the rule matches get it.
         type: dict
         suboptions:
           attribute:
@@ -434,72 +434,72 @@ resource:
           contains:
             attribute:
               description:
-                - The attribute.
+                - What to look at, such as V(country).
               returned: when Cloudflare returns it
               type: str
             clauses:
               description:
-                - The clauses.
+                - Conditions to combine.
               returned: when Cloudflare returns it
               type: list
               elements: dict
               contains:
                 attribute:
                   description:
-                    - The attribute.
+                    - What to look at, such as V(country).
                   returned: when Cloudflare returns it
                   type: str
                 clauses:
                   description:
-                    - The clauses.
+                    - Conditions to combine.
                   returned: when Cloudflare returns it
                   type: list
                   elements: dict
                   contains:
                     attribute:
                       description:
-                        - The attribute.
+                        - What to look at, such as V(country).
                       returned: when Cloudflare returns it
                       type: str
                     clauses:
                       description:
-                        - The clauses.
+                        - Conditions to combine.
                       returned: when Cloudflare returns it
                       type: list
                       elements: dict
                       contains:
                         attribute:
                           description:
-                            - The attribute.
+                            - What to look at, such as V(country).
                           returned: when Cloudflare returns it
                           type: str
                         clauses:
                           description:
-                            - The clauses.
+                            - Conditions to combine.
                           returned: when Cloudflare returns it
                           type: list
                           elements: dict
                           contains:
                             attribute:
                               description:
-                                - The attribute.
+                                - What to look at, such as V(country).
                               returned: when Cloudflare returns it
                               type: str
                             clauses:
                               description:
-                                - The clauses.
+                                - Conditions to combine.
                               returned: when Cloudflare returns it
                               type: list
                               elements: dict
                               contains:
                                 attribute:
                                   description:
-                                    - The attribute.
+                                    - What to look at, such as V(country).
                                   returned: when Cloudflare returns it
                                   type: str
                                 operator:
                                   description:
-                                    - The operator.
+                                    - How to compare it.
                                   returned: when Cloudflare returns it
                                   type: str
                                 value:
@@ -511,12 +511,12 @@ resource:
                                   type: str
                             logical_operator:
                               description:
-                                - The logical operator.
+                                - Whether all of the clauses have to match, or any one.
                               returned: when Cloudflare returns it
                               type: str
                             operator:
                               description:
-                                - The operator.
+                                - How to compare it.
                               returned: when Cloudflare returns it
                               type: str
                             value:
@@ -528,12 +528,12 @@ resource:
                               type: str
                         logical_operator:
                           description:
-                            - The logical operator.
+                            - Whether all of the clauses have to match, or any one.
                           returned: when Cloudflare returns it
                           type: str
                         operator:
                           description:
-                            - The operator.
+                            - How to compare it.
                           returned: when Cloudflare returns it
                           type: str
                         value:
@@ -545,12 +545,12 @@ resource:
                           type: str
                     logical_operator:
                       description:
-                        - The logical operator.
+                        - Whether all of the clauses have to match, or any one.
                       returned: when Cloudflare returns it
                       type: str
                     operator:
                       description:
-                        - The operator.
+                        - How to compare it.
                       returned: when Cloudflare returns it
                       type: str
                     value:
@@ -562,12 +562,12 @@ resource:
                       type: str
                 logical_operator:
                   description:
-                    - The logical operator.
+                    - Whether all of the clauses have to match, or any one.
                   returned: when Cloudflare returns it
                   type: str
                 operator:
                   description:
-                    - The operator.
+                    - How to compare it.
                   returned: when Cloudflare returns it
                   type: str
                 value:
@@ -578,12 +578,12 @@ resource:
                   type: str
             logical_operator:
               description:
-                - The logical operator.
+                - Whether all of the clauses have to match, or any one.
               returned: when Cloudflare returns it
               type: str
             operator:
               description:
-                - The operator.
+                - How to compare it.
               returned: when Cloudflare returns it
               type: str
             value:
@@ -599,7 +599,7 @@ resource:
           type: int
         rollout:
           description:
-            - The rollout.
+            - How many of the people the rule matches get it.
           returned: when Cloudflare returns it
           type: dict
           contains:

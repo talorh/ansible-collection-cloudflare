@@ -36,7 +36,7 @@ options:
     type: bool
   hostname:
     description:
-      - The hostname.
+      - The hostname that the Worker answers on.
       - Required when the object doesn't exist yet.
       - Can't be changed on an existing object. See O(recreate).
     type: str
@@ -147,7 +147,7 @@ resource:
       sample: true
     hostname:
       description:
-        - The hostname.
+        - The hostname that the Worker answers on.
       returned: when Cloudflare returns it
       type: str
       sample: app.example.com

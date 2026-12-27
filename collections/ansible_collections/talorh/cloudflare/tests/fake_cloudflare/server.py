@@ -54,6 +54,8 @@ MB0GA1UdDgQWBBRaBZ2bIIfm/HbMeV2+bgWxDFV3hjAPBgNVHRMBAf8EBTADAQH/
 MAoGCCqGSM49BAMCA0cAMEQCIDJvxH3Op50E0L4R8J5gSDpFznY0i1oJ1GBlq2Yp
 mluEAiA3zudCT3JeEyP3XkMa/060g59n9zMounrwBgrF0f9qpw==
 -----END CERTIFICATE-----"""
+# Settings of a zone that nobody has changed. Cloudflare lists them like the rest.
+UNTOUCHED = [{"id": "ciphers", "value": [], "editable": True}, {"id": "http2", "value": "on", "editable": True}]
 PERMISSIONS = ["DNS Write", "Zone Read", "Zone Versioning"]
 # Things that exist in every account.
 BUILT_IN = {
@@ -147,12 +149,38 @@ class Store:
         if method == "GET" and unquote(last) in self.objects.get(parent, {}):
             return 200, self.objects[parent][unquote(last)]
         found = self.route(method, path)
+        named = self.named(path) if method == "GET" else []
+        if re.fullmatch(r"/zones/\w+/settings", path):
+            # Every zone also has settings that nobody has touched. Things with a page of their own aren't listed here.
+            named = [s for s in named if "value" in s] + [
+                s for s in UNTOUCHED if s["id"] not in [n["id"] for n in named]
+            ]
+        untouched = [s for s in UNTOUCHED if re.fullmatch(r"/zones/\w+/settings/" + s["id"], path)]
+        if method == "GET" and untouched and path not in self.settings:
+            return 200, untouched[0]
+        if named and (not found or found[1] != "read"):
+            return 200, named
+        if method == "GET" and not found and self.route("GET", path + "/anything"):
+            return 200, []  # a list with nothing in it yet
         if not found:
             return 404, None
         kind, action, values = found[0], found[1], found[2]
         if kind.is_object:
-            return self.change_object(kind, action, path, values, body)
+            return self.change_object(kind, action, path, values, body, method)
         return self.change_setting(kind, action, path, values, body)
+
+    def named(self, path):
+        """List what was made by name in a folder, such as buckets, projects and the settings of a zone."""
+        out = []
+        for where, value in self.settings.items():
+            folder, _slash, name = where.rpartition("/")
+            if folder != path or not isinstance(value, dict):
+                continue
+            found = self.route("GET", where) or self.route("PUT", where)
+            holes = [h for h, given in (found[2] if found else {}).items() if unquote(given) == unquote(name)]
+            holes += [h.replace("_", "-") for h in holes]
+            out.append(dict(dict.fromkeys(["id", "name"] + holes, unquote(name)), **value))
+        return out
 
     def look_up(self, kind, action, path, values):
         """Return the folder an object is in and its key there. It may be named by ID or by another field."""
@@ -168,7 +196,7 @@ class Store:
                     return items, key
         return {}, last
 
-    def change_object(self, kind, action, path, values, body):
+    def change_object(self, kind, action, path, values, body, method):
         if action == "list":
             return 200, list(self.objects.get(path, {}).values())
         items, key = self.look_up(kind, action, path, values)
@@ -178,6 +206,8 @@ class Store:
             if isinstance(body, list):
                 body = body[0]
             body = dict(body or {})
+            if kind.name == "dns_record" and self.same_record(path, body):
+                return 400, None
             object_id = str(body.get(kind.id_field) or self.new_id())
             made = self.completed(kind.name, dict(body, **{kind.id_field: object_id}))
             self.objects.setdefault(self.folder(kind, path, values), {})[object_id] = made
@@ -188,11 +218,21 @@ class Store:
             del items[key]
             return 200, {"id": key}
         if action == "update":
-            items[key] = self.completed(kind.name, dict(items[key], **(body or {})))
+            # PUT replaces an object and PATCH adds to it, apart from what only Cloudflare sets.
+            sent = [f.get("wire", n) for n, f in kind.definition["fields"].items()]
+            old = items[key] if method != "PUT" else {k: v for k, v in items[key].items() if k not in sent}
+            items[key] = self.completed(kind.name, dict(old, **(body or {})))
         return 200, items[key]
+
+    def same_record(self, path, body):
+        """Cloudflare refuses a second record with the same name, type and content."""
+        parts = ("name", "type", "content", "data")
+        return any(all(r.get(p) == body.get(p) for p in parts) for r in self.objects.get(path, {}).values())
 
     def completed(self, name, body):
         """Add what Cloudflare adds itself: the IDs of rules, and what a policy or a certificate looks like."""
+        for field, values in (REGISTRY[name].get("only") or {}).items():
+            body.setdefault(field, values[0])  # what tells the user's own ones from Cloudflare's
         if body.get("phase") and isinstance(body.get("rules"), list):
             for rule in body["rules"]:
                 rule.setdefault("id", self.new_id())
@@ -202,6 +242,10 @@ class Store:
                 policy["reusable"] = True
         for entry in body.get("shared_entries") or []:
             entry["type"] = entry.get("entry_type")
+        if name == "zero_trust_dlp_integration_entry":
+            body["type"] = "integration"
+        if name == "account_member":
+            body["user"] = {"email": body["email"]}
         if name == "origin_ca_certificate":
             body["certificate"] = CERTIFICATE
         if name == "custom_ssl":  # what it says about examples/files/www.example.com.pem
@@ -249,6 +293,8 @@ class Special(Store):
         ("GET", r"/accounts/\w+/(?:cfd_tunnel|warp_connector)/([^/]+)/token", "token"),
         ("GET", r"(/accounts/\w+/gateway/lists)/([^/]+)/items", "list_items"),
         ("POST", LIST_BY_POST, "list_by_post"),
+        ("GET", r"(/\w+/\w+/custom_pages/assets)", "page_assets"),
+        ("GET", r"(/accounts/\w+/storage/kv/namespaces/\w+)/keys", "keys"),
         ("POST", r"(/zones/\w+/dns_records)/batch", "batch_records"),
         ("POST", r"(/zones/\w+/hold)", "hold"),
         ("PATCH", r"(/zones/\w+/hold)", "hold"),
@@ -282,7 +328,7 @@ class Special(Store):
         return super().handle(method, path, body)
 
     def tunnels(self, _body, account):
-        folders = ("/accounts/%s/%s" % (account, kind) for kind in ("cfd_tunnel", "warp_connector"))
+        folders = ("/accounts/%s/%s" % (account, kind) for kind in ("cfd_tunnel", "warp_connector", "tunnels"))
         return 200, [item for folder in folders for item in self.objects.get(folder, {}).values()]
 
     def token(self, _body, _tunnel):
@@ -301,6 +347,13 @@ class Special(Store):
     def hold(self, body, path):
         self.settings[path] = dict(self.settings.get(path, {}), hold=True, **(body or {}))
         return 200, self.settings[path]
+
+    def page_assets(self, _body, folder):
+        return 200, self.named(folder)
+
+    def keys(self, _body, namespace):
+        start = namespace + "/values/"
+        return 200, [{"name": unquote(path[len(start) :])} for path in self.files if path.startswith(start)]
 
     def batch_records(self, body, folder):
         """Apply deletions, then updates, then new records, or nothing when one of them is wrong."""
@@ -439,6 +492,21 @@ def form(content, content_type):
     return out
 
 
+def page(items, query):
+    """Return one page of a list and what Cloudflare says about it. A name and a type narrow the list first."""
+    for name in ("name", "type"):
+        if name in query:
+            items = [
+                i
+                for i in items
+                if not isinstance(i, dict) or str(i.get(name, query[name])).lower() == query[name].lower()
+            ]
+    size, number = int(query["per_page"]), int(query.get("page", 1))
+    info = {"page": number, "per_page": size, "count": len(items[(number - 1) * size : number * size])}
+    info.update(total_count=len(items), total_pages=-(-len(items) // size))
+    return items[(number - 1) * size : number * size], info
+
+
 class Handler(BaseHTTPRequestHandler):
     """Answer with Cloudflare's envelope."""
 
@@ -460,6 +528,8 @@ class Handler(BaseHTTPRequestHandler):
             body = {name: {"true": True, "false": False}.get(value, value) for name, value in query.items()}
         if path == "/requests":
             return self.reply(200, self.store.writes)
+        if not (self.headers.get("Authorization") or "").startswith("Bearer ") and not self.headers.get("X-Auth-Key"):
+            return self.reply(401, None, "Authentication error")
         try:
             status, result = self.store.handle(self.command, path, body)
         except Raw as raw:
@@ -468,11 +538,19 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, None, traceback.format_exc()[-600:])
         if self.command != "GET" and not LIST_BY_POST.fullmatch(path):
             self.store.writes.append([self.command, path, status])
-        return self.reply(status, result, "not found: %s %s" % (self.command, path))
+        info = {}
+        if self.command == "GET" and isinstance(result, list) and "per_page" in query:
+            result, info = page(result, query)
+        return self.reply(
+            status, result, "%s: %s %s" % ("not found" if status == 404 else "refused", self.command, path), info
+        )
 
-    def reply(self, status, result, problem=""):
+    def reply(self, status, result, problem="", info=None):
         errors = [] if status == 200 else [{"code": 1000, "message": problem}]
-        content = json.dumps(dict(success=status == 200, errors=errors, messages=[], result=result), default=repr)
+        answer = dict(success=status == 200, errors=errors, messages=[], result=result)
+        if info:
+            answer["result_info"] = info
+        content = json.dumps(answer, default=repr)
         self.write(status, content.encode(), {"Content-Type": "application/json"})
 
     def write(self, status, content, headers):

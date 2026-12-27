@@ -87,8 +87,8 @@ EXAMPLES = r"""
 - name: Upload our own client certificate
   talorh.cloudflare.authenticated_origin_pulls_certificate:
     zone_id: example.com
-    certificate: '{{ lookup(''ansible.builtin.file'', ''files/origin-pull.pem'') }}'
-    private_key: '{{ vault_origin_pull_key }}'
+    certificate: "{{ lookup('ansible.builtin.file', 'files/origin-pull.pem') }}"
+    private_key: "{{ vault_origin_pull_key }}"
     state: present
 """
 
@@ -139,7 +139,7 @@ resource:
         - When the certificate from the authority expires.
       returned: when Cloudflare returns it
       type: str
-      sample: '2100-01-01T05:20:00Z'
+      sample: "2100-01-01T05:20:00Z"
     id:
       description:
         - Identifier.
@@ -179,7 +179,7 @@ resource:
         - This is the time the certificate was uploaded.
       returned: when Cloudflare returns it
       type: str
-      sample: '2019-10-28T18:11:23.37411Z'
+      sample: "2019-10-28T18:11:23.37411Z"
     zone_id:
       description:
         - Identifier.

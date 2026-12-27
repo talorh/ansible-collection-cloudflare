@@ -136,7 +136,7 @@ resource:
         - Timestamp for the creation of the user group.
       returned: when Cloudflare returns it
       type: str
-      sample: '2024-03-01T12:21:02.0000Z'
+      sample: "2024-03-01T12:21:02.0000Z"
     id:
       description:
         - Identifier of the user group.
@@ -147,7 +147,7 @@ resource:
         - Last time the user group was modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2024-03-01T12:21:02.0000Z'
+      sample: "2024-03-01T12:21:02.0000Z"
     name:
       description:
         - Name of the User group.

@@ -113,7 +113,7 @@ def _value_from_wire(field, value):
 
 
 def writable(tree, body):
-    """Keep only the parts of an API object that can be sent back, dropping empty and hidden ones."""
+    """Keep only the parts of an API object that can be sent back: the options, without masked secrets."""
     out = {}
     for name, field in tree.items():
         wire = field.get("wire", name)
@@ -303,8 +303,10 @@ def _same_scalar(field, desired, current):
 
 
 def _unquote(text):
-    """Join the quoted parts of a TXT record, or return the text unchanged."""
-    return "".join(QUOTED.findall(text)) if QUOTED.sub("", text) == "" else text
+    """Join the quoted parts of a TXT record, or return the text unchanged. Inside quotes, a \\" is a quote."""
+    if QUOTED.sub("", text) != "":
+        return text
+    return re.sub(r"\\(.)", r"\1", "".join(QUOTED.findall(text)))
 
 
 def as_address(text):

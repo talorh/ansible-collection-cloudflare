@@ -135,7 +135,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Account: SSL and Certificates Write) permission.'
+  - "The API token needs the C(Account: SSL and Certificates Write) permission."
   - Available on these zone plans - Enterprise.
 seealso:
   - name: Cloudflare documentation for certificate signing requests
@@ -196,7 +196,7 @@ resource:
         - When the CSR was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2024-01-15T10:30:00Z'
+      sample: "2024-01-15T10:30:00Z"
     csr:
       description:
         - The PEM-encoded Certificate Signing Request.

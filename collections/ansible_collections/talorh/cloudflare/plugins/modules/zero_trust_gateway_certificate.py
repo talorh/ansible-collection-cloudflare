@@ -28,10 +28,10 @@ options:
     type: str
   region:
     description:
-      - 'Pin the generated certificate authority''s key material to one of the account''s selected Data
+      - "Pin the generated certificate authority's key material to one of the account's selected Data
         Localization Suite regions. Important: This field is only settable during certificate creation.
         Certificates become immutable after creation - use the V(/activate) and V(/deactivate) endpoints to
-        manage certificate lifecycle.'
+        manage certificate lifecycle."
     type: str
   validity_period_days:
     description:
@@ -122,13 +122,13 @@ resource:
         - The created at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     expires_on:
       description:
         - The expires on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     fingerprint:
       description:
         - Provide the SHA256 fingerprint of the certificate (read-only).
@@ -162,10 +162,10 @@ resource:
       sample: O=Example Inc.,L=California,ST=San Francisco,C=US
     region:
       description:
-        - 'Pin the generated certificate authority''s key material to one of the account''s selected Data
+        - "Pin the generated certificate authority's key material to one of the account's selected Data
           Localization Suite regions. Important: This field is only settable during certificate creation.
           Certificates become immutable after creation - use the V(/activate) and V(/deactivate) endpoints to
-          manage certificate lifecycle.'
+          manage certificate lifecycle."
       returned: when Cloudflare returns it
       type: str
       sample: wnam
@@ -180,13 +180,13 @@ resource:
         - The updated at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     uploaded_on:
       description:
         - The uploaded on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     validity_period_days:
       description:
         - How many days a new certificate is valid. The default is five years.

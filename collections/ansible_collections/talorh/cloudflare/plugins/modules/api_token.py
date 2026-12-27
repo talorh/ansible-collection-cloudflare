@@ -140,7 +140,7 @@ EXAMPLES = r"""
           - name: Zone Read
         resources:
           com.cloudflare.api.account.9a7806061c88ada191ed06f989cc3dac:
-            com.cloudflare.api.account.zone.*: '*'
+            com.cloudflare.api.account.zone.*: "*"
     state: present
   no_log: true
   register: read_token
@@ -190,7 +190,7 @@ resource:
         - When the token stops working, such as V(2027-06-30T00:00:00Z).
       returned: when Cloudflare returns it
       type: str
-      sample: '2020-01-01T00:00:00Z'
+      sample: "2020-01-01T00:00:00Z"
     id:
       description:
         - Token identifier tag.
@@ -202,19 +202,19 @@ resource:
         - The time on which the token was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2018-07-01T05:20:00Z'
+      sample: "2018-07-01T05:20:00Z"
     last_used_on:
       description:
         - Last time the token was used.
       returned: when Cloudflare returns it
       type: str
-      sample: '2020-01-02T12:34:00Z'
+      sample: "2020-01-02T12:34:00Z"
     modified_on:
       description:
         - Last time the token was modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2018-07-02T05:20:00Z'
+      sample: "2018-07-02T05:20:00Z"
     name:
       description:
         - The name of the token.
@@ -226,7 +226,7 @@ resource:
         - When the token starts working, such as V(2027-01-01T00:00:00Z).
       returned: when Cloudflare returns it
       type: str
-      sample: '2018-07-01T05:20:00Z'
+      sample: "2018-07-01T05:20:00Z"
     policies:
       description:
         - What the token can do.

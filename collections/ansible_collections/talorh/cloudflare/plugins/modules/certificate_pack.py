@@ -140,8 +140,8 @@ EXAMPLES = r"""
     type: advanced
     hosts:
       - example.com
-      - '*.example.com'
-      - '*.api.example.com'
+      - "*.example.com"
+      - "*.api.example.com"
     certificate_authority: google
     validation_method: txt
     validity_days: 90

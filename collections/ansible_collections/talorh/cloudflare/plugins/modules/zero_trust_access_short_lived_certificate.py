@@ -30,12 +30,6 @@ options:
       - The ID or name of the Access application.
     type: str
     required: true
-  recreate:
-    description:
-      - Whether to delete the object and create it again when an option that can't be changed is different.
-      - The new object has a new ID, and anything that uses the old one is affected.
-    type: bool
-    default: false
   state:
     description:
       - Whether the SSH certificate authority should exist.
@@ -47,7 +41,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Access: Apps and Policies Write) permission.'
+  - "The API token needs the C(Access: Apps and Policies Write) permission."
 seealso:
   - name: Cloudflare documentation for Access SSH certificates
     description: Product guide, limits and plan details.
@@ -121,7 +115,6 @@ ARGUMENT_SPEC = {
     "account_id": dict(type="str"),
     "zone_id": dict(type="str"),
     "app_id": dict(type="str", required=True),
-    "recreate": dict(type="bool", default=False),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }
 

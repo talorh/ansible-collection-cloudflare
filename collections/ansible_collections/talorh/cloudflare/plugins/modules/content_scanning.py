@@ -60,7 +60,7 @@ resource:
         - Defines the last modification date (ISO 8601) of the Content Scanning status.
       returned: when Cloudflare returns it
       type: str
-      sample: '2024-12-02T09:57:23.150259Z'
+      sample: "2024-12-02T09:57:23.150259Z"
     value:
       description:
         - The status value for Content Scanning.

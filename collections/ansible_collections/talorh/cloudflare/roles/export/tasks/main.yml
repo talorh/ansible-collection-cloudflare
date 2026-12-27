@@ -18,31 +18,26 @@
       Move it to {{ export_directory }}/main.yml, then run the export again.
     quiet: true
 
-- name: Read each kind of object
+- name: Read Cloudflare, which can take a minute or two
   talorh.cloudflare.resource_info:
     api_token: "{{ export_api_token | default(omit, true) }}"
     api_base_url: "{{ export_api_base_url | default(omit, true) }}"
     ca_path: "{{ export_ca_path | default(omit, true) }}"
-    # Something that can belong to either comes from one of them, not both.
-    account_id: "{{ (__export_scope == 'zone_id' and item['scopes'] | length > 1) | ternary('', export_account_id) | default(omit, true) }}"
+    account_id: "{{ export_account_id | default(omit, true) }}"
     zone_id: "{{ export_zone_id | default(omit, true) }}"
-    resource: "{{ item['resource'] }}"
+    kinds: "{{ __export_wanted | map(attribute='resource') }}"
     as_options: true
-  loop: "{{ __export_wanted }}"
-  loop_control:
-    label: "{{ item['variable'] }}"
   register: __export_found
-  # The next task looks at the failures, because this one can't show them without showing secrets.
-  failed_when: false
+  when: __export_wanted | length > 0
   no_log: "{{ export_hide_secrets }}"
 
-# A plan or a token doesn't cover everything. That isn't a failure, and the last task says what was left out.
 - name: Stop if Cloudflare couldn't be read
   ansible.builtin.assert:
     that:
       - __export_failed | length == 0
-      - __export_wanted | length == 0 or __export_found['results'] | selectattr('resources_options', 'defined') | length > 0
-    fail_msg: "{{ (__export_failed or __export_found['results']) | map(attribute='msg', default='') | select | first | default('') }}"
+      # One part that a plan or token doesn't cover is normal. All of them is a token that can't read anything.
+      - __export_all | length == 0 or __export_refused | length < __export_all | length
+    fail_msg: "{{ (__export_failed or __export_refused) | map(attribute='msg') | first | default('') }}"
     quiet: true
 
 - name: Create the folder
@@ -56,11 +51,11 @@
     src: vars.yml.j2
     dest: "{{ export_directory }}/{{ item }}.yml"
     mode: "0600"
-  loop: "{{ __export_read | map(attribute='item.role') | unique }}"
+  loop: "{{ __export_read | map(attribute='role') | unique }}"
   register: export_files
 
 - name: Say what is left to do
   ansible.builtin.debug:
     msg:
-      secrets_to_add: "{{ __export_secrets }}"
-      not_readable: "{{ __export_refused }}"
+      secrets_to_add: "{{ __export_read | rejectattr('secrets', 'equalto', []) | map(attribute='variable') }}"
+      not_readable: "{{ __export_refused | map(attribute='resource') }}"

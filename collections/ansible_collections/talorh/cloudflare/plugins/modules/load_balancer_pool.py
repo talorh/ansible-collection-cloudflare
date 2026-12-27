@@ -286,7 +286,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Load Balancing: Monitors and Pools Write) permission.'
+  - "The API token needs the C(Load Balancing: Monitors and Pools Write) permission."
 seealso:
   - name: Cloudflare documentation for load balancing pools
     description: Product guide, limits and plan details.
@@ -313,6 +313,7 @@ EXAMPLES = r"""
         enabled: true
         weight: 1
     state: present
+
 - name: Create a pool for the Melbourne data centre
   talorh.cloudflare.load_balancer_pool:
     account_id: Example Company
@@ -324,6 +325,7 @@ EXAMPLES = r"""
         enabled: true
         weight: 1
     state: present
+
 - name: Take one server out for maintenance
   talorh.cloudflare.load_balancer_pool:
     account_id: Example Company
@@ -364,7 +366,7 @@ resource:
         - The created on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     description:
       description:
         - A human-readable description of the pool.
@@ -456,7 +458,7 @@ resource:
         - The modified on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     monitor:
       description:
         - The ID of the monitor that checks these servers.

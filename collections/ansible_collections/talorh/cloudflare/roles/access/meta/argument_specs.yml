@@ -86,7 +86,7 @@ argument_specs:
             description: When set to V(true), users skip the identity provider selection step during login.
           custom_pages:
             type: dict
-            description: The custom pages.
+            description: The pages to show in place of Cloudflare's own.
           deny_unmatched_requests:
             type: bool
             description: Determines whether to deny all requests to Cloudflare-protected resources that lack
@@ -108,7 +108,7 @@ argument_specs:
             description: Lock all settings as Read-Only in the Dashboard, regardless of user permission.
           login_design:
             type: dict
-            description: The login design.
+            description: How the sign-in page looks.
           mfa_config:
             type: dict
             description: Configures multi-factor authentication (MFA) settings for an organization.
@@ -122,11 +122,11 @@ argument_specs:
             no_log: false
           mfa_required_for_all_apps:
             type: bool
-            description: 'Determines whether global MFA settings apply to applications by default. The
+            description: "Determines whether global MFA settings apply to applications by default. The
               organization must have MFA enabled with at least one authentication method and a session
-              duration configured. Note: ''allowed_authenticators'' cannot contain only the infrastructure SSH
-              authenticators (''piv_key'' and ''ssh_fido2_key'') if the organization has any
-              non-infrastructure applications.'
+              duration configured. Note: 'allowed_authenticators' cannot contain only the infrastructure SSH
+              authenticators ('piv_key' and 'ssh_fido2_key') if the organization has any non-infrastructure
+              applications."
           name:
             type: str
             description: The name of your Zero Trust organization. When omitted on creation, defaults to the
@@ -344,10 +344,6 @@ argument_specs:
             type: str
             description: The name of the tag.
             required: true
-          recreate:
-            type: bool
-            description: Whether to delete the object and create it again when an option that can't be changed
-              is different.
           state:
             type: str
             description: Whether the tag should exist.
@@ -603,8 +599,8 @@ argument_specs:
             elements: dict
           session_duration:
             type: str
-            description: 'The amount of time that tokens issued for the application will be valid. Must be in
-              the format V(300ms) or V(2h45m). Valid time units are: ns, us (or µs), ms, s, m, h.'
+            description: "The amount of time that tokens issued for the application will be valid. Must be in
+              the format V(300ms) or V(2h45m). Valid time units are: ns, us (or µs), ms, s, m, h."
           match_on:
             type: list
             description: The options that identify an existing Access policy when O(id) isn't set.
@@ -706,7 +702,7 @@ argument_specs:
             description: The background color of the App Launcher page.
           cors_headers:
             type: dict
-            description: The CORS headers.
+            description: What other websites may ask of the application.
           custom_deny_message:
             type: str
             description: The custom error message shown to a user when they are denied access to the
@@ -790,7 +786,7 @@ argument_specs:
             no_log: false
           saas_app:
             type: dict
-            description: The saas app.
+            description: How a SaaS application signs people in. Used when the type is V(saas).
           same_site_cookie_attribute:
             type: str
             description: Sets the SameSite cookie setting, which provides increased security against CSRF
@@ -896,10 +892,6 @@ argument_specs:
             type: str
             description: The ID or name of the Access application.
             required: true
-          recreate:
-            type: bool
-            description: Whether to delete the object and create it again when an option that can't be changed
-              is different.
           state:
             type: str
             description: Whether the SSH certificate authority should exist.
@@ -1008,17 +1000,17 @@ argument_specs:
             description: The ID or name of the account.
           allow_code_mode:
             type: bool
-            description: 'Deprecated: use O(code_mode) for new integrations. V(true) maps to any non-off Code
+            description: "Deprecated: use O(code_mode) for new integrations. V(true) maps to any non-off Code
               Mode policy; V(false) maps to V(code_mode: off). If both fields are sent, they must be
-              consistent or the request returns a 400.'
+              consistent or the request returns a 400."
           code_mode:
             type: str
-            description: 'Code Mode policy for this portal. V(off): Code Mode is unavailable; query parameters
+            description: "Code Mode policy for this portal. V(off): Code Mode is unavailable; query parameters
               are ignored. V(opt_in): Code Mode is off by default; clients turn it on with
               V(?codemode=search_and_execute). V(default_on): Code Mode is on by default; clients can opt out
               with V(?codemode=off). V(enforced): Code Mode is always on; query parameters are ignored.
               Defaults to V(opt_in) when omitted on create. If both O(code_mode) and O(allow_code_mode) are
-              sent, they must be consistent or the request returns a 400.'
+              sent, they must be consistent or the request returns a 400."
             choices:
               - "off"
               - opt_in

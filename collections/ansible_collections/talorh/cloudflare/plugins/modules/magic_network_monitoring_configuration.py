@@ -39,7 +39,7 @@ options:
     elements: str
   warp_devices:
     description:
-      - The WARP devices.
+      - Devices that send flow data through the Cloudflare One Client.
     type: list
     elements: dict
     suboptions:
@@ -123,7 +123,7 @@ resource:
       elements: str
     warp_devices:
       description:
-        - The WARP devices.
+        - Devices that send flow data through the Cloudflare One Client.
       returned: when Cloudflare returns it
       type: list
       elements: dict

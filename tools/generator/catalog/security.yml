@@ -21,6 +21,7 @@ ruleset:
   identity: You only need it when two custom rulesets have the same name.
   required: [phase]
   notes:
+    - O(state=absent) removes every rule in the ruleset, also the ones you don't list. With O(keep_other_rules=true) it only removes the ones you do.
     - O(rules) is the complete list, in order. A rule that isn't in it is removed, unless you set O(keep_other_rules=true).
     - A changed rule keeps its ID when its C(ref), description, or expression and action stay the same.
   options:
@@ -56,6 +57,7 @@ ruleset:
             action: block
             ratelimit: {characteristics: [cf.colo.id, ip.src], period: 60, requests_per_period: 100, mitigation_timeout: 60}
     - name: Turn on the Cloudflare Managed Ruleset for every Enterprise zone in the account
+      hint: The ID is the Cloudflare Managed Ruleset. It is the same in every account.
       options:
         account_id: Example Company
         phase: http_request_firewall_managed
@@ -114,6 +116,8 @@ list:
         kind: ip
         description: Office internet addresses
         items: [{ip: 192.0.2.0/24, comment: Sydney}, {ip: 198.51.100.0/24, comment: Melbourne}]
+    - name: Keep a list for others to add addresses to. Without items here, the role leaves them alone
+      options: {name: incident_blocks, kind: ip, description: Addresses blocked during an incident}
     - name: Keep a list of redirects
       options:
         name: campaign_redirects
@@ -146,10 +150,10 @@ list_item:
     redirect: {description: "A redirect from one URL to another."}
   examples:
     - name: Block an address during an incident
-      options: {list_id: 2c0fc9fa937b11eaa1b71c4d701ab86e, ip: 203.0.113.7, comment: INC-1042}
+      options: {list_id: incident_blocks, ip: 203.0.113.7, comment: INC-1042}
     - name: Unblock it again
       state: absent
-      options: {list_id: 2c0fc9fa937b11eaa1b71c4d701ab86e, ip: 203.0.113.7}
+      options: {list_id: incident_blocks, ip: 203.0.113.7}
 
 access_rule:
   title: IP Access rules
@@ -563,6 +567,7 @@ token_validation_rules:
     selector: {description: "Which endpoints the rule covers."}
   examples:
     - name: Log API calls without a valid token
+      hint: The ID in the expression is the token configuration's.
       options:
         title: Require a customer token
         description: Every call to the public API
@@ -667,7 +672,7 @@ vulnerability_scanner_credential:
   examples:
     - name: Sign the scanner in as the first test user
       options:
-        credential_set_id: f174e90a-fafe-4643-bbbc-4a0ed4fc8415
+        credential_set_id: Test user A
         name: Test user A token
         location: header
         location_name: Authorization

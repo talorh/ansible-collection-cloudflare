@@ -94,7 +94,7 @@ resource:
         - When the secret was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-09-21T18:56:32.624632Z'
+      sample: "2023-09-21T18:56:32.624632Z"
     id:
       description:
         - Store Identifier.
@@ -106,7 +106,7 @@ resource:
         - When the secret was modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-09-21T18:56:32.624632Z'
+      sample: "2023-09-21T18:56:32.624632Z"
     name:
       description:
         - The name of the store.

@@ -95,7 +95,7 @@ EXAMPLES = r"""
     account_id: Example Company
     name: Operations channel
     url: https://hooks.example.com/cloudflare
-    secret: '{{ vault_webhook_secret }}'
+    secret: "{{ vault_webhook_secret }}"
     state: present
 """
 
@@ -109,7 +109,7 @@ resource:
   contains:
     account_id:
       description:
-        - The account id.
+        - The account ID.
       returned: when Cloudflare returns it
       type: str
     created_at:

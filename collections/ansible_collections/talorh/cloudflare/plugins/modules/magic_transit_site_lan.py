@@ -33,7 +33,7 @@ options:
     required: true
   bond_id:
     description:
-      - The bond ID.
+      - The group of ports that work as one.
     type: int
   ha_link:
     description:
@@ -55,7 +55,7 @@ options:
     type: str
   nat:
     description:
-      - The nat.
+      - The address range that stands in for this network.
     type: dict
     suboptions:
       static_prefix:
@@ -68,7 +68,7 @@ options:
     type: int
   remote_subnets:
     description:
-      - The remote subnets.
+      - Networks at other sites that this one can reach.
     type: list
     elements: dict
     suboptions:
@@ -84,13 +84,13 @@ options:
         required: true
   routed_subnets:
     description:
-      - The routed subnets.
+      - Networks behind a router on this one.
     type: list
     elements: dict
     suboptions:
       nat:
         description:
-          - The nat.
+          - The address range that stands in for this network.
         type: dict
         suboptions:
           static_prefix:
@@ -121,7 +121,7 @@ options:
         required: true
       dhcp_relay:
         description:
-          - The dhcp relay.
+          - Pass requests for an address on to other DHCP servers.
         type: dict
         suboptions:
           server_addresses:
@@ -131,7 +131,7 @@ options:
             elements: str
       dhcp_server:
         description:
-          - The dhcp server.
+          - Hand out addresses to devices on the network.
         type: dict
         suboptions:
           dhcp_options:
@@ -182,7 +182,7 @@ options:
             type: str
           dns_servers:
             description:
-              - The DNS servers.
+              - The DNS servers to tell devices about.
             type: list
             elements: str
           reservations:
@@ -256,6 +256,7 @@ EXAMPLES = r"""
         dns_servers:
           - 10.30.0.1
     state: present
+
 - name: Set up a separate LAN for printers
   talorh.cloudflare.magic_transit_site_lan:
     account_id: Example Company
@@ -283,7 +284,7 @@ resource:
       type: str
     bond_id:
       description:
-        - The bond ID.
+        - The group of ports that work as one.
       returned: when Cloudflare returns it
       type: int
     ha_link:
@@ -314,7 +315,7 @@ resource:
       type: str
     nat:
       description:
-        - The nat.
+        - The address range that stands in for this network.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -330,7 +331,7 @@ resource:
       type: int
     remote_subnets:
       description:
-        - The remote subnets.
+        - Networks at other sites that this one can reach.
       returned: when Cloudflare returns it
       type: list
       elements: dict
@@ -347,14 +348,14 @@ resource:
           type: str
     routed_subnets:
       description:
-        - The routed subnets.
+        - Networks behind a router on this one.
       returned: when Cloudflare returns it
       type: list
       elements: dict
       contains:
         nat:
           description:
-            - The nat.
+            - The address range that stands in for this network.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -388,7 +389,7 @@ resource:
           type: str
         dhcp_relay:
           description:
-            - The dhcp relay.
+            - Pass requests for an address on to other DHCP servers.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -400,7 +401,7 @@ resource:
               elements: str
         dhcp_server:
           description:
-            - The dhcp server.
+            - Hand out addresses to devices on the network.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -448,7 +449,7 @@ resource:
               type: str
             dns_servers:
               description:
-                - The DNS servers.
+                - The DNS servers to tell devices about.
               returned: when Cloudflare returns it
               type: list
               elements: str

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import textwrap
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -67,16 +68,17 @@ __export_wanted: >-
   {{ __export_resources | selectattr('scopes', 'contains', __export_scope)
      | selectattr('role', 'in', export_roles or __export_resources | map(attribute='role') | unique)
      | rejectattr('resource', 'in', [] if export_kv_values else ['workers_kv']) }}
-# What was read, and what a plan or a token doesn't cover.
+
+# Each part together with what came back for it.
+__export_all: "{{ __export_wanted | zip(__export_found['kinds'] | default([])) | map('combine') }}"
+# What there is something to write for.
 __export_read: >-
-  {{ __export_found['results'] | selectattr('resources_options', 'defined')
-     | rejectattr('resources_options', 'equalto', []) }}
-__export_secrets: "{{ __export_read | rejectattr('secrets', 'equalto', []) | map(attribute='item.variable') }}"
-__export_failed: >-
-  {{ __export_found['results'] | selectattr('msg', 'defined') | selectattr('status', 'undefined')
-     + __export_found['results'] | selectattr('msg', 'defined') | selectattr('status', 'defined')
-     | rejectattr('status', 'in', [400, 401, 403, 404]) }}
-__export_refused: "{{ __export_found['results'] | selectattr('resources_options', 'undefined') | map(attribute='item.resource') }}"
+  {{ __export_all | selectattr('resources_options', 'defined')
+     | rejectattr('resources_options', 'in', [[], [{}]]) }}
+# What a plan or a token doesn't cover. That is normal, so the role carries on.
+__export_refused: "{{ __export_all | selectattr('status', 'defined') | selectattr('status', 'in', [400, 401, 403, 404]) }}"
+# Anything else went wrong, so the role stops.
+__export_failed: "{{ __export_all | selectattr('msg', 'defined') | difference(__export_refused) }}"
 """
 
 MOLECULE = (
@@ -171,7 +173,11 @@ class Part:
         """Return the expression for the object a task is working on."""
         if self.single:
             return self.variable
-        return f"{self.variable}[item]" if self.indexed else "item"
+        return f"__{self.role}_item" if self.indexed else "item"
+
+    def read(self, option: str) -> str:
+        """Return the expression for one option. Some names, such as items, already mean something on a dictionary."""
+        return f"{self.source}['{option}']" if option in DICT_METHODS else f"{self.source}.{option}"
 
     @property
     def options(self) -> list[str]:
@@ -195,65 +201,57 @@ class Part:
     @property
     def label(self) -> str:
         """Return what to show for each object while the role runs."""
-        source = self.source
-        if self.label_options in ([], ["id"]):
-            return f"{{{{ {source}['id'] | default('{self.module.entry.get('singular', 'new')}') }}}}"
-        return " ".join(f"{{{{ {source}['{n}'] | default('') }}}}" for n in self.label_options)
+        names = [n for n in self.label_options if n != "id"] or ["id"]
+        if names == ["id"]:
+            return f"{{{{ {self.read('id')} | default('{self.module.entry.get('singular', 'new')}') }}}}"
+        if len(names) == 1:
+            return f"{{{{ {self.read(names[0])} | default('') }}}}"
+        first, second = (f"{self.read(n)} | default('')" for n in names)
+        return f"{{{{ ({first} ~ ' ' ~ {second}) | trim }}}}"
 
     def value(self, option: str) -> str:
         """Return the template that reads one option."""
         if self.keyed:
             return {"setting_id": "{{ item.key }}", "value": "{{ item.value }}"}[option]
-        source = self.source
         if option in DICT_METHODS:
-            return f"{{{{ {source}.get('{option}', omit) }}}}"
-        return f"{{{{ {source}['{option}'] | default(omit) }}}}"
+            return f"{{{{ {self.source}.get('{option}', omit) }}}}"
+        return f"{{{{ {self.read(option)} | default(omit) }}}}"
 
     def scope_lines(self) -> list[str]:
         """Return the account and zone. An object can name its own, to use one list for several zones."""
         given = [s for s in SCOPES if s in self.spec]
-        source = self.source
-        role = self.role
+        source, role = self.source, self.role
         if self.keyed:
             return [f'zone_id: "{{{{ {role}_zone_id | default(omit, true) }}}}"']
         if len(given) < 2 or not self.module.scoped:
-            return [
-                f"{s}: \"{{{{ {source}['{s}'] | default({role}_{s}, true) | default(omit, true) }}}}\"" for s in given
-            ]
+            return [f'{s}: "{{{{ {source}.{s} | default({role}_{s}, true) | default(omit, true) }}}}"' for s in given]
         if self.module.area.scope == "account":
             return [
-                "account_id: >-",
-                f"  {{{{ {source}['account_id'] | default(omit if ({source}['zone_id'] | default('')) | length > 0",
-                f"  else {role}_account_id, true) | default(omit, true) }}}}",
-                f"zone_id: \"{{{{ {source}['zone_id'] | default(omit, true) }}}}\"",
+                "# It belongs to the account, unless it names a zone.",
+                f"account_id: \"{{{{ omit if {source}.zone_id | default('') else"
+                f' {source}.account_id | default({role}_account_id, true) | default(omit, true) }}}}"',
+                f'zone_id: "{{{{ {source}.zone_id | default(omit, true) }}}}"',
             ]
         return [
-            "account_id: >-",
-            f"  {{{{ {source}['account_id'] | default(omit if ({source}['zone_id'] | default({role}_zone_id)) | length > 0",
-            f"  else {role}_account_id, true) | default(omit, true) }}}}",
-            "zone_id: >-",
-            f"  {{{{ omit if ({source}['account_id'] | default('')) | length > 0",
-            f"  else {source}['zone_id'] | default({role}_zone_id, true) | default(omit, true) }}}}",
+            "# It belongs to the zone when there is one, unless it names an account.",
+            f'account_id: "{{{{ {source}.account_id'
+            f" | default('' if {source}.zone_id | default({role}_zone_id) else {role}_account_id, true)"
+            f' | default(omit, true) }}}}"',
+            f"zone_id: \"{{{{ omit if {source}.account_id | default('') else"
+            f' {source}.zone_id | default({role}_zone_id, true) | default(omit, true) }}}}"',
         ]
 
     def bulk_task(self) -> str:
-        """Return the task file for DNS records, which go to Cloudflare together, one request for each zone."""
+        """Return the task file for DNS records, which go to Cloudflare together."""
         role, variable = self.role, self.variable
         return (
             NOTICE
             + f"""---
+# All of a zone's records go to Cloudflare in one request, with the ones to remove first.
 - name: Manage {self.module.title}
   {NAMESPACE}.{bulk.NAME}:
-    zone_id: "{{{{ item }}}}"
-    records: >-
-      {{{{ __{variable} | selectattr('zone_id', 'equalto', item) | map('dict2items')
-         | map('rejectattr', 'key', 'equalto', 'zone_id') | map('list') | map('items2dict') }}}}
-  loop: "{{{{ __{variable} | map(attribute='zone_id') | unique }}}}"
-  vars:
-    # Every record with the zone and the state it has when it doesn't say.
-    __{variable}: >-
-      {{{{ [{{'zone_id': {role}_zone_id, 'state': 'present'}}] | product({variable}) | map('combine')
-         | selectattr('state', 'equalto', __{role}_state) }}}}
+    zone_id: "{{{{ {role}_zone_id | default(omit, true) }}}}"
+    records: "{{{{ {variable} }}}}"
   register: {variable}_result
   tags:
     - {role}
@@ -266,34 +264,42 @@ class Part:
         module = self.module
         if module.name == bulk.SOURCE:
             return self.bulk_task()
-        lines = ["---", f"- name: Manage {module.title}", f"  {NAMESPACE}.{module.name}:"]
+        lines = ["---"]
+        if not self.single and not self.keyed:
+            lines.append(f"# Runs once for each entry in {self.variable}. An option you leave out isn't sent.")
+        lines += [f"- name: Manage {module.title}", f"  {NAMESPACE}.{module.name}:"]
         lines += [f"    {line}" for line in self.scope_lines()]
         options = ["setting_id", "value"] if self.keyed else self.options
         for option in options:
             if option != "state":
                 lines.append(f'    {option}: "{self.value(option)}"')
-        source = self.source
         if self.deletes:
-            lines.append(f"    state: \"{{{{ {source}['state'] | default('present') }}}}\"")
+            lines.append(f"    state: \"{{{{ {self.source}.state | default('present') }}}}\"")
         when = []
         if self.single:
             when.append(f"{self.variable} | length > 0")
         else:
             loop = f"{self.variable} | dict2items" if self.keyed else self.variable
             if self.indexed:
+                lines += [
+                    "  # Loop over positions and not over the entries, because Ansible prints what it loops over and",
+                    "  # these can hold secrets.",
+                    "  vars:",
+                    f'    {self.source}: "{{{{ {self.variable}[item] }}}}"',
+                ]
                 loop = f"range({self.variable} | length) | list"
             lines += [f'  loop: "{{{{ {loop} }}}}"', "  loop_control:"]
             label = "{{ item.key }}" if self.keyed else self.label
             lines.append(f'    label: "{label}"')
         if self.deletes:
-            when.append(f"{source}['state'] | default('present') == __{self.role}_state")
+            when.append(f"{self.source}.state | default('present') == __{self.role}_state")
         if len(when) == 1:
             lines.append(f"  when: {when[0]}")
         elif when:
             lines += ["  when:", *(f"    - {w}" for w in when)]
         lines.append(f"  register: {self.variable}_result")
         if self.secret:
-            lines.append(f'  no_log: "{{{{ {self.role}_hide_secrets }}}}"')
+            lines += ["  # The result holds a secret.", f'  no_log: "{{{{ {self.role}_hide_secrets }}}}"']
         lines += ["  tags:", f"    - {self.role}", f"    - {self.variable}"]
         return NOTICE + "\n".join(lines) + "\n"
 
@@ -308,6 +314,13 @@ class Part:
         if not on or len(on) > 3:
             return ""
         return ", ".join(p.capitalize() for p in on)
+
+    @property
+    def needs(self) -> str:
+        """Return the plans in words, such as a Pro, Business or Enterprise plan."""
+        names = self.plans.split(", ")
+        article = "an" if names[0][0] in "AEIOU" else "a"
+        return f"{article} {' or '.join([', '.join(names[:-1]), names[-1]] if names[1:] else names)} plan"
 
     def argument(self) -> dict:
         """Return the variable's entry in the argument spec."""
@@ -337,6 +350,10 @@ class Part:
         out["default"] = {} if self.single else []
         out["options"] = options
         return out
+
+    def hint(self, about: str) -> str:
+        """Return what an example needs a reader to know, beyond its name."""
+        return next((e.get("hint", "") for e in self.module.entry.get("examples") or [] if e["name"] == about), "")
 
     def examples(self, every: bool = True) -> list[tuple[str, dict]]:
         """Return the catalogue's examples that say what should exist, as (what it does, options)."""
@@ -392,14 +409,13 @@ class Role:
 
     def seeds(self) -> list[dict]:
         """Return the objects from other roles that this role's examples refer to."""
-        made: dict[str, set[str]] = {}
-        for part in self.parts:
-            made.setdefault(part.module.made.list_path or "", set()).update(made_by(part))
+        made = made_by_all(self.parts)
+        made["/zones"] = {"example.com"}  # the stand-in has it from the start
         found = {}
         for part in self.parts:
             for target, name in references(part):
                 rule = part.module.targets[target]
-                if name not in made.get(rule["list"], set()) and rule["list"] != "/zones":
+                if name not in made.get(rule["list"], set()):
                     found[rule["list"], name] = rule["name"]
         account, zone = "accounts/" + "a" * 32, "zones/" + "b" * 32
         out = []
@@ -434,13 +450,30 @@ class Role:
         )
 
     def main(self) -> str:
-        lines = ["---", f"- name: Manage {self.area.title}", "  module_defaults:", f"    group/{NAMESPACE}.all:"]
+        """Return the file that decides which task files run, and in which order."""
+        removable = [p for p in reversed(self.parts) if p.deletes and p.module.name != bulk.SOURCE]
+        lines = [
+            "---",
+            "# Each kind of object has its own file in this folder, and its own variable. A file only runs when its",
+            "# variable has something in it.",
+        ]
+        if removable:
+            lines += [
+                "#",
+                "# 1. Create and update, in this order, because later things can use earlier ones.",
+                "# 2. Remove whatever has state: absent, in the opposite order.",
+            ]
+        lines += [
+            f"- name: Manage {self.area.title}",
+            "  # How to reach Cloudflare. Every task below uses these.",
+            "  module_defaults:",
+            f"    group/{NAMESPACE}.all:",
+        ]
         lines += [
             f'      {o}: "{{{{ {self.name}_{o}{" | default(omit, true)" if usual is None else ""} }}}}"'
             for o, (_about, _kind, usual) in CONNECTION.items()
         ]
         lines += ["  block:", *self.include("Create and update objects", self.parts, "present")]
-        removable = [p for p in reversed(self.parts) if p.deletes]
         if removable:
             lines += ["", *self.include("Remove objects", removable, "absent")]
         return NOTICE + "\n".join(lines) + "\n"
@@ -451,9 +484,10 @@ class Role:
         when = [f"      when: {given} | length > 0"]
         if state == "absent":
             when = [
+                "      # Only the kinds that have something to remove.",
                 "      when: >-",
-                f"        [{given}] | flatten | selectattr('state', 'defined')",
-                "        | selectattr('state', 'equalto', 'absent') | length > 0",
+                f"        [{given}] | flatten",
+                "        | selectattr('state', 'defined') | selectattr('state', 'equalto', 'absent') | length > 0",
             ]
         return [
             f"    - name: {name}",
@@ -465,32 +499,44 @@ class Role:
             *when,
             "      vars:",
             f"        __{self.name}_state: {state}",
-            # The tags of every part, so a tag picks its task file and --tags for another role skips this one.
+            "      # One tag for each part, so --tags can pick a single one.",
             "      tags:",
             f"        - {self.name}",
             *(f"        - {p.variable}" for p in parts),
         ]
 
     def defaults(self) -> str:
+        """Return every variable of the role, with what it is for."""
         lines = [
             "---",
-            "# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.",
+            "# What to manage",
+            "# Everything is empty until you fill it in. examples/" + self.name + ".yml has an example of each one.",
         ]
-        for option, (about, _kind, usual) in CONNECTION.items():
-            fallback = "''" if usual is None else str(usual).lower()
-            lines += [f"# {about}", f'{self.name}_{option}: "{{{{ cloudflare_{option} | default({fallback}) }}}}"']
-        for scope in self.scopes:
-            lines += [f"# {SCOPES[scope]}", f"{self.name}_{scope}: \"{{{{ cloudflare_{scope} | default('') }}}}\""]
-        if self.has_secrets:
-            lines += [
-                "# Set this to false to see full results while you look into a problem. Secrets then show up too.",
-                f"{self.name}_hide_secrets: true",
-            ]
         for part in self.parts:
             title = part.module.title
             empty = "{}" if part.single or part.keyed else "[]"
-            lines += ["", f"# {title[0].upper()}{title[1:]}. Options: {NAMESPACE}.{part.module.name}"]
+            plans = f" Needs {part.needs}." if part.plans else ""
+            lines += [
+                "",
+                f"# {title[0].upper()}{title[1:]}.{plans} Options: ansible-doc {NAMESPACE}.{part.module.name}",
+            ]
             lines.append(f"{part.variable}: {empty}")
+        lines += [
+            "",
+            "# How to reach Cloudflare",
+            "# Each one falls back to a variable that all roles share, so set cloudflare_api_token once for everything.",
+        ]
+        for option, (about, _kind, usual) in CONNECTION.items():
+            fallback = "''" if usual is None else str(usual).lower()
+            lines += ["", f"# {about}", f'{self.name}_{option}: "{{{{ cloudflare_{option} | default({fallback}) }}}}"']
+        for scope in self.scopes:
+            lines += ["", f"# {SCOPES[scope]}", f"{self.name}_{scope}: \"{{{{ cloudflare_{scope} | default('') }}}}\""]
+        if self.has_secrets:
+            lines += [
+                "",
+                "# Set this to false to see full results while you look into a problem. Secrets then show up too.",
+                f"{self.name}_hide_secrets: true",
+            ]
         return NOTICE + "\n".join(lines) + "\n"
 
     def argument_specs(self) -> str:
@@ -557,7 +603,7 @@ class Role:
             "## Requirements",
             "",
             "- ansible-core 2.16 or later. Nothing else needs installing.",
-            f"- A Cloudflare API token in `cloudflare_api_token` or the `CLOUDFLARE_API_TOKEN` environment variable.",
+            "- A Cloudflare API token in `cloudflare_api_token` or the `CLOUDFLARE_API_TOKEN` environment variable.",
         ]
         if permissions:
             lines += ["", "The token needs the permissions for the parts you use:", ""]
@@ -620,11 +666,16 @@ class Role:
             lines.append("- An object can have its own `zone_id`, so one list can cover several zones.")
         part = next((p for p in [*self.shown_parts, *self.parts] if not p.single and not p.keyed), None)
         if part:
-            first = "records[0].id" if part.module.name == bulk.SOURCE else "id"
-            lines.append(
-                f"- Results are in `<variable>_result`. For example, `{part.variable}_result.results[0].{first}` is the "
-                "ID of the first object. A run that also removes something from that list leaves the removals there instead."
-            )
+            result = f"{part.variable}_result"
+            if part.module.name == bulk.SOURCE:
+                lines.append(
+                    f"- Results are in `<variable>_result`. For example, `{result}.records[0].id` is the ID of the first record."
+                )
+            else:
+                lines.append(
+                    f"- Results are in `<variable>_result`. For example, `{result}.results[0].id` is the ID of the first "
+                    "object. A run that also removes something from that list leaves the removals there instead."
+                )
         if self.has_secrets:
             lines.append(
                 f"- Tasks that handle secrets hide their output. Set `{name}_hide_secrets: false` for a moment to see "
@@ -668,9 +719,14 @@ class Role:
         """Return a vars file with every example, for examples/ in the project."""
         lines = [
             NOTICE.rstrip(),
+            "#",
             f"# {self.area.title}",
-            f"# {self.area.about}",
-            f"# Copy the parts you need into group_vars or host_vars. The {NAMESPACE}.{self.name} role applies them.",
+            *comment(plain_text(self.area.about)),
+            "#",
+            "# How to use this file",
+            f"#   1. Copy the parts you need into host_vars/<your zone or account>/{self.name}.yml.",
+            "#   2. Change the values. Names, addresses and IDs here are made up.",
+            f"#   3. See what would change: ansible-playbook site.yml --tags {self.name} --check --diff",
             "---",
         ]
         for part in self.parts:
@@ -678,28 +734,34 @@ class Role:
             if not found:
                 continue
             title = part.module.title
-            plans = f" Plans: {part.plans}." if part.plans else ""
-            lines += [
-                f"# {title[0].upper()}{title[1:]}.{plans} Every option: ansible-doc {NAMESPACE}.{part.module.name}"
-            ]
-            lines.append(f"{part.variable}:")
-            if part.keyed:
-                for name, options in found:
-                    lines.append(f"  # {name}")
-                    lines += indent(dump({options["setting_id"]: options["value"]}), 2)
-            elif part.single:
-                merged: dict = {}
-                for name, options in found:
-                    if not merged:
-                        lines.append(f"  # {name}")
-                        merged = options
-                        lines += indent(dump(options), 2)
-            else:
-                for name, options in found:
-                    lines.append(f"  # {name}")
-                    lines += indent(dump([options]), 2)
-            lines.append("")
+            lines.append(f"# {title[0].upper()}{title[1:]}")
+            lines += comment(plain_text(part.about))
+            if part.plans:
+                lines.append(f"# Needs {part.needs}.")
+            lines += [f"# Every option: ansible-doc {NAMESPACE}.{part.module.name}", f"{part.variable}:"]
+            items = []
+            for example in found[:1] if part.single else found:
+                about, options = example
+                item = comment(about, 2) + comment(part.hint(about), 2)
+                if part.keyed:
+                    item += indent(dump({options["setting_id"]: options["value"]}), 2)
+                else:
+                    item += indent(dump(options if part.single else [options]), 2)
+                items.append("\n".join(item))
+            lines += ["\n\n".join(items), ""]
         return "\n".join(lines).rstrip() + "\n"
+
+
+def comment(text: str, by: int = 0) -> list[str]:
+    """Return text as comment lines that fit on a screen."""
+    pad = " " * by + "# "
+    return [pad + line for line in textwrap.wrap(text, 100 - len(pad), break_long_words=False, break_on_hyphens=False)]
+
+
+def plain_text(text: str) -> str:
+    """Take the documentation markup out of a sentence, because a comment shows it as it is."""
+    text = re.sub(r"L\(([^,)]+), [^)]*\)", r"\1", text)
+    return re.sub(r"\b[OVCEMU]\(([^)]*)\)", r"\1", text)
 
 
 EXPORT = (
@@ -760,15 +822,20 @@ def made_by(part: Part) -> set[str]:
     return {str(options[match[0]]) for _name, options in part.examples() if match[0] in options}
 
 
-def missing_examples(roles: list[Role]) -> list[str]:
-    """Return the names that examples use and no example makes, so the examples work as a set."""
+def made_by_all(parts) -> dict[str, set[str]]:
+    """Return the names that examples make, by the path that lists them."""
     made: dict[str, set[str]] = {}
-    for role in roles:
-        for part in role.parts:
-            made.setdefault(part.module.made.list_path or "", set()).update(made_by(part))
+    for part in parts:
+        made.setdefault(part.module.made.list_path or "", set()).update(made_by(part))
     made["/accounts/{account_id}/tunnels"] = {
         n for path, found in made.items() if "/cfd_tunnel" in path or "/warp_connector" in path for n in found
     }
+    return made
+
+
+def missing_examples(roles: list[Role]) -> list[str]:
+    """Return the names that examples use and no example makes, so the examples work as a set."""
+    made = made_by_all(part for role in roles for part in role.parts)
     out = []
     for role in roles:
         for part in role.parts:

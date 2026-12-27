@@ -234,7 +234,7 @@ resource:
         - Timestamp when the OAuth client was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2025-01-01T00:00:00Z'
+      sample: "2025-01-01T00:00:00Z"
     grant_types:
       description:
         - Array of OAuth grant types the client is allowed to use. V(authorization_code) is required;
@@ -278,7 +278,7 @@ resource:
         - Timestamp when the OAuth client was promoted to public visibility.
       returned: when Cloudflare returns it
       type: str
-      sample: '2026-05-13T12:00:00Z'
+      sample: "2026-05-13T12:00:00Z"
     redirect_uris:
       description:
         - Array of allowed redirect URIs for the client.
@@ -317,7 +317,7 @@ resource:
         - Timestamp when the OAuth client was last updated.
       returned: when Cloudflare returns it
       type: str
-      sample: '2025-01-01T00:00:00Z'
+      sample: "2025-01-01T00:00:00Z"
     visibility:
       description:
         - Promote the OAuth client from private to public visibility. Only V(public) is accepted; demotion to

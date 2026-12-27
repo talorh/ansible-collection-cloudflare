@@ -23,7 +23,7 @@ options:
     required: true
   validation_default_mitigation_action:
     description:
-      - 'The default mitigation action used Mitigation actions are as follows:'
+      - "The default mitigation action used Mitigation actions are as follows:"
       - V("log") - log request when request does not conform to schema.
       - V("block") - deny access to the site when request does not conform to schema.
       - V("none") - skip running schema validation.
@@ -69,7 +69,7 @@ resource:
   contains:
     validation_default_mitigation_action:
       description:
-        - 'The default mitigation action used Mitigation actions are as follows:'
+        - "The default mitigation action used Mitigation actions are as follows:"
         - V("log") - log request when request does not conform to schema.
       returned: when Cloudflare returns it
       type: str

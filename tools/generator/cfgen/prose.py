@@ -80,11 +80,42 @@ def paragraphs(text: str) -> list[str]:
     return out
 
 
-def describe(name: str, text: str, limits: dict, elements: str | None) -> list[str]:
-    """Return the documentation lines for one option or return value."""
+class Descriptions:
+    """Our own descriptions, by the end of an option's path, for what Cloudflare doesn't explain."""
+
+    def __init__(self, known: dict[str, str]):
+        self.known = known
+        self.used: set[str] = set()
+        self.missing: set[str] = set()
+
+    def find(self, path: str) -> str | None:
+        """Return the description with the longest key that the path ends with."""
+        parts = path.split(".")
+        for start in range(len(parts)):
+            key = ".".join(parts[start:])
+            if key in self.known:
+                self.used.add(key)
+                return self.known[key]
+        return None
+
+
+DESCRIPTIONS = Descriptions({})
+
+
+def says_nothing(name: str, lines: list[str]) -> bool:
+    """Say whether a description only repeats the option's name."""
+    said = re.sub(r"[^a-z0-9]", "", " ".join(lines).lower())
+    return said in ("", "the" + name.replace("_", "").lower(), name.replace("_", "").lower())
+
+
+def describe(name: str, text: str, limits: dict, elements: str | None, path: str = "") -> list[str]:
+    """Return the documentation lines for one option or return value. The path starts with the module's name."""
     lines = paragraphs(text)
-    if not lines:
-        lines = [f"The {words(name)}."]
+    if says_nothing(name, lines):
+        own = DESCRIPTIONS.find(path) if path else None
+        if path and own is None:
+            DESCRIPTIONS.missing.add(path)
+        lines = paragraphs(own) if own else [f"The {words(name)}."]
     low, high = limits.get("min"), limits.get("max")
     written = " ".join(lines)
     if limits.get("length"):

@@ -89,7 +89,7 @@ EXAMPLES = r"""
 - name: Add the French audio track
   talorh.cloudflare.stream_audio_track:
     account_id: Example Company
-    identifier: '{{ product_tour.id }}'
+    identifier: "{{ product_tour.id }}"
     label: French
     url: https://media.example.com/product-tour-fr.mp3
     state: present

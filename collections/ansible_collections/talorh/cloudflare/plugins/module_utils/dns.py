@@ -79,9 +79,6 @@ class Book:
         self.changes.append(("puts" if action == "update" else "posts", body))
         return body
 
-    def count(self, kind):
-        return len([change for change in self.changes if change[0] == kind])
-
     def chunks(self):
         """Yield request bodies of at most CHUNK changes: deletions first, then updates, then new records."""
         ordered = [c for kind in ("deletes", "puts", "posts") for c in self.changes if c[0] == kind]
@@ -109,114 +106,137 @@ class PlannedRecord(Resource):
         return self.book.note(action, object_id, body)
 
 
-def zone_name(client, zone_id, given):
-    """Return the zone's name, or None when the token can't read the zone."""
-    if not CLOUDFLARE_ID.match(given):
-        return given
-    try:
-        return (client.result("GET", "/zones/%s" % zone_id) or {}).get("name")
-    except CloudflareError as error:
-        if error.status != 403:
-            raise
-        return None
-
-
-def refuse_repeats(definition, records):
-    """Stop when two items describe the same record, because the second would undo or repeat the first."""
-    seen = {}
-    for index, record in enumerate(records):
-        names = record.get("match_on") or definition["match"]
-        if record.get("id"):
-            key = json.dumps(["id", record["id"]])
-        else:
-            wire = to_wire(definition["fields"], dict((n, record.get(n)) for n in names))
-            key = json.dumps(dict(wire, name=str(wire.get("name", "")).lower()), sort_keys=True, default=str)
-        if key in seen:
-            raise ResourceError(
-                "records[%d] and records[%d] are the same record (%s)." % (seen[key], index, describe(record))
-            )
-        seen[key] = index
-
-
 def describe(record):
     return " ".join(str(record[n]) for n in ("name", "type", "content", "id") if record.get(n) is not None)
 
 
-def plan_records(client, definition, params):
-    """Return the zone's ID, the planned changes and what happens to each record."""
-    scope = Resource(client, definition, {"zone_id": params["zone_id"]})
-    scope.resolve_scopes()
-    zone_id = scope.params["zone_id"]
-    zone = zone_name(client, zone_id, params["zone_id"])
-    wanted = []
-    for index, record in enumerate(params["records"]):
-        record = dict(record, zone_id=zone_id)
-        if zone and record.get("name"):
-            record["name"] = full_name(record["name"], zone)
+class ZonePlan:
+    """The records of one zone that the user listed, each with its position in their list."""
+
+    def __init__(self, client, definition, zone_id, name):
+        self.client = client
+        self.definition = definition
+        self.zone_id = zone_id
+        self.name = name or self.read_name()
+        self.wanted = []
+        self.book = None
+
+    def read_name(self):
+        """Return the zone's name, or None when the token can't read the zone."""
+        try:
+            return (self.client.result("GET", "/zones/%s" % self.zone_id) or {}).get("name")
+        except CloudflareError as error:
+            if error.status != 403:
+                raise
+            return None
+
+    def add(self, index, record):
+        record = dict(record, zone_id=self.zone_id)
+        if self.name and record.get("name"):
+            record["name"] = full_name(record["name"], self.name)
         elif record.get("name") and (record["name"] == "@" or "." not in record["name"]):
             # Without the zone's name a short one is never found again, and would be created on every run.
             raise ResourceError(
                 "records[%d] (%s): the token can't read the zone's name. Use the record's full name, "
                 "or give zone_id as the zone's name." % (index, describe(record))
             )
-        wanted.append(record)
-    refuse_repeats(definition, wanted)
-    book = Book(client.paginate(RECORDS % zone_id, {"per_page": PAGE}))
-    outcomes, claimed = [], {}
-    for index, record in enumerate(wanted):
-        before = dict((kind, book.count(kind)) for kind in ("deletes", "puts", "posts"))
-        one = PlannedRecord(client, definition, record, book)
-        try:
-            _changed, old, new = one.absent() if record.get("state") == "absent" else one.present()
-        except ResourceError as error:
-            raise ResourceError("records[%d] (%s): %s" % (index, describe(record), error))
-        existing = (old or {}).get("id")
-        if existing is not None and existing in claimed:
-            # Two items for one record would undo each other, or leave a different result on every run.
-            raise ResourceError(
-                "records[%d] and records[%d] are the same record in Cloudflare (%s, id %s)."
-                % (claimed[existing], index, describe(record), existing)
-            )
-        if existing is not None:
-            claimed[existing] = index
-        made = dict((kind, book.count(kind) - before[kind]) for kind in before)
-        change = "none"
-        if made["deletes"] and made["posts"]:
-            change = "recreated"
-        elif made["deletes"]:
-            change = "deleted"
-        elif made["puts"]:
-            change = "updated"
-        elif made["posts"]:
-            change = "created"
-        outcomes.append(dict(change=change, before=old, after=new))
-    return zone_id, book, outcomes
+        self.wanted.append((index, record))
 
-
-def send_records(client, zone_id, book, outcomes):
-    """Send the planned changes, and give each new record the ID that Cloudflare made for it."""
-    created, done = [], 0
-    for body in book.chunks():
-        try:
-            reply = client.result("POST", (RECORDS % zone_id) + "/batch", body=body) or {}
-        except CloudflareError as error:
-            if done:
-                # Each request is all or nothing, but an earlier one has already been applied.
-                error.message = (
-                    "%d of %d changes were applied before this failed. Run again to see what is left. %s"
-                    % (
-                        done,
-                        len(book.changes),
-                        error.message,
-                    )
+    def refuse_repeats(self):
+        """Stop when two items describe the same record, because the second would undo or repeat the first."""
+        seen = {}
+        for index, record in self.wanted:
+            names = record.get("match_on") or self.definition["match"]
+            if record.get("id"):
+                key = json.dumps(["id", record["id"]])
+            else:
+                wire = to_wire(self.definition["fields"], dict((n, record.get(n)) for n in names))
+                key = json.dumps(dict(wire, name=str(wire.get("name", "")).lower()), sort_keys=True, default=str)
+            if key in seen:
+                raise ResourceError(
+                    "records[%d] and records[%d] are the same record (%s)." % (seen[key], index, describe(record))
                 )
-            raise
-        done += sum(len(changes) for changes in body.values())
-        created += reply.get("posts") or []
-    new = [outcome for outcome in outcomes if outcome["change"] in ("created", "recreated")]
-    if len(created) == len(new):
-        for outcome, record in zip(new, created):
-            outcome["after"] = record
+            seen[key] = index
+
+    def plan(self):
+        """Work out every change, and yield what happens to each record as (position, outcome)."""
+        self.refuse_repeats()
+        self.book = Book(self.client.paginate(RECORDS % self.zone_id, {"per_page": PAGE}))
+        claimed = {}
+        for index, record in self.wanted:
+            start = len(self.book.changes)
+            one = PlannedRecord(self.client, self.definition, record, self.book)
+            try:
+                _changed, old, new = one.absent() if record.get("state") == "absent" else one.present()
+            except ResourceError as error:
+                raise ResourceError("records[%d] (%s): %s" % (index, describe(record), error))
+            existing = (old or {}).get("id")
+            if existing is not None and existing in claimed:
+                # Two items for one record would undo each other, or leave a different result on every run.
+                raise ResourceError(
+                    "records[%d] and records[%d] are the same record in Cloudflare (%s, id %s)."
+                    % (claimed[existing], index, describe(record), existing)
+                )
+            if existing is not None:
+                claimed[existing] = index
+            made = [kind for kind, _change in self.book.changes[start:]]
+            yield index, dict(change=CHANGES[tuple(made)], before=old, after=new, zone_id=self.zone_id)
+
+
+# What happened to a record, by the requests that it needs.
+CHANGES = {
+    (): "none",
+    ("posts",): "created",
+    ("puts",): "updated",
+    ("deletes",): "deleted",
+    ("deletes", "posts"): "recreated",
+}
+
+
+def plan_records(client, definition, params):
+    """Return a plan for each zone, and what happens to each record in the order the user listed them."""
+    plans, by_zone = [], {}
+    for index, record in enumerate(params["records"]):
+        given = record.get("zone_id") or params.get("zone_id")
+        if not given:
+            raise ResourceError("records[%d] (%s) has no zone. Set zone_id." % (index, describe(record)))
+        if given not in by_zone:
+            scope = Resource(client, definition, {"zone_id": given})
+            scope.resolve_scopes()
+            zone_id = scope.params["zone_id"]
+            # The same zone may be named in one record and given by its ID in another.
+            known = next((plan for plan in plans if plan.zone_id == zone_id), None)
+            if known is None:
+                known = ZonePlan(client, definition, zone_id, None if CLOUDFLARE_ID.match(given.lower()) else given)
+                plans.append(known)
+            by_zone[given] = known
+        by_zone[given].add(index, record)
+    outcomes = {}
+    for plan in plans:
+        outcomes.update(plan.plan())
+    return plans, [outcomes[index] for index in sorted(outcomes)]
+
+
+def send_records(client, plans, outcomes):
+    """Send the planned changes, and give each new record the ID that Cloudflare made for it."""
+    total, done = sum(len(plan.book.changes) for plan in plans), 0
+    for plan in plans:
+        created = []
+        for body in plan.book.chunks():
+            try:
+                reply = client.result("POST", (RECORDS % plan.zone_id) + "/batch", body=body) or {}
+            except CloudflareError as error:
+                if done:
+                    # Each request is all or nothing, but an earlier one has already been applied.
+                    applied = "%d of %d changes were applied before this failed. Run again to see what is left. "
+                    error.message = applied % (done, total) + error.message
+                raise
+            done += sum(len(changes) for changes in body.values())
+            created += reply.get("posts") or []
+        new = [o for o in outcomes if o["zone_id"] == plan.zone_id and o["change"] in ("created", "recreated")]
+        if len(created) == len(new):
+            for outcome, record in zip(new, created):
+                outcome["after"] = record
 
 
 def records_result(definition, outcomes):
@@ -246,9 +266,9 @@ def run_records(definition, argument_spec):
     module = AnsibleModule(argument_spec=spec, supports_check_mode=True)
     try:
         client = CloudflareClient.from_params(module.params)
-        zone_id, book, outcomes = plan_records(client, definition, module.params)
-        if book.changes and not module.check_mode:
-            send_records(client, zone_id, book, outcomes)
+        plans, outcomes = plan_records(client, definition, module.params)
+        if not module.check_mode:
+            send_records(client, plans, outcomes)
     except ResourceError as error:
         module.fail_json(msg=str(error))
     except CloudflareError as error:

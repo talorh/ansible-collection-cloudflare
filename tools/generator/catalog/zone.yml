@@ -37,6 +37,7 @@ zone:
       options: {name: example.net, paused: true}
 
 zone_setting:
+  complete_list: true
   title: zone settings
   permissions: [Zone Settings Write]
   singular: zone setting

@@ -58,14 +58,15 @@ EXAMPLES = r"""
 - name: Upload English captions
   talorh.cloudflare.stream_caption_language:
     account_id: Example Company
-    identifier: '{{ product_tour.id }}'
+    identifier: "{{ product_tour.id }}"
     language: en
-    src: '{{ playbook_dir }}/files/product-tour.en.vtt'
+    src: "{{ playbook_dir }}/files/product-tour.en.vtt"
     state: present
+
 - name: Let Cloudflare write German captions
   talorh.cloudflare.stream_caption_language:
     account_id: Example Company
-    identifier: '{{ product_tour.id }}'
+    identifier: "{{ product_tour.id }}"
     language: de
     state: present
 """

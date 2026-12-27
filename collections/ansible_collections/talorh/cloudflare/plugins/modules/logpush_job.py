@@ -116,7 +116,7 @@ options:
         (when supported by the dataset).
     type: str
     choices:
-      - ''
+      - ""
       - edge
   max_upload_bytes:
     description:
@@ -280,7 +280,7 @@ EXAMPLES = r"""
     name: http-to-r2
     dataset: http_requests
     enabled: true
-    destination_conf: '{{ vault_logpush_r2_destination }}'
+    destination_conf: "{{ vault_logpush_r2_destination }}"
     output_options:
       field_names:
         - ClientIP
@@ -294,13 +294,14 @@ EXAMPLES = r"""
         - RayID
       timestamp_format: rfc3339
     state: present
+
 - name: Send Gateway DNS logs to Splunk
   talorh.cloudflare.logpush_job:
     account_id: Example Company
     name: gateway-dns-to-splunk
     dataset: gateway_dns
     enabled: true
-    destination_conf: '{{ vault_logpush_splunk_destination }}'
+    destination_conf: "{{ vault_logpush_splunk_destination }}"
     state: present
 """
 
@@ -343,9 +344,9 @@ resource:
       sample: false
     error_message:
       description:
-        - 'If not null, the job is currently failing. Failures are usually. repetitive (example: no
+        - "If not null, the job is currently failing. Failures are usually. repetitive (example: no
           permissions to write to destination bucket). Only the last failure is recorded. On successful
-          execution of a job the error_message and last_error are set to null.'
+          execution of a job the error_message and last_error are set to null."
       returned: when Cloudflare returns it
       type: str
     filter:
@@ -379,7 +380,7 @@ resource:
           (when supported by the dataset).
       returned: when Cloudflare returns it
       type: str
-      sample: ''
+      sample: ""
     last_complete:
       description:
         - Records the last time for which logs have been successfully pushed. If the last successful push was

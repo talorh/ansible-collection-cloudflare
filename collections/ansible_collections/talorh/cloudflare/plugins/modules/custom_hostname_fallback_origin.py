@@ -66,7 +66,7 @@ resource:
         - This is the time the fallback origin was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2019-10-28T18:11:23.37411Z'
+      sample: "2019-10-28T18:11:23.37411Z"
     errors:
       description:
         - These are errors that were encountered while trying to activate a fallback origin.
@@ -90,7 +90,7 @@ resource:
         - This is the time the fallback origin was updated.
       returned: when Cloudflare returns it
       type: str
-      sample: '2020-03-16T18:11:23.531995Z'
+      sample: "2020-03-16T18:11:23.531995Z"
     zone_id:
       description:
         - Identifier.

@@ -4,7 +4,7 @@ galaxy_info:
   author: Talor Holloway
   description: Cloudflare Tunnel, WARP Connector, private network routes and virtual networks.
   license: GPL-3.0-or-later
-  min_ansible_version: '2.16'
+  min_ansible_version: "2.16"
   platforms:
     - name: GenericLinux
       versions:

@@ -87,11 +87,35 @@ seealso:
 """
 
 EXAMPLES = r"""
-- name: Create a bucket for logs that stays in the European Union
+- name: Create a bucket for logs
   talorh.cloudflare.r2_bucket:
     account_id: Example Company
     name: example-logs
+    state: present
+
+- name: Create a bucket whose files stay in the European Union
+  talorh.cloudflare.r2_bucket:
+    account_id: Example Company
+    name: example-eu-records
     jurisdiction: eu
+    state: present
+
+- name: Create a bucket for the pictures on the website
+  talorh.cloudflare.r2_bucket:
+    account_id: Example Company
+    name: example-images
+    state: present
+
+- name: Create a bucket for files that visitors upload
+  talorh.cloudflare.r2_bucket:
+    account_id: Example Company
+    name: example-uploads
+    state: present
+
+- name: Create a bucket for tables to analyse
+  talorh.cloudflare.r2_bucket:
+    account_id: Example Company
+    name: example-analytics
     state: present
 """
 

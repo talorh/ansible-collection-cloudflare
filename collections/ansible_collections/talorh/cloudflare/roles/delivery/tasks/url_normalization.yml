@@ -2,13 +2,13 @@
 ---
 - name: Manage URL normalization
   talorh.cloudflare.url_normalization_settings:
-    zone_id: "{{ delivery_url_normalization['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
-    scope: "{{ delivery_url_normalization['scope'] | default(omit) }}"
-    type: "{{ delivery_url_normalization['type'] | default(omit) }}"
-    state: "{{ delivery_url_normalization['state'] | default('present') }}"
+    zone_id: "{{ delivery_url_normalization.zone_id | default(delivery_zone_id, true) | default(omit, true) }}"
+    scope: "{{ delivery_url_normalization.scope | default(omit) }}"
+    type: "{{ delivery_url_normalization.type | default(omit) }}"
+    state: "{{ delivery_url_normalization.state | default('present') }}"
   when:
     - delivery_url_normalization | length > 0
-    - delivery_url_normalization['state'] | default('present') == __delivery_state
+    - delivery_url_normalization.state | default('present') == __delivery_state
   register: delivery_url_normalization_result
   tags:
     - delivery

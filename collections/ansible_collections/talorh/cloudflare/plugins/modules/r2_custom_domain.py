@@ -47,10 +47,10 @@ options:
         1.0.
     type: str
     choices:
-      - '1.0'
-      - '1.1'
-      - '1.2'
-      - '1.3'
+      - "1.0"
+      - "1.1"
+      - "1.2"
+      - "1.3"
   zone_id:
     description:
       - The ID of the zone the hostname is in.
@@ -94,7 +94,7 @@ EXAMPLES = r"""
     domain: images.example.com
     zone_id: 023e105f4ecef8ad9ca31a8372d0c353
     enabled: true
-    min_tls: '1.3'
+    min_tls: "1.3"
     state: present
 """
 

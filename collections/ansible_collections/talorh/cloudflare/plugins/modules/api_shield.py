@@ -31,8 +31,8 @@ options:
     suboptions:
       name:
         description:
-          - 'For V(type: header) or V(type: cookie): The name of the characteristic field, i.e., the header or
-            cookie name.'
+          - "For V(type: header) or V(type: cookie): The name of the characteristic field, i.e., the header or
+            cookie name."
           - 'For V(type: jwt): Claim location expressed as "$(token_config_id):$(json_path)", where
             V(token_config_id) is the ID of the token configuration used in validating the JWT, and
             V(json_path) is a RFC 9535 JSONPath (https://goessner.net/articles/JsonPath/,
@@ -88,8 +88,8 @@ resource:
       contains:
         name:
           description:
-            - 'For V(type: header) or V(type: cookie): The name of the characteristic field, i.e., the header
-              or cookie name.'
+            - "For V(type: header) or V(type: cookie): The name of the characteristic field, i.e., the header
+              or cookie name."
             - 'For V(type: jwt): Claim location expressed as "$(token_config_id):$(json_path)", where
               V(token_config_id) is the ID of the token configuration used in validating the JWT, and
               V(json_path) is a RFC 9535 JSONPath (https://goessner.net/articles/JsonPath/,

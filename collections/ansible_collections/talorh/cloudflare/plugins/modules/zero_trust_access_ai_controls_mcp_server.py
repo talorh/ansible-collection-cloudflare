@@ -157,7 +157,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Access: Apps and Policies Write) permission.'
+  - "The API token needs the C(Access: Apps and Policies Write) permission."
 seealso:
   - name: Cloudflare documentation for Access MCP servers
     description: Product guide, limits and plan details.

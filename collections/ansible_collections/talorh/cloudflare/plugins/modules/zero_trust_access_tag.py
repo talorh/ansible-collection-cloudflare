@@ -26,12 +26,6 @@ options:
       - The name of the tag.
     type: str
     required: true
-  recreate:
-    description:
-      - Whether to delete the object and create it again when an option that can't be changed is different.
-      - The new object has a new ID, and anything that uses the old one is affected.
-    type: bool
-    default: false
   state:
     description:
       - Whether the tag should exist.
@@ -43,7 +37,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Access: Tags Write) permission.'
+  - "The API token needs the C(Access: Tags Write) permission."
 seealso:
   - name: Cloudflare documentation for Access tags
     description: Product guide, limits and plan details.
@@ -94,7 +88,6 @@ DEFINITION = {
 ARGUMENT_SPEC = {
     **scope_argument_spec("account_id"),
     "name": dict(type="str", required=True),
-    "recreate": dict(type="bool", default=False),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }
 

@@ -333,7 +333,7 @@ argument_specs:
             description: The ID of an existing allow policy.
           comments:
             type: str
-            description: The comments.
+            description: A note about why it is there.
           expires_at:
             type: str
             description: Timestamp at which the policy expires. After this time, Email Security ignores the
@@ -347,7 +347,7 @@ argument_specs:
             description: Bypasses all detections for messages to this recipient.
           is_regex:
             type: bool
-            description: The is regex.
+            description: Whether the pattern is a regular expression.
           is_trusted_sender:
             type: bool
             description: Bypasses all detections and link following for messages from this sender.
@@ -397,7 +397,7 @@ argument_specs:
             description: The ID of an existing blocked sender.
           comments:
             type: str
-            description: The comments.
+            description: A note about why it is there.
           expires_at:
             type: str
             description: Timestamp at which the pattern expires. After this time, Email Security ignores the
@@ -447,7 +447,7 @@ argument_specs:
             description: The ID of an existing trusted domain.
           comments:
             type: str
-            description: The comments.
+            description: A note about why it is there.
           is_recent:
             type: bool
             description: Select to prevent recently registered domains from triggering a Suspicious or

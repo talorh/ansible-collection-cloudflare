@@ -2,8 +2,8 @@
 ---
 - name: Manage Network Error Logging
   talorh.cloudflare.nel_setting:
-    zone_id: "{{ delivery_network_error_logging['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
-    value: "{{ delivery_network_error_logging['value'] | default(omit) }}"
+    zone_id: "{{ delivery_network_error_logging.zone_id | default(delivery_zone_id, true) | default(omit, true) }}"
+    value: "{{ delivery_network_error_logging.value | default(omit) }}"
   when: delivery_network_error_logging | length > 0
   register: delivery_network_error_logging_result
   tags:

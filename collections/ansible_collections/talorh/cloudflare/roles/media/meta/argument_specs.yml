@@ -88,9 +88,9 @@ argument_specs:
               length, as determined by the algorithm.
           position:
             type: str
-            description: 'The location of the image. Valid positions are: V(upperRight), V(upperLeft),
+            description: "The location of the image. Valid positions are: V(upperRight), V(upperLeft),
               V(lowerLeft), V(lowerRight), and V(center). Note that V(center) ignores the O(padding)
-              parameter.'
+              parameter."
           scale:
             type: float
             description: The size of the image relative to the overall size of the video. This parameter will
@@ -298,10 +298,6 @@ argument_specs:
             type: str
             description: The ID of the video.
             required: true
-          recreate:
-            type: bool
-            description: Whether to delete the object and create it again when an option that can't be changed
-              is different.
           state:
             type: str
             description: Whether the download should exist.

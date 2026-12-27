@@ -25,6 +25,9 @@ dead       values that mean an object no longer exists, as {API field: [value, .
 list_query query parameters to send with every list request
 read_query options sent as query parameters when reading, as {option: query parameter}
 missing    API error codes that mean the object doesn't exist, for endpoints that don't answer 404
+complete_list  true when the list has everything about each object, so there is no need to read them one by one
+sensitive  paths of secrets that Cloudflare makes and returns, such as a token, which --diff hides
+masked     paths of secret options under names the user chooses, which an argument spec can't mark as secret
 slow_list  true when a new object takes a few seconds to appear in the list
 targets    how to find the ID of another object from its name (see references.py)
 path_refs  options in a path that can hold a name, as {option: target}
@@ -99,6 +102,8 @@ class Resource:
                 continue
             if not value:
                 continue
+            if option == "zone_id":
+                value = value.lower()  # a domain name means the same in capitals
             found = [i for i in self.client.paginate("/" + kind, {"name": value}) if i.get("name") == value]
             if len(found) != 1:
                 raise ResourceError(
@@ -137,6 +142,8 @@ class Resource:
         return body
 
     def path(self, template, object_id=None):
+        """Fill in the placeholders of an API path."""
+
         def fill(match):
             name = match.group(1)
             if name == "scope":
@@ -152,15 +159,18 @@ class Resource:
 
     @property
     def label(self):
+        """Return what to call this kind of object in messages."""
         return self.definition["name"].replace("_", " ")
 
     def query(self, reading=False):
+        """Return the options that go in the query string."""
         given = dict(self.definition.get("path_query") or {})
         if reading:
             given.update(self.definition.get("read_query") or {})
         return dict((wire, self.params[name]) for name, wire in given.items() if self.params.get(name) is not None)
 
     def headers(self):
+        """Return the headers that this kind of object needs, and the options that are sent as one."""
         out = dict(self.definition.get("headers") or {})
         for name, header in (self.definition.get("option_headers") or {}).items():
             if self.params.get(name) is not None:
@@ -168,6 +178,7 @@ class Resource:
         return out
 
     def call(self, action, object_id=None, body=None):
+        """Send the request for create, read, update or delete. Subclasses change what is sent here."""
         method, template = self.definition[action][:2]
         if len(self.definition[action]) > 2:
             body = self.definition[action][2]
@@ -184,6 +195,7 @@ class Resource:
 
     @property
     def whole(self):
+        """Return the option that is the whole body, for an API that takes a bare list."""
         return self.definition.get("whole")
 
     def usable(self, found):
@@ -199,6 +211,7 @@ class Resource:
         return self.tidy(found)
 
     def is_dead(self, found):
+        """Say whether Cloudflare still shows an object that was deleted."""
         dead = self.definition.get("dead") or {}
         return any(found.get(name) in values or ("*" in values and found.get(name)) for name, values in dead.items())
 
@@ -230,6 +243,7 @@ class Resource:
         return found[0]
 
     def get(self, object_id):
+        """Read one object, or return None when it doesn't exist."""
         if not self.definition.get("read"):
             wanted = [i for i in self.all() if str(self.identify(i)) == str(object_id)]
             return wanted[0] if wanted else None
@@ -243,14 +257,23 @@ class Resource:
         return self.usable(found)
 
     def is_missing(self, error):
+        """Say whether an error only means that the object doesn't exist."""
         return error.status == 404 or bool(set(error.codes) & set(self.definition.get("missing") or []))
 
     def all(self, query=None):
+        """Return every object of this kind."""
         query = dict(self.definition.get("list_query") or {}, **dict(self.query(reading=True), **(query or {})))
         found = self.client.paginate(self.path(self.definition["list"]), query, headers=self.headers())
-        return [item for item in map(self.usable, found) if item is not None]
+        items = [item for item in map(self.usable, found) if item is not None]
+        # A few lists repeat an object on every page.
+        return list(dict((self.identify(item) or index, item) for index, item in enumerate(items)).values())
+
+    def complete(self, body):
+        """Return an object with the parts that reading it on its own leaves out. Subclasses use this."""
+        return body
 
     def match_options(self):
+        """Return the options that identify an object without its ID."""
         return self.params.get("match_on") or self.definition.get("match") or []
 
     def matches(self):
@@ -272,14 +295,15 @@ class Resource:
         query = dict((parameter, self.option(path)) for path, parameter in known.items())
         wanted = to_wire(self.fields, dict((n, self.params[n]) for n in options))
         by_wire = dict((self.fields[n].get("wire", n), self.fields[n]) for n in options if n in self.fields)
+        if len(by_wire) != len(options):
+            # An option that can't be compared would be left out, and then every object would match.
+            raise ResourceError("This module can't find a %s by %s." % (self.label, ", ".join(options)))
         # A value that Cloudflare leaves out identifies nothing, or the module would take the first object it sees.
-        found = [
+        return [
             item
             for item in self.all(query)
             if all(item.get(w) is not None and same(by_wire[w], v, item.get(w)) for w, v in wanted.items())
         ]
-        # A few lists repeat an object on every page.
-        return list(dict((self.identify(item) or index, item) for index, item in enumerate(found)).values())
 
     def option(self, path):
         """Return an option's value from its dotted path, or None."""
@@ -333,6 +357,7 @@ class Resource:
         return [names.get(w, w) for w in wires]
 
     def immutable(self, changed):
+        """Return the options among the changed ones that Cloudflare can't change."""
         fixed = self.definition.get("immutable") or []
         return [n for n in self.option_names(changed) if n in fixed]
 
@@ -346,13 +371,25 @@ class Resource:
                 if field.get("fields") and not field.get("map") and isinstance(part, dict):
                     self.check_secrets(field["fields"], part, verb, "%s%s." % (path, name))
 
-    def create(self, desired):
-        missing = [n for n in self.definition.get("required") or [] if self.params.get(n) is None]
+    def check_create(self, desired):
+        """Fail when something that creating needs is missing. Subclasses add to this.
+
+        recreate() relies on it to find every mistake before it deletes the old object.
+        """
+        missing = [
+            name
+            for name in self.definition.get("required") or []
+            if self.params.get(name) is None and desired.get(self.fields.get(name, {}).get("wire", name)) is None
+        ]
         if missing:
             raise ResourceError(
                 "This %s doesn't exist yet, and creating it needs: %s." % (self.label, ", ".join(missing))
             )
         self.check_secrets(self.fields, desired, "create")
+        self.path(self.definition["create"][1])
+
+    def create(self, desired):
+        self.check_create(desired)
         body = dict((k, v) for k, v in (self.definition.get("defaults") or {}).items() if k not in desired)
         body.update(desired)
         if self.check_mode:
@@ -384,6 +421,9 @@ class Resource:
         if self.definition["update"][0] == "PATCH" or self.definition.get("partial"):
             hidden = unknown_secrets(self.fields, desired, current)
             body = dict((k, v) for k, v in full.items() if k in changed or k in hidden)
+            # A part that is sent replaces the old one, so a secret inside it has to be there.
+            sent = dict((n, f) for n, f in self.fields.items() if f.get("wire", n) in body)
+            self.check_secrets(sent, body, "change")
         else:
             self.check_secrets(self.fields, full, "change")
         if self.check_mode:
@@ -404,13 +444,24 @@ class Resource:
                 "which gives it a new ID." % (", ".join(fixed), self.label)
             )
         body = merge(self.fields, writable(self.fields, current), desired)
-        # Check everything that creating needs before the old object goes, or nothing would be left.
-        self.check_secrets(self.fields, body, "create")
+        # Everything that creating needs is checked before the old object goes, or nothing would be left.
+        self.check_create(body)
         if self.check_mode:
             self.preview("create", None, body)
             return True, current, body
+        return True, current, self.replace(object_id, lambda: self.create(body)[2])
+
+    def replace(self, object_id, create):
+        """Delete an object, then create the one that takes its place, and say so if only the first half worked."""
         self.call("delete", object_id)
-        return True, current, self.create(body)[2]
+        gone = "The old %s has already been deleted, and creating the new one failed. " % self.label
+        try:
+            return create()
+        except CloudflareError as error:
+            error.message = gone + error.message
+            raise
+        except ResourceError as error:
+            raise ResourceError(gone + str(error))
 
     def settle(self, reply, sent, object_id=None):
         """Return the object after a write, reading it back when the reply doesn't include it."""
@@ -444,6 +495,7 @@ class Resource:
 
     @property
     def is_setting(self):
+        """Say whether there is only one of these in an account or zone, so deleting it means going back to its default."""
         read = self.definition.get("read")
         return bool(
             read
@@ -452,6 +504,7 @@ class Resource:
         )
 
     def is_off(self, current):
+        """Say whether a setting is off, which is the same as not being there."""
         gone = self.definition.get("gone") or {}
         return bool(gone) and all(current.get(name) in values for name, values in gone.items())
 

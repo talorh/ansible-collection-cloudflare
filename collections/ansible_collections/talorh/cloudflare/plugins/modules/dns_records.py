@@ -10,22 +10,21 @@ short_description: Manage many Cloudflare DNS records at once
 version_added: 1.0.0
 author: Talor Holloway (@talorh)
 description:
-  - Creates, updates and deletes a list of DNS records in a zone.
-  - It reads the zone's records once and sends every change together, so a thousand records take a handful of
+  - Creates, updates and deletes a list of DNS records, in one zone or several.
+  - It reads each zone's records once and sends every change together, so a thousand records take a handful of
     requests. M(talorh.cloudflare.dns_record) takes two or three requests for each record.
   - Records that aren't in the list are left alone. To delete one, list it with O(records[].state=absent).
-  - Cloudflare applies up to 200 changes at a time, and either all of them or none. Deletions go first, then
-    updates, then new records.
+  - Cloudflare applies up to 200 changes to a zone at a time, and either all of them or none. Deletions go
+    first, then updates, then new records. So an A record can take the place of a CNAME in one run.
 extends_documentation_fragment:
   - talorh.cloudflare.auth
   - talorh.cloudflare.attributes
 options:
   zone_id:
     description:
-      - The ID or name of the zone.
+      - The ID or name of the zone, for every record that doesn't name its own.
       - If you leave it out, the module uses the E(CLOUDFLARE_ZONE_ID) environment variable.
     type: str
-    required: true
   records:
     description:
       - The records. Each one takes the options of M(talorh.cloudflare.dns_record), and is found in the same
@@ -34,6 +33,10 @@ options:
     elements: dict
     required: true
     suboptions:
+      zone_id:
+        description:
+          - The ID or name of the record's zone, when it isn't O(zone_id).
+        type: str
       id:
         description:
           - The ID of an existing DNS record.
@@ -51,24 +54,24 @@ options:
         type: str
       data:
         description:
-          - 'For V(type: CAA): Components of a CAA record.'
-          - 'For V(type: CERT): Components of a CERT record.'
-          - 'For V(type: DNSKEY): Components of a DNSKEY record.'
-          - 'For V(type: DS): Components of a DS record.'
-          - 'For V(type: HTTPS): Components of a HTTPS record.'
-          - 'For V(type: LOC): Components of a LOC record.'
-          - 'For V(type: NAPTR): Components of a NAPTR record.'
-          - 'For V(type: SMIMEA): Components of a SMIMEA record.'
-          - 'For V(type: SRV): Components of a SRV record.'
-          - 'For V(type: SSHFP): Components of a SSHFP record.'
-          - 'For V(type: SVCB): Components of a SVCB record.'
-          - 'For V(type: TLSA): Components of a TLSA record.'
-          - 'For V(type: URI): Components of a URI record.'
+          - "For V(type: CAA): Components of a CAA record."
+          - "For V(type: CERT): Components of a CERT record."
+          - "For V(type: DNSKEY): Components of a DNSKEY record."
+          - "For V(type: DS): Components of a DS record."
+          - "For V(type: HTTPS): Components of a HTTPS record."
+          - "For V(type: LOC): Components of a LOC record."
+          - "For V(type: NAPTR): Components of a NAPTR record."
+          - "For V(type: SMIMEA): Components of a SMIMEA record."
+          - "For V(type: SRV): Components of a SRV record."
+          - "For V(type: SSHFP): Components of a SSHFP record."
+          - "For V(type: SVCB): Components of a SVCB record."
+          - "For V(type: TLSA): Components of a TLSA record."
+          - "For V(type: URI): Components of a URI record."
         type: dict
         suboptions:
           algorithm:
             description:
-              - Algorithm.
+              - The number of the algorithm that made the key.
               - Between 0 and 255.
             type: float
           altitude:
@@ -78,20 +81,20 @@ options:
             type: float
           certificate:
             description:
-              - Certificate.
+              - Matches anyone with a valid client certificate. Use an empty dictionary.
             type: str
           digest:
             description:
-              - Digest.
+              - The digest of the key, in hexadecimal.
             type: str
           digest_type:
             description:
-              - Digest Type.
+              - The number of the algorithm that made the digest.
               - Between 0 and 255.
             type: float
           fingerprint:
             description:
-              - Fingerprint.
+              - The fingerprint of the key, in hexadecimal.
             type: str
           flags:
             description:
@@ -100,7 +103,7 @@ options:
             type: raw
           key_tag:
             description:
-              - Key Tag.
+              - The key tag, a short number that identifies the key.
               - Between 0 and 65535.
             type: float
           lat_degrees:
@@ -149,12 +152,12 @@ options:
             type: float
           matching_type:
             description:
-              - Matching Type.
+              - "How the certificate is compared: whole, or by a SHA-256 or SHA-512 digest."
               - Between 0 and 255.
             type: float
           order:
             description:
-              - Order.
+              - The order to use the records in. Lower numbers come first.
               - Between 0 and 65535.
             type: float
           port:
@@ -174,7 +177,7 @@ options:
             type: float
           preference:
             description:
-              - Preference.
+              - Which record to use first when the order is the same. Lower numbers come first.
               - Between 0 and 65535.
             type: float
           priority:
@@ -187,29 +190,29 @@ options:
             type: float
           protocol:
             description:
-              - Protocol.
+              - The protocol number. Always V(3) for a DNSKEY record.
               - Between 0 and 255.
             type: float
           public_key:
             description:
-              - Public Key.
+              - The public key, in Base64.
             type: str
           regex:
             description:
-              - Regex.
+              - The regular expression that rewrites the name.
             type: str
           replacement:
             description:
-              - Replacement.
+              - The next name to look up.
             type: str
           selector:
             description:
-              - Selector.
+              - Whether to compare the whole certificate or only its public key.
               - Between 0 and 255.
             type: float
           service:
             description:
-              - Service.
+              - The services that the record offers, such as V(SIP+D2T).
             type: str
           size:
             description:
@@ -218,7 +221,7 @@ options:
             type: float
           tag:
             description:
-              - 'Name of the property controlled by this record (e.g.: issue, issuewild, iodef).'
+              - "Name of the property controlled by this record (e.g.: issue, issuewild, iodef)."
             type: str
           target:
             description:
@@ -228,11 +231,11 @@ options:
             type: str
           type:
             description:
-              - Type.
+              - The number of the certificate's or fingerprint's type.
             type: float
           usage:
             description:
-              - Usage.
+              - How the certificate is used to check the server.
               - Between 0 and 255.
             type: float
           value:
@@ -259,7 +262,7 @@ options:
         type: float
       private_routing:
         description:
-          - 'For V(type: A) or V(type: AAAA): Enables private network routing to the origin.'
+          - "For V(type: A) or V(type: AAAA): Enables private network routing to the origin."
         type: bool
       proxied:
         description:
@@ -388,13 +391,14 @@ EXAMPLES = r"""
         type: A
         content: 192.0.2.20
         proxied: true
-      - name: '@'
+      - name: "@"
         type: MX
         content: mail.example.com
         priority: 10
-      - name: '@'
+      - name: "@"
         type: TXT
         content: v=spf1 include:_spf.example.com -all
+
 - name: Replace one record and remove another in the same request
   talorh.cloudflare.dns_records:
     zone_id: example.com
@@ -409,10 +413,23 @@ EXAMPLES = r"""
         type: CNAME
         content: www.example.com
         state: absent
+
+- name: Change records in two zones
+  talorh.cloudflare.dns_records:
+    records:
+      - zone_id: example.com
+        name: www
+        type: A
+        content: 192.0.2.10
+      - zone_id: example.net
+        name: www
+        type: CNAME
+        content: www.example.com
+
 - name: Load the records from a file
   talorh.cloudflare.dns_records:
     zone_id: example.com
-    records: '{{ lookup(''ansible.builtin.file'', ''records.yml'') | from_yaml }}'
+    records: "{{ lookup('ansible.builtin.file', 'records.yml') | from_yaml }}"
   register: dns
 """
 
@@ -454,7 +471,7 @@ records:
             - When the record comment was last modified. Omitted if there is no comment.
           returned: when Cloudflare returns it
           type: str
-          sample: '2024-01-01T05:20:00.12345Z'
+          sample: "2024-01-01T05:20:00.12345Z"
         content:
           description:
             - The record's value, such as an IP address or a hostname. For types made of several parts, such
@@ -466,17 +483,17 @@ records:
             - When the record was created.
           returned: when Cloudflare returns it
           type: str
-          sample: '2014-01-01T05:20:00.12345Z'
+          sample: "2014-01-01T05:20:00.12345Z"
         data:
           description:
-            - 'For V(type: CAA): Components of a CAA record.'
-            - 'For V(type: CERT): Components of a CERT record.'
+            - "For V(type: CAA): Components of a CAA record."
+            - "For V(type: CERT): Components of a CERT record."
           returned: when Cloudflare returns it
           type: dict
           contains:
             algorithm:
               description:
-                - Algorithm.
+                - The number of the algorithm that made the key.
               returned: when Cloudflare returns it
               type: float
             altitude:
@@ -486,22 +503,22 @@ records:
               type: float
             certificate:
               description:
-                - Certificate.
+                - Matches anyone with a valid client certificate. Use an empty dictionary.
               returned: when Cloudflare returns it
               type: str
             digest:
               description:
-                - Digest.
+                - The digest of the key, in hexadecimal.
               returned: when Cloudflare returns it
               type: str
             digest_type:
               description:
-                - Digest Type.
+                - The number of the algorithm that made the digest.
               returned: when Cloudflare returns it
               type: float
             fingerprint:
               description:
-                - Fingerprint.
+                - The fingerprint of the key, in hexadecimal.
               returned: when Cloudflare returns it
               type: str
             flags:
@@ -512,7 +529,7 @@ records:
               type: raw
             key_tag:
               description:
-                - Key Tag.
+                - The key tag, a short number that identifies the key.
               returned: when Cloudflare returns it
               type: float
             lat_degrees:
@@ -557,12 +574,12 @@ records:
               type: float
             matching_type:
               description:
-                - Matching Type.
+                - "How the certificate is compared: whole, or by a SHA-256 or SHA-512 digest."
               returned: when Cloudflare returns it
               type: float
             order:
               description:
-                - Order.
+                - The order to use the records in. Lower numbers come first.
               returned: when Cloudflare returns it
               type: float
             port:
@@ -582,7 +599,7 @@ records:
               type: float
             preference:
               description:
-                - Preference.
+                - Which record to use first when the order is the same. Lower numbers come first.
               returned: when Cloudflare returns it
               type: float
             priority:
@@ -595,32 +612,32 @@ records:
               type: float
             protocol:
               description:
-                - Protocol.
+                - The protocol number. Always V(3) for a DNSKEY record.
               returned: when Cloudflare returns it
               type: float
             public_key:
               description:
-                - Public Key.
+                - The public key, in Base64.
               returned: when Cloudflare returns it
               type: str
             regex:
               description:
-                - Regex.
+                - The regular expression that rewrites the name.
               returned: when Cloudflare returns it
               type: str
             replacement:
               description:
-                - Replacement.
+                - The next name to look up.
               returned: when Cloudflare returns it
               type: str
             selector:
               description:
-                - Selector.
+                - Whether to compare the whole certificate or only its public key.
               returned: when Cloudflare returns it
               type: float
             service:
               description:
-                - Service.
+                - The services that the record offers, such as V(SIP+D2T).
               returned: when Cloudflare returns it
               type: str
             size:
@@ -630,7 +647,7 @@ records:
               type: float
             tag:
               description:
-                - 'Name of the property controlled by this record (e.g.: issue, issuewild, iodef).'
+                - "Name of the property controlled by this record (e.g.: issue, issuewild, iodef)."
               returned: when Cloudflare returns it
               type: str
             target:
@@ -641,12 +658,12 @@ records:
               type: str
             type:
               description:
-                - Type.
+                - The number of the certificate's or fingerprint's type.
               returned: when Cloudflare returns it
               type: float
             usage:
               description:
-                - Usage.
+                - How the certificate is used to check the server.
               returned: when Cloudflare returns it
               type: float
             value:
@@ -676,7 +693,7 @@ records:
             - When the record was last modified.
           returned: when Cloudflare returns it
           type: str
-          sample: '2014-01-01T05:20:00.12345Z'
+          sample: "2014-01-01T05:20:00.12345Z"
         name:
           description:
             - The name of the record, in Punycode. Use the full name, such as V(www.example.com). A short name
@@ -691,7 +708,7 @@ records:
           type: float
         private_routing:
           description:
-            - 'For V(type: A) or V(type: AAAA): Enables private network routing to the origin.'
+            - "For V(type: A) or V(type: AAAA): Enables private network routing to the origin."
           returned: when Cloudflare returns it
           type: bool
         proxiable:
@@ -745,7 +762,7 @@ records:
             - When the record tags were last modified. Omitted if there are no tags.
           returned: when Cloudflare returns it
           type: str
-          sample: '2025-01-01T05:20:00.12345Z'
+          sample: "2025-01-01T05:20:00.12345Z"
         ttl:
           description:
             - How long resolvers may cache the record, in seconds. Use V(1) for automatic, which new records
@@ -846,15 +863,17 @@ DEFINITION = {
     "required": ["name", "type"],
     "immutable": ["type"],
     "defaults": {"proxied": False, "ttl": 1},
+    "complete_list": True,
 }
 
 ARGUMENT_SPEC = {
-    **scope_argument_spec("zone_id"),
+    **scope_argument_spec("zone_id", required=False),
     "records": dict(
         type="list",
         elements="dict",
         required=True,
         options={
+            "zone_id": dict(type="str"),
             "id": dict(type="str"),
             "comment": dict(type="str"),
             "content": dict(type="str"),

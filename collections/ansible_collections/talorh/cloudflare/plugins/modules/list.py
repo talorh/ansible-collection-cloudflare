@@ -59,7 +59,7 @@ options:
             type: bool
           url_hostname:
             description:
-              - The URL hostname.
+              - The hostname, such as V(example.com) or V(*.example.com).
             type: str
             required: true
       ip:
@@ -73,24 +73,24 @@ options:
         suboptions:
           include_subdomains:
             description:
-              - The include subdomains.
+              - Whether to redirect subdomains too.
             type: bool
           preserve_path_suffix:
             description:
-              - The preserve path suffix.
+              - Whether to keep the rest of the path. Used with O(items.redirect.subpath_matching).
             type: bool
           preserve_query_string:
             description:
-              - The preserve query string.
+              - Whether to keep the query string.
             type: bool
           source_url:
             description:
-              - The source URL.
+              - The address to redirect, without V(https://).
             type: str
             required: true
           status_code:
             description:
-              - The status code.
+              - The redirect's status code.
             type: int
             choices:
               - 301
@@ -99,11 +99,11 @@ options:
               - 308
           subpath_matching:
             description:
-              - The subpath matching.
+              - Whether to redirect everything below the address too.
             type: bool
           target_url:
             description:
-              - The target URL.
+              - Where to send visitors.
             type: str
             required: true
   kind:
@@ -172,6 +172,15 @@ EXAMPLES = r"""
       - ip: 198.51.100.0/24
         comment: Melbourne
     state: present
+
+- name: Keep a list for others to add addresses to. Without items here, the role leaves them alone
+  talorh.cloudflare.list:
+    account_id: Example Company
+    name: incident_blocks
+    kind: ip
+    description: Addresses blocked during an incident
+    state: present
+
 - name: Keep a list of redirects
   talorh.cloudflare.list:
     account_id: Example Company

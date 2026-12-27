@@ -114,6 +114,7 @@ EXAMPLES = r"""
     mode: whitelist
     notes: Uptime monitoring
     state: present
+
 - name: Challenge a network in every zone of the account
   talorh.cloudflare.access_rule:
     account_id: Example Company
@@ -165,7 +166,7 @@ resource:
         - The timestamp of when the rule was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     id:
       description:
         - The unique identifier of the IP Access rule.
@@ -182,7 +183,7 @@ resource:
         - The timestamp of when the rule was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     notes:
       description:
         - Why the rule exists.

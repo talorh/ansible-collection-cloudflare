@@ -28,8 +28,17 @@ r2_bucket:
     location: {immutable: false, lower: true, description: "Where most requests come from. Cloudflare only uses this when it creates the bucket."}
     storage_class: {description: "The storage class for new objects."}
   examples:
-    - name: Create a bucket for logs that stays in the European Union
-      options: {name: example-logs, jurisdiction: eu}
+    - name: Create a bucket for logs
+      options: {name: example-logs}
+    - name: Create a bucket whose files stay in the European Union
+      hint: "Everything else that you set for this bucket needs jurisdiction: eu too, or Cloudflare can't find it."
+      options: {name: example-eu-records, jurisdiction: eu}
+    - name: Create a bucket for the pictures on the website
+      options: {name: example-images}
+    - name: Create a bucket for files that visitors upload
+      options: {name: example-uploads}
+    - name: Create a bucket for tables to analyse
+      options: {name: example-analytics}
 
 r2_bucket_cors:
   title: R2 CORS policies

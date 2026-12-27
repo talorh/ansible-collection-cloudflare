@@ -64,7 +64,7 @@ options:
       - Saturday
   interrupt_window_duration_hours:
     description:
-      - The interrupt window duration hours.
+      - How many hours an update may take.
       - Between 1 and 24.
     type: float
   interrupt_window_embargo_dates:
@@ -74,7 +74,7 @@ options:
     elements: str
   interrupt_window_hour_of_day:
     description:
-      - The interrupt window hour of day.
+      - The hour of the day when updates may start, from 0 to 23.
     type: float
   notes:
     description:
@@ -83,7 +83,7 @@ options:
     type: str
   timezone:
     description:
-      - The timezone.
+      - The time zone of that hour, such as V(Australia/Sydney).
     type: str
   match_on:
     description:
@@ -150,6 +150,7 @@ EXAMPLES = r"""
     interrupt_window_hour_of_day: 2
     interrupt_window_duration_hours: 2
     state: present
+
 - name: Create a virtual appliance
   talorh.cloudflare.magic_transit_connector:
     account_id: Example Company
@@ -213,7 +214,7 @@ resource:
       elements: str
     interrupt_window_duration_hours:
       description:
-        - The interrupt window duration hours.
+        - How many hours an update may take.
       returned: when Cloudflare returns it
       type: float
     interrupt_window_embargo_dates:
@@ -224,7 +225,7 @@ resource:
       elements: str
     interrupt_window_hour_of_day:
       description:
-        - The interrupt window hour of day.
+        - The hour of the day when updates may start, from 0 to 23.
       returned: when Cloudflare returns it
       type: float
     last_heartbeat:
@@ -255,7 +256,7 @@ resource:
       type: str
     timezone:
       description:
-        - The timezone.
+        - The time zone of that hour, such as V(Australia/Sydney).
       returned: when Cloudflare returns it
       type: str
 id:

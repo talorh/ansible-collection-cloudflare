@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import ipaddress
 import json
-import time
 
 from ansible.module_utils.common.text.converters import to_text
 
@@ -79,7 +78,7 @@ class BulkItems(Resource):
         raise ResourceError("Cloudflare is still changing the list items. Run the task again later to check.")
 
     def pause(self, attempt):
-        getattr(self.client, "sleep", time.sleep)(min(1 + attempt, 10))
+        self.client.sleep(min(1 + attempt, 10))
 
     def items(self, list_id):
         return self.client.paginate(self.path(ITEMS, list_id), {"per_page": 500})
@@ -87,6 +86,9 @@ class BulkItems(Resource):
 
 class List(BulkItems):
     """A list and, when the user gives them, all of its items."""
+
+    def complete(self, body):
+        return dict(body, items=[tidy_item(i) for i in self.items(body["id"])])
 
     def wanted(self, current):
         desired = super().wanted(current)

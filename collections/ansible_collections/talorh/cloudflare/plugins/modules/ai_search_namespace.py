@@ -32,17 +32,17 @@ options:
     type: str
   public_endpoint_params:
     description:
-      - The public endpoint params.
+      - What the public address of the instance allows.
     type: dict
     suboptions:
       authorized_hosts:
         description:
-          - The authorized hosts.
+          - The websites that may use it.
         type: list
         elements: str
       chat_completions_endpoint:
         description:
-          - The chat completions endpoint.
+          - The address that answers questions.
         type: dict
         suboptions:
           disabled:
@@ -66,7 +66,7 @@ options:
         type: bool
       enabled:
         description:
-          - The enabled.
+          - Whether the public address works.
           - Cloudflare uses V(false) if you never set it.
         type: bool
       instances_allowed:
@@ -78,12 +78,12 @@ options:
         elements: str
       mcp:
         description:
-          - The mcp.
+          - The address for AI agents that use the Model Context Protocol.
         type: dict
         suboptions:
           description:
             description:
-              - The description.
+              - What to tell agents about it.
               - Cloudflare uses V(Finds exactly what you're looking for) if you never set it.
             type: str
           disabled:
@@ -93,28 +93,28 @@ options:
             type: bool
       rate_limit:
         description:
-          - The rate limit.
+          - The most requests to allow.
         type: dict
         suboptions:
           period_ms:
             description:
-              - The period ms.
+              - How long the period is, in milliseconds.
               - Between 60000 and 3600000.
             type: int
           requests:
             description:
-              - The requests.
+              - How many requests to allow in each period.
             type: int
           technique:
             description:
-              - The technique.
+              - Whether the limit counts from fixed times or over a sliding window.
             type: str
             choices:
               - fixed
               - sliding
       search_endpoint:
         description:
-          - The search endpoint.
+          - The address that returns search results.
         type: dict
         suboptions:
           disabled:
@@ -187,19 +187,19 @@ resource:
       type: str
     public_endpoint_params:
       description:
-        - The public endpoint params.
+        - What the public address of the instance allows.
       returned: when Cloudflare returns it
       type: dict
       contains:
         authorized_hosts:
           description:
-            - The authorized hosts.
+            - The websites that may use it.
           returned: when Cloudflare returns it
           type: list
           elements: str
         chat_completions_endpoint:
           description:
-            - The chat completions endpoint.
+            - The address that answers questions.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -226,7 +226,7 @@ resource:
           type: bool
         enabled:
           description:
-            - The enabled.
+            - Whether the public address works.
           returned: when Cloudflare returns it
           type: bool
         instances_allowed:
@@ -239,13 +239,13 @@ resource:
           elements: str
         mcp:
           description:
-            - The mcp.
+            - The address for AI agents that use the Model Context Protocol.
           returned: when Cloudflare returns it
           type: dict
           contains:
             description:
               description:
-                - The description.
+                - What to tell agents about it.
               returned: when Cloudflare returns it
               type: str
             disabled:
@@ -255,28 +255,28 @@ resource:
               type: bool
         rate_limit:
           description:
-            - The rate limit.
+            - The most requests to allow.
           returned: when Cloudflare returns it
           type: dict
           contains:
             period_ms:
               description:
-                - The period ms.
+                - How long the period is, in milliseconds.
               returned: when Cloudflare returns it
               type: int
             requests:
               description:
-                - The requests.
+                - How many requests to allow in each period.
               returned: when Cloudflare returns it
               type: int
             technique:
               description:
-                - The technique.
+                - Whether the limit counts from fixed times or over a sliding window.
               returned: when Cloudflare returns it
               type: str
         search_endpoint:
           description:
-            - The search endpoint.
+            - The address that returns search results.
           returned: when Cloudflare returns it
           type: dict
           contains:

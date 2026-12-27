@@ -105,7 +105,9 @@ class Assets:
         self.manifest = {}
         for key, path in self.files.items():
             content = read_file(path)
-            self.manifest[key] = {"hash": hashlib.sha256(content).hexdigest()[:32], "size": len(content)}
+            # The extension counts, because two files with the same content can need different content types.
+            kind = to_bytes(os.path.splitext(key)[1])
+            self.manifest[key] = {"hash": hashlib.sha256(content + kind).hexdigest()[:32], "size": len(content)}
 
     @property
     def tag(self):
@@ -152,7 +154,8 @@ class WorkerScript(Resource):
         if self.assets:
             self.fields = dict(self.fields, annotations={})
 
-    def find(self):
+    def get(self, object_id):
+        """Read a Worker. Its own path returns the code, and its settings are somewhere else."""
         settings = self.client.get_or_none(self.path(self.BASE + "/settings"))
         if settings is None:
             return None
@@ -241,6 +244,8 @@ class WorkerScript(Resource):
                 metadata["annotations"]["workers/tag"] = tag
 
     def call(self, action, object_id=None, body=None):
+        if action != "delete":
+            raise ResourceError("A Worker needs files or assets to be uploaded.")
         query = {"force": self.params["force"]} if self.params.get("force") is not None else None
         return self.client.result("DELETE", self.path(self.BASE), query=query)
 

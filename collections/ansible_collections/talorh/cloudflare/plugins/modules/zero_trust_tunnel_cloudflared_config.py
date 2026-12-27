@@ -67,7 +67,7 @@ options:
                     type: bool
                   team_name:
                     description:
-                      - The team name.
+                      - The name of your Zero Trust team, the part before V(.cloudflareaccess.com).
                     type: str
                     required: true
               ca_pool:
@@ -169,7 +169,7 @@ options:
                 type: bool
               team_name:
                 description:
-                  - The team name.
+                  - The name of your Zero Trust team, the part before V(.cloudflareaccess.com).
                 type: str
                 required: true
           ca_pool:
@@ -323,7 +323,7 @@ resource:
                       type: bool
                     team_name:
                       description:
-                        - The team name.
+                        - The name of your Zero Trust team, the part before V(.cloudflareaccess.com).
                       returned: when Cloudflare returns it
                       type: str
                 ca_pool:
@@ -443,7 +443,7 @@ resource:
                   type: bool
                 team_name:
                   description:
-                    - The team name.
+                    - The name of your Zero Trust team, the part before V(.cloudflareaccess.com).
                   returned: when Cloudflare returns it
                   type: str
             ca_pool:
@@ -530,7 +530,7 @@ resource:
         - The created at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     version:
       description:
         - The version of the Tunnel Configuration.

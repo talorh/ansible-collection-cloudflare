@@ -8,7 +8,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import bulk, coverage, roles
+import yaml
+
+from . import bulk, coverage, prose, roles
 from .apply import apply
 from .calls import SDK
 from .catalog import load
@@ -28,6 +30,7 @@ def build(facts_file: Path, openapi_file: Path) -> tuple[list[Module], str, list
     sdk = SDK(facts["sdk"])
     modules, problems = [], []
     rules = load_references(HERE / "references.yml")
+    prose.DESCRIPTIONS.known.update(yaml.safe_load((HERE / "descriptions.yml").read_text(encoding="utf-8")))
     areas = load(HERE / "catalog")
     known = {name for area in areas.values() for name in area.entries}
     problems += [f"{n}: not in the catalogue" for n in sorted(set(facts["resources"]) - known)]
@@ -53,8 +56,19 @@ def build(facts_file: Path, openapi_file: Path) -> tuple[list[Module], str, list
     by_name = {m.name: m for m in modules}
     found += roles.problems(names, left_out, by_name)
     found += roles.missing_examples([roles.Role(areas[area], parts, by_name) for area, parts in names.items()])
+    found += undescribed(modules)
     found += coverage.problems(coverage.load(HERE / "coverage.yml"), modules, api)
     return modules, registry, problems + found, areas, rules
+
+
+def undescribed(modules: list[Module]) -> list[str]:
+    """Write every module's documentation once, and list the options that nothing explains."""
+    for module in modules:
+        module.documentation()
+    known = prose.DESCRIPTIONS
+    return [f"{path}: has no description. Add one to descriptions.yml" for path in sorted(known.missing)] + [
+        f"descriptions.yml: nothing uses {key}" for key in sorted(set(known.known) - known.used)
+    ]
 
 
 def write_runtime(out: Path) -> None:

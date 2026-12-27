@@ -1,0 +1,23 @@
+---
+# Red Hat's own checks, which a collection has to pass before Automation Hub accepts it.
+name: Certification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    uses: ansible-collections/partner-certification-checker/.github/workflows/certification-reusable.yml@cc3a031e4875784f2b57a3072c8ffd27b3643ac8 # v7.0.0
+    with:
+      collection-root: collections/ansible_collections/talorh/cloudflare

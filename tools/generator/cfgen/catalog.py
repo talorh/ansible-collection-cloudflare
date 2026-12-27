@@ -5,7 +5,7 @@ Each file in catalog/ is one area, which is also the role that manages it. Every
 title      what the module manages, in the plural, as in "Manage Cloudflare <title>"
 about      one or more sentences saying what it is for
 docs       path of the product page on developers.cloudflare.com
-examples   list of {name, options, state, task} shown in the module's documentation. "existing" marks one that changes an
+examples   list of {name, options, state, task, hint} shown in the module's documentation. "existing" marks one that changes an
            object that must already exist, and "raw" holds a whole task that uses another module
 match      options that identify an existing object
 notes      extra documentation notes
@@ -41,7 +41,7 @@ KNOWN = {
     "endpoints", "id_field", "query", "headers", "option_headers", "handler", "mutable", "body", "required",
     "defaults", "list_path", "returns", "singular", "tolerate", "deprecated", "plans", "gone", "label", "order",
     "whole", "dead", "list_query", "read_query", "partial", "missing", "scopes", "permissions", "identity", "embedded",
-    "slow_list", "builtin", "only",
+    "slow_list", "builtin", "only", "complete_list",
 }  # fmt: skip
 
 

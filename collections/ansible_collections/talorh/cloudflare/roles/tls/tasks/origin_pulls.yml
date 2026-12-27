@@ -2,8 +2,8 @@
 ---
 - name: Manage zone-level Authenticated Origin Pulls
   talorh.cloudflare.authenticated_origin_pulls_settings:
-    zone_id: "{{ tls_origin_pulls['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
-    enabled: "{{ tls_origin_pulls['enabled'] | default(omit) }}"
+    zone_id: "{{ tls_origin_pulls.zone_id | default(tls_zone_id, true) | default(omit, true) }}"
+    enabled: "{{ tls_origin_pulls.enabled | default(omit) }}"
   when: tls_origin_pulls | length > 0
   register: tls_origin_pulls_result
   tags:

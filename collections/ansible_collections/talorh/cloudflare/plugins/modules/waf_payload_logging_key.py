@@ -28,7 +28,7 @@ options:
     type: str
   public_key:
     description:
-      - The public key.
+      - The public key to encrypt matched requests with.
       - Required when the object doesn't exist yet.
     type: str
   state:
@@ -75,7 +75,7 @@ resource:
       type: str
     public_key:
       description:
-        - The public key.
+        - The public key to encrypt matched requests with.
       returned: when Cloudflare returns it
       type: str
       sample: Ycig/Zr/pZmklmFUN99nr+taURlYItL91g+NcHGYpB8=

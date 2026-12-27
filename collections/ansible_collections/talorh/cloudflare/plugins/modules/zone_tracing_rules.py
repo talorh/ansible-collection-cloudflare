@@ -31,14 +31,14 @@ options:
     suboptions:
       action:
         description:
-          - The action.
+          - What the rule does.
         type: str
         choices:
           - set_trace_settings
         required: true
       action_parameters:
         description:
-          - The action parameters.
+          - What the rule changes.
         type: dict
         required: true
         suboptions:
@@ -49,12 +49,12 @@ options:
             required: true
       description:
         description:
-          - The description.
+          - A note about what it is for.
         type: str
         required: true
       enabled:
         description:
-          - The enabled.
+          - Whether it is on.
         type: bool
         required: true
       expression:
@@ -112,12 +112,12 @@ resource:
       contains:
         action:
           description:
-            - The action.
+            - What the rule does.
           returned: when Cloudflare returns it
           type: str
         action_parameters:
           description:
-            - The action parameters.
+            - What the rule changes.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -128,12 +128,12 @@ resource:
               type: float
         description:
           description:
-            - The description.
+            - A note about what it is for.
           returned: when Cloudflare returns it
           type: str
         enabled:
           description:
-            - The enabled.
+            - Whether it is on.
           returned: when Cloudflare returns it
           type: bool
         expression:

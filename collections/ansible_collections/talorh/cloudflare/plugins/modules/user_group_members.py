@@ -62,14 +62,15 @@ EXAMPLES = r"""
 - name: Set who is in the network team
   talorh.cloudflare.user_group_members:
     account_id: Example Company
-    user_group_id: 023e105f4ecef8ad9ca31a8372d0c353
+    user_group_id: Network team
     members:
-      - id: 4536bcfad5faccb111b47003c79917fa
+      - id: netops@example.com
     state: present
+
 - name: Empty the group
   talorh.cloudflare.user_group_members:
     account_id: Example Company
-    user_group_id: 023e105f4ecef8ad9ca31a8372d0c353
+    user_group_id: Network team
     state: absent
 """
 

@@ -2,9 +2,9 @@
 ---
 - name: Manage Total TLS
   talorh.cloudflare.total_tls:
-    zone_id: "{{ tls_total_tls['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
-    certificate_authority: "{{ tls_total_tls['certificate_authority'] | default(omit) }}"
-    enabled: "{{ tls_total_tls['enabled'] | default(omit) }}"
+    zone_id: "{{ tls_total_tls.zone_id | default(tls_zone_id, true) | default(omit, true) }}"
+    certificate_authority: "{{ tls_total_tls.certificate_authority | default(omit) }}"
+    enabled: "{{ tls_total_tls.enabled | default(omit) }}"
   when: tls_total_tls | length > 0
   register: tls_total_tls_result
   tags:

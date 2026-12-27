@@ -94,7 +94,7 @@ EXAMPLES = r"""
     enabled: true
     contact:
       - mailto:security@example.com
-    expires: '2027-12-31T00:00:00Z'
+    expires: "2027-12-31T00:00:00Z"
     policy:
       - https://www.example.com/security-policy
     preferred_languages: en

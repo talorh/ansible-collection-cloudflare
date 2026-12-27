@@ -16,6 +16,7 @@ from ansible.module_utils.urls import Request
 DEFAULT_BASE_URL = "https://api.cloudflare.com/client/v4"
 USER_AGENT = "ansible-collection-cloudflare"
 MAX_WAIT = 120
+MAX_REPLY = 256 << 20
 PAGE_SIZE = 50
 RETRY_ALWAYS = (429,)
 RETRY_SAFE = (500, 502, 503, 504, 520, 521, 522, 523, 524)
@@ -158,9 +159,9 @@ class CloudflareClient:
                 follow_redirects="none",
             )
         except HTTPError as error:
-            return error.code, dict((k.lower(), v) for k, v in error.headers.items()), error.read() or b""
+            return error.code, dict((k.lower(), v) for k, v in error.headers.items()), read_all(error)
         with response:
-            return response.getcode(), dict((k.lower(), v) for k, v in response.headers.items()), response.read()
+            return response.getcode(), dict((k.lower(), v) for k, v in response.headers.items()), read_all(response)
 
     def _wait(self, attempt, headers):
         asked = (headers or {}).get("retry-after")
@@ -219,7 +220,7 @@ class CloudflareClient:
         except ValueError:
             reply = None
         envelope = isinstance(reply, dict) and "success" in reply
-        if reply is None and "text/html" in (headers.get("content-type") or "").lower():
+        if status < 500 and reply is None and "text/html" in (headers.get("content-type") or "").lower():
             # A proxy or a sign-in page answered, not Cloudflare's API.
             raise CloudflareError(
                 "%s answered with a web page, not the Cloudflare API. Check api_base_url and any proxy."
@@ -255,6 +256,12 @@ class CloudflareClient:
         detail = describe_errors(errors)
         if not detail:
             detail = text.strip()[:300] if reply is None and "<html" not in text.lower() else "no details given"
+        if 300 <= status < 400:
+            # Redirects aren't followed, because the token would go along to an address the user didn't choose.
+            detail = "%s redirects to %s. Check api_base_url" % (
+                self.base_url,
+                headers.get("location") or "another address",
+            )
         failure = CloudflareError(detail, status, errors, method, path, headers.get("cf-ray"))
         advice = hint(status, failure.codes, failure.message)
         failure.message = "Cloudflare API error %s: %s" % (status, detail) + (". " + advice if advice else "")
@@ -303,8 +310,8 @@ class CloudflareClient:
             total = _total_pages(info)
             if not items or (total is not None and page > total):
                 return
-            if total is None and len(items) < int(query.get("per_page") or PAGE_SIZE):
-                return  # no totals, and the page wasn't full
+            if total is None and len(items) != int(info.get("per_page") or query.get("per_page") or 0):
+                return  # no totals, and this isn't one full page, so the list has no more or doesn't use pages
             query["page"] = page
 
     def _list_page(self, path, query, **kwargs):
@@ -346,6 +353,16 @@ def _query_value(value):
     if isinstance(value, bool):
         return "true" if value else "false"
     return value
+
+
+def read_all(response):
+    """Read a reply, and stop at a size that nothing in the API comes near, so a wrong address can't fill the memory."""
+    content = response.read(MAX_REPLY + 1) or b""
+    if len(content) > MAX_REPLY:
+        raise CloudflareError(
+            "The reply is larger than %d MB, so it isn't from the Cloudflare API." % (MAX_REPLY >> 20)
+        )
+    return content
 
 
 def quote_segment(value):

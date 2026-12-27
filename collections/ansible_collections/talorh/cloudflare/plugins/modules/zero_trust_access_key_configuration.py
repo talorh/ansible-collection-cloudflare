@@ -28,7 +28,7 @@ options:
       - Required.
     type: float
 notes:
-  - 'The API token needs the C(Access: Keys Write) permission.'
+  - "The API token needs the C(Access: Keys Write) permission."
   - Cloudflare has no way to delete this setting, so the module has no O(ignore:state) option.
 seealso:
   - name: Cloudflare documentation for Access signing key rotation
@@ -74,7 +74,7 @@ resource:
         - The timestamp of the previous key rotation.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
 """
 
 from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import run_module, scope_argument_spec

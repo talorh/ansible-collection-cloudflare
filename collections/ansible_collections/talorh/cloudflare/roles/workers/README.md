@@ -34,8 +34,8 @@ The token needs the permissions for the parts you use:
       - script_name: orders-api
         files:
           - name: index.js
-            src: '{{ playbook_dir }}/files/orders-api/index.js'
-        compatibility_date: '2026-12-01'
+            src: "{{ playbook_dir }}/files/orders-api/index.js"
+        compatibility_date: "2026-12-01"
         observability:
           enabled: true
           logs:
@@ -47,7 +47,7 @@ The token needs the permissions for the parts you use:
             text: production
           - type: secret_text
             name: API_KEY
-            secret: '{{ vault_worker_api_key }}'
+            secret: "{{ vault_worker_api_key }}"
           - type: kv_namespace
             name: SETTINGS
             namespace_id: app-settings

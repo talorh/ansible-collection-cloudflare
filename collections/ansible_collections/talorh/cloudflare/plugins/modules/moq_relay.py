@@ -33,12 +33,12 @@ options:
     suboptions:
       lingering_subscribe:
         description:
-          - The lingering subscribe.
+          - Whether a viewer can wait for a stream that hasn't started.
         type: dict
         suboptions:
           enabled:
             description:
-              - The enabled.
+              - Whether viewers can wait.
               - Cloudflare uses V(true) if you never set it.
             type: bool
           max_timeout_ms:
@@ -54,7 +54,7 @@ options:
         suboptions:
           enabled:
             description:
-              - The enabled.
+              - Whether it is on.
               - Cloudflare uses V(false) if you never set it.
             type: bool
           upstreams:
@@ -66,9 +66,9 @@ options:
             suboptions:
               url:
                 description:
-                  - 'Upstream MOQT server publisher URL. Must be an absolute URL with a host and a scheme the
+                  - "Upstream MOQT server publisher URL. Must be an absolute URL with a host and a scheme the
                     relay can dial: moqt:// (raw QUIC) or https:// (WebTransport). Validated on update (PUT);
-                    rejected with 21013.'
+                    rejected with 21013."
                 type: str
   name:
     description:
@@ -143,13 +143,13 @@ resource:
       contains:
         lingering_subscribe:
           description:
-            - The lingering subscribe.
+            - Whether a viewer can wait for a stream that hasn't started.
           returned: when Cloudflare returns it
           type: dict
           contains:
             enabled:
               description:
-                - The enabled.
+                - Whether viewers can wait.
               returned: when Cloudflare returns it
               type: bool
             max_timeout_ms:
@@ -166,7 +166,7 @@ resource:
           contains:
             enabled:
               description:
-                - The enabled.
+                - Whether it is on.
               returned: when Cloudflare returns it
               type: bool
             upstreams:
@@ -179,9 +179,9 @@ resource:
               contains:
                 url:
                   description:
-                    - 'Upstream MOQT server publisher URL. Must be an absolute URL with a host and a scheme
+                    - "Upstream MOQT server publisher URL. Must be an absolute URL with a host and a scheme
                       the relay can dial: moqt:// (raw QUIC) or https:// (WebTransport). Validated on update
-                      (PUT); rejected with 21013.'
+                      (PUT); rejected with 21013."
                   returned: when Cloudflare returns it
                   type: str
     created:

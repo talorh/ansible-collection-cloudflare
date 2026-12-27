@@ -5,7 +5,7 @@ galaxy_info:
   description: Caching, Argo, transforms, Snippets, Cloud Connector, Web Analytics, tracing and other settings
     that change how content is delivered.
   license: GPL-3.0-or-later
-  min_ansible_version: '2.16'
+  min_ansible_version: "2.16"
   platforms:
     - name: GenericLinux
       versions:

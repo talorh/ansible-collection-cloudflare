@@ -143,11 +143,14 @@ class Image(Resource):
     def tidy(self, body):
         return dict(body, metadata=body.get("meta"))
 
+    def check_create(self, desired):
+        super().check_create(desired)
+        if not self.params.get("src") and not self.params.get("url"):
+            raise ResourceError("This image doesn't exist yet. Set src or url to upload it.")
+
     def call(self, action, object_id=None, body=None):
         if action != "create":
             return super().call(action, object_id, body)
-        if not self.params.get("src") and not self.params.get("url"):
-            raise ResourceError("This image doesn't exist yet. Set src or url to upload it.")
         parts = as_parts(body)
         parts.append(
             file_part(self.params["src"]) if self.params.get("src") else multipart.part("url", self.params["url"])

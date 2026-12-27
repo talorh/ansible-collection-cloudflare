@@ -66,7 +66,7 @@ options:
     suboptions:
       label:
         description:
-          - The label.
+          - The region that may hold the private key, V(us), V(eu) or V(highest_security).
         type: str
         choices:
           - us
@@ -136,16 +136,17 @@ EXAMPLES = r"""
 - name: Upload the certificate from the vault
   talorh.cloudflare.custom_ssl:
     zone_id: example.com
-    certificate: '{{ lookup(''ansible.builtin.file'', ''files/www.example.com.pem'') }}'
-    private_key: '{{ vault_www_example_com_key }}'
+    certificate: "{{ lookup('ansible.builtin.file', 'files/www.example.com.pem') }}"
+    private_key: "{{ vault_www_example_com_key }}"
     bundle_method: ubiquitous
     type: sni_custom
     state: present
+
 - name: Keep the private key in the European Union
   talorh.cloudflare.custom_ssl:
     zone_id: example.com
-    certificate: '{{ lookup(''ansible.builtin.file'', ''files/www.example.com.pem'') }}'
-    private_key: '{{ vault_www_example_com_key }}'
+    certificate: "{{ lookup('ansible.builtin.file', 'files/www.example.com.pem') }}"
+    private_key: "{{ vault_www_example_com_key }}"
     type: sni_custom
     geo_restrictions:
       label: eu
@@ -189,7 +190,7 @@ resource:
         - When the certificate from the authority expires.
       returned: when Cloudflare returns it
       type: str
-      sample: '2016-01-01T05:20:00Z'
+      sample: "2016-01-01T05:20:00Z"
     geo_restrictions:
       description:
         - Specify the region where your private key can be held locally for optimal TLS performance. HTTPS
@@ -203,7 +204,7 @@ resource:
       contains:
         label:
           description:
-            - The label.
+            - The region that may hold the private key, V(us), V(eu) or V(highest_security).
           returned: when Cloudflare returns it
           type: str
     hosts:
@@ -297,7 +298,7 @@ resource:
         - When the certificate was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00Z'
+      sample: "2014-01-01T05:20:00Z"
     policy:
       description:
         - 'Specify the policy that determines the region where your private key will be held locally. HTTPS
@@ -320,7 +321,7 @@ resource:
           Format is a boolean expression, for example: "(country: US) or (region: EU)".'
       returned: when Cloudflare returns it
       type: str
-      sample: '(country: US) or (region: EU)'
+      sample: "(country: US) or (region: EU)"
     priority:
       description:
         - The order/priority in which the certificate will be used in a request. The higher priority will
@@ -357,7 +358,7 @@ resource:
         - When the certificate was uploaded to Cloudflare.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00Z'
+      sample: "2014-01-01T05:20:00Z"
     zone_id:
       description:
         - Identifier.

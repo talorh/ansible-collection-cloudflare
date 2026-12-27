@@ -227,3 +227,17 @@ def test_a_key_removed_from_free_form_json_counts_only_where_the_value_is_replac
 def test_a_value_the_api_returns_in_upper_case_becomes_the_option_the_module_takes():
     assert from_wire({"location": {"lower": True}}, {"location": "OC"}) == {"location": "oc"}
     assert from_wire({"location": {"lower": True}}, {"location": None}) == {"location": None}
+
+
+@pytest.mark.parametrize(
+    "given, returned, equal",
+    [
+        ('v=x; n="hi"', '"v=x; n=\\"hi\\""', True),
+        ("v=spf1 -all", '"v=spf1 -all"', True),
+        ('"part one" "part two"', '"part one part two"', False),
+        ('"part one " "part two"', "part one part two", True),
+        ('v=x; n="hi"', '"v=x; n=\\"ho\\""', False),
+    ],
+)
+def test_text_records_are_compared_without_their_quotes(given, returned, equal):
+    assert same({"txt": True}, given, returned) is equal

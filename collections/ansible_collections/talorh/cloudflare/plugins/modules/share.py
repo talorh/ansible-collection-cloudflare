@@ -46,7 +46,7 @@ options:
     type: str
   recipients:
     description:
-      - The recipients.
+      - The accounts to share with.
       - Can't be changed on an existing object. See O(recreate).
     type: list
     elements: dict
@@ -61,7 +61,7 @@ options:
         type: str
   resources:
     description:
-      - The resources.
+      - What to share.
       - Can't be changed on an existing object. See O(recreate).
     type: list
     elements: dict
@@ -83,7 +83,7 @@ options:
         required: true
       resource_type:
         description:
-          - Resource Type.
+          - The kind of object to share.
         type: str
         choices:
           - custom-ruleset
@@ -198,7 +198,7 @@ resource:
         - When the object was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-09-21T18:56:32.624632Z'
+      sample: "2023-09-21T18:56:32.624632Z"
     disassociated_recipient_count:
       description:
         - The number of recipients in the 'disassociated' state. This field is only included when requested
@@ -242,7 +242,7 @@ resource:
         - When the object was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-09-21T18:56:32.624632Z'
+      sample: "2023-09-21T18:56:32.624632Z"
     name:
       description:
         - The name of the share.
@@ -257,7 +257,7 @@ resource:
       sample: 023e105f4ecef8ad9ca31a8372d0c353
     recipients:
       description:
-        - The recipients.
+        - The accounts to share with.
       returned: when Cloudflare returns it
       type: list
       elements: dict
@@ -274,7 +274,7 @@ resource:
           type: str
     resources:
       description:
-        - The resources.
+        - What to share.
       returned: when Cloudflare returns it
       type: list
       elements: dict
@@ -296,7 +296,7 @@ resource:
           type: str
         resource_type:
           description:
-            - Resource Type.
+            - The kind of object to share.
           returned: when Cloudflare returns it
           type: str
     status:

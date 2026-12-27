@@ -1131,6 +1131,7 @@ REGISTRY = {
             "query": {"hostname": "hostname"},
             "required": ["hostname"],
             "immutable": ["hostname"],
+            "complete_list": True,
         }
     },
     "custom_hostname_fallback_origin": {
@@ -1335,6 +1336,7 @@ REGISTRY = {
             "required": ["name", "type"],
             "immutable": ["type"],
             "defaults": {"proxied": False, "ttl": 1},
+            "complete_list": True,
         },
         "handler": dns.DnsRecord,
     },
@@ -8912,6 +8914,7 @@ REGISTRY = {
             "create": ["PATCH", "/zones/{zone_id}/settings/{setting_id}"],
             "read": ["GET", "/zones/{zone_id}/settings/{setting_id}"],
             "update": ["PATCH", "/zones/{zone_id}/settings/{setting_id}"],
+            "complete_list": True,
         },
         "every": {"setting_id": {"label": "setting", "list": "/zones/{zone_id}/settings", "id": "id"}},
     },

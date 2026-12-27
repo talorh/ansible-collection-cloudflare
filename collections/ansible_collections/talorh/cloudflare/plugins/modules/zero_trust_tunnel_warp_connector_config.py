@@ -60,7 +60,7 @@ options:
       - aws
       - local
 notes:
-  - 'The API token needs the C(Cloudflare One Connector: WARP Write) permission.'
+  - "The API token needs the C(Cloudflare One Connector: WARP Write) permission."
   - Cloudflare has no way to delete this setting, so the module has no O(ignore:state) option.
 seealso:
   - name: Cloudflare documentation for WARP Connector settings
@@ -128,7 +128,7 @@ resource:
         - Timestamp of when the resource was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2021-01-25T18:22:34.317854Z'
+      sample: "2021-01-25T18:22:34.317854Z"
     ha_mode:
       description:
         - High-availability mode for the Mesh node. V(none) means HA is enabled but no provider is configured
@@ -142,7 +142,7 @@ resource:
         - Timestamp of the last update. Null if never updated.
       returned: when Cloudflare returns it
       type: str
-      sample: '2021-01-25T18:22:34.317854Z'
+      sample: "2021-01-25T18:22:34.317854Z"
 """
 
 from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import run_module, scope_argument_spec

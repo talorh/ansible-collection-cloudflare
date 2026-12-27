@@ -2,8 +2,8 @@
 ---
 - name: Manage AI Security for Apps
   talorh.cloudflare.ai_security:
-    zone_id: "{{ security_ai['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
-    enabled: "{{ security_ai['enabled'] | default(omit) }}"
+    zone_id: "{{ security_ai.zone_id | default(security_zone_id, true) | default(omit, true) }}"
+    enabled: "{{ security_ai.enabled | default(omit) }}"
   when: security_ai | length > 0
   register: security_ai_result
   tags:

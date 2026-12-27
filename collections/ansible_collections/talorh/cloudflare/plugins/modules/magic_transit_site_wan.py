@@ -41,7 +41,7 @@ options:
       - high
   load_balance_inner_flows:
     description:
-      - The load balance inner flows.
+      - Whether to spread the traffic inside a tunnel over several paths.
       - Cloudflare uses V(true) if you never set it.
     type: bool
   name:
@@ -55,7 +55,7 @@ options:
     type: int
   priority:
     description:
-      - The priority.
+      - Which connection to use first. Lower numbers win.
     type: int
   provisioned_download_kbps:
     description:
@@ -167,7 +167,7 @@ resource:
       type: str
     load_balance_inner_flows:
       description:
-        - The load balance inner flows.
+        - Whether to spread the traffic inside a tunnel over several paths.
       returned: when Cloudflare returns it
       type: bool
     name:
@@ -182,7 +182,7 @@ resource:
       type: int
     priority:
       description:
-        - The priority.
+        - Which connection to use first. Lower numbers win.
       returned: when Cloudflare returns it
       type: int
     provisioned_download_kbps:

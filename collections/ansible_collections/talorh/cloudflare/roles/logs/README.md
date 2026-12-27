@@ -30,7 +30,7 @@ The token needs the permissions for the parts you use:
         name: http-to-r2
         dataset: http_requests
         enabled: true
-        destination_conf: '{{ vault_logpush_r2_destination }}'
+        destination_conf: "{{ vault_logpush_r2_destination }}"
         output_options:
           field_names:
             - ClientIP

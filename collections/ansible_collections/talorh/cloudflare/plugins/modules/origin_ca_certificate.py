@@ -106,10 +106,10 @@ EXAMPLES = r"""
 - name: Issue a certificate for the web servers
   talorh.cloudflare.origin_ca_certificate:
     zone_id: example.com
-    csr: '{{ lookup(''ansible.builtin.file'', ''files/origin.csr'') }}'
+    csr: "{{ lookup('ansible.builtin.file', 'files/origin.csr') }}"
     hostnames:
       - example.com
-      - '*.example.com'
+      - "*.example.com"
     request_type: origin-ecc
     requested_validity: 365
     state: present
@@ -187,7 +187,7 @@ resource:
         - The x509 serial number of the Origin CA certificate.
       returned: when Cloudflare returns it
       type: str
-      sample: '328578533902268680212849205732770752308931942346'
+      sample: "328578533902268680212849205732770752308931942346"
     request_type:
       description:
         - Signature type desired on certificate ("origin-rsa" (rsa), "origin-ecc" (ecdsa), or
@@ -205,7 +205,7 @@ resource:
         - When the certificate was revoked.
       returned: when Cloudflare returns it
       type: str
-      sample: '2024-09-06T18:43:47.928893Z'
+      sample: "2024-09-06T18:43:47.928893Z"
     zone_id:
       description:
         - Identifier of the zone whose keyless servers the certificate is for. Required when V(request_type)

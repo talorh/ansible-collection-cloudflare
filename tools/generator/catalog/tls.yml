@@ -136,6 +136,7 @@ keyless_certificate:
         certificate: "{{ lookup('ansible.builtin.file', 'files/www.example.com.pem') }}"
 
 custom_hostname:
+  complete_list: true
   title: custom hostnames
   singular: custom hostname
   about: >-
@@ -209,7 +210,7 @@ certificate_authorities_hostname_associations:
     mtls_certificate_id: {description: "The ID of a certificate authority you uploaded."}
   examples:
     - name: Ask for a client certificate on the API
-      options: {hostnames: [api.example.com], mtls_certificate_id: b2134436-2555-4acf-be5b-26c48136575e}
+      options: {hostnames: [api.example.com], mtls_certificate_id: device-ca}
 
 client_certificate:
   title: client certificates

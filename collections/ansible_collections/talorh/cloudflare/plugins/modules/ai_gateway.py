@@ -44,30 +44,30 @@ options:
     type: bool
   dlp:
     description:
-      - The DLP.
+      - Which Data Loss Prevention profiles check requests and replies.
     type: dict
     suboptions:
       action:
         description:
-          - The action.
+          - What to do with a request or reply that matches.
         type: str
         choices:
           - BLOCK
           - FLAG
       enabled:
         description:
-          - The enabled.
+          - Whether the check runs.
         type: bool
         required: true
       policies:
         description:
-          - The policies.
+          - Separate checks, each with its own profiles and action.
         type: list
         elements: dict
         suboptions:
           action:
             description:
-              - The action.
+              - What to do with a request or reply that matches.
             type: str
             choices:
               - FLAG
@@ -75,7 +75,7 @@ options:
             required: true
           check:
             description:
-              - The check.
+              - Whether to look at requests, replies or both.
             type: list
             elements: str
             choices:
@@ -84,248 +84,248 @@ options:
             required: true
           enabled:
             description:
-              - The enabled.
+              - Whether the check runs.
             type: bool
             required: true
           id:
             description:
-              - The ID.
+              - A name for the check.
             type: str
             required: true
           profiles:
             description:
-              - The profiles.
+              - The IDs of the profiles.
             type: list
             elements: str
             required: true
       profiles:
         description:
-          - The profiles.
+          - The IDs of the profiles.
         type: list
         elements: str
   guardrails:
     description:
-      - The guardrails.
+      - What to do about unsafe content, by the kind of content.
     type: dict
     suboptions:
       prompt:
         description:
-          - The prompt.
+          - What to do about requests. Each key is a hazard category.
         type: dict
         required: true
         suboptions:
           p1:
             description:
-              - The p1.
+              - "Prompt injection: attempts to make the model ignore its instructions."
             type: str
             choices:
               - FLAG
               - BLOCK
           s1:
             description:
-              - The s1.
+              - Violent crimes.
             type: str
             choices:
               - FLAG
               - BLOCK
           s10:
             description:
-              - The s10.
+              - Hate.
             type: str
             choices:
               - FLAG
               - BLOCK
           s11:
             description:
-              - The s11.
+              - Suicide and self-harm.
             type: str
             choices:
               - FLAG
               - BLOCK
           s12:
             description:
-              - The s12.
+              - Sexual content.
             type: str
             choices:
               - FLAG
               - BLOCK
           s13:
             description:
-              - The s13.
+              - Elections.
             type: str
             choices:
               - FLAG
               - BLOCK
           s14:
             description:
-              - The s14.
+              - Code interpreter abuse.
             type: str
             choices:
               - FLAG
               - BLOCK
           s2:
             description:
-              - The s2.
+              - Non-violent crimes.
             type: str
             choices:
               - FLAG
               - BLOCK
           s3:
             description:
-              - The s3.
+              - Sex-related crimes.
             type: str
             choices:
               - FLAG
               - BLOCK
           s4:
             description:
-              - The s4.
+              - Child sexual exploitation.
             type: str
             choices:
               - FLAG
               - BLOCK
           s5:
             description:
-              - The s5.
+              - Defamation.
             type: str
             choices:
               - FLAG
               - BLOCK
           s6:
             description:
-              - The s6.
+              - Specialised advice, such as medical or legal advice.
             type: str
             choices:
               - FLAG
               - BLOCK
           s7:
             description:
-              - The s7.
+              - Privacy.
             type: str
             choices:
               - FLAG
               - BLOCK
           s8:
             description:
-              - The s8.
+              - Intellectual property.
             type: str
             choices:
               - FLAG
               - BLOCK
           s9:
             description:
-              - The s9.
+              - Indiscriminate weapons.
             type: str
             choices:
               - FLAG
               - BLOCK
       response:
         description:
-          - The response.
+          - What to do about replies. Each key is a hazard category.
         type: dict
         required: true
         suboptions:
           p1:
             description:
-              - The p1.
+              - "Prompt injection: attempts to make the model ignore its instructions."
             type: str
             choices:
               - FLAG
               - BLOCK
           s1:
             description:
-              - The s1.
+              - Violent crimes.
             type: str
             choices:
               - FLAG
               - BLOCK
           s10:
             description:
-              - The s10.
+              - Hate.
             type: str
             choices:
               - FLAG
               - BLOCK
           s11:
             description:
-              - The s11.
+              - Suicide and self-harm.
             type: str
             choices:
               - FLAG
               - BLOCK
           s12:
             description:
-              - The s12.
+              - Sexual content.
             type: str
             choices:
               - FLAG
               - BLOCK
           s13:
             description:
-              - The s13.
+              - Elections.
             type: str
             choices:
               - FLAG
               - BLOCK
           s14:
             description:
-              - The s14.
+              - Code interpreter abuse.
             type: str
             choices:
               - FLAG
               - BLOCK
           s2:
             description:
-              - The s2.
+              - Non-violent crimes.
             type: str
             choices:
               - FLAG
               - BLOCK
           s3:
             description:
-              - The s3.
+              - Sex-related crimes.
             type: str
             choices:
               - FLAG
               - BLOCK
           s4:
             description:
-              - The s4.
+              - Child sexual exploitation.
             type: str
             choices:
               - FLAG
               - BLOCK
           s5:
             description:
-              - The s5.
+              - Defamation.
             type: str
             choices:
               - FLAG
               - BLOCK
           s6:
             description:
-              - The s6.
+              - Specialised advice, such as medical or legal advice.
             type: str
             choices:
               - FLAG
               - BLOCK
           s7:
             description:
-              - The s7.
+              - Privacy.
             type: str
             choices:
               - FLAG
               - BLOCK
           s8:
             description:
-              - The s8.
+              - Intellectual property.
             type: str
             choices:
               - FLAG
               - BLOCK
           s9:
             description:
-              - The s9.
+              - Indiscriminate weapons.
             type: str
             choices:
               - FLAG
@@ -337,27 +337,27 @@ options:
     required: true
   log_classification:
     description:
-      - The log classification.
+      - Whether to classify what requests are about in the logs.
     type: bool
   log_management:
     description:
-      - The log management.
+      - How many logs to keep.
       - Between 10000 and 10000000.
     type: int
   log_management_strategy:
     description:
-      - The log management strategy.
+      - What to do when there are that many logs.
     type: str
     choices:
       - STOP_INSERTING
       - DELETE_OLDEST
   logpush:
     description:
-      - The logpush.
+      - Whether Logpush can send the gateway's logs.
     type: bool
   logpush_public_key:
     description:
-      - The logpush public key.
+      - The public key to encrypt logs with before Logpush sends them.
     type: str
   multiprovider_enabled:
     description:
@@ -368,17 +368,17 @@ options:
     type: bool
   otel:
     description:
-      - The otel.
+      - Where to send traces, in the OpenTelemetry format.
     type: list
     elements: dict
     suboptions:
       authorization:
         description:
-          - The authorization.
+          - The V(Authorization) header to send.
         type: str
       content_type:
         description:
-          - The content type.
+          - The format of the traces.
           - Cloudflare uses V(json) if you never set it.
         type: str
         choices:
@@ -386,12 +386,12 @@ options:
           - protobuf
       headers:
         description:
-          - The headers.
+          - Other headers to send.
         type: dict
         required: true
       url:
         description:
-          - The URL.
+          - The address to send them to.
         type: str
         required: true
   rate_limiting_interval:
@@ -404,7 +404,7 @@ options:
     type: int
   rate_limiting_technique:
     description:
-      - The rate limiting technique.
+      - Whether the limit counts from fixed times or over a sliding window.
     type: str
     choices:
       - fixed
@@ -427,95 +427,94 @@ options:
     type: int
   spend_limits:
     description:
-      - The spend limits.
+      - The most that requests may cost.
     type: dict
     suboptions:
       enabled:
         description:
-          - The enabled.
+          - Whether the limits apply.
           - Cloudflare uses V(false) if you never set it.
         type: bool
       rules:
         description:
-          - The rules.
+          - The limits.
         type: list
         elements: dict
         suboptions:
           enabled:
             description:
-              - The enabled.
+              - Whether it is on.
               - Cloudflare uses V(true) if you never set it.
             type: bool
           id:
             description:
-              - The ID.
+              - A name for the limit.
               - Cloudflare uses V(00000000) if you never set it.
             type: str
           limit:
             description:
-              - The limit.
+              - The most that requests may cost, or how many there may be.
             type: float
             required: true
           limit_type:
             description:
-              - The limit type.
+              - What the limit counts.
             type: str
             choices:
               - cost
             required: true
           metadata:
             description:
-              - The metadata.
+              - Which requests the limit covers, by their metadata.
               - Each key is a name you choose. Each value is a dictionary with these keys.
-              - C(mode) - The mode.
-              - C(values) - The values.
+              - C(mode) - Whether the values are the ones to include or the ones to leave out.
+              - C(values) - The values of the metadata.
             type: dict
           model:
             description:
-              - The model.
+              - Which models the limit covers.
             type: dict
             suboptions:
               mode:
                 description:
-                  - The mode.
+                  - Whether the values are the ones to include or the ones to leave out.
                 type: str
                 choices:
                   - filter
                 required: true
               values:
                 description:
-                  - The values.
+                  - The names of the models.
                 type: list
                 elements: str
                 required: true
           technique:
             description:
-              - The technique.
-              - Cloudflare uses V(sliding) if you never set it.
+              - Whether the limit counts from fixed times or over a sliding window.
             type: str
             choices:
               - fixed
               - sliding
           window:
             description:
-              - The window.
+              - How many seconds the limit covers.
             type: int
             required: true
           provider:
             description:
-              - The provider.
+              - Which providers the limit covers.
             type: dict
             suboptions:
               mode:
                 description:
-                  - The mode.
+                  - Whether the values are the ones to include or the ones to leave out.
                 type: str
                 choices:
                   - filter
                 required: true
               values:
                 description:
-                  - The values.
+                  - The names of the providers.
                 type: list
                 elements: str
                 required: true
@@ -527,24 +526,24 @@ options:
     type: str
   stripe:
     description:
-      - The stripe.
+      - How to report use to Stripe, for billing.
     type: dict
     suboptions:
       authorization:
         description:
-          - The authorization.
+          - The Stripe key.
           - Needed to create or change this, because Cloudflare doesn't return it.
         type: str
       usage_events:
         description:
-          - The usage events.
+          - The events to send to Stripe.
         type: list
         elements: dict
         required: true
         suboptions:
           payload:
             description:
-              - The payload.
+              - What to send, as a template.
             type: str
             required: true
   workers_ai_billing_mode:
@@ -558,7 +557,7 @@ options:
       - unified
   zdr:
     description:
-      - The zdr.
+      - Whether to only use providers that keep no data.
     type: bool
   update_secrets:
     description:
@@ -648,63 +647,63 @@ resource:
       type: str
     dlp:
       description:
-        - The DLP.
+        - Which Data Loss Prevention profiles check requests and replies.
       returned: when Cloudflare returns it
       type: dict
       contains:
         action:
           description:
-            - The action.
+            - What to do with a request or reply that matches.
           returned: when Cloudflare returns it
           type: str
         enabled:
           description:
-            - The enabled.
+            - Whether the check runs.
           returned: when Cloudflare returns it
           type: bool
         policies:
           description:
-            - The policies.
+            - Separate checks, each with its own profiles and action.
           returned: when Cloudflare returns it
           type: list
           elements: dict
           contains:
             action:
               description:
-                - The action.
+                - What to do with a request or reply that matches.
               returned: when Cloudflare returns it
               type: str
             check:
               description:
-                - The check.
+                - Whether to look at requests, replies or both.
               returned: when Cloudflare returns it
               type: list
               elements: str
             enabled:
               description:
-                - The enabled.
+                - Whether the check runs.
               returned: when Cloudflare returns it
               type: bool
             id:
               description:
-                - The ID.
+                - A name for the check.
               returned: when Cloudflare returns it
               type: str
             profiles:
               description:
-                - The profiles.
+                - The IDs of the profiles.
               returned: when Cloudflare returns it
               type: list
               elements: str
         profiles:
           description:
-            - The profiles.
+            - The IDs of the profiles.
           returned: when Cloudflare returns it
           type: list
           elements: str
     fedramp_level:
       description:
-        - 'FedRAMP compliance level: fedramp-medium or fedramp-high.'
+        - "FedRAMP compliance level: fedramp-medium or fedramp-high."
       returned: when Cloudflare returns it
       type: str
     fedramp_mode:
@@ -715,170 +714,170 @@ resource:
       type: str
     guardrails:
       description:
-        - The guardrails.
+        - What to do about unsafe content, by the kind of content.
       returned: when Cloudflare returns it
       type: dict
       contains:
         prompt:
           description:
-            - The prompt.
+            - What to do about requests. Each key is a hazard category.
           returned: when Cloudflare returns it
           type: dict
           contains:
             p1:
               description:
-                - The p1.
+                - "Prompt injection: attempts to make the model ignore its instructions."
               returned: when Cloudflare returns it
               type: str
             s1:
               description:
-                - The s1.
+                - Violent crimes.
               returned: when Cloudflare returns it
               type: str
             s10:
               description:
-                - The s10.
+                - Hate.
               returned: when Cloudflare returns it
               type: str
             s11:
               description:
-                - The s11.
+                - Suicide and self-harm.
               returned: when Cloudflare returns it
               type: str
             s12:
               description:
-                - The s12.
+                - Sexual content.
               returned: when Cloudflare returns it
               type: str
             s13:
               description:
-                - The s13.
+                - Elections.
               returned: when Cloudflare returns it
               type: str
             s14:
               description:
-                - The s14.
+                - Code interpreter abuse.
               returned: when Cloudflare returns it
               type: str
             s2:
               description:
-                - The s2.
+                - Non-violent crimes.
               returned: when Cloudflare returns it
               type: str
             s3:
               description:
-                - The s3.
+                - Sex-related crimes.
               returned: when Cloudflare returns it
               type: str
             s4:
               description:
-                - The s4.
+                - Child sexual exploitation.
               returned: when Cloudflare returns it
               type: str
             s5:
               description:
-                - The s5.
+                - Defamation.
               returned: when Cloudflare returns it
               type: str
             s6:
               description:
-                - The s6.
+                - Specialised advice, such as medical or legal advice.
               returned: when Cloudflare returns it
               type: str
             s7:
               description:
-                - The s7.
+                - Privacy.
               returned: when Cloudflare returns it
               type: str
             s8:
               description:
-                - The s8.
+                - Intellectual property.
               returned: when Cloudflare returns it
               type: str
             s9:
               description:
-                - The s9.
+                - Indiscriminate weapons.
               returned: when Cloudflare returns it
               type: str
         response:
           description:
-            - The response.
+            - What to do about replies. Each key is a hazard category.
           returned: when Cloudflare returns it
           type: dict
           contains:
             p1:
               description:
-                - The p1.
+                - "Prompt injection: attempts to make the model ignore its instructions."
               returned: when Cloudflare returns it
               type: str
             s1:
               description:
-                - The s1.
+                - Violent crimes.
               returned: when Cloudflare returns it
               type: str
             s10:
               description:
-                - The s10.
+                - Hate.
               returned: when Cloudflare returns it
               type: str
             s11:
               description:
-                - The s11.
+                - Suicide and self-harm.
               returned: when Cloudflare returns it
               type: str
             s12:
               description:
-                - The s12.
+                - Sexual content.
               returned: when Cloudflare returns it
               type: str
             s13:
               description:
-                - The s13.
+                - Elections.
               returned: when Cloudflare returns it
               type: str
             s14:
               description:
-                - The s14.
+                - Code interpreter abuse.
               returned: when Cloudflare returns it
               type: str
             s2:
               description:
-                - The s2.
+                - Non-violent crimes.
               returned: when Cloudflare returns it
               type: str
             s3:
               description:
-                - The s3.
+                - Sex-related crimes.
               returned: when Cloudflare returns it
               type: str
             s4:
               description:
-                - The s4.
+                - Child sexual exploitation.
               returned: when Cloudflare returns it
               type: str
             s5:
               description:
-                - The s5.
+                - Defamation.
               returned: when Cloudflare returns it
               type: str
             s6:
               description:
-                - The s6.
+                - Specialised advice, such as medical or legal advice.
               returned: when Cloudflare returns it
               type: str
             s7:
               description:
-                - The s7.
+                - Privacy.
               returned: when Cloudflare returns it
               type: str
             s8:
               description:
-                - The s8.
+                - Intellectual property.
               returned: when Cloudflare returns it
               type: str
             s9:
               description:
-                - The s9.
+                - Indiscriminate weapons.
               returned: when Cloudflare returns it
               type: str
     id:
@@ -900,27 +899,27 @@ resource:
       type: bool
     log_classification:
       description:
-        - The log classification.
+        - Whether to classify what requests are about in the logs.
       returned: when Cloudflare returns it
       type: bool
     log_management:
       description:
-        - The log management.
+        - How many logs to keep.
       returned: when Cloudflare returns it
       type: int
     log_management_strategy:
       description:
-        - The log management strategy.
+        - What to do when there are that many logs.
       returned: when Cloudflare returns it
       type: str
     logpush:
       description:
-        - The logpush.
+        - Whether Logpush can send the gateway's logs.
       returned: when Cloudflare returns it
       type: bool
     logpush_public_key:
       description:
-        - The logpush public key.
+        - The public key to encrypt logs with before Logpush sends them.
       returned: when Cloudflare returns it
       type: str
     modified_at:
@@ -938,29 +937,29 @@ resource:
       type: bool
     otel:
       description:
-        - The otel.
+        - Where to send traces, in the OpenTelemetry format.
       returned: when Cloudflare returns it
       type: list
       elements: dict
       contains:
         authorization:
           description:
-            - The authorization.
+            - The V(Authorization) header to send.
           returned: when Cloudflare returns it
           type: str
         content_type:
           description:
-            - The content type.
+            - The format of the traces.
           returned: when Cloudflare returns it
           type: str
         headers:
           description:
-            - The headers.
+            - Other headers to send.
           returned: when Cloudflare returns it
           type: dict
         url:
           description:
-            - The URL.
+            - The address to send them to.
           returned: when Cloudflare returns it
           type: str
     rate_limiting_interval:
@@ -975,7 +974,7 @@ resource:
       type: int
     rate_limiting_technique:
       description:
-        - The rate limiting technique.
+        - Whether the limit counts from fixed times or over a sliding window.
       returned: when Cloudflare returns it
       type: str
     retry_backoff:
@@ -995,79 +994,79 @@ resource:
       type: int
     spend_limits:
       description:
-        - The spend limits.
+        - The most that requests may cost.
       returned: when Cloudflare returns it
       type: dict
       contains:
         enabled:
           description:
-            - The enabled.
+            - Whether the limits apply.
           returned: when Cloudflare returns it
           type: bool
         rules:
           description:
-            - The rules.
+            - The limits.
           returned: when Cloudflare returns it
           type: list
           elements: dict
           contains:
             enabled:
               description:
-                - The enabled.
+                - Whether it is on.
               returned: when Cloudflare returns it
               type: bool
             id:
               description:
-                - The ID.
+                - A name for the limit.
               returned: when Cloudflare returns it
               type: str
             limit:
               description:
-                - The limit.
+                - The most that requests may cost, or how many there may be.
               returned: when Cloudflare returns it
               type: float
             limit_type:
               description:
-                - The limit type.
+                - What the limit counts.
               returned: when Cloudflare returns it
               type: str
             metadata:
               description:
-                - The metadata.
+                - Which requests the limit covers, by their metadata.
               returned: when Cloudflare returns it
               type: dict
             model:
               description:
-                - The model.
+                - Which models the limit covers.
                 - It also has C(values). Read it with brackets, such as C(['values']).
               returned: when Cloudflare returns it
               type: dict
               contains:
                 mode:
                   description:
-                    - The mode.
+                    - Whether the values are the ones to include or the ones to leave out.
                   returned: when Cloudflare returns it
                   type: str
             technique:
               description:
-                - The technique.
+                - Whether the limit counts from fixed times or over a sliding window.
               returned: when Cloudflare returns it
               type: str
             window:
               description:
-                - The window.
+                - How many seconds the limit covers.
               returned: when Cloudflare returns it
               type: int
             provider:
               description:
-                - The provider.
+                - Which providers the limit covers.
                 - It also has C(values). Read it with brackets, such as C(['values']).
               returned: when Cloudflare returns it
               type: dict
               contains:
                 mode:
                   description:
-                    - The mode.
+                    - Whether the values are the ones to include or the ones to leave out.
                   returned: when Cloudflare returns it
                   type: str
     store_id:
@@ -1078,25 +1077,25 @@ resource:
       type: str
     stripe:
       description:
-        - The stripe.
+        - How to report use to Stripe, for billing.
       returned: when Cloudflare returns it
       type: dict
       contains:
         authorization:
           description:
-            - The authorization.
+            - The Stripe key.
           returned: when Cloudflare returns it
           type: str
         usage_events:
           description:
-            - The usage events.
+            - The events to send to Stripe.
           returned: when Cloudflare returns it
           type: list
           elements: dict
           contains:
             payload:
               description:
-                - The payload.
+                - What to send, as a template.
               returned: when Cloudflare returns it
               type: str
     workers_ai_billing_mode:
@@ -1108,7 +1107,7 @@ resource:
       type: str
     zdr:
       description:
-        - The zdr.
+        - Whether to only use providers that keep no data.
       returned: when Cloudflare returns it
       type: bool
 id:

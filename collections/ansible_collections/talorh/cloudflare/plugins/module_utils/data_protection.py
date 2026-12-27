@@ -112,10 +112,10 @@ class CasbIntegration(Resource):
         use_cases = [u.get("id") or u.get("name") if isinstance(u, dict) else u for u in body.get("use_cases") or []]
         return dict(body, paused=body.get("is_paused"), use_cases=use_cases)
 
-    def create(self, desired):
+    def check_create(self, desired):
         if not self.chosen(desired):
             raise ResourceError("This integration doesn't exist yet. Set %s to create it." % " or ".join(self.VENDORS))
-        return super().create(desired)
+        super().check_create(desired)
 
     def call(self, action, object_id=None, body=None):
         if action not in ("create", "update"):

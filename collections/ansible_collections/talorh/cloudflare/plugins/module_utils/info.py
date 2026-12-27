@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
 
 from difflib import get_close_matches
 
@@ -42,6 +43,8 @@ class Reader:
         self.definition = self.entry["definition"]
         self.warnings = []
         self.names = {}
+        self.unnamed = set()
+        self.listed = {}
         self.given = dict(inside or {}, account_id=account_id, zone_id=zone_id)
         self.check_scope()
         first = self.resource(self.given)
@@ -116,8 +119,11 @@ class Reader:
         target = every or (self.definition.get("targets") or {}).get((self.definition.get("path_refs") or {}).get(hole))
         if not target:
             raise ResourceError("Set %s under inside to say which %s to read." % (hole, self.name))
-        resolver = References(self.resource(given))
-        return [str(dotted(item, target["id"])) for item in resolver.items(target, given)]
+        items = References(self.resource(given)).items(target, given)
+        if every and self.definition.get("complete_list"):
+            # The list already has everything about each object, such as the settings of a zone.
+            self.listed = dict((str(dotted(item, target["id"])), item) for item in items)
+        return [str(dotted(item, target["id"])) for item in items]
 
     def objects(self, resource, object_id, details):
         listed = bool(self.definition.get("list"))
@@ -130,12 +136,14 @@ class Reader:
         elif "{id}" in self.source:
             found = [resource.get(value) for value in self.values("id", resource.params)]
         else:
-            found = [resource.get(None)]
+            holes = [h for h in HOLE.findall(self.source) if h not in FILLED_IN]
+            known = self.listed.get(resource.params.get(holes[-1])) if holes else None
+            found = [resource.get(None) if known is None else resource.usable(known)]
         return [item for item in found if item is not None]
 
     def whole(self, resource, item):
-        """Read an object from a list on its own, because some lists leave out part of it."""
-        if not self.is_ours(item):
+        """Read an object from a list on its own, because many lists leave out part of it."""
+        if not self.is_ours(item) or self.definition.get("complete_list"):
             return item
         object_id = resource.identify(item)
         extra = [
@@ -146,7 +154,7 @@ class Reader:
         if extra:
             # Something the list doesn't need but the object's own path does, such as its name.
             resource = self.resource(dict(resource.params, **dict((h, item.get(h) or object_id) for h in extra)))
-        return resource.get(object_id) or item
+        return resource.complete(resource.get(object_id) or item)
 
     def is_ours(self, body):
         """Say whether this module manages the object. Lists can also have ones that Cloudflare makes itself."""
@@ -179,6 +187,7 @@ class Reader:
         return dict(self.where(resource), **shown)
 
     def where(self, resource):
+        """Return the options that say what an object is inside, such as list_id."""
         return dict((h, resource.params[h]) for h in HOLE.findall(self.source) if h not in FILLED_IN)
 
     # Turning an object back into options
@@ -191,8 +200,9 @@ class Reader:
             return results
         inside = [h for h in HOLE.findall(self.source) if h not in FILLED_IN]
         keys = [json.dumps([out.get(name) for name in inside + match], default=str) for out, _secrets in results]
+        times = Counter(keys)
         return [
-            (dict({"id": resource.identify(body)}, **out) if keys.count(key) > 1 else out, secrets)
+            (dict({"id": resource.identify(body)}, **out) if times[key] > 1 else out, secrets)
             for key, (out, secrets), (resource, body) in zip(keys, results, found)
         ]
 
@@ -211,6 +221,7 @@ class Reader:
         return out, secrets
 
     def path_of(self, action):
+        """Return the API path of an action, or None."""
         return (self.definition.get(action) or [None, None])[1]
 
     def options(self, resource, tree, body, prefix, secrets):
@@ -259,6 +270,9 @@ class Reader:
         return name if name and list(names.values()).count(name) == 1 else value
 
     def names_by_id(self, resource, ref, target, beside):
+        """Return the names of the objects that something refers to, or nothing when the token can't list them."""
+        if ref in self.unnamed:
+            return {}
         try:
             path = References(resource).path(target["list"], beside)
             if path not in self.names:
@@ -267,8 +281,8 @@ class Reader:
         except (CloudflareError, ResourceError) as error:
             message = getattr(error, "message", str(error))
             self.warnings.append("Kept IDs because the %ss can't be listed: %s" % (target["label"], message))
-            path = ref
-            self.names[path] = {}
+            self.unnamed.add(ref)  # asking again for every object would fail in the same way
+            return {}
         return self.names[path]
 
 

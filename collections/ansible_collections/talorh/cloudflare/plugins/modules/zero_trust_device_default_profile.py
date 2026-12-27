@@ -206,7 +206,7 @@ options:
     type: bool
   service_mode_v2:
     description:
-      - The service mode v2.
+      - "What the client does: everything, only DNS, or only a local proxy."
     type: dict
     suboptions:
       mode:
@@ -573,7 +573,7 @@ resource:
       sample: false
     service_mode_v2:
       description:
-        - The service mode v2.
+        - "What the client does: everything, only DNS, or only a local proxy."
       returned: when Cloudflare returns it
       type: dict
       contains:

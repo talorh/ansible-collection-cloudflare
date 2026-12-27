@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import uuid
 
-from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import Resource, ResourceError
+from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import (
+    CLOUDFLARE_ID,
+    Resource,
+    ResourceError,
+)
 
 
 class Account(Resource):
@@ -76,7 +80,7 @@ class Member(PolicyHolder):
         super().prepare()
         known = {}
         self.params["roles"] = self.params.get("roles") and [
-            r if _is_id(r) else self.look_up(known, "/accounts/{account_id}/roles", "roles", r)
+            r if CLOUDFLARE_ID.match(r) else self.look_up(known, "/accounts/{account_id}/roles", "roles", r)
             for r in self.params["roles"]
         ]
 
@@ -107,7 +111,3 @@ class UserToken(PolicyHolder):
     """An API token that belongs to the user who creates it."""
 
     GROUPS = {"permission_groups": "/user/tokens/permission_groups"}
-
-
-def _is_id(text):
-    return len(text) == 32 and all(c in "0123456789abcdef" for c in text)

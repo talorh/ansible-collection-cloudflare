@@ -89,7 +89,7 @@ EXAMPLES = r"""
     account_id: Example Company
     name: tsig.example.com.
     algo: hmac-sha512.
-    secret: '{{ vault_dns_tsig_secret }}'
+    secret: "{{ vault_dns_tsig_secret }}"
     state: present
 """
 

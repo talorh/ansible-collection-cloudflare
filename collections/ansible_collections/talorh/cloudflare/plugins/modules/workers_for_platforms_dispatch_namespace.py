@@ -83,7 +83,7 @@ resource:
         - When the script was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2017-01-01T00:00:00Z'
+      sample: "2017-01-01T00:00:00Z"
     modified_by:
       description:
         - Identifier.
@@ -95,7 +95,7 @@ resource:
         - When the script was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2017-01-01T00:00:00Z'
+      sample: "2017-01-01T00:00:00Z"
     name:
       description:
         - The name of the namespace.

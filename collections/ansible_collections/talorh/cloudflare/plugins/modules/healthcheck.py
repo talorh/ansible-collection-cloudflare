@@ -213,7 +213,7 @@ EXAMPLES = r"""
       path: /healthz
       port: 443
       expected_codes:
-        - '200'
+        - "200"
     state: present
 """
 
@@ -254,7 +254,7 @@ resource:
         - The created on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     description:
       description:
         - A human-readable description of the health check.
@@ -266,7 +266,7 @@ resource:
         - The current failure reason if status is unhealthy.
       returned: when Cloudflare returns it
       type: str
-      sample: ''
+      sample: ""
     http_config:
       description:
         - Parameters specific to an HTTP or HTTPS health check.
@@ -335,7 +335,7 @@ resource:
         - The modified on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     name:
       description:
         - A short name to identify the health check. Only alphanumeric characters, hyphens and underscores are

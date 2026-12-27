@@ -72,7 +72,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(DLS: Write) permission.'
+  - "The API token needs the C(DLS: Write) permission."
   - Available on these zone plans - Enterprise.
 seealso:
   - name: Cloudflare documentation for Regional Services prefix bindings

@@ -128,7 +128,7 @@ resource:
         - The completed.
       returned: when Cloudflare returns it
       type: str
-      sample: '2022-04-01T05:20:00Z'
+      sample: "2022-04-01T05:20:00Z"
     content:
       description:
         - The question in full.
@@ -140,7 +140,7 @@ resource:
         - The created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2022-04-01T05:20:00Z'
+      sample: "2022-04-01T05:20:00Z"
     id:
       description:
         - UUID.
@@ -158,7 +158,7 @@ resource:
         - How urgent the request is, such as V(routine), V(high) or V(urgent).
       returned: when Cloudflare returns it
       type: str
-      sample: '2022-04-01T05:20:00Z'
+      sample: "2022-04-01T05:20:00Z"
     readable_id:
       description:
         - Readable Request ID.
@@ -203,7 +203,7 @@ resource:
         - The updated.
       returned: when Cloudflare returns it
       type: str
-      sample: '2022-04-01T05:20:00Z'
+      sample: "2022-04-01T05:20:00Z"
 id:
   description: The object's ID.
   returned: when the object exists or was deleted

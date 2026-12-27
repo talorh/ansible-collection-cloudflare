@@ -46,12 +46,12 @@ options:
             suboptions:
               max_age:
                 description:
-                  - The max age.
+                  - How many seconds after an object was made.
                 type: int
                 required: true
               type:
                 description:
-                  - The type.
+                  - Whether the condition is an age or a date.
                 type: str
                 choices:
                   - Age
@@ -80,15 +80,15 @@ options:
             suboptions:
               date:
                 description:
-                  - The date.
+                  - The date, such as V(2027-01-31T00:00:00Z).
                 type: str
               max_age:
                 description:
-                  - The max age.
+                  - How many seconds after an object was made.
                 type: int
               type:
                 description:
-                  - The type.
+                  - Whether the condition is an age or a date.
                 type: str
                 choices:
                   - Age
@@ -118,15 +118,15 @@ options:
             suboptions:
               date:
                 description:
-                  - The date.
+                  - The date, such as V(2027-01-31T00:00:00Z).
                 type: str
               max_age:
                 description:
-                  - The max age.
+                  - How many seconds after an object was made.
                 type: int
               type:
                 description:
-                  - The type.
+                  - Whether the condition is an age or a date.
                 type: str
                 choices:
                   - Age
@@ -134,7 +134,7 @@ options:
                 required: true
           storage_class:
             description:
-              - The storage class.
+              - The storage class to move objects to.
             type: str
             choices:
               - InfrequentAccess
@@ -215,12 +215,12 @@ resource:
               contains:
                 max_age:
                   description:
-                    - The max age.
+                    - How many seconds after an object was made.
                   returned: when Cloudflare returns it
                   type: int
                 type:
                   description:
-                    - The type.
+                    - Whether the condition is an age or a date.
                   returned: when Cloudflare returns it
                   type: str
         conditions:
@@ -249,17 +249,17 @@ resource:
               contains:
                 date:
                   description:
-                    - The date.
+                    - The date, such as V(2027-01-31T00:00:00Z).
                   returned: when Cloudflare returns it
                   type: str
                 max_age:
                   description:
-                    - The max age.
+                    - How many seconds after an object was made.
                   returned: when Cloudflare returns it
                   type: int
                 type:
                   description:
-                    - The type.
+                    - Whether the condition is an age or a date.
                   returned: when Cloudflare returns it
                   type: str
         enabled:
@@ -287,22 +287,22 @@ resource:
               contains:
                 date:
                   description:
-                    - The date.
+                    - The date, such as V(2027-01-31T00:00:00Z).
                   returned: when Cloudflare returns it
                   type: str
                 max_age:
                   description:
-                    - The max age.
+                    - How many seconds after an object was made.
                   returned: when Cloudflare returns it
                   type: int
                 type:
                   description:
-                    - The type.
+                    - Whether the condition is an age or a date.
                   returned: when Cloudflare returns it
                   type: str
             storage_class:
               description:
-                - The storage class.
+                - The storage class to move objects to.
               returned: when Cloudflare returns it
               type: str
     jurisdiction:

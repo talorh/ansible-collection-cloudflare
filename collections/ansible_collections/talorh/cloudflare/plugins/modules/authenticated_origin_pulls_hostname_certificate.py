@@ -88,8 +88,8 @@ EXAMPLES = r"""
 - name: Upload a client certificate for the API
   talorh.cloudflare.authenticated_origin_pulls_hostname_certificate:
     zone_id: example.com
-    certificate: '{{ lookup(''ansible.builtin.file'', ''files/api-pull.pem'') }}'
-    private_key: '{{ vault_api_pull_key }}'
+    certificate: "{{ lookup('ansible.builtin.file', 'files/api-pull.pem') }}"
+    private_key: "{{ vault_api_pull_key }}"
     state: present
   register: api_pull_certificate
 """
@@ -135,7 +135,7 @@ resource:
         - The date when the certificate expires.
       returned: when Cloudflare returns it
       type: str
-      sample: '2100-01-01T05:20:00Z'
+      sample: "2100-01-01T05:20:00Z"
     id:
       description:
         - Identifier.
@@ -158,7 +158,7 @@ resource:
         - The serial number on the uploaded certificate.
       returned: when Cloudflare returns it
       type: str
-      sample: '6743787633689793699141714808227354901'
+      sample: "6743787633689793699141714808227354901"
     signature:
       description:
         - The type of hash used for the certificate.
@@ -176,7 +176,7 @@ resource:
         - The time when the certificate was uploaded.
       returned: when Cloudflare returns it
       type: str
-      sample: '2019-10-28T18:11:23.37411Z'
+      sample: "2019-10-28T18:11:23.37411Z"
     zone_id:
       description:
         - Identifier.

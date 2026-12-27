@@ -167,11 +167,11 @@ EXAMPLES = r"""
 - name: Shuffle the queue when tickets go on sale
   talorh.cloudflare.waiting_room_event:
     zone_id: example.com
-    waiting_room_id: 699d98642c564d2e855e9661899b7252
+    waiting_room_id: booking_site
     name: ticket_release
-    prequeue_start_time: '2027-03-01T08:45:00Z'
-    event_start_time: '2027-03-01T09:00:00Z'
-    event_end_time: '2027-03-01T17:00:00Z'
+    prequeue_start_time: "2027-03-01T08:45:00Z"
+    event_start_time: "2027-03-01T09:00:00Z"
+    event_end_time: "2027-03-01T17:00:00Z"
     shuffle_at_event_start: true
     state: present
 """
@@ -189,15 +189,15 @@ resource:
         - The created on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     custom_page_html:
       description:
         - If set, the event will override the waiting room's V(custom_page_html) property while it is active.
           If null, the event will inherit it.
       returned: when Cloudflare returns it
       type: str
-      sample: '{{#waitTimeKnown}} {{waitTime}} mins {{/waitTimeKnown}} {{^waitTimeKnown}} Event is prequeueing
-        / Queue all enabled {{/waitTimeKnown}}'
+      sample: "{{#waitTimeKnown}} {{waitTime}} mins {{/waitTimeKnown}} {{^waitTimeKnown}} Event is prequeueing
+        / Queue all enabled {{/waitTimeKnown}}"
     description:
       description:
         - A note that you can use to add more details about the event.
@@ -215,13 +215,13 @@ resource:
         - When the event ends.
       returned: when Cloudflare returns it
       type: str
-      sample: '2021-09-28T17:00:00.000Z'
+      sample: "2021-09-28T17:00:00.000Z"
     event_start_time:
       description:
         - When the event starts, such as V(2027-03-01T09:00:00Z).
       returned: when Cloudflare returns it
       type: str
-      sample: '2021-09-28T15:30:00.000Z'
+      sample: "2021-09-28T15:30:00.000Z"
     id:
       description:
         - The ID.
@@ -233,7 +233,7 @@ resource:
         - The modified on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     name:
       description:
         - A unique name to identify the event. Only alphanumeric characters, hyphens and underscores are
@@ -253,7 +253,7 @@ resource:
         - When to start queueing visitors before the event. It must be at least five minutes earlier.
       returned: when Cloudflare returns it
       type: str
-      sample: '2021-09-28T15:00:00.000Z'
+      sample: "2021-09-28T15:00:00.000Z"
     queueing_method:
       description:
         - If set, the event will override the waiting room's V(queueing_method) property while it is active.

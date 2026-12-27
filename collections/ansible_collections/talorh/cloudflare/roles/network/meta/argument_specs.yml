@@ -92,12 +92,12 @@ argument_specs:
             description: Friendly name for the filter profile.
           targets:
             type: list
-            description: 'List of CIDR prefixes. Each entry may carry an optional suffix that specifies which
-              prefix lengths to match relative to the prefix length N: ''{X,Y}'' matches prefix lengths in the
-              inclusive range [X, Y] where N <= X <= Y <= max (max is 32 for IPv4, 128 for IPv6), ''{X}''
-              matches exactly length X (equivalent to {X,X}), ''+'' is shorthand for {N, max} (the prefix and
+            description: "List of CIDR prefixes. Each entry may carry an optional suffix that specifies which
+              prefix lengths to match relative to the prefix length N: '{X,Y}' matches prefix lengths in the
+              inclusive range [X, Y] where N <= X <= Y <= max (max is 32 for IPv4, 128 for IPv6), '{X}'
+              matches exactly length X (equivalent to {X,X}), '+' is shorthand for {N, max} (the prefix and
               all more-specific subnets, including at length N itself; valid even when N is the maximum
-              length). Omit the suffix to match the prefix exactly at length N.'
+              length). Omit the suffix to match the prefix exactly at length N."
             elements: str
           match_on:
             type: list
@@ -133,7 +133,7 @@ argument_specs:
               to V(true) without that flag will be rejected.
           bgp:
             type: dict
-            description: The BGP.
+            description: How to exchange routes with your router.
           cloudflare_gre_endpoint:
             type: str
             description: The address Cloudflare assigned to its end of the tunnel.
@@ -145,7 +145,7 @@ argument_specs:
             description: An optional description of the GRE tunnel.
           health_check:
             type: dict
-            description: The health check.
+            description: How Cloudflare checks that the tunnel works.
           interface_address:
             type: str
             description: The private address of Cloudflare's end inside the tunnel, such as V(10.213.0.9/31).
@@ -210,13 +210,13 @@ argument_specs:
               to V(true) without that flag will be rejected.
           bgp:
             type: dict
-            description: The BGP.
+            description: How to exchange routes with your router.
           cloudflare_endpoint:
             type: str
             description: The address Cloudflare assigned to its end of the tunnel.
           custom_remote_identities:
             type: dict
-            description: The custom remote identities.
+            description: Other names that your router may use when it connects.
           customer_endpoint:
             type: str
             description: The public address of your router.
@@ -225,7 +225,7 @@ argument_specs:
             description: An optional description forthe IPsec tunnel.
           health_check:
             type: dict
-            description: The health check.
+            description: How Cloudflare checks that the tunnel works.
           interface_address:
             type: str
             description: The private address of Cloudflare's end inside the tunnel, such as V(10.213.0.11/31).
@@ -350,21 +350,21 @@ argument_specs:
               - Saturday
           interrupt_window_duration_hours:
             type: float
-            description: The interrupt window duration hours.
+            description: How many hours an update may take.
           interrupt_window_embargo_dates:
             type: list
             description: List of dates (YYYY-MM-DD) when upgrades are blocked.
             elements: str
           interrupt_window_hour_of_day:
             type: float
-            description: The interrupt window hour of day.
+            description: The hour of the day when updates may start, from 0 to 23.
           notes:
             type: str
             description: A note about the appliance. A virtual appliance has no serial number, so the module
               uses the note to find it again.
           timezone:
             type: str
-            description: The timezone.
+            description: The time zone of that hour, such as V(Australia/Sydney).
           match_on:
             type: list
             description: The options that identify an existing appliance when O(id) isn't set.
@@ -409,7 +409,7 @@ argument_specs:
             description: The ID of the appliance at the site.
           description:
             type: str
-            description: The description.
+            description: A note about what it is for.
           ha_mode:
             type: bool
             description: Whether the site has two appliances.
@@ -468,7 +468,7 @@ argument_specs:
               - high
           load_balance_inner_flows:
             type: bool
-            description: The load balance inner flows.
+            description: Whether to spread the traffic inside a tunnel over several paths.
           name:
             type: str
             description: The name of the WAN.
@@ -477,7 +477,7 @@ argument_specs:
             description: The physical port on the appliance.
           priority:
             type: int
-            description: The priority.
+            description: Which connection to use first. Lower numbers win.
           provisioned_download_kbps:
             type: int
             description: Provisioned download rate of the WAN circuit in kilobits per second.
@@ -528,7 +528,7 @@ argument_specs:
             required: true
           bond_id:
             type: int
-            description: The bond ID.
+            description: The group of ports that work as one.
           ha_link:
             type: bool
             description: Mark true to use this LAN for HA probing. only works for site with HA turned on. only
@@ -544,17 +544,17 @@ argument_specs:
             description: The name of the LAN.
           nat:
             type: dict
-            description: The nat.
+            description: The address range that stands in for this network.
           physport:
             type: int
             description: The physical port on the appliance.
           remote_subnets:
             type: list
-            description: The remote subnets.
+            description: Networks at other sites that this one can reach.
             elements: dict
           routed_subnets:
             type: list
-            description: The routed subnets.
+            description: Networks behind a router on this one.
             elements: dict
           static_addressing:
             type: dict
@@ -611,16 +611,16 @@ argument_specs:
               Magic Connector. If not included in request, will default to false.
           lan_1:
             type: dict
-            description: The LAN 1.
+            description: The first network.
           lan_2:
             type: dict
-            description: The LAN 2.
+            description: The second network.
           name:
             type: str
             description: The name of the ACL.
           protocols:
             type: list
-            description: The protocols.
+            description: The protocols that the rule covers. Leave it empty for all of them.
             elements: str
             choices:
               - tcp
@@ -702,7 +702,7 @@ argument_specs:
             elements: str
           warp_devices:
             type: list
-            description: The WARP devices.
+            description: Devices that send flow data through the Cloudflare One Client.
             elements: dict
           state:
             type: str
@@ -988,8 +988,8 @@ argument_specs:
             description: The anycast edge IP configuration for the hostname of this application.
           ip_firewall:
             type: bool
-            description: 'Enables IP Access Rules for this application. Notes: Only available for TCP
-              applications.'
+            description: "Enables IP Access Rules for this application. Notes: Only available for TCP
+              applications."
           origin_direct:
             type: list
             description: Where to send the traffic, such as V(tcp://192.0.2.1:22).

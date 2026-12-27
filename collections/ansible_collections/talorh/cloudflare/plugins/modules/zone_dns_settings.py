@@ -49,12 +49,12 @@ options:
     suboptions:
       nameserver_set_id:
         description:
-          - 'For V(type: custom): Identifier of the account-owned Custom Nameserver Set to use for this zone.'
+          - "For V(type: custom): Identifier of the account-owned Custom Nameserver Set to use for this zone."
         type: str
       ns_set:
         description:
-          - 'For V(type: custom.account) or V(type: custom.tenant) or V(type: custom.zone): Configured
-            nameserver set number to use for this zone.'
+          - "For V(type: custom.account) or V(type: custom.tenant) or V(type: custom.zone): Configured
+            nameserver set number to use for this zone."
           - Between 1 and 5.
         type: int
       type:
@@ -189,14 +189,14 @@ resource:
       contains:
         nameserver_set_id:
           description:
-            - 'For V(type: custom): Identifier of the account-owned Custom Nameserver Set to use for this
-              zone.'
+            - "For V(type: custom): Identifier of the account-owned Custom Nameserver Set to use for this
+              zone."
           returned: when Cloudflare returns it
           type: str
         ns_set:
           description:
-            - 'For V(type: custom.account) or V(type: custom.tenant) or V(type: custom.zone): Configured
-              nameserver set number to use for this zone.'
+            - "For V(type: custom.account) or V(type: custom.tenant) or V(type: custom.zone): Configured
+              nameserver set number to use for this zone."
           returned: when Cloudflare returns it
           type: int
         type:

@@ -28,7 +28,7 @@ options:
     type: str
   jurisdiction:
     description:
-      - The jurisdiction.
+      - The jurisdiction that the messages stay in.
       - Can't be changed on an existing object. See O(recreate).
     type: str
     choices:
@@ -145,7 +145,7 @@ resource:
           type: str
         script_name:
           description:
-            - 'For V(type: worker): Name of a Worker.'
+            - "For V(type: worker): Name of a Worker."
           returned: when Cloudflare returns it
           type: str
         settings:
@@ -203,7 +203,7 @@ resource:
       type: str
     jurisdiction:
       description:
-        - The jurisdiction.
+        - The jurisdiction that the messages stay in.
       returned: when Cloudflare returns it
       type: str
       sample: eu

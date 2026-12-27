@@ -146,6 +146,7 @@ EXAMPLES = r"""
     roles:
       - Administrator Read Only
     state: present
+
 - name: Give the network team access to DNS and the firewall
   talorh.cloudflare.account_member:
     account_id: Example Company
@@ -154,6 +155,7 @@ EXAMPLES = r"""
       - DNS
       - Firewall
     state: present
+
 - name: Remove someone who has left
   talorh.cloudflare.account_member:
     account_id: Example Company

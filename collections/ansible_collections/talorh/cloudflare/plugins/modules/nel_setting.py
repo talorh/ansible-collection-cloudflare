@@ -78,7 +78,7 @@ resource:
           never been explicitly set and is using the default value.
       returned: when Cloudflare returns it
       type: str
-      sample: '2024-01-15T10:30:00Z'
+      sample: "2024-01-15T10:30:00Z"
     value:
       description:
         - The NEL configuration value.

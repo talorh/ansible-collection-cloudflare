@@ -171,7 +171,7 @@ argument_specs:
             required: true
           rules:
             type: list
-            description: The rules.
+            description: The rules, in order.
             elements: dict
           state:
             type: str
@@ -415,9 +415,9 @@ argument_specs:
               - managed_challenge
           sbfm_static_resource_protection:
             type: bool
-            description: 'Super Bot Fight Mode (SBFM) to enable static resource protection. Enable if static
+            description: "Super Bot Fight Mode (SBFM) to enable static resource protection. Enable if static
               resources on your application need bot protection. Note: Static resource protection can also
-              result in legitimate traffic being blocked.'
+              result in legitimate traffic being blocked."
           sbfm_verified_bots:
             type: str
             description: Super Bot Fight Mode (SBFM) action to take on verified bots requests.
@@ -470,7 +470,7 @@ argument_specs:
             description: The ID or name of the zone.
           public_key:
             type: str
-            description: The public key.
+            description: The public key to encrypt matched requests with.
             no_log: false
           state:
             type: str
@@ -1093,7 +1093,7 @@ argument_specs:
             description: The ID or name of the zone.
           validation_default_mitigation_action:
             type: str
-            description: 'The default mitigation action used Mitigation actions are as follows:'
+            description: "The default mitigation action used Mitigation actions are as follows:"
             choices:
               - none
               - log
@@ -1161,7 +1161,7 @@ argument_specs:
             no_log: false
           token_type:
             type: str
-            description: The token type.
+            description: The kind of token to check.
             choices:
               - JWT
           match_on:

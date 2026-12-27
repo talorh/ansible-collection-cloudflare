@@ -5,7 +5,7 @@ galaxy_info:
   description: Accounts, members, groups, API tokens, single sign-on, notifications, shared configuration and
     secrets.
   license: GPL-3.0-or-later
-  min_ansible_version: '2.16'
+  min_ansible_version: "2.16"
   platforms:
     - name: GenericLinux
       versions:

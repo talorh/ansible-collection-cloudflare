@@ -41,6 +41,8 @@ _value:
 
 from collections.abc import Mapping
 
+import textwrap
+
 import yaml
 
 from ansible.errors import AnsibleFilterError
@@ -58,6 +60,12 @@ class VarsDumper(yaml.SafeDumper):
 
     def ignore_aliases(self, data):
         return True
+
+    def choose_scalar_style(self):
+        """Use double quotes, as people do. Single ones would double every quote in a template."""
+        style, text = super().choose_scalar_style(), self.event.value
+        plain = text.isprintable() and '"' not in text and "\\" not in text
+        return '"' if style == "'" and plain else style
 
 
 def write_text(dumper, value):
@@ -83,8 +91,20 @@ def to_vars(variables):
     """Return a dictionary as YAML for a vars file."""
     if not isinstance(variables, Mapping):
         raise AnsibleFilterError("to_vars needs a dictionary of variables, not %s." % type(variables).__name__)
+    out = []
+    for name, value in plain(variables).items():
+        if isinstance(value, list) and len(value) > 1 and all(isinstance(item, dict) and item for item in value):
+            # A blank line between the objects of a list makes a long file easier to read.
+            items = [textwrap.indent(write([item]), "  ") for item in value]
+            out.append(write({name: None}).replace(" null", "", 1) + "\n".join(items))
+        else:
+            out.append(write({name: value}))
+    return "".join(out)
+
+
+def write(value):
     return yaml.dump(
-        plain(variables), Dumper=VarsDumper, sort_keys=False, allow_unicode=True, width=WIDTH, default_flow_style=False
+        value, Dumper=VarsDumper, sort_keys=False, allow_unicode=True, width=WIDTH, default_flow_style=False
     )
 
 

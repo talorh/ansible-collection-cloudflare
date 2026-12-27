@@ -77,7 +77,7 @@ resource:
         - The date and time the settings have been created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     enabled:
       description:
         - State of the zone settings for Email Routing.
@@ -89,7 +89,7 @@ resource:
         - The date and time the settings have been modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     name:
       description:
         - The subdomain to use, such as V(mail.example.com). Leave it out for the zone itself.

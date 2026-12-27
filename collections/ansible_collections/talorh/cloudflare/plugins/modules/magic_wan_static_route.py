@@ -136,7 +136,7 @@ resource:
         - When the route was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2017-06-14T00:00:00Z'
+      sample: "2017-06-14T00:00:00Z"
     description:
       description:
         - An optional human provided description of the static route.
@@ -159,7 +159,7 @@ resource:
         - When the route was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2017-06-14T05:20:00Z'
+      sample: "2017-06-14T05:20:00Z"
     modified_route:
       description:
         - The modified route.

@@ -5,7 +5,7 @@ galaxy_info:
   description: WAF and other rulesets, custom lists, IP access rules, bots, API Shield, Turnstile, client-side
     security and threat intelligence.
   license: GPL-3.0-or-later
-  min_ansible_version: '2.16'
+  min_ansible_version: "2.16"
   platforms:
     - name: GenericLinux
       versions:

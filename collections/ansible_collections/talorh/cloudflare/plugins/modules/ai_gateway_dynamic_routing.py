@@ -40,116 +40,116 @@ options:
     suboptions:
       id:
         description:
-          - The ID.
+          - A name for the step. Other steps refer to it.
         type: str
         required: true
       outputs:
         description:
-          - The outputs.
+          - Which step comes next, by how this one ends.
         type: dict
         required: true
         suboptions:
           element_id:
             description:
-              - The element ID.
+              - The ID of the step.
             type: str
           fallback:
             description:
-              - The fallback.
+              - The next step when the request fails.
             type: dict
             suboptions:
               element_id:
                 description:
-                  - The element ID.
+                  - The ID of the step.
                 type: str
                 required: true
           "false":
             description:
-              - The false.
+              - The next step when the condition isn't met.
             type: dict
             suboptions:
               element_id:
                 description:
-                  - The element ID.
+                  - The ID of the step.
                 type: str
                 required: true
           next:
             description:
-              - The next.
+              - The next step.
             type: dict
             suboptions:
               element_id:
                 description:
-                  - The element ID.
+                  - The ID of the step.
                 type: str
                 required: true
           success:
             description:
-              - The success.
+              - The next step when the request works.
             type: dict
             suboptions:
               element_id:
                 description:
-                  - The element ID.
+                  - The ID of the step.
                 type: str
                 required: true
           "true":
             description:
-              - The true.
+              - The next step when the condition is met.
             type: dict
             suboptions:
               element_id:
                 description:
-                  - The element ID.
+                  - The ID of the step.
                 type: str
                 required: true
       properties:
         description:
-          - The properties.
+          - The settings of the step.
         type: dict
         suboptions:
           conditions:
             description:
-              - The conditions.
+              - The condition to check, as JSON.
             type: str
           key:
             description:
-              - The key.
+              - What to count requests by.
             type: str
           limit:
             description:
-              - The limit.
+              - How many requests, or how much cost, to allow.
             type: float
           limit_type:
             description:
-              - The limit type.
+              - What the limit counts.
             type: str
             choices:
               - count
               - cost
           model:
             description:
-              - The model.
+              - The model to ask.
             type: str
           retries:
             description:
-              - The retries.
+              - How many times to try again.
             type: float
           timeout:
             description:
-              - The timeout.
+              - How long to wait for a reply, in milliseconds.
             type: float
           window:
             description:
-              - The window.
+              - How many seconds the limit covers.
             type: float
           provider:
             description:
-              - The provider.
+              - The AI provider to ask.
             type: str
       type:
         description:
-          - The type.
+          - What the step does.
         type: str
         choices:
           - start
@@ -209,7 +209,7 @@ EXAMPLES = r"""
         type: model
         properties:
           provider: workers-ai
-          model: '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
+          model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
           retries: 1
           timeout: 10000
         outputs:
@@ -221,7 +221,7 @@ EXAMPLES = r"""
         type: model
         properties:
           provider: workers-ai
-          model: '@cf/meta/llama-3.1-8b-instruct-fast'
+          model: "@cf/meta/llama-3.1-8b-instruct-fast"
           retries: 1
           timeout: 10000
         outputs:
@@ -283,129 +283,129 @@ resource:
       contains:
         id:
           description:
-            - The ID.
+            - A name for the step. Other steps refer to it.
           returned: when Cloudflare returns it
           type: str
         outputs:
           description:
-            - The outputs.
+            - Which step comes next, by how this one ends.
           returned: when Cloudflare returns it
           type: dict
           contains:
             element_id:
               description:
-                - The element ID.
+                - The ID of the step.
               returned: when Cloudflare returns it
               type: str
             fallback:
               description:
-                - The fallback.
+                - The next step when the request fails.
               returned: when Cloudflare returns it
               type: dict
               contains:
                 element_id:
                   description:
-                    - The element ID.
+                    - The ID of the step.
                   returned: when Cloudflare returns it
                   type: str
             "false":
               description:
-                - The false.
+                - The next step when the condition isn't met.
               returned: when Cloudflare returns it
               type: dict
               contains:
                 element_id:
                   description:
-                    - The element ID.
+                    - The ID of the step.
                   returned: when Cloudflare returns it
                   type: str
             next:
               description:
-                - The next.
+                - The next step.
               returned: when Cloudflare returns it
               type: dict
               contains:
                 element_id:
                   description:
-                    - The element ID.
+                    - The ID of the step.
                   returned: when Cloudflare returns it
                   type: str
             success:
               description:
-                - The success.
+                - The next step when the request works.
               returned: when Cloudflare returns it
               type: dict
               contains:
                 element_id:
                   description:
-                    - The element ID.
+                    - The ID of the step.
                   returned: when Cloudflare returns it
                   type: str
             "true":
               description:
-                - The true.
+                - The next step when the condition is met.
               returned: when Cloudflare returns it
               type: dict
               contains:
                 element_id:
                   description:
-                    - The element ID.
+                    - The ID of the step.
                   returned: when Cloudflare returns it
                   type: str
         properties:
           description:
-            - The properties.
+            - The settings of the step.
           returned: when Cloudflare returns it
           type: dict
           contains:
             conditions:
               description:
-                - The conditions.
+                - The condition to check, as JSON.
               returned: when Cloudflare returns it
               type: str
             key:
               description:
-                - The key.
+                - What to count requests by.
               returned: when Cloudflare returns it
               type: str
             limit:
               description:
-                - The limit.
+                - How many requests, or how much cost, to allow.
               returned: when Cloudflare returns it
               type: float
             limit_type:
               description:
-                - The limit type.
+                - What the limit counts.
               returned: when Cloudflare returns it
               type: str
             model:
               description:
-                - The model.
+                - The model to ask.
               returned: when Cloudflare returns it
               type: str
             retries:
               description:
-                - The retries.
+                - How many times to try again.
               returned: when Cloudflare returns it
               type: float
             timeout:
               description:
-                - The timeout.
+                - How long to wait for a reply, in milliseconds.
               returned: when Cloudflare returns it
               type: float
             window:
               description:
-                - The window.
+                - How many seconds the limit covers.
               returned: when Cloudflare returns it
               type: float
             provider:
               description:
-                - The provider.
+                - The AI provider to ask.
               returned: when Cloudflare returns it
               type: str
         type:
           description:
-            - The type.
+            - What the step does.
           returned: when Cloudflare returns it
           type: str
     id:

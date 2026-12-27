@@ -34,8 +34,8 @@ options:
     type: str
   hide_original_ip:
     description:
-      - 'Deprecated. This value is stored but has no effect on traffic. Optional in requests: if omitted, the
-        previously stored value is kept. Responses always include it.'
+      - "Deprecated. This value is stored but has no effect on traffic. Optional in requests: if omitted, the
+        previously stored value is kept. Responses always include it."
       - Deprecated by Cloudflare. This attribute is deprecated.
     type: bool
   measurement_id:
@@ -90,8 +90,8 @@ resource:
       sample: /metrics
     hide_original_ip:
       description:
-        - 'Deprecated. This value is stored but has no effect on traffic. Optional in requests: if omitted,
-          the previously stored value is kept. Responses always include it.'
+        - "Deprecated. This value is stored but has no effect on traffic. Optional in requests: if omitted,
+          the previously stored value is kept. Responses always include it."
       returned: when Cloudflare returns it
       type: bool
       sample: true

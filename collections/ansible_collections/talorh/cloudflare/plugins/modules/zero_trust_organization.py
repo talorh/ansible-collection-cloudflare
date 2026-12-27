@@ -43,7 +43,7 @@ options:
     type: bool
   custom_pages:
     description:
-      - The custom pages.
+      - The pages to show in place of Cloudflare's own.
     type: dict
     suboptions:
       forbidden:
@@ -80,7 +80,7 @@ options:
     type: bool
   login_design:
     description:
-      - The login design.
+      - How the sign-in page looks.
     type: dict
     suboptions:
       background_color:
@@ -132,8 +132,8 @@ options:
         type: str
       session_duration:
         description:
-          - 'Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m.
-            Maximum: 720h (30 days). Examples:V(5m) or V(24h).'
+          - "Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m.
+            Maximum: 720h (30 days). Examples:V(5m) or V(24h)."
         type: str
   mfa_configuration_allowed:
     description:
@@ -147,8 +147,8 @@ options:
     suboptions:
       pin_policy:
         description:
-          - 'Defines when a PIN is required to use the SSH key. Valid values: V(never) (no PIN required),
-            V(once) (PIN required once per session), V(always) (PIN required for each use).'
+          - "Defines when a PIN is required to use the SSH key. Valid values: V(never) (no PIN required),
+            V(once) (PIN required once per session), V(always) (PIN required for each use)."
         type: str
         choices:
           - never
@@ -182,8 +182,8 @@ options:
           - rsa
       touch_policy:
         description:
-          - 'Defines when physical touch is required to use the SSH key. Valid values: V(never) (no touch
-            required), V(always) (touch required for each use), V(cached) (touch cached for 15 seconds).'
+          - "Defines when physical touch is required to use the SSH key. Valid values: V(never) (no touch
+            required), V(always) (touch required for each use), V(cached) (touch cached for 15 seconds)."
         type: str
         choices:
           - never
@@ -191,10 +191,10 @@ options:
           - cached
   mfa_required_for_all_apps:
     description:
-      - 'Determines whether global MFA settings apply to applications by default. The organization must have
+      - "Determines whether global MFA settings apply to applications by default. The organization must have
         MFA enabled with at least one authentication method and a session duration configured. Note:
-        ''allowed_authenticators'' cannot contain only the infrastructure SSH authenticators (''piv_key'' and
-        ''ssh_fido2_key'') if the organization has any non-infrastructure applications.'
+        'allowed_authenticators' cannot contain only the infrastructure SSH authenticators ('piv_key' and
+        'ssh_fido2_key') if the organization has any non-infrastructure applications."
       - Cloudflare uses V(false) if you never set it.
     type: bool
   name:
@@ -260,7 +260,7 @@ options:
       - How long a sign-in with the Cloudflare One Client lasts, such as V(24h).
     type: str
 notes:
-  - 'The API token needs the C(Access: Organizations, Identity Providers, and Groups Write) permission.'
+  - "The API token needs the C(Access: Organizations, Identity Providers, and Groups Write) permission."
   - Cloudflare has no way to delete this setting, so the module has no O(ignore:state) option.
 seealso:
   - name: Cloudflare documentation for the Zero Trust organisation
@@ -277,8 +277,8 @@ EXAMPLES = r"""
     session_duration: 12h
     user_seat_expiration_inactive_time: 1460h
     login_design:
-      background_color: '#ffffff'
-      text_color: '#111111'
+      background_color: "#ffffff"
+      text_color: "#111111"
       header_text: Example Company
 """
 
@@ -315,7 +315,7 @@ resource:
       type: bool
     custom_pages:
       description:
-        - The custom pages.
+        - The pages to show in place of Cloudflare's own.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -359,7 +359,7 @@ resource:
       type: bool
     login_design:
       description:
-        - The login design.
+        - How the sign-in page looks.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -415,8 +415,8 @@ resource:
           type: str
         session_duration:
           description:
-            - 'Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m.
-              Maximum: 720h (30 days). Examples:V(5m) or V(24h).'
+            - "Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m.
+              Maximum: 720h (30 days). Examples:V(5m) or V(24h)."
           returned: when Cloudflare returns it
           type: str
     mfa_configuration_allowed:
@@ -433,8 +433,8 @@ resource:
       contains:
         pin_policy:
           description:
-            - 'Defines when a PIN is required to use the SSH key. Valid values: V(never) (no PIN required),
-              V(once) (PIN required once per session), V(always) (PIN required for each use).'
+            - "Defines when a PIN is required to use the SSH key. Valid values: V(never) (no PIN required),
+              V(once) (PIN required once per session), V(always) (PIN required for each use)."
           returned: when Cloudflare returns it
           type: str
         require_fips_device:
@@ -457,16 +457,16 @@ resource:
           elements: str
         touch_policy:
           description:
-            - 'Defines when physical touch is required to use the SSH key. Valid values: V(never) (no touch
-              required), V(always) (touch required for each use), V(cached) (touch cached for 15 seconds).'
+            - "Defines when physical touch is required to use the SSH key. Valid values: V(never) (no touch
+              required), V(always) (touch required for each use), V(cached) (touch cached for 15 seconds)."
           returned: when Cloudflare returns it
           type: str
     mfa_required_for_all_apps:
       description:
-        - 'Determines whether global MFA settings apply to applications by default. The organization must have
+        - "Determines whether global MFA settings apply to applications by default. The organization must have
           MFA enabled with at least one authentication method and a session duration configured. Note:
-          ''allowed_authenticators'' cannot contain only the infrastructure SSH authenticators (''piv_key''
-          and ''ssh_fido2_key'') if the organization has any non-infrastructure applications.'
+          'allowed_authenticators' cannot contain only the infrastructure SSH authenticators ('piv_key' and
+          'ssh_fido2_key') if the organization has any non-infrastructure applications."
       returned: when Cloudflare returns it
       type: bool
       sample: false

@@ -288,7 +288,7 @@ EXAMPLES = r"""
     aws:
       aws_iam_role:
         role_arn: arn:aws:iam::123456789012:role/CloudflareCASB
-        external_id: '{{ vault_casb_external_id }}'
+        external_id: "{{ vault_casb_external_id }}"
     state: present
 """
 

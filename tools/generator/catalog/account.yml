@@ -93,6 +93,7 @@ account_token:
     value: {description: "The token itself. Cloudflare only returns it when the token is created."}
   examples:
     - name: Create a token that can only change DNS in one zone
+      hint: The long key under resources ends in the ID of the zone.
       options:
         name: ansible-dns
         expires_on: "2027-06-30T00:00:00Z"
@@ -122,6 +123,7 @@ api_token:
   options: *token_options
   examples:
     - name: Create a read-only token for every zone in an account
+      hint: The long key ends in the ID of the account.
       options:
         name: read-zones
         policies:
@@ -161,6 +163,7 @@ user_group:
     policies.resource_groups.name: {where: local, optional: true, description: "The name of the resource group. Set this or `id`."}
   examples:
     - name: Create a group for the network team
+      hint: "To see the IDs, read /accounts/{account_id}/iam/permission_groups and resource_groups with the api module."
       options:
         name: Network team
         policies:
@@ -186,10 +189,10 @@ user_group_members:
     members.id: {description: "The ID of the account member. This is the membership ID, not the user ID."}
   examples:
     - name: Set who is in the network team
-      options: {user_group_id: 023e105f4ecef8ad9ca31a8372d0c353, members: [{id: 4536bcfad5faccb111b47003c79917fa}]}
+      options: {user_group_id: Network team, members: [{id: netops@example.com}]}
     - name: Empty the group
       state: absent
-      options: {user_group_id: 023e105f4ecef8ad9ca31a8372d0c353}
+      options: {user_group_id: Network team}
 
 organization:
   title: organizations
@@ -301,7 +304,7 @@ share_recipient:
     share_id: {description: "The ID of the share."}
   examples:
     - name: Also share with another account
-      options: {share_id: 3fd85f74b32742f1bff64a85009dda07, recipient_account_id: 023e105f4ecef8ad9ca31a8372d0c353}
+      options: {share_id: baseline-dns-policy, recipient_account_id: 023e105f4ecef8ad9ca31a8372d0c353}
 
 share_resource:
   title: shared resources
@@ -316,7 +319,7 @@ share_resource:
   examples:
     - name: Add a ruleset to the share
       options:
-        share_id: 3fd85f74b32742f1bff64a85009dda07
+        share_id: baseline-dns-policy
         resource_type: custom-ruleset
         resource_account_id: 9a7806061c88ada191ed06f989cc3dac
         resource_id: 2f2feab2026849078ba485f918791bdc
@@ -380,7 +383,7 @@ notification_policy:
         name: HTTP DDoS attack
         alert_type: advanced_ddos_attack_l7_alert
         enabled: true
-        mechanisms: {webhooks: [{id: b115d5ec15c641ee8b7692c449b5227b}]}
+        mechanisms: {webhooks: [{id: Operations channel}]}
 
 notification_policy_webhooks:
   title: notification webhooks
@@ -421,7 +424,7 @@ secrets_store_secret:
   examples:
     - name: Store a database password for Workers
       options:
-        store_id: 0123456789abcdef0123456789abcdef
+        store_id: default_secrets_store
         name: app_db_password
         value: "{{ vault_app_db_password }}"
         scopes: [workers]

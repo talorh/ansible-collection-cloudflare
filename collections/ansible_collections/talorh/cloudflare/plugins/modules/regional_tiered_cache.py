@@ -67,7 +67,7 @@ resource:
         - Last time this setting was modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     value:
       description:
         - Value of the Regional Tiered Cache zone setting.

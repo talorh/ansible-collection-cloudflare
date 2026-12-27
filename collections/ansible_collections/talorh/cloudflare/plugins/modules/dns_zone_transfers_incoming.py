@@ -65,7 +65,7 @@ EXAMPLES = r"""
     zone_id: example.com
     name: example.com
     peers:
-      - 23ff594956f20c2a721606e94745a8aa
+      - datacentre-primary
     auto_refresh_seconds: 86400
     state: present
 """
@@ -90,13 +90,13 @@ resource:
         - The time for a specific event.
       returned: when Cloudflare returns it
       type: str
-      sample: '2019-10-24T17:09:42.883908+01:00'
+      sample: "2019-10-24T17:09:42.883908+01:00"
     created_time:
       description:
         - The time for a specific event.
       returned: when Cloudflare returns it
       type: str
-      sample: '2019-10-24T17:09:42.883908+01:00'
+      sample: "2019-10-24T17:09:42.883908+01:00"
     id:
       description:
         - The ID.
@@ -108,7 +108,7 @@ resource:
         - The time for a specific event.
       returned: when Cloudflare returns it
       type: str
-      sample: '2019-10-24T17:09:42.883908+01:00'
+      sample: "2019-10-24T17:09:42.883908+01:00"
     name:
       description:
         - Zone name.

@@ -83,14 +83,14 @@ options:
     type: str
   custom_page_html:
     description:
-      - 'Only available for the Waiting Room Advanced subscription. This is a template html file that will be
+      - "Only available for the Waiting Room Advanced subscription. This is a template html file that will be
         rendered at the edge. If no custom_page_html is provided, the default waiting room will be used. The
         template is based on mustache ( U(https://mustache.github.io/) ). There are several variables that are
-        evaluated by the Cloudflare edge:'
+        evaluated by the Cloudflare edge:"
       - 1. {{V(waitTimeKnown)}} Acts like a boolean value that indicates the behavior to take when wait time
         is not available, for instance when queue_all is true.
-      - '2. {{V(waitTimeFormatted)}} Estimated wait time for the user. For example, five minutes.
-        Alternatively, you can use:'
+      - "2. {{V(waitTimeFormatted)}} Estimated wait time for the user. For example, five minutes.
+        Alternatively, you can use:"
       - 3. {{V(waitTime)}} Number of minutes of estimated wait for a user.
       - 4. {{V(waitTimeHours)}} Number of hours of estimated wait for a user ("Math.floor(waitTime/60)").
       - 5. {{V(waitTimeHourMinutes)}} Number of minutes above the V(waitTimeHours) value (V(waitTime%60)).
@@ -168,74 +168,74 @@ options:
     type: str
   json_response_enabled:
     description:
-      - 'Only available for the Waiting Room Advanced subscription. If V(true), requests to the waiting room
+      - "Only available for the Waiting Room Advanced subscription. If V(true), requests to the waiting room
         with the header V(Accept: application/json) will receive a JSON response object with information on
-        the user''s status in the waiting room as opposed to the configured static HTML page. This JSON
-        response object has one property V(cfWaitingRoom) which is an object containing the following fields:'
-      - '1. V(inWaitingRoom): Boolean indicating if the user is in the waiting room (always true).'
-      - '2. V(waitTimeKnown): Boolean indicating if the current estimated wait times are accurate. If false,
-        they are not available.'
-      - '3. V(waitTime): Valid only when V(waitTimeKnown) is true. Integer indicating the current estimated
+        the user's status in the waiting room as opposed to the configured static HTML page. This JSON
+        response object has one property V(cfWaitingRoom) which is an object containing the following fields:"
+      - "1. V(inWaitingRoom): Boolean indicating if the user is in the waiting room (always true)."
+      - "2. V(waitTimeKnown): Boolean indicating if the current estimated wait times are accurate. If false,
+        they are not available."
+      - "3. V(waitTime): Valid only when V(waitTimeKnown) is true. Integer indicating the current estimated
         time in minutes the user will wait in the waiting room. When V(queueingMethod) is random, this is set
-        to V(waitTime50Percentile).'
-      - '4. V(waitTime25Percentile): Valid only when V(queueingMethod) is random and V(waitTimeKnown) is true.
+        to V(waitTime50Percentile)."
+      - "4. V(waitTime25Percentile): Valid only when V(queueingMethod) is random and V(waitTimeKnown) is true.
         Integer indicating the current estimated maximum wait time for the 25% of users that gain entry the
-        fastest (25th percentile).'
-      - '5. V(waitTime50Percentile): Valid only when V(queueingMethod) is random and V(waitTimeKnown) is true.
+        fastest (25th percentile)."
+      - "5. V(waitTime50Percentile): Valid only when V(queueingMethod) is random and V(waitTimeKnown) is true.
         Integer indicating the current estimated maximum wait time for the 50% of users that gain entry the
         fastest (50th percentile). In other words, half of the queued users are expected to let into the
-        origin website before V(waitTime50Percentile) and half are expected to be let in after it.'
-      - '6. V(waitTime75Percentile): Valid only when V(queueingMethod) is random and V(waitTimeKnown) is true.
+        origin website before V(waitTime50Percentile) and half are expected to be let in after it."
+      - "6. V(waitTime75Percentile): Valid only when V(queueingMethod) is random and V(waitTimeKnown) is true.
         Integer indicating the current estimated maximum wait time for the 75% of users that gain entry the
-        fastest (75th percentile).'
-      - '7. V(waitTimeFormatted): String displaying the V(waitTime) formatted in English for users. If
-        V(waitTimeKnown) is false, V(waitTimeFormatted) will display unavailable.'
-      - '8. V(queueIsFull): Boolean indicating if the waiting room''s queue is currently full and not
-        accepting new users at the moment.'
-      - '9. V(queueAll): Boolean indicating if all users will be queued in the waiting room and no one will be
-        let into the origin website.'
-      - '10. V(lastUpdated): String displaying the timestamp as an ISO 8601 string of the user''s last attempt
+        fastest (75th percentile)."
+      - "7. V(waitTimeFormatted): String displaying the V(waitTime) formatted in English for users. If
+        V(waitTimeKnown) is false, V(waitTimeFormatted) will display unavailable."
+      - "8. V(queueIsFull): Boolean indicating if the waiting room's queue is currently full and not accepting
+        new users at the moment."
+      - "9. V(queueAll): Boolean indicating if all users will be queued in the waiting room and no one will be
+        let into the origin website."
+      - "10. V(lastUpdated): String displaying the timestamp as an ISO 8601 string of the user's last attempt
         to leave the waiting room and be let into the origin website. The user is able to make another attempt
         after V(refreshIntervalSeconds) past this time. If the user makes a request too soon, it will be
-        ignored and V(lastUpdated) will not change.'
+        ignored and V(lastUpdated) will not change."
       - '11. V(refreshIntervalSeconds): Integer indicating the number of seconds after V(lastUpdated) until
         the user is able to make another attempt to leave the waiting room and be let into the origin website.
         When the V(queueingMethod) is V(reject), there is no specified refresh time —\_it will always be zero.'
-      - '12. V(queueingMethod): The queueing method currently used by the waiting room. It is either fifo,
-        random, passthrough, or reject.'
-      - '13. V(isFIFOQueue): Boolean indicating if the waiting room uses a FIFO (First-In-First-Out) queue.'
-      - '14. V(isRandomQueue): Boolean indicating if the waiting room uses a Random queue where users gain
-        access randomly.'
-      - '15. V(isPassthroughQueue): Boolean indicating if the waiting room uses a passthrough queue. Keep in
+      - "12. V(queueingMethod): The queueing method currently used by the waiting room. It is either fifo,
+        random, passthrough, or reject."
+      - "13. V(isFIFOQueue): Boolean indicating if the waiting room uses a FIFO (First-In-First-Out) queue."
+      - "14. V(isRandomQueue): Boolean indicating if the waiting room uses a Random queue where users gain
+        access randomly."
+      - "15. V(isPassthroughQueue): Boolean indicating if the waiting room uses a passthrough queue. Keep in
         mind that when passthrough is enabled, this JSON response will only exist when V(queueAll) is true or
-        V(isEventPrequeueing) is true because in all other cases requests will go directly to the origin.'
-      - '16. V(isRejectQueue): Boolean indicating if the waiting room uses a reject queue.'
-      - '17. V(isEventActive): Boolean indicating if an event is currently occurring. Events are able to
-        change a waiting room''s behavior during a specified period of time. For additional information, look
+        V(isEventPrequeueing) is true because in all other cases requests will go directly to the origin."
+      - "16. V(isRejectQueue): Boolean indicating if the waiting room uses a reject queue."
+      - "17. V(isEventActive): Boolean indicating if an event is currently occurring. Events are able to
+        change a waiting room's behavior during a specified period of time. For additional information, look
         at the event properties V(prequeue_start_time), V(event_start_time), and V(event_end_time) in the
         documentation for creating waiting room events. Events are considered active between these start and
-        end times, as well as during the prequeueing period if it exists.'
-      - '18. V(isEventPrequeueing): Valid only when V(isEventActive) is true. Boolean indicating if an event
-        is currently prequeueing users before it starts.'
-      - '19. V(timeUntilEventStart): Valid only when V(isEventPrequeueing) is true. Integer indicating the
-        number of minutes until the event starts.'
-      - '20. V(timeUntilEventStartFormatted): String displaying the V(timeUntilEventStart) formatted in
+        end times, as well as during the prequeueing period if it exists."
+      - "18. V(isEventPrequeueing): Valid only when V(isEventActive) is true. Boolean indicating if an event
+        is currently prequeueing users before it starts."
+      - "19. V(timeUntilEventStart): Valid only when V(isEventPrequeueing) is true. Integer indicating the
+        number of minutes until the event starts."
+      - "20. V(timeUntilEventStartFormatted): String displaying the V(timeUntilEventStart) formatted in
         English for users. If V(isEventPrequeueing) is false, V(timeUntilEventStartFormatted) will display
-        unavailable.'
-      - '21. V(timeUntilEventEnd): Valid only when V(isEventActive) is true. Integer indicating the number of
-        minutes until the event ends.'
-      - '22. V(timeUntilEventEndFormatted): String displaying the V(timeUntilEventEnd) formatted in English
-        for users. If V(isEventActive) is false, V(timeUntilEventEndFormatted) will display unavailable.'
-      - '23. V(shuffleAtEventStart): Valid only when V(isEventActive) is true. Boolean indicating if the users
-        in the prequeue are shuffled randomly when the event starts.'
-      - '24. V(turnstile): Empty when turnstile isn''t enabled. String displaying an html tag to display the
+        unavailable."
+      - "21. V(timeUntilEventEnd): Valid only when V(isEventActive) is true. Integer indicating the number of
+        minutes until the event ends."
+      - "22. V(timeUntilEventEndFormatted): String displaying the V(timeUntilEventEnd) formatted in English
+        for users. If V(isEventActive) is false, V(timeUntilEventEndFormatted) will display unavailable."
+      - "23. V(shuffleAtEventStart): Valid only when V(isEventActive) is true. Boolean indicating if the users
+        in the prequeue are shuffled randomly when the event starts."
+      - "24. V(turnstile): Empty when turnstile isn't enabled. String displaying an html tag to display the
         Turnstile widget. Please add the V({{{turnstile}}}) tag to the V(custom_html) template to ensure the
-        Turnstile widget appears.'
-      - '25. V(infiniteQueue): Boolean indicating whether the response is for a user in the infinite queue.'
-      - 'An example cURL to a waiting room could be:'
+        Turnstile widget appears."
+      - "25. V(infiniteQueue): Boolean indicating whether the response is for a user in the infinite queue."
+      - "An example cURL to a waiting room could be:"
       - 'Curl -X GET "https://example.com/waitingroom" \ -H "Accept: application/json".'
-      - 'If O(json_response_enabled) is true and the request hits the waiting room, an example JSON response
-        when V(queueingMethod) is fifo and no event is active could be:'
+      - "If O(json_response_enabled) is true and the request hits the waiting room, an example JSON response
+        when V(queueingMethod) is fifo and no event is active could be:"
       - '{ "cfWaitingRoom": { "inWaitingRoom": true, "waitTimeKnown": true, "waitTime": 10,
         "waitTime25Percentile": 0, "waitTime50Percentile": 0, "waitTime75Percentile": 0, "waitTimeFormatted":
         "10 minutes", "queueIsFull": false, "queueAll": false, "lastUpdated": "2020-08-03T23:46:00.000Z",
@@ -243,8 +243,8 @@ options:
         "isPassthroughQueue": false, "isRejectQueue": false, "isEventActive": false, "isEventPrequeueing":
         false, "timeUntilEventStart": 0, "timeUntilEventStartFormatted": "unavailable", "timeUntilEventEnd":
         0, "timeUntilEventEndFormatted": "unavailable", "shuffleAtEventStart": false } }.'
-      - 'If O(json_response_enabled) is true and the request hits the waiting room, an example JSON response
-        when V(queueingMethod) is random and an event is active could be:'
+      - "If O(json_response_enabled) is true and the request hits the waiting room, an example JSON response
+        when V(queueingMethod) is random and an event is active could be:"
       - '{ "cfWaitingRoom": { "inWaitingRoom": true, "waitTimeKnown": true, "waitTime": 10,
         "waitTime25Percentile": 5, "waitTime50Percentile": 10, "waitTime75Percentile": 15,
         "waitTimeFormatted": "5 minutes to 15 minutes", "queueIsFull": false, "queueAll": false,
@@ -281,26 +281,26 @@ options:
     type: bool
   queueing_method:
     description:
-      - 'Sets the queueing method used by the waiting room. Changing this parameter from the default queueing
+      - "Sets the queueing method used by the waiting room. Changing this parameter from the default queueing
         method is only available for the Waiting Room Advanced subscription. Regardless of the queueing
         method, if O(queue_all) is enabled or an event is prequeueing, users in the waiting room will not be
         accepted to the origin. These users will always see a waiting room page that refreshes automatically.
-        The valid queueing methods are:'
-      - '1. V(fifo) (default): First-In-First-Out queue where customers gain access in the order they arrived.'
-      - '2. V(random): Random queue where customers gain access randomly, regardless of arrival time.'
-      - '3. V(passthrough): Users will pass directly through the waiting room and into the origin website. As
+        The valid queueing methods are:"
+      - "1. V(fifo) (default): First-In-First-Out queue where customers gain access in the order they arrived."
+      - "2. V(random): Random queue where customers gain access randomly, regardless of arrival time."
+      - "3. V(passthrough): Users will pass directly through the waiting room and into the origin website. As
         a result, any configured limits will not be respected while this is enabled. This method can be used
         as an alternative to disabling a waiting room (with O(suspended)) so that analytics are still
         reported. This can be used if you wish to allow all traffic normally, but want to restrict traffic
-        during a waiting room event, or vice versa.'
-      - '4. V(reject): Users will be immediately rejected from the waiting room. As a result, no users will
+        during a waiting room event, or vice versa."
+      - "4. V(reject): Users will be immediately rejected from the waiting room. As a result, no users will
         reach the origin website while this is enabled. This can be used if you wish to reject all traffic
         while performing maintenance, block traffic during a specified period of time (an event), or block
         traffic while events are not occurring. Consider a waiting room used for vaccine distribution that
         only allows traffic during sign-up events, and otherwise blocks all traffic. For this case, the
         waiting room uses V(reject), and its events override this with V(fifo), V(random), or V(passthrough).
         When this queueing method is enabled and neither V(queueAll) is enabled nor an event is prequeueing,
-        the waiting room page will not refresh automatically.'
+        the waiting room page will not refresh automatically."
     type: str
     choices:
       - fifo
@@ -493,19 +493,19 @@ resource:
         - The created on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     custom_page_html:
       description:
-        - 'Only available for the Waiting Room Advanced subscription. This is a template html file that will
+        - "Only available for the Waiting Room Advanced subscription. This is a template html file that will
           be rendered at the edge. If no custom_page_html is provided, the default waiting room will be used.
           The template is based on mustache ( U(https://mustache.github.io/) ). There are several variables
-          that are evaluated by the Cloudflare edge:'
+          that are evaluated by the Cloudflare edge:"
         - 1. {{V(waitTimeKnown)}} Acts like a boolean value that indicates the behavior to take when wait time
           is not available, for instance when queue_all is true.
       returned: when Cloudflare returns it
       type: str
-      sample: '{{#waitTimeKnown}} {{waitTime}} mins {{/waitTimeKnown}} {{^waitTimeKnown}} Queue all enabled
-        {{/waitTimeKnown}}'
+      sample: "{{#waitTimeKnown}} {{waitTime}} mins {{/waitTimeKnown}} {{^waitTimeKnown}} Queue all enabled
+        {{/waitTimeKnown}}"
     default_template_language:
       description:
         - The language of the default page template. If no default_template_language is provided, then
@@ -548,12 +548,12 @@ resource:
       sample: 699d98642c564d2e855e9661899b7252
     json_response_enabled:
       description:
-        - 'Only available for the Waiting Room Advanced subscription. If V(true), requests to the waiting room
+        - "Only available for the Waiting Room Advanced subscription. If V(true), requests to the waiting room
           with the header V(Accept: application/json) will receive a JSON response object with information on
-          the user''s status in the waiting room as opposed to the configured static HTML page. This JSON
+          the user's status in the waiting room as opposed to the configured static HTML page. This JSON
           response object has one property V(cfWaitingRoom) which is an object containing the following
-          fields:'
-        - '1. V(inWaitingRoom): Boolean indicating if the user is in the waiting room (always true).'
+          fields:"
+        - "1. V(inWaitingRoom): Boolean indicating if the user is in the waiting room (always true)."
       returned: when Cloudflare returns it
       type: bool
       sample: false
@@ -562,7 +562,7 @@ resource:
         - The modified on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     name:
       description:
         - The name of the waiting room. Use letters, numbers, hyphens and underscores.
@@ -582,13 +582,13 @@ resource:
         - An ISO 8601 timestamp that marks when the next event will begin queueing.
       returned: when Cloudflare returns it
       type: str
-      sample: '2021-09-28T15:00:00.000Z'
+      sample: "2021-09-28T15:00:00.000Z"
     next_event_start_time:
       description:
         - An ISO 8601 timestamp that marks when the next event will start.
       returned: when Cloudflare returns it
       type: str
-      sample: '2021-09-28T15:00:00.000Z'
+      sample: "2021-09-28T15:00:00.000Z"
     path:
       description:
         - The path to protect. It also covers everything under it.
@@ -605,13 +605,13 @@ resource:
       sample: true
     queueing_method:
       description:
-        - 'Sets the queueing method used by the waiting room. Changing this parameter from the default
+        - "Sets the queueing method used by the waiting room. Changing this parameter from the default
           queueing method is only available for the Waiting Room Advanced subscription. Regardless of the
           queueing method, if V(queue_all) is enabled or an event is prequeueing, users in the waiting room
           will not be accepted to the origin. These users will always see a waiting room page that refreshes
-          automatically. The valid queueing methods are:'
-        - '1. V(fifo) (default): First-In-First-Out queue where customers gain access in the order they
-          arrived.'
+          automatically. The valid queueing methods are:"
+        - "1. V(fifo) (default): First-In-First-Out queue where customers gain access in the order they
+          arrived."
       returned: when Cloudflare returns it
       type: str
       sample: fifo

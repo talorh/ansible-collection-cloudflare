@@ -28,7 +28,7 @@ options:
     type: str
   comments:
     description:
-      - The comments.
+      - A note about why it is there.
     type: str
   is_recent:
     description:
@@ -73,7 +73,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Cloud Email Security: Write) permission.'
+  - "The API token needs the C(Cloud Email Security: Write) permission."
   - Available on these zone plans - Enterprise.
 seealso:
   - name: Cloudflare documentation for Email security trusted domains
@@ -108,7 +108,7 @@ resource:
       type: str
     comments:
       description:
-        - The comments.
+        - A note about why it is there.
       returned: when Cloudflare returns it
       type: str
       sample: Trusted partner domain
@@ -143,7 +143,7 @@ resource:
       sample: false
     last_modified:
       description:
-        - 'Deprecated, use V(modified_at) instead. End of life: November 1, 2026.'
+        - "Deprecated, use V(modified_at) instead. End of life: November 1, 2026."
       returned: when Cloudflare returns it
       type: str
     modified_at:

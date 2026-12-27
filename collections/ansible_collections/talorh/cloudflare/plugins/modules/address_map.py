@@ -150,13 +150,13 @@ resource:
         - The created at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     default_sni:
       description:
         - The hostname whose certificate Cloudflare serves when a client doesn't send one.
       returned: when Cloudflare returns it
       type: str
-      sample: '*.example.com'
+      sample: "*.example.com"
     description:
       description:
         - A name for the map. The module uses it to find the map again.
@@ -204,7 +204,7 @@ resource:
         - The modified at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
 id:
   description: The object's ID.
   returned: when the object exists or was deleted

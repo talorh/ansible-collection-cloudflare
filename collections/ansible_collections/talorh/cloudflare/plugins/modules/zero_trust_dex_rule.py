@@ -28,7 +28,7 @@ options:
     type: str
   description:
     description:
-      - The description.
+      - A note about what it is for.
     type: str
   match:
     description:
@@ -97,10 +97,10 @@ resource:
         - The created at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-07-16 15:00:00+00'
+      sample: "2023-07-16 15:00:00+00"
     description:
       description:
-        - The description.
+        - A note about what it is for.
       returned: when Cloudflare returns it
       type: str
     id:
@@ -166,7 +166,7 @@ resource:
         - The updated at.
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-07-16 15:00:00+00'
+      sample: "2023-07-16 15:00:00+00"
 id:
   description: The object's ID.
   returned: when the object exists or was deleted

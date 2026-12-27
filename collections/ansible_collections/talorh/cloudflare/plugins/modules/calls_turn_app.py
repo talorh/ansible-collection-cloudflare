@@ -91,7 +91,7 @@ resource:
         - The date and time the item was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     key:
       description:
         - Bearer token.
@@ -102,7 +102,7 @@ resource:
         - The date and time the item was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     name:
       description:
         - The name of the TURN key.

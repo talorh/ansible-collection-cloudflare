@@ -198,23 +198,23 @@ argument_specs:
         options:
           organization_id:
             type: str
-            description: The organization ID.
+            description: The ID of the organisation.
             required: true
           business_address:
             type: str
-            description: The business address.
+            description: The postal address.
           business_email:
             type: str
-            description: The business email.
+            description: The email address.
           business_name:
             type: str
-            description: The business name.
+            description: The name of the business.
           business_phone:
             type: str
-            description: The business phone.
+            description: The phone number.
           external_metadata:
             type: str
-            description: The external metadata.
+            description: Anything else you want to keep with it.
       account_user:
         type: dict
         description:
@@ -911,11 +911,11 @@ argument_specs:
             description: The name of the share.
           recipients:
             type: list
-            description: The recipients.
+            description: The accounts to share with.
             elements: dict
           resources:
             type: list
-            description: The resources.
+            description: What to share.
             elements: dict
           tags:
             type: dict
@@ -1014,7 +1014,7 @@ argument_specs:
             description: Identifier assigned by the service that owns the shared resource.
           resource_type:
             type: str
-            description: Resource Type.
+            description: The kind of object to share.
             choices:
               - custom-ruleset
               - gateway-policy

@@ -180,7 +180,7 @@ argument_specs:
               parts, such as V(SRV) or V(CAA), set O(data) instead.
           data:
             type: dict
-            description: 'For V(type: CAA): Components of a CAA record.'
+            description: "For V(type: CAA): Components of a CAA record."
           name:
             type: str
             description: The name of the record, in Punycode. Use the full name, such as V(www.example.com). A
@@ -191,7 +191,7 @@ argument_specs:
               lower priorities are preferred.
           private_routing:
             type: bool
-            description: 'For V(type: A) or V(type: AAAA): Enables private network routing to the origin.'
+            description: "For V(type: A) or V(type: AAAA): Enables private network routing to the origin."
           proxied:
             type: bool
             description: Whether the record is receiving the performance and security benefits of Cloudflare.
@@ -348,7 +348,7 @@ argument_specs:
               the initial attempt).
           upstream_ips:
             type: list
-            description: The upstream IPs.
+            description: The addresses of your own DNS servers.
             elements: str
           match_on:
             type: list

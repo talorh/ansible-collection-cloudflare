@@ -530,8 +530,8 @@ argument_specs:
               path starting with '/', with no nested paths and alphanumeric characters only (e.g. /metrics).
           hide_original_ip:
             type: bool
-            description: 'Deprecated. This value is stored but has no effect on traffic. Optional in requests:
-              if omitted, the previously stored value is kept. Responses always include it.'
+            description: "Deprecated. This value is stored but has no effect on traffic. Optional in requests:
+              if omitted, the previously stored value is kept. Responses always include it."
           measurement_id:
             type: str
             description: Specify the Google Tag Manager container or measurement ID (e.g. GTM-XXXXXXX or

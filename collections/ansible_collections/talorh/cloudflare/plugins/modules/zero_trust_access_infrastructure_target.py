@@ -129,7 +129,7 @@ resource:
         - Date and time at which the target was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2019-08-24T14:15:22Z'
+      sample: "2019-08-24T14:15:22Z"
     hostname:
       description:
         - The name of the server. It doesn't have to be a real hostname.
@@ -187,7 +187,7 @@ resource:
         - Date and time at which the target was modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2019-08-24T14:15:22Z'
+      sample: "2019-08-24T14:15:22Z"
     tags:
       description:
         - Optional tags to associate with the target. Keys and values are user-defined strings.

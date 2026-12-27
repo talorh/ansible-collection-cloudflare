@@ -135,7 +135,7 @@ EXAMPLES = r"""
     host: keyserver.example.com
     port: 2407
     enabled: true
-    certificate: '{{ lookup(''ansible.builtin.file'', ''files/www.example.com.pem'') }}'
+    certificate: "{{ lookup('ansible.builtin.file', 'files/www.example.com.pem') }}"
     state: present
 """
 
@@ -164,7 +164,7 @@ resource:
         - When the Keyless SSL was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00Z'
+      sample: "2014-01-01T05:20:00Z"
     enabled:
       description:
         - Whether to use the key server.
@@ -188,7 +188,7 @@ resource:
         - When the Keyless SSL was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00Z'
+      sample: "2014-01-01T05:20:00Z"
     name:
       description:
         - A name for the key server.

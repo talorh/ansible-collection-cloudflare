@@ -2,17 +2,17 @@
 ---
 - name: Manage zone tracing settings
   talorh.cloudflare.zone_tracing:
-    zone_id: "{{ delivery_tracing['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
-    destinations: "{{ delivery_tracing['destinations'] | default(omit) }}"
-    enabled: "{{ delivery_tracing['enabled'] | default(omit) }}"
-    forward_context: "{{ delivery_tracing['forward_context'] | default(omit) }}"
-    persist: "{{ delivery_tracing['persist'] | default(omit) }}"
-    propagation_policy: "{{ delivery_tracing['propagation_policy'] | default(omit) }}"
-    sampling_ratio: "{{ delivery_tracing['sampling_ratio'] | default(omit) }}"
-    state: "{{ delivery_tracing['state'] | default('present') }}"
+    zone_id: "{{ delivery_tracing.zone_id | default(delivery_zone_id, true) | default(omit, true) }}"
+    destinations: "{{ delivery_tracing.destinations | default(omit) }}"
+    enabled: "{{ delivery_tracing.enabled | default(omit) }}"
+    forward_context: "{{ delivery_tracing.forward_context | default(omit) }}"
+    persist: "{{ delivery_tracing.persist | default(omit) }}"
+    propagation_policy: "{{ delivery_tracing.propagation_policy | default(omit) }}"
+    sampling_ratio: "{{ delivery_tracing.sampling_ratio | default(omit) }}"
+    state: "{{ delivery_tracing.state | default('present') }}"
   when:
     - delivery_tracing | length > 0
-    - delivery_tracing['state'] | default('present') == __delivery_state
+    - delivery_tracing.state | default('present') == __delivery_state
   register: delivery_tracing_result
   tags:
     - delivery

@@ -95,8 +95,8 @@ EXAMPLES = r"""
   talorh.cloudflare.zero_trust_cws_basic_auth_secret:
     account_id: Example Company
     credential_id: ci-runner
-    password: '{{ vault_ci_runner_password }}'
-    expires_at: '2027-07-01T00:00:00Z'
+    password: "{{ vault_ci_runner_password }}"
+    expires_at: "2027-07-01T00:00:00Z"
     state: present
 """
 

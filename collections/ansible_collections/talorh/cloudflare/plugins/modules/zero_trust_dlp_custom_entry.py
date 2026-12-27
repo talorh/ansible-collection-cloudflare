@@ -28,11 +28,11 @@ options:
     type: str
   description:
     description:
-      - The description.
+      - A note about what it is for.
     type: str
   enabled:
     description:
-      - The enabled.
+      - Whether it is on.
       - Required when the object doesn't exist yet.
     type: bool
   name:
@@ -42,7 +42,7 @@ options:
     type: str
   pattern:
     description:
-      - The pattern.
+      - The pattern to look for.
       - Required when the object doesn't exist yet.
     type: dict
     suboptions:
@@ -143,8 +143,8 @@ resource:
       type: str
     case_sensitive:
       description:
-        - 'For V(type: exact_data): Only applies to custom word lists. Determines if the words should be
-          matched in a case-sensitive manner Cannot be set to false if secret is true.'
+        - "For V(type: exact_data): Only applies to custom word lists. Determines if the words should be
+          matched in a case-sensitive manner Cannot be set to false if secret is true."
       returned: when Cloudflare returns it
       type: bool
     confidence:
@@ -170,18 +170,18 @@ resource:
       type: str
     deprecated:
       description:
-        - 'For V(type: predefined): Whether this entry is deprecated for new use. This is computed from the
-          static catalog and emitted only when true.'
+        - "For V(type: predefined): Whether this entry is deprecated for new use. This is computed from the
+          static catalog and emitted only when true."
       returned: when Cloudflare returns it
       type: bool
     description:
       description:
-        - The description.
+        - A note about what it is for.
       returned: when Cloudflare returns it
       type: str
     enabled:
       description:
-        - The enabled.
+        - Whether it is on.
       returned: when Cloudflare returns it
       type: bool
     id:
@@ -196,7 +196,7 @@ resource:
       type: str
     pattern:
       description:
-        - The pattern.
+        - The pattern to look for.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -262,15 +262,15 @@ resource:
       elements: str
     variant:
       description:
-        - 'For V(type: predefined): A Predefined AI prompt classification topic entry.'
+        - "For V(type: predefined): A Predefined AI prompt classification topic entry."
       returned: when Cloudflare returns it
       type: dict
       contains:
         description:
           description:
-            - 'For V(type: PromptTopic): A customer-facing explanation of what this predefined AI prompt topic
-              represents.'
-            - 'For V(type: General): A customer-facing explanation of what this predefined entry represents.'
+            - "For V(type: PromptTopic): A customer-facing explanation of what this predefined AI prompt topic
+              represents."
+            - "For V(type: General): A customer-facing explanation of what this predefined entry represents."
           returned: when Cloudflare returns it
           type: str
         topic_type:

@@ -34,11 +34,11 @@ options:
     elements: str
   description:
     description:
-      - The description.
+      - A note about what it is for.
     type: str
   expression:
     description:
-      - The expression.
+      - Which detections have to match, joined with V(and), V(or) and V(not).
       - Required when the object doesn't exist yet.
     type: str
   name:
@@ -55,13 +55,13 @@ options:
     suboptions:
       group_id:
         description:
-          - The group ID.
+          - The sensitivity schema.
           - You can use a name in place of an ID.
         type: str
         required: true
       level_id:
         description:
-          - The level ID.
+          - The level in that schema.
           - You can use a name in place of an ID.
         type: str
         required: true
@@ -135,12 +135,12 @@ resource:
       elements: str
     description:
       description:
-        - The description.
+        - A note about what it is for.
       returned: when Cloudflare returns it
       type: str
     expression:
       description:
-        - The expression.
+        - Which detections have to match, joined with V(and), V(or) and V(not).
       returned: when Cloudflare returns it
       type: str
     id:
@@ -162,12 +162,12 @@ resource:
       contains:
         group_id:
           description:
-            - The group ID.
+            - The sensitivity schema.
           returned: when Cloudflare returns it
           type: str
         level_id:
           description:
-            - The level ID.
+            - The level in that schema.
           returned: when Cloudflare returns it
           type: str
     updated_at:

@@ -105,7 +105,7 @@ resource:
         - Defines the message creation time.
       returned: when Cloudflare returns it
       type: str
-      sample: '2022-01-01T00:00:00Z'
+      sample: "2022-01-01T00:00:00Z"
     id:
       description:
         - Message ID.
@@ -121,7 +121,7 @@ resource:
         - Defines the message last updated time.
       returned: when Cloudflare returns it
       type: str
-      sample: '2022-01-01T00:00:00Z'
+      sample: "2022-01-01T00:00:00Z"
 id:
   description: The object's ID.
   returned: when the object exists or was deleted

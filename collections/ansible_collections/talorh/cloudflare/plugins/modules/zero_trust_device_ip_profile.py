@@ -117,7 +117,7 @@ resource:
         - The RFC3339Nano timestamp when the Device IP profile was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2025-02-14T13:17:00.123456789Z'
+      sample: "2025-02-14T13:17:00.123456789Z"
     description:
       description:
         - An optional description of the Device IP profile.
@@ -166,7 +166,7 @@ resource:
         - The RFC3339Nano timestamp when the Device IP profile was last updated.
       returned: when Cloudflare returns it
       type: str
-      sample: '2025-02-14T13:17:00.123456789Z'
+      sample: "2025-02-14T13:17:00.123456789Z"
 id:
   description: The object's ID.
   returned: when the object exists or was deleted

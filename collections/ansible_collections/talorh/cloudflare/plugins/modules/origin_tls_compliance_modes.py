@@ -24,8 +24,8 @@ options:
     required: true
   value:
     description:
-      - 'The standards to follow: V(pqh) for post-quantum hybrid key exchange, V(fips), or both. An empty list
-        has no limits.'
+      - "The standards to follow: V(pqh) for post-quantum hybrid key exchange, V(fips), or both. An empty list
+        has no limits."
       - Required when the object doesn't exist yet.
     type: list
     elements: str
@@ -77,11 +77,11 @@ resource:
         - Last time this setting was modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     value:
       description:
-        - 'The standards to follow: V(pqh) for post-quantum hybrid key exchange, V(fips), or both. An empty
-          list has no limits.'
+        - "The standards to follow: V(pqh) for post-quantum hybrid key exchange, V(fips), or both. An empty
+          list has no limits."
       returned: when Cloudflare returns it
       type: list
       elements: str

@@ -2,12 +2,11 @@
 ---
 - name: Manage Access mTLS hostname settings
   talorh.cloudflare.zero_trust_access_mtls_hostname_settings:
-    account_id: >-
-      {{ access_mtls_hostnames['account_id'] | default(omit if (access_mtls_hostnames['zone_id'] | default('')) | length > 0
-      else access_account_id, true) | default(omit, true) }}
-    zone_id: "{{ access_mtls_hostnames['zone_id'] | default(omit, true) }}"
-    settings: "{{ access_mtls_hostnames['settings'] | default(omit) }}"
-    update_secrets: "{{ access_mtls_hostnames['update_secrets'] | default(omit) }}"
+    # It belongs to the account, unless it names a zone.
+    account_id: "{{ omit if access_mtls_hostnames.zone_id | default('') else access_mtls_hostnames.account_id | default(access_account_id, true) | default(omit, true) }}"
+    zone_id: "{{ access_mtls_hostnames.zone_id | default(omit, true) }}"
+    settings: "{{ access_mtls_hostnames.settings | default(omit) }}"
+    update_secrets: "{{ access_mtls_hostnames.update_secrets | default(omit) }}"
   when: access_mtls_hostnames | length > 0
   register: access_mtls_hostnames_result
   tags:

@@ -170,7 +170,7 @@ resource:
         - The date and time the live input was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     default_creator:
       description:
         - Sets the creator ID asssociated with this live input.
@@ -197,7 +197,7 @@ resource:
           their keys rotated.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     meta:
       description:
         - Your own data about the live input.
@@ -208,7 +208,7 @@ resource:
         - The date and time the live input was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     playback:
       description:
         - Details for playing a live input's broadcast using the HLS or DASH manifests. URLs reference the

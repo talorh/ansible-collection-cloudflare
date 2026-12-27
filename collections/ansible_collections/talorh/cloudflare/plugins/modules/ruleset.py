@@ -1379,6 +1379,8 @@ options:
       - absent
     default: present
 notes:
+  - O(state=absent) removes every rule in the ruleset, also the ones you don't list. With
+    O(keep_other_rules=true) it only removes the ones you do.
   - O(rules) is the complete list, in order. A rule that isn't in it is removed, unless you set
     O(keep_other_rules=true).
   - A changed rule keeps its ID when its C(ref), description, or expression and action stay the same.
@@ -1403,6 +1405,7 @@ EXAMPLES = r"""
         expression: (http.request.uri.path eq "/login" and not ip.src.country in {"AU" "NZ"})
         action: block
     state: present
+
 - name: Limit how often one address can call the API
   talorh.cloudflare.ruleset:
     zone_id: example.com
@@ -1420,6 +1423,7 @@ EXAMPLES = r"""
           requests_per_period: 100
           mitigation_timeout: 60
     state: present
+
 - name: Turn on the Cloudflare Managed Ruleset for every Enterprise zone in the account
   talorh.cloudflare.ruleset:
     account_id: Example Company
@@ -1432,6 +1436,7 @@ EXAMPLES = r"""
         action_parameters:
           id: efb7b8c949ac4650a09736fc376e9aee
     state: present
+
 - name: Redirect the old site
   talorh.cloudflare.ruleset:
     zone_id: example.com
@@ -1448,6 +1453,7 @@ EXAMPLES = r"""
             target_url:
               expression: concat("https://www.example.com", http.request.uri.path)
     state: present
+
 - name: Add one rule and leave the other teams' rules alone
   talorh.cloudflare.ruleset:
     zone_id: example.com

@@ -2,8 +2,8 @@
 ---
 - name: Manage Tiered Cache
   talorh.cloudflare.argo_tiered_caching:
-    zone_id: "{{ delivery_tiered_cache['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
-    value: "{{ delivery_tiered_cache['value'] | default(omit) }}"
+    zone_id: "{{ delivery_tiered_cache.zone_id | default(delivery_zone_id, true) | default(omit, true) }}"
+    value: "{{ delivery_tiered_cache.value | default(omit) }}"
   when: delivery_tiered_cache | length > 0
   register: delivery_tiered_cache_result
   tags:

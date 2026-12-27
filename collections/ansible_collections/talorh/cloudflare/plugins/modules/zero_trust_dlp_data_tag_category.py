@@ -28,7 +28,7 @@ options:
     type: str
   description:
     description:
-      - The description.
+      - A note about what it is for.
     type: str
   name:
     description:
@@ -93,7 +93,7 @@ resource:
       type: str
     description:
       description:
-        - The description.
+        - A note about what it is for.
       returned: when Cloudflare returns it
       type: str
     id:

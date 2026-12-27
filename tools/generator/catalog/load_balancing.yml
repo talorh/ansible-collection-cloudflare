@@ -29,6 +29,8 @@ load_balancer_monitor:
         expected_codes: "200"
         interval: 60
         header: {Host: [www.example.com]}
+    - name: Check the login service, which only has to accept a connection
+      options: {description: login-tcp, type: tcp, method: connection_established, port: 443, interval: 60}
 
 load_balancer_monitor_group:
   title: load balancing monitor groups
@@ -46,8 +48,8 @@ load_balancer_monitor_group:
       options:
         description: Website and login
         members:
-          - {monitor_id: f1aba936b94213e5b8dca0c0dbf1f9cc, enabled: true, monitoring_only: false, must_be_healthy: true}
-          - {monitor_id: 0123456789abcdef0123456789abcdef, enabled: true, monitoring_only: true, must_be_healthy: false}
+          - {monitor_id: https-health, enabled: true, monitoring_only: false, must_be_healthy: true}
+          - {monitor_id: login-tcp, enabled: true, monitoring_only: true, must_be_healthy: false}
 
 load_balancer_pool:
   title: load balancing pools
@@ -187,7 +189,7 @@ waiting_room_event:
   examples:
     - name: Shuffle the queue when tickets go on sale
       options:
-        waiting_room_id: 699d98642c564d2e855e9661899b7252
+        waiting_room_id: booking_site
         name: ticket_release
         prequeue_start_time: "2027-03-01T08:45:00Z"
         event_start_time: "2027-03-01T09:00:00Z"
@@ -210,7 +212,7 @@ waiting_room_rules:
   examples:
     - name: Let staff skip the queue
       options:
-        waiting_room_id: 699d98642c564d2e855e9661899b7252
+        waiting_room_id: booking_site
         rules: [{action: bypass_waiting_room, description: Office, expression: "ip.src in {192.0.2.0/24}", enabled: true}]
 
 waiting_room_settings:

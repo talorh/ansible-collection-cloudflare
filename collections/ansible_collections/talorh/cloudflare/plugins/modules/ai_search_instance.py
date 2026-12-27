@@ -28,7 +28,7 @@ options:
     required: true
   ai_gateway_id:
     description:
-      - The AI gateway ID.
+      - The AI Gateway that requests to models go through.
     type: str
   aisearch_model:
     description:
@@ -37,12 +37,12 @@ options:
     type: str
   cache:
     description:
-      - The cache.
+      - Whether to reuse the answer to a similar question.
       - Cloudflare uses V(true) if you never set it.
     type: bool
   cache_threshold:
     description:
-      - The cache threshold.
+      - How similar two questions have to be to share an answer.
       - Cloudflare uses V(close_enough) if you never set it.
     type: str
     choices:
@@ -52,8 +52,8 @@ options:
       - anything_goes
   cache_ttl:
     description:
-      - 'Cache entry TTL in seconds. Allowed values: 600 (10min), 1800 (30min), 3600 (1h), 7200 (2h), 21600
-        (6h), 43200 (12h), 86400 (24h), 172800 (48h), 259200 (72h), 518400 (6d).'
+      - "Cache entry TTL in seconds. Allowed values: 600 (10min), 1800 (30min), 3600 (1h), 7200 (2h), 21600
+        (6h), 43200 (12h), 86400 (24h), 172800 (48h), 259200 (72h), 518400 (6d)."
     type: float
     choices:
       - 600
@@ -68,28 +68,28 @@ options:
       - 518400
   chunk:
     description:
-      - The chunk.
+      - Whether to split documents into parts before indexing.
       - Cloudflare uses V(true) if you never set it.
     type: bool
   chunk_overlap:
     description:
-      - The chunk overlap.
+      - How much of a part is repeated in the next one, as a percentage.
       - Between 0 and 30.
       - Cloudflare uses V(10) if you never set it.
     type: int
   chunk_size:
     description:
-      - The chunk size.
+      - How long each part is, in tokens.
     type: int
   custom_metadata:
     description:
-      - The custom metadata.
+      - Extra fields to store with each document, for filtering.
     type: list
     elements: dict
     suboptions:
       data_type:
         description:
-          - The data type.
+          - What the field holds.
         type: str
         choices:
           - text
@@ -99,16 +99,16 @@ options:
         required: true
       field_name:
         description:
-          - The field name.
+          - The name of the field.
         type: str
         required: true
   embedding_model:
     description:
-      - The embedding model.
+      - The model that turns text into vectors.
     type: str
   fusion_method:
     description:
-      - The fusion method.
+      - How to combine the results of vector search and keyword search.
       - Cloudflare uses V(rrf) if you never set it.
     type: str
     choices:
@@ -142,17 +142,17 @@ options:
         type: bool
   indexing_options:
     description:
-      - The indexing options.
+      - How documents are indexed.
     type: dict
     suboptions:
       file_summary:
         description:
-          - 'Generates a per-file summary, topics, and keywords during indexing for text files and media
-            transcripts of at least three chunks. The summary and keywords are stored as the item''s context
+          - "Generates a per-file summary, topics, and keywords during indexing for text files and media
+            transcripts of at least three chunks. The summary and keywords are stored as the item's context
             metadata (a context you set is kept), and the topics are added to chunk context headers where they
             fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to
-            your account through the instance''s AI Gateway. Changing this triggers a full re-index. Defaults
-            to false.'
+            your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults
+            to false."
         type: bool
       keyword_tokenizer:
         description:
@@ -172,27 +172,27 @@ options:
         type: bool
   max_num_results:
     description:
-      - The max num results.
+      - The most results to use.
       - Between 1 and 50.
       - Cloudflare uses V(10) if you never set it.
     type: int
   metadata:
     description:
-      - The metadata.
+      - Notes about how the instance was made.
     type: dict
     suboptions:
       created_from_aisearch_wizard:
         description:
-          - The created from aisearch wizard.
+          - Whether the dashboard's wizard made it.
         type: bool
       created_from_emdash_plugin:
         description:
-          - The created from emdash plugin.
+          - The plugin that made it.
         type: dict
         suboptions:
           type:
             description:
-              - The type.
+              - The kind of plugin.
             type: str
             choices:
               - native
@@ -200,30 +200,30 @@ options:
             required: true
           version:
             description:
-              - The version.
+              - The version of the plugin.
             type: str
             required: true
       worker_domain:
         description:
-          - The worker domain.
+          - The hostname of the Worker that belongs to it.
         type: str
   paused:
     description:
-      - The paused.
+      - Whether indexing is paused.
     type: bool
   public_endpoint_params:
     description:
-      - The public endpoint params.
+      - What the public address of the instance allows.
     type: dict
     suboptions:
       authorized_hosts:
         description:
-          - The authorized hosts.
+          - The websites that may use it.
         type: list
         elements: str
       chat_completions_endpoint:
         description:
-          - The chat completions endpoint.
+          - The address that answers questions.
         type: dict
         suboptions:
           disabled:
@@ -247,17 +247,17 @@ options:
         type: bool
       enabled:
         description:
-          - The enabled.
+          - Whether the public address works.
           - Cloudflare uses V(false) if you never set it.
         type: bool
       mcp:
         description:
-          - The mcp.
+          - The address for AI agents that use the Model Context Protocol.
         type: dict
         suboptions:
           description:
             description:
-              - The description.
+              - What to tell agents about it.
               - Cloudflare uses V(Finds exactly what you're looking for) if you never set it.
             type: str
           disabled:
@@ -267,28 +267,28 @@ options:
             type: bool
       rate_limit:
         description:
-          - The rate limit.
+          - The most requests to allow.
         type: dict
         suboptions:
           period_ms:
             description:
-              - The period ms.
+              - How long the period is, in milliseconds.
               - Between 60000 and 3600000.
             type: int
           requests:
             description:
-              - The requests.
+              - How many requests to allow in each period.
             type: int
           technique:
             description:
-              - The technique.
+              - Whether the limit counts from fixed times or over a sliding window.
             type: str
             choices:
               - fixed
               - sliding
       search_endpoint:
         description:
-          - The search endpoint.
+          - The address that returns search results.
         type: dict
         suboptions:
           disabled:
@@ -298,16 +298,16 @@ options:
             type: bool
   reranking:
     description:
-      - The reranking.
+      - Whether a second model puts the results in a better order.
       - Cloudflare uses V(false) if you never set it.
     type: bool
   reranking_model:
     description:
-      - The reranking model.
+      - The model that reorders the results.
     type: str
   retrieval_options:
     description:
-      - The retrieval options.
+      - How results are found.
     type: dict
     suboptions:
       boost_by:
@@ -354,7 +354,7 @@ options:
     type: str
   rewrite_query:
     description:
-      - The rewrite query.
+      - Whether a model rewrites the question before searching.
       - Cloudflare uses V(false) if you never set it.
     type: bool
   score_threshold:
@@ -370,7 +370,7 @@ options:
     type: str
   source_params:
     description:
-      - The source params.
+      - What to index from the source.
     type: dict
     suboptions:
       d1:
@@ -392,10 +392,10 @@ options:
             required: true
           template:
             description:
-              - 'How each row is rendered into the indexed document: labelled renders the title, the labelled
+              - "How each row is rendered into the indexed document: labelled renders the title, the labelled
                 fields, then the content; content_only renders the title and content (labelled fields only
                 when there is no content); key_value renders every column as name: value; json renders every
-                column as a JSON object.'
+                column as a JSON object."
             type: str
             choices:
               - labelled
@@ -404,30 +404,30 @@ options:
               - json
       exclude_items:
         description:
-          - 'List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment,  matches
-            across path segments (e.g., /admin/ matches /admin/users and /admin/settings/advanced). Most accounts
-            have a limit of 10 rules; contact support to raise it.'
+          - "List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment,  matches\
+            \ across path segments (e.g., /admin/ matches /admin/users and /admin/settings/advanced). Most accounts\
+            \ have a limit of 10 rules; contact support to raise it."
         type: list
         elements: str
       include_items:
         description:
-          - 'List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment,  matches
-            across path segments (e.g., /blog/ matches /blog/post and /blog/2024/post). Most accounts have a limit
-            of 10 rules; contact support to raise it.'
+          - "List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment,  matches\
+            \ across path segments (e.g., /blog/ matches /blog/post and /blog/2024/post). Most accounts have a limit\
+            \ of 10 rules; contact support to raise it."
         type: list
         elements: str
       prefix:
         description:
-          - The prefix.
+          - Only index files whose names start with this.
         type: str
       r2_jurisdiction:
         description:
-          - The R2 jurisdiction.
+          - The jurisdiction of the bucket.
           - Cloudflare uses V(default) if you never set it.
         type: str
       web_crawler:
         description:
-          - The web crawler.
+          - How to read a website.
         type: dict
         suboptions:
           discover_options:
@@ -463,8 +463,8 @@ options:
                 type: float
               source:
                 description:
-                  - 'Where the crawler looks for URLs: ''sitemaps'' reads sitemap XML only, ''links'' follows
-                    page links only, ''all'' does both.'
+                  - "Where the crawler looks for URLs: 'sitemaps' reads sitemap XML only, 'links' follows page
+                    links only, 'all' does both."
                 type: str
                 choices:
                   - all
@@ -472,7 +472,7 @@ options:
                   - links
           parse_options:
             description:
-              - The parse options.
+              - How to turn pages into text.
             type: dict
             suboptions:
               browser_rendering_wait_until:
@@ -498,8 +498,8 @@ options:
                 suboptions:
                   path:
                     description:
-                      - 'Glob pattern to match against the page URL path. Uses standard glob syntax: * matches
-                        within a segment, ** crosses directories.'
+                      - "Glob pattern to match against the page URL path. Uses standard glob syntax: * matches
+                        within a segment, ** crosses directories."
                     type: str
                     required: true
                   selector:
@@ -517,7 +517,7 @@ options:
                 type: dict
               include_images:
                 description:
-                  - The include images.
+                  - Whether to index images too.
                   - Cloudflare uses V(false) if you never set it.
                 type: bool
               specific_sitemaps:
@@ -528,7 +528,7 @@ options:
                 elements: str
               use_browser_rendering:
                 description:
-                  - The use browser rendering.
+                  - Whether to open pages in a browser, for sites that need JavaScript.
                   - Cloudflare uses V(true) if you never set it.
                 type: bool
           parse_type:
@@ -554,8 +554,8 @@ options:
     type: str
   sync_interval:
     description:
-      - 'Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800 (30min), 3600 (1h),
-        7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h). Defaults to 86400 (24h).'
+      - "Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800 (30min), 3600 (1h),
+        7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h). Defaults to 86400 (24h)."
     type: float
     choices:
       - 900
@@ -568,7 +568,7 @@ options:
       - 86400
   system_prompt_aisearch:
     description:
-      - The system prompt aisearch.
+      - The instructions for the model that writes the answer.
     type: str
   system_prompt_index_summarization:
     description:
@@ -577,11 +577,11 @@ options:
     type: str
   system_prompt_rewrite_query:
     description:
-      - The system prompt rewrite query.
+      - The instructions for the model that rewrites the question.
     type: str
   token_id:
     description:
-      - The token ID.
+      - The token that lets the instance read its source.
       - You can use a name in place of an ID.
     type: str
   type:
@@ -659,7 +659,7 @@ resource:
       type: str
     ai_gateway_id:
       description:
-        - The AI gateway ID.
+        - The AI Gateway that requests to models go through.
       returned: when Cloudflare returns it
       type: str
     aisearch_model:
@@ -670,33 +670,33 @@ resource:
       type: str
     cache:
       description:
-        - The cache.
+        - Whether to reuse the answer to a similar question.
       returned: when Cloudflare returns it
       type: bool
     cache_threshold:
       description:
-        - The cache threshold.
+        - How similar two questions have to be to share an answer.
       returned: when Cloudflare returns it
       type: str
     cache_ttl:
       description:
-        - 'Cache entry TTL in seconds. Allowed values: 600 (10min), 1800 (30min), 3600 (1h), 7200 (2h), 21600
-          (6h), 43200 (12h), 86400 (24h), 172800 (48h), 259200 (72h), 518400 (6d).'
+        - "Cache entry TTL in seconds. Allowed values: 600 (10min), 1800 (30min), 3600 (1h), 7200 (2h), 21600
+          (6h), 43200 (12h), 86400 (24h), 172800 (48h), 259200 (72h), 518400 (6d)."
       returned: when Cloudflare returns it
       type: float
     chunk:
       description:
-        - The chunk.
+        - Whether to split documents into parts before indexing.
       returned: when Cloudflare returns it
       type: bool
     chunk_overlap:
       description:
-        - The chunk overlap.
+        - How much of a part is repeated in the next one, as a percentage.
       returned: when Cloudflare returns it
       type: int
     chunk_size:
       description:
-        - The chunk size.
+        - How long each part is, in tokens.
       returned: when Cloudflare returns it
       type: int
     created_at:
@@ -711,24 +711,24 @@ resource:
       type: str
     custom_metadata:
       description:
-        - The custom metadata.
+        - Extra fields to store with each document, for filtering.
       returned: when Cloudflare returns it
       type: list
       elements: dict
       contains:
         data_type:
           description:
-            - The data type.
+            - What the field holds.
           returned: when Cloudflare returns it
           type: str
         field_name:
           description:
-            - The field name.
+            - The name of the field.
           returned: when Cloudflare returns it
           type: str
     embedding_model:
       description:
-        - The embedding model.
+        - The model that turns text into vectors.
       returned: when Cloudflare returns it
       type: str
     enable:
@@ -743,7 +743,7 @@ resource:
       type: float
     fusion_method:
       description:
-        - The fusion method.
+        - How to combine the results of vector search and keyword search.
       returned: when Cloudflare returns it
       type: str
     hybrid_search_enabled:
@@ -777,18 +777,18 @@ resource:
           type: bool
     indexing_options:
       description:
-        - The indexing options.
+        - How documents are indexed.
       returned: when Cloudflare returns it
       type: dict
       contains:
         file_summary:
           description:
-            - 'Generates a per-file summary, topics, and keywords during indexing for text files and media
-              transcripts of at least three chunks. The summary and keywords are stored as the item''s context
+            - "Generates a per-file summary, topics, and keywords during indexing for text files and media
+              transcripts of at least three chunks. The summary and keywords are stored as the item's context
               metadata (a context you set is kept), and the topics are added to chunk context headers where
               they fit. Best effort: a file whose summary fails is indexed without one. The model calls are
-              billed to your account through the instance''s AI Gateway. Changing this triggers a full
-              re-index. Defaults to false.'
+              billed to your account through the instance's AI Gateway. Changing this triggers a full
+              re-index. Defaults to false."
           returned: when Cloudflare returns it
           type: bool
         keyword_tokenizer:
@@ -813,39 +813,39 @@ resource:
       type: str
     max_num_results:
       description:
-        - The max num results.
+        - The most results to use.
       returned: when Cloudflare returns it
       type: int
     metadata:
       description:
-        - The metadata.
+        - Notes about how the instance was made.
       returned: when Cloudflare returns it
       type: dict
       contains:
         created_from_aisearch_wizard:
           description:
-            - The created from aisearch wizard.
+            - Whether the dashboard's wizard made it.
           returned: when Cloudflare returns it
           type: bool
         created_from_emdash_plugin:
           description:
-            - The created from emdash plugin.
+            - The plugin that made it.
           returned: when Cloudflare returns it
           type: dict
           contains:
             type:
               description:
-                - The type.
+                - The kind of plugin.
               returned: when Cloudflare returns it
               type: str
             version:
               description:
-                - The version.
+                - The version of the plugin.
               returned: when Cloudflare returns it
               type: str
         worker_domain:
           description:
-            - The worker domain.
+            - The hostname of the Worker that belongs to it.
           returned: when Cloudflare returns it
           type: str
     modified_at:
@@ -860,7 +860,7 @@ resource:
       type: str
     paused:
       description:
-        - The paused.
+        - Whether indexing is paused.
       returned: when Cloudflare returns it
       type: bool
     public_endpoint_id:
@@ -870,19 +870,19 @@ resource:
       type: str
     public_endpoint_params:
       description:
-        - The public endpoint params.
+        - What the public address of the instance allows.
       returned: when Cloudflare returns it
       type: dict
       contains:
         authorized_hosts:
           description:
-            - The authorized hosts.
+            - The websites that may use it.
           returned: when Cloudflare returns it
           type: list
           elements: str
         chat_completions_endpoint:
           description:
-            - The chat completions endpoint.
+            - The address that answers questions.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -909,18 +909,18 @@ resource:
           type: bool
         enabled:
           description:
-            - The enabled.
+            - Whether the public address works.
           returned: when Cloudflare returns it
           type: bool
         mcp:
           description:
-            - The mcp.
+            - The address for AI agents that use the Model Context Protocol.
           returned: when Cloudflare returns it
           type: dict
           contains:
             description:
               description:
-                - The description.
+                - What to tell agents about it.
               returned: when Cloudflare returns it
               type: str
             disabled:
@@ -930,28 +930,28 @@ resource:
               type: bool
         rate_limit:
           description:
-            - The rate limit.
+            - The most requests to allow.
           returned: when Cloudflare returns it
           type: dict
           contains:
             period_ms:
               description:
-                - The period ms.
+                - How long the period is, in milliseconds.
               returned: when Cloudflare returns it
               type: int
             requests:
               description:
-                - The requests.
+                - How many requests to allow in each period.
               returned: when Cloudflare returns it
               type: int
             technique:
               description:
-                - The technique.
+                - Whether the limit counts from fixed times or over a sliding window.
               returned: when Cloudflare returns it
               type: str
         search_endpoint:
           description:
-            - The search endpoint.
+            - The address that returns search results.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -962,17 +962,17 @@ resource:
               type: bool
     reranking:
       description:
-        - The reranking.
+        - Whether a second model puts the results in a better order.
       returned: when Cloudflare returns it
       type: bool
     reranking_model:
       description:
-        - The reranking model.
+        - The model that reorders the results.
       returned: when Cloudflare returns it
       type: str
     retrieval_options:
       description:
-        - The retrieval options.
+        - How results are found.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -1016,7 +1016,7 @@ resource:
       type: str
     rewrite_query:
       description:
-        - The rewrite query.
+        - Whether a model rewrites the question before searching.
       returned: when Cloudflare returns it
       type: bool
     score_threshold:
@@ -1033,7 +1033,7 @@ resource:
       type: str
     source_params:
       description:
-        - The source params.
+        - What to index from the source.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -1057,41 +1057,41 @@ resource:
               type: str
             template:
               description:
-                - 'How each row is rendered into the indexed document: labelled renders the title, the
+                - "How each row is rendered into the indexed document: labelled renders the title, the
                   labelled fields, then the content; content_only renders the title and content (labelled
                   fields only when there is no content); key_value renders every column as name: value; json
-                  renders every column as a JSON object.'
+                  renders every column as a JSON object."
               returned: when Cloudflare returns it
               type: str
         exclude_items:
           description:
-            - 'List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment,  matches
-              across path segments (e.g., /admin/ matches /admin/users and /admin/settings/advanced). Most accounts
-              have a limit of 10 rules; contact support to raise it.'
+            - "List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, \
+              \ matches across path segments (e.g., /admin/ matches /admin/users and /admin/settings/advanced).\
+              \ Most accounts have a limit of 10 rules; contact support to raise it."
           returned: when Cloudflare returns it
           type: list
           elements: str
         include_items:
           description:
-            - 'List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment,  matches
-              across path segments (e.g., /blog/ matches /blog/post and /blog/2024/post). Most accounts have a limit
-              of 10 rules; contact support to raise it.'
+            - "List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, \
+              \ matches across path segments (e.g., /blog/ matches /blog/post and /blog/2024/post). Most accounts\
+              \ have a limit of 10 rules; contact support to raise it."
           returned: when Cloudflare returns it
           type: list
           elements: str
         prefix:
           description:
-            - The prefix.
+            - Only index files whose names start with this.
           returned: when Cloudflare returns it
           type: str
         r2_jurisdiction:
           description:
-            - The R2 jurisdiction.
+            - The jurisdiction of the bucket.
           returned: when Cloudflare returns it
           type: str
         web_crawler:
           description:
-            - The web crawler.
+            - How to read a website.
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1130,13 +1130,13 @@ resource:
                   type: float
                 source:
                   description:
-                    - 'Where the crawler looks for URLs: ''sitemaps'' reads sitemap XML only, ''links''
-                      follows page links only, ''all'' does both.'
+                    - "Where the crawler looks for URLs: 'sitemaps' reads sitemap XML only, 'links' follows
+                      page links only, 'all' does both."
                   returned: when Cloudflare returns it
                   type: str
             parse_options:
               description:
-                - The parse options.
+                - How to turn pages into text.
               returned: when Cloudflare returns it
               type: dict
               contains:
@@ -1160,8 +1160,8 @@ resource:
                   contains:
                     path:
                       description:
-                        - 'Glob pattern to match against the page URL path. Uses standard glob syntax: *
-                          matches within a segment, ** crosses directories.'
+                        - "Glob pattern to match against the page URL path. Uses standard glob syntax: *
+                          matches within a segment, ** crosses directories."
                       returned: when Cloudflare returns it
                       type: str
                     selector:
@@ -1180,7 +1180,7 @@ resource:
                   type: dict
                 include_images:
                   description:
-                    - The include images.
+                    - Whether to index images too.
                   returned: when Cloudflare returns it
                   type: bool
                 specific_sitemaps:
@@ -1192,7 +1192,7 @@ resource:
                   elements: str
                 use_browser_rendering:
                   description:
-                    - The use browser rendering.
+                    - Whether to open pages in a browser, for sites that need JavaScript.
                   returned: when Cloudflare returns it
                   type: bool
             parse_type:
@@ -1220,13 +1220,13 @@ resource:
       type: str
     sync_interval:
       description:
-        - 'Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800 (30min), 3600 (1h),
-          7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h). Defaults to 86400 (24h).'
+        - "Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800 (30min), 3600 (1h),
+          7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h). Defaults to 86400 (24h)."
       returned: when Cloudflare returns it
       type: float
     system_prompt_aisearch:
       description:
-        - The system prompt aisearch.
+        - The instructions for the model that writes the answer.
       returned: when Cloudflare returns it
       type: str
     system_prompt_index_summarization:
@@ -1236,12 +1236,12 @@ resource:
       type: str
     system_prompt_rewrite_query:
       description:
-        - The system prompt rewrite query.
+        - The instructions for the model that rewrites the question.
       returned: when Cloudflare returns it
       type: str
     token_id:
       description:
-        - The token ID.
+        - The token that lets the instance read its source.
       returned: when Cloudflare returns it
       type: str
     type:

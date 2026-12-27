@@ -63,16 +63,19 @@ EXAMPLES = r"""
     zone_id: example.com
     setting_id: ssl
     value: strict
+
 - name: Only accept TLS 1.3, the version that carries post-quantum key agreement
   talorh.cloudflare.zone_setting:
     zone_id: example.com
     setting_id: min_tls_version
-    value: '1.3'
+    value: "1.3"
+
 - name: Send HTTP visitors to HTTPS
   talorh.cloudflare.zone_setting:
     zone_id: example.com
     setting_id: always_use_https
     value: "on"
+
 - name: Turn on HSTS for a year
   talorh.cloudflare.zone_setting:
     zone_id: example.com
@@ -96,7 +99,7 @@ resource:
   contains:
     editable:
       description:
-        - 'For V(id: 0rtt) or V(id: advanced_ddos) or V(id: always_online) or V(id: always_use_https) or V(id:
+        - "For V(id: 0rtt) or V(id: advanced_ddos) or V(id: always_online) or V(id: always_use_https) or V(id:
           automatic_https_rewrites) or V(id: brotli) or V(id: browser_cache_ttl) or V(id: browser_check) or
           V(id: cache_level) or V(id: challenge_ttl) or V(id: china_network_enabled) or V(id:
           content_converter) or V(id: ciphers) or V(id: cname_flattening) or V(id: development_mode) or V(id:
@@ -113,7 +116,7 @@ resource:
           tls_client_auth) or V(id: transformations) or V(id: transformations_allowed_origins) or V(id:
           true_client_ip_header) or V(id: waf) or V(id: webmcp_enabled) or V(id: webmcp_mcp_url) or V(id:
           webmcp_packs) or V(id: webp) or V(id: avif) or V(id: websockets): Whether or not this setting can be
-          modified for this zone (based on your Cloudflare plan level).'
+          modified for this zone (based on your Cloudflare plan level)."
       returned: when Cloudflare returns it
       type: bool
     enabled:
@@ -123,7 +126,7 @@ resource:
       type: bool
     modified_on:
       description:
-        - 'For V(id: 0rtt) or V(id: advanced_ddos) or V(id: always_online) or V(id: always_use_https) or V(id:
+        - "For V(id: 0rtt) or V(id: advanced_ddos) or V(id: always_online) or V(id: always_use_https) or V(id:
           automatic_https_rewrites) or V(id: brotli) or V(id: browser_cache_ttl) or V(id: browser_check) or
           V(id: cache_level) or V(id: challenge_ttl) or V(id: china_network_enabled) or V(id:
           content_converter) or V(id: ciphers) or V(id: cname_flattening) or V(id: development_mode) or V(id:
@@ -140,16 +143,16 @@ resource:
           tls_client_auth) or V(id: transformations) or V(id: transformations_allowed_origins) or V(id:
           true_client_ip_header) or V(id: waf) or V(id: webmcp_enabled) or V(id: webmcp_mcp_url) or V(id:
           webmcp_packs) or V(id: webp) or V(id: avif) or V(id: websockets): last time this setting was
-          modified.'
-        - 'For V(id: aegis) or V(id: origin_h2_max_streams) or V(id: origin_max_http_version): Last time this
-          setting was modified.'
+          modified."
+        - "For V(id: aegis) or V(id: origin_h2_max_streams) or V(id: origin_max_http_version): Last time this
+          setting was modified."
       returned: when Cloudflare returns it
       type: str
     time_remaining:
       description:
-        - 'For V(id: development_mode): Value of the zone setting. Notes: The interval (in seconds) from when
+        - "For V(id: development_mode): Value of the zone setting. Notes: The interval (in seconds) from when
           development mode expires (positive integer) or last expired (negative integer) for the domain. If
-          development mode has never been enabled, this value is false.'
+          development mode has never been enabled, this value is false."
       returned: when Cloudflare returns it
       type: float
     value:
@@ -172,6 +175,7 @@ DEFINITION = {
     "create": ["PATCH", "/zones/{zone_id}/settings/{setting_id}"],
     "read": ["GET", "/zones/{zone_id}/settings/{setting_id}"],
     "update": ["PATCH", "/zones/{zone_id}/settings/{setting_id}"],
+    "complete_list": True,
 }
 
 ARGUMENT_SPEC = {

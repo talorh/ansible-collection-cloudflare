@@ -12,12 +12,13 @@ PROVIDER_DIR ?= $(CACHE)/provider
 SDK_DIR ?= $(CACHE)/sdk
 SCHEMA_DIR ?= $(CACHE)/schema
 FACTS ?= $(CACHE)/facts.json
+PLATFORMS := $(shell sed -n 's/^  - name: \([a-z]*-.*\)/\1/p' $(C)/roles/cloudflared/molecule/default/molecule.yml)
 ROLES := $(filter-out cloudflared,$(notdir $(wildcard $(C)/roles/*)))
 
 export ANSIBLE_COLLECTIONS_PATH := $(CURDIR)/collections:$(CACHE)/collections
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: help deps inputs facts generate lint units sanity roles cloudflared project build test
+.PHONY: help deps inputs facts generate lint units sanity roles connector project build test
 
 help: ## List the targets
 	@grep -hE '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-10s %s\n", $$1, $$2}'
@@ -55,11 +56,15 @@ roles: $(addprefix role-,$(ROLES)) ## Run each role's Molecule scenario against 
 role-%:
 	cd $(C)/roles/$* && molecule test
 
-cloudflared: ## Run the cloudflared role in containers of every supported Linux distribution
-	cd $(C)/roles/cloudflared && molecule test && molecule test -s binary
+connector: ## Run the cloudflared role on one distribution at a time. For one: make connector-debian-13
+	set -e; for name in $(PLATFORMS); do $(MAKE) --no-print-directory "connector-$$name"; done
+	cd $(C)/roles/cloudflared && molecule test -s binary
+
+connector-%:
+	cd $(C)/roles/cloudflared && molecule test --platform-name $*
 
 project: ## Run site.yml and export.yml end to end against the stand-in API
-	python -m pytest -q tests/project
+	python -m pytest -q -n auto --maxprocesses 6 --dist loadgroup tests/project
 
 build: ## Build the collection archive
 	mkdir -p $(CACHE)

@@ -23,19 +23,19 @@ options:
     required: true
   allow_code_mode:
     description:
-      - 'Deprecated: use O(code_mode) for new integrations. V(true) maps to any non-off Code Mode policy;
+      - "Deprecated: use O(code_mode) for new integrations. V(true) maps to any non-off Code Mode policy;
         V(false) maps to V(code_mode: off). If both fields are sent, they must be consistent or the request
-        returns a 400.'
+        returns a 400."
       - Deprecated by Cloudflare. This attribute is deprecated.
     type: bool
   code_mode:
     description:
-      - 'Code Mode policy for this portal. V(off): Code Mode is unavailable; query parameters are ignored.
+      - "Code Mode policy for this portal. V(off): Code Mode is unavailable; query parameters are ignored.
         V(opt_in): Code Mode is off by default; clients turn it on with V(?codemode=search_and_execute).
         V(default_on): Code Mode is on by default; clients can opt out with V(?codemode=off). V(enforced):
         Code Mode is always on; query parameters are ignored. Defaults to V(opt_in) when omitted on create. If
         both O(code_mode) and O(allow_code_mode) are sent, they must be consistent or the request returns a
-        400.'
+        400."
     type: str
     choices:
       - "off"
@@ -154,7 +154,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Access: Apps and Policies Write) permission.'
+  - "The API token needs the C(Access: Apps and Policies Write) permission."
 seealso:
   - name: Cloudflare documentation for Access MCP portals
     description: Product guide, limits and plan details.
@@ -189,20 +189,20 @@ resource:
       type: str
     allow_code_mode:
       description:
-        - 'Deprecated: use V(code_mode) for new integrations. V(true) maps to any non-off Code Mode policy;
+        - "Deprecated: use V(code_mode) for new integrations. V(true) maps to any non-off Code Mode policy;
           V(false) maps to V(code_mode: off). If both fields are sent, they must be consistent or the request
-          returns a 400.'
+          returns a 400."
       returned: when Cloudflare returns it
       type: bool
       sample: true
     code_mode:
       description:
-        - 'Code Mode policy for this portal. V(off): Code Mode is unavailable; query parameters are ignored.
+        - "Code Mode policy for this portal. V(off): Code Mode is unavailable; query parameters are ignored.
           V(opt_in): Code Mode is off by default; clients turn it on with V(?codemode=search_and_execute).
           V(default_on): Code Mode is on by default; clients can opt out with V(?codemode=off). V(enforced):
           Code Mode is always on; query parameters are ignored. Defaults to V(opt_in) when omitted on create.
           If both V(code_mode) and V(allow_code_mode) are sent, they must be consistent or the request returns
-          a 400.'
+          a 400."
       returned: when Cloudflare returns it
       type: str
       sample: opt_in

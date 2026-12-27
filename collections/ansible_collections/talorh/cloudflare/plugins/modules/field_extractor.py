@@ -28,35 +28,35 @@ options:
     required: true
   rules:
     description:
-      - The rules.
+      - The rules, in order.
       - Required when the object doesn't exist yet.
     type: list
     elements: dict
     suboptions:
       description:
         description:
-          - The description.
+          - A note about what it is for.
         type: str
       fields:
         description:
-          - The fields.
+          - What to take from a request.
         type: list
         elements: dict
         required: true
         suboptions:
           expression:
             description:
-              - The expression.
+              - How to get its value, in the Rules language.
             type: str
             required: true
           name:
             description:
-              - The name.
+              - The name of the field.
             type: str
             required: true
       ref:
         description:
-          - The ref.
+          - A name for the rule that stays the same.
         type: str
         required: true
   state:
@@ -108,36 +108,36 @@ resource:
       type: str
     rules:
       description:
-        - The rules.
+        - The rules, in order.
       returned: when Cloudflare returns it
       type: list
       elements: dict
       contains:
         description:
           description:
-            - The description.
+            - A note about what it is for.
           returned: when Cloudflare returns it
           type: str
         fields:
           description:
-            - The fields.
+            - What to take from a request.
           returned: when Cloudflare returns it
           type: list
           elements: dict
           contains:
             expression:
               description:
-                - The expression.
+                - How to get its value, in the Rules language.
               returned: when Cloudflare returns it
               type: str
             name:
               description:
-                - The name.
+                - The name of the field.
               returned: when Cloudflare returns it
               type: str
         ref:
           description:
-            - The ref.
+            - A name for the rule that stays the same.
           returned: when Cloudflare returns it
           type: str
 """

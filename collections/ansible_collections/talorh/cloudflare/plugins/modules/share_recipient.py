@@ -86,7 +86,7 @@ EXAMPLES = r"""
 - name: Also share with another account
   talorh.cloudflare.share_recipient:
     account_id: Example Company
-    share_id: 3fd85f74b32742f1bff64a85009dda07
+    share_id: baseline-dns-policy
     recipient_account_id: 023e105f4ecef8ad9ca31a8372d0c353
     state: present
 """
@@ -119,7 +119,7 @@ resource:
         - When the object was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-09-21T18:56:32.624632Z'
+      sample: "2023-09-21T18:56:32.624632Z"
     id:
       description:
         - Share Recipient identifier tag.
@@ -131,7 +131,7 @@ resource:
         - When the object was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2023-09-21T18:56:32.624632Z'
+      sample: "2023-09-21T18:56:32.624632Z"
     recipient_account_id:
       description:
         - The ID of the account that receives the share.

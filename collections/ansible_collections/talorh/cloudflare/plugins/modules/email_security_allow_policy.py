@@ -28,7 +28,7 @@ options:
     type: str
   comments:
     description:
-      - The comments.
+      - A note about why it is there.
     type: str
   expires_at:
     description:
@@ -48,7 +48,7 @@ options:
     type: bool
   is_regex:
     description:
-      - The is regex.
+      - Whether the pattern is a regular expression.
       - Required when the object doesn't exist yet.
     type: bool
   is_trusted_sender:
@@ -64,13 +64,13 @@ options:
   pattern_type:
     description:
       - Type of pattern matching.
-      - 'EMAIL: matches a full email address (e.g. V(user@example.com)).'
-      - 'DOMAIN: matches a domain name (e.g. V(example.com)).'
-      - 'IP: matches a plain IPv4 or IPv6 address (e.g. V(1.2.3.4) or V(2606:4700:4700::1111)) or CIDR block
+      - "EMAIL: matches a full email address (e.g. V(user@example.com))."
+      - "DOMAIN: matches a domain name (e.g. V(example.com))."
+      - "IP: matches a plain IPv4 or IPv6 address (e.g. V(1.2.3.4) or V(2606:4700:4700::1111)) or CIDR block
         (e.g. V(1.2.3.0/24) or V(2606:4700:4700::/48)). The API rejects private or unique-local, loopback,
-        link-local, unspecified, and IPv4 broadcast addresses, including their IPv4-mapped IPv6 equivalents.'
-      - 'UNKNOWN: deprecated; you cannot use this when creating or updating policies, but it may appear on
-        existing entries.'
+        link-local, unspecified, and IPv4 broadcast addresses, including their IPv4-mapped IPv6 equivalents."
+      - "UNKNOWN: deprecated; you cannot use this when creating or updating policies, but it may appear on
+        existing entries."
       - Required when the object doesn't exist yet.
     type: str
     choices:
@@ -108,7 +108,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Cloud Email Security: Write) permission.'
+  - "The API token needs the C(Cloud Email Security: Write) permission."
   - Available on these zone plans - Enterprise.
 seealso:
   - name: Cloudflare documentation for Email security allow policies
@@ -147,7 +147,7 @@ resource:
       type: str
     comments:
       description:
-        - The comments.
+        - A note about why it is there.
       returned: when Cloudflare returns it
       type: str
       sample: Trust all messages send from test@example.com
@@ -162,7 +162,7 @@ resource:
           must lie in the future. Send V(null) to clear the expiration.
       returned: when Cloudflare returns it
       type: str
-      sample: '2027-01-01T00:00:00Z'
+      sample: "2027-01-01T00:00:00Z"
     id:
       description:
         - Allow policy identifier.
@@ -183,7 +183,7 @@ resource:
       sample: false
     is_regex:
       description:
-        - The is regex.
+        - Whether the pattern is a regular expression.
       returned: when Cloudflare returns it
       type: bool
       sample: false
@@ -195,7 +195,7 @@ resource:
       sample: true
     last_modified:
       description:
-        - 'Deprecated, use V(modified_at) instead. End of life: November 1, 2026.'
+        - "Deprecated, use V(modified_at) instead. End of life: November 1, 2026."
       returned: when Cloudflare returns it
       type: str
     modified_at:
@@ -212,7 +212,7 @@ resource:
     pattern_type:
       description:
         - Type of pattern matching.
-        - 'EMAIL: matches a full email address (e.g. V(user@example.com)).'
+        - "EMAIL: matches a full email address (e.g. V(user@example.com))."
       returned: when Cloudflare returns it
       type: str
       sample: EMAIL

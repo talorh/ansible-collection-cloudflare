@@ -59,20 +59,20 @@ options:
             required: true
           crv:
             description:
-              - 'For V(alg: ES256) or V(alg: ES384): Curve.'
+              - "For V(alg: ES256) or V(alg: ES384): Curve."
             type: str
             choices:
               - P-256
               - P-384
           e:
             description:
-              - 'For V(alg: RS256) or V(alg: RS384) or V(alg: RS512) or V(alg: PS256) or V(alg: PS384) or
-                V(alg: PS512): RSA exponent.'
+              - "For V(alg: RS256) or V(alg: RS384) or V(alg: RS512) or V(alg: PS256) or V(alg: PS384) or
+                V(alg: PS512): RSA exponent."
             type: str
           k:
             description:
-              - 'For V(alg: HS256) or V(alg: HS384) or V(alg: HS512): Symmetric key material. Required for
-                create and PUT update requests.'
+              - "For V(alg: HS256) or V(alg: HS384) or V(alg: HS512): Symmetric key material. Required for
+                create and PUT update requests."
             type: str
           kid:
             description:
@@ -90,16 +90,16 @@ options:
             required: true
           "n":
             description:
-              - 'For V(alg: RS256) or V(alg: RS384) or V(alg: RS512) or V(alg: PS256) or V(alg: PS384) or
-                V(alg: PS512): RSA modulus.'
+              - "For V(alg: RS256) or V(alg: RS384) or V(alg: RS512) or V(alg: PS256) or V(alg: PS384) or
+                V(alg: PS512): RSA modulus."
             type: str
           x:
             description:
-              - 'For V(alg: ES256) or V(alg: ES384): X EC coordinate.'
+              - "For V(alg: ES256) or V(alg: ES384): X EC coordinate."
             type: str
           "y":
             description:
-              - 'For V(alg: ES256) or V(alg: ES384): Y EC coordinate.'
+              - "For V(alg: ES256) or V(alg: ES384): Y EC coordinate."
             type: str
   description:
     description:
@@ -119,7 +119,7 @@ options:
     elements: str
   token_type:
     description:
-      - The token type.
+      - The kind of token to check.
       - Required when the object doesn't exist yet.
       - Can't be changed on an existing object. See O(recreate).
     type: str
@@ -243,7 +243,7 @@ resource:
       elements: str
     token_type:
       description:
-        - The token type.
+        - The kind of token to check.
       returned: when Cloudflare returns it
       type: str
       sample: JWT

@@ -28,7 +28,7 @@ options:
     type: str
   app_protocol:
     description:
-      - The app protocol.
+      - What the service speaks over TCP, such as V(postgresql).
     type: str
     choices:
       - postgresql
@@ -41,50 +41,50 @@ options:
     suboptions:
       hostname:
         description:
-          - The hostname.
+          - The hostname of the service.
         type: str
       ipv4:
         description:
-          - The IPv4.
+          - The IPv4 address of the service.
         type: str
       ipv6:
         description:
-          - The IPv6.
+          - The IPv6 address of the service.
         type: str
       network:
         description:
-          - The network.
+          - The private network that the service is in.
         type: dict
         suboptions:
           tunnel_id:
             description:
-              - The tunnel ID.
+              - The tunnel that reaches the network.
               - You can use a name in place of an ID.
             type: str
             required: true
       resolver_network:
         description:
-          - The resolver network.
+          - The private network whose DNS servers know the hostname.
         type: dict
         suboptions:
           resolver_ips:
             description:
-              - The resolver IPs.
+              - The addresses of the DNS servers.
             type: list
             elements: str
           tunnel_id:
             description:
-              - The tunnel ID.
+              - The tunnel that reaches the network.
               - You can use a name in place of an ID.
             type: str
             required: true
   http_port:
     description:
-      - The HTTP port.
+      - The port for HTTP.
     type: int
   https_port:
     description:
-      - The HTTPS port.
+      - The port for HTTPS.
     type: int
   name:
     description:
@@ -93,7 +93,7 @@ options:
     type: str
   tcp_port:
     description:
-      - The TCP port.
+      - The port for TCP.
     type: int
   tls_settings:
     description:
@@ -106,8 +106,8 @@ options:
           - V("verify_full") — verify certificate chain and hostname (default).
           - V("verify_ca") — verify certificate chain only, skip hostname check.
           - V("disabled") — do not verify the server certificate at all.
-          - 'V(disabled) cannot be combined with O(tls_settings.certificate_authority): a custom CA is only
-            used to verify the server certificate.'
+          - "V(disabled) cannot be combined with O(tls_settings.certificate_authority): a custom CA is only
+            used to verify the server certificate."
         type: str
         required: true
       certificate_authority:
@@ -120,7 +120,7 @@ options:
         type: str
   type:
     description:
-      - The type.
+      - Whether the service speaks HTTP or TCP.
       - Required when the object doesn't exist yet.
     type: str
     choices:
@@ -170,7 +170,7 @@ EXAMPLES = r"""
     host:
       ipv4: 10.20.0.5
       network:
-        tunnel_id: f70ff985-a4ef-4643-bbbc-4a0ed4fc8415
+        tunnel_id: sydney-dc1
     state: present
 """
 
@@ -189,7 +189,7 @@ resource:
       type: str
     app_protocol:
       description:
-        - The app protocol.
+        - What the service speaks over TCP, such as V(postgresql).
       returned: when Cloudflare returns it
       type: str
     created_at:
@@ -205,55 +205,55 @@ resource:
       contains:
         hostname:
           description:
-            - The hostname.
+            - The hostname of the service.
           returned: when Cloudflare returns it
           type: str
         ipv4:
           description:
-            - The IPv4.
+            - The IPv4 address of the service.
           returned: when Cloudflare returns it
           type: str
         ipv6:
           description:
-            - The IPv6.
+            - The IPv6 address of the service.
           returned: when Cloudflare returns it
           type: str
         network:
           description:
-            - The network.
+            - The private network that the service is in.
           returned: when Cloudflare returns it
           type: dict
           contains:
             tunnel_id:
               description:
-                - The tunnel ID.
+                - The tunnel that reaches the network.
               returned: when Cloudflare returns it
               type: str
         resolver_network:
           description:
-            - The resolver network.
+            - The private network whose DNS servers know the hostname.
           returned: when Cloudflare returns it
           type: dict
           contains:
             resolver_ips:
               description:
-                - The resolver IPs.
+                - The addresses of the DNS servers.
               returned: when Cloudflare returns it
               type: list
               elements: str
             tunnel_id:
               description:
-                - The tunnel ID.
+                - The tunnel that reaches the network.
               returned: when Cloudflare returns it
               type: str
     http_port:
       description:
-        - The HTTP port.
+        - The port for HTTP.
       returned: when Cloudflare returns it
       type: int
     https_port:
       description:
-        - The HTTPS port.
+        - The port for HTTPS.
       returned: when Cloudflare returns it
       type: int
     name:
@@ -268,7 +268,7 @@ resource:
       type: str
     tcp_port:
       description:
-        - The TCP port.
+        - The port for TCP.
       returned: when Cloudflare returns it
       type: int
     tls_settings:
@@ -295,7 +295,7 @@ resource:
           type: str
     type:
       description:
-        - The type.
+        - Whether the service speaks HTTP or TCP.
       returned: when Cloudflare returns it
       type: str
     updated_at:

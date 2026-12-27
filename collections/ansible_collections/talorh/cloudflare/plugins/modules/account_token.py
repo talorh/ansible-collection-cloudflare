@@ -141,7 +141,7 @@ EXAMPLES = r"""
   talorh.cloudflare.account_token:
     account_id: Example Company
     name: ansible-dns
-    expires_on: '2027-06-30T00:00:00Z'
+    expires_on: "2027-06-30T00:00:00Z"
     condition:
       request_ip:
         in:
@@ -152,10 +152,11 @@ EXAMPLES = r"""
           - name: DNS Write
           - name: Zone Read
         resources:
-          com.cloudflare.api.account.zone.0b1c2d3e4f5061728394a5b6c7d8e9f0: '*'
+          com.cloudflare.api.account.zone.0b1c2d3e4f5061728394a5b6c7d8e9f0: "*"
     state: present
   no_log: true
   register: dns_token
+
 - name: Turn off a token without deleting it
   talorh.cloudflare.account_token:
     account_id: Example Company
@@ -213,7 +214,7 @@ resource:
         - When the token stops working, such as V(2027-06-30T00:00:00Z).
       returned: when Cloudflare returns it
       type: str
-      sample: '2020-01-01T00:00:00Z'
+      sample: "2020-01-01T00:00:00Z"
     id:
       description:
         - Token identifier tag.
@@ -225,19 +226,19 @@ resource:
         - The time on which the token was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2018-07-01T05:20:00Z'
+      sample: "2018-07-01T05:20:00Z"
     last_used_on:
       description:
         - Last time the token was used.
       returned: when Cloudflare returns it
       type: str
-      sample: '2020-01-02T12:34:00Z'
+      sample: "2020-01-02T12:34:00Z"
     modified_on:
       description:
         - Last time the token was modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2018-07-02T05:20:00Z'
+      sample: "2018-07-02T05:20:00Z"
     name:
       description:
         - The name of the token.
@@ -249,7 +250,7 @@ resource:
         - When the token starts working, such as V(2027-01-01T00:00:00Z).
       returned: when Cloudflare returns it
       type: str
-      sample: '2018-07-01T05:20:00Z'
+      sample: "2018-07-01T05:20:00Z"
     policies:
       description:
         - What the token can do.

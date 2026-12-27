@@ -19,4 +19,5 @@ security_rulesets:
         expression: (cf.zone.plan eq "ENT")
         action: execute
         action_parameters:
+          # This ID is the same in every account.
           id: efb7b8c949ac4650a09736fc376e9aee

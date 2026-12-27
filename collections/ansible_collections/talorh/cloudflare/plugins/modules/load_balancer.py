@@ -115,11 +115,11 @@ options:
     elements: str
   pool_sets:
     description:
-      - 'An optional list of pool sets, evaluated in array order with first match wins. Pool sets are
+      - "An optional list of pool sets, evaluated in array order with first match wins. Pool sets are
         independent from the standard steering fields (O(region_pools) / O(country_pools) / O(pop_pools) /
         O(default_pools) / O(steering_policy) / O(random_steering) / O(fallback_pool) / O(rules)). On a PATCH,
         an empty array (V(pool_sets: [])) clears all pool sets, while omitting the field leaves existing pool
-        sets unchanged.'
+        sets unchanged."
     type: list
     elements: dict
     suboptions:
@@ -152,9 +152,9 @@ options:
             type: int
       match:
         description:
-          - 'Determines which requests a pool set applies to. Set V(topology) to match by location or
+          - "Determines which requests a pool set applies to. Set V(topology) to match by location or
             V(default: true) to match all requests; the two are mutually exclusive. A pool set with no
-            O(pool_sets.match) matches all requests.'
+            O(pool_sets.match) matches all requests."
         type: dict
         suboptions:
           default:
@@ -193,10 +193,10 @@ options:
         type: str
       overrides:
         description:
-          - 'The behavior a pool set applies when its O(pool_sets.match) succeeds. A strict subset of a
-            rule''s O(pool_sets.overrides): a pool set replaces the topology wholesale with a flat pool list
+          - "The behavior a pool set applies when its O(pool_sets.match) succeeds. A strict subset of a rule's
+            O(pool_sets.overrides): a pool set replaces the topology wholesale with a flat pool list
             (V(pools)), so only the declarative pool-routing fields plus O(fallback_pool) and
-            O(steering_policy) are settable. All fields are optional.'
+            O(steering_policy) are settable. All fields are optional."
         type: dict
         suboptions:
           fallback_pool:
@@ -251,7 +251,7 @@ options:
               - proximity
               - least_outstanding_requests
               - least_connections
-              - ''
+              - ""
   pop_pools:
     description:
       - The pools to use for each Cloudflare data centre. Enterprise only.
@@ -288,7 +288,7 @@ options:
     type: dict
   rules:
     description:
-      - 'BETA Field Not General Access: A list of rules for this load balancer to execute.'
+      - "BETA Field Not General Access: A list of rules for this load balancer to execute."
     type: list
     elements: dict
     suboptions:
@@ -405,10 +405,10 @@ options:
                   - geo
           pop_pools:
             description:
-              - 'Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by
+              - "Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by
                 their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall
                 back to using the corresponding country_pool, then region_pool mapping if it exists else to
-                default_pools.'
+                default_pools."
               - You can use a name in place of an ID.
             type: dict
           random_steering:
@@ -579,7 +579,7 @@ options:
               - proximity
               - least_outstanding_requests
               - least_connections
-              - ''
+              - ""
           ttl:
             description:
               - Time to live (TTL) of the DNS entry for the IP address returned by this load balancer. This
@@ -707,7 +707,7 @@ options:
       - proximity
       - least_outstanding_requests
       - least_connections
-      - ''
+      - ""
   ttl:
     description:
       - How many seconds resolvers can cache the answer. Only used when O(proxied) is off.
@@ -807,7 +807,7 @@ resource:
         - The created on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     default_pools:
       description:
         - The IDs of the pools to use, with the preferred one first.
@@ -862,7 +862,7 @@ resource:
         - The modified on.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     name:
       description:
         - The hostname to balance. It replaces any DNS record with the same name.
@@ -877,11 +877,11 @@ resource:
       elements: str
     pool_sets:
       description:
-        - 'An optional list of pool sets, evaluated in array order with first match wins. Pool sets are
+        - "An optional list of pool sets, evaluated in array order with first match wins. Pool sets are
           independent from the standard steering fields (V(region_pools) / V(country_pools) / V(pop_pools) /
           V(default_pools) / V(steering_policy) / V(random_steering) / V(fallback_pool) / V(rules)). On a
           PATCH, an empty array (V(pool_sets: [])) clears all pool sets, while omitting the field leaves
-          existing pool sets unchanged.'
+          existing pool sets unchanged."
       returned: when Cloudflare returns it
       type: list
       elements: dict
@@ -920,9 +920,9 @@ resource:
               type: int
         match:
           description:
-            - 'Determines which requests a pool set applies to. Set V(topology) to match by location or
+            - "Determines which requests a pool set applies to. Set V(topology) to match by location or
               V(default: true) to match all requests; the two are mutually exclusive. A pool set with no
-              V(match) matches all requests.'
+              V(match) matches all requests."
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -967,10 +967,10 @@ resource:
           type: str
         overrides:
           description:
-            - 'The behavior a pool set applies when its V(match) succeeds. A strict subset of a rule''s
+            - "The behavior a pool set applies when its V(match) succeeds. A strict subset of a rule's
               V(overrides): a pool set replaces the topology wholesale with a flat pool list (V(pools)), so
               only the declarative pool-routing fields plus V(fallback_pool) and V(steering_policy) are
-              settable. All fields are optional.'
+              settable. All fields are optional."
           returned: when Cloudflare returns it
           type: dict
           contains:
@@ -1042,7 +1042,7 @@ resource:
       type: dict
     rules:
       description:
-        - 'BETA Field Not General Access: A list of rules for this load balancer to execute.'
+        - "BETA Field Not General Access: A list of rules for this load balancer to execute."
       returned: when Cloudflare returns it
       type: list
       elements: dict
@@ -1160,10 +1160,10 @@ resource:
                   type: str
             pop_pools:
               description:
-                - 'Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by
+                - "Enterprise only: A mapping of Cloudflare PoP identifiers to a list of pool IDs (ordered by
                   their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall
                   back to using the corresponding country_pool, then region_pool mapping if it exists else to
-                  default_pools.'
+                  default_pools."
               returned: when Cloudflare returns it
               type: dict
             random_steering:

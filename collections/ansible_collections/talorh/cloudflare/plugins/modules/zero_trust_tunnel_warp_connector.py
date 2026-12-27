@@ -82,7 +82,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Cloudflare One Connector: WARP Write) permission.'
+  - "The API token needs the C(Cloudflare One Connector: WARP Write) permission."
 seealso:
   - name: Cloudflare documentation for WARP Connector tunnels
     description: Product guide, limits and plan details.
@@ -176,26 +176,26 @@ resource:
           the tunnel is inactive.
       returned: when Cloudflare returns it
       type: str
-      sample: '2009-11-10T23:00:00Z'
+      sample: "2009-11-10T23:00:00Z"
     conns_inactive_at:
       description:
         - Timestamp of when the tunnel became inactive (no connections to Cloudflare's edge). If V(null), the
           tunnel is active.
       returned: when Cloudflare returns it
       type: str
-      sample: '2009-11-10T23:00:00Z'
+      sample: "2009-11-10T23:00:00Z"
     created_at:
       description:
         - Timestamp of when the resource was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2021-01-25T18:22:34.317854Z'
+      sample: "2021-01-25T18:22:34.317854Z"
     deleted_at:
       description:
         - Timestamp of when the resource was deleted. If V(null), the resource has not been deleted.
       returned: when Cloudflare returns it
       type: str
-      sample: '2009-11-10T23:00:00.000000Z'
+      sample: "2009-11-10T23:00:00.000000Z"
     ha:
       description:
         - Whether several connectors share the tunnel.

@@ -167,7 +167,7 @@ resource:
         - Returns the application creation time.
       returned: when Cloudflare returns it
       type: str
-      sample: '2025-01-01T00:00:00Z'
+      sample: "2025-01-01T00:00:00Z"
     gen_ai_score:
       description:
         - GenAI score for the application. Returns -1 when no score is available.
@@ -227,13 +227,13 @@ resource:
         - Returns the application update time.
       returned: when Cloudflare returns it
       type: str
-      sample: '2025-01-01T00:00:00Z'
+      sample: "2025-01-01T00:00:00Z"
     version:
       description:
         - Returns the application version.
       returned: when Cloudflare returns it
       type: str
-      sample: '2025-01-01T00:00:00Z'
+      sample: "2025-01-01T00:00:00Z"
 id:
   description: The object's ID.
   returned: when the object exists or was deleted

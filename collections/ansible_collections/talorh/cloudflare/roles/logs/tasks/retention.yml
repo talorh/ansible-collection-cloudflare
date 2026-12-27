@@ -2,8 +2,8 @@
 ---
 - name: Manage log retention
   talorh.cloudflare.logpull_retention:
-    zone_id: "{{ logs_retention['zone_id'] | default(logs_zone_id, true) | default(omit, true) }}"
-    flag: "{{ logs_retention['flag'] | default(omit) }}"
+    zone_id: "{{ logs_retention.zone_id | default(logs_zone_id, true) | default(omit, true) }}"
+    flag: "{{ logs_retention.flag | default(omit) }}"
   when: logs_retention | length > 0
   register: logs_retention_result
   tags:

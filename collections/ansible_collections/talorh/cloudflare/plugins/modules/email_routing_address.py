@@ -94,7 +94,7 @@ resource:
         - The date and time the destination address has been created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     email:
       description:
         - The address to forward to.
@@ -112,7 +112,7 @@ resource:
         - The date and time the destination address was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
     tag:
       description:
         - Destination address tag. (Deprecated, replaced by destination address identifier).
@@ -124,7 +124,7 @@ resource:
         - The date and time the destination address has been verified. Null means not verified yet.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-02T02:20:00Z'
+      sample: "2014-01-02T02:20:00Z"
 id:
   description: The object's ID.
   returned: when the object exists or was deleted

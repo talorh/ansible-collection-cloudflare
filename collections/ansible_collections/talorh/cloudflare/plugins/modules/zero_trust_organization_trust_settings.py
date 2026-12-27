@@ -43,7 +43,7 @@ options:
       - absent
     default: present
 notes:
-  - 'The API token needs the C(Access: Organizations, Identity Providers, and Groups Write) permission.'
+  - "The API token needs the C(Access: Organizations, Identity Providers, and Groups Write) permission."
   - Available on these zone plans - Enterprise.
 seealso:
   - name: Cloudflare documentation for Access trust between accounts

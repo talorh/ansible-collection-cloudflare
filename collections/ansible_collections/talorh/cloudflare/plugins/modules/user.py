@@ -174,7 +174,7 @@ resource:
         - The user's postcode or ZIP code.
       returned: when Cloudflare returns it
       type: str
-      sample: '12345'
+      sample: "12345"
 """
 
 from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import run_module

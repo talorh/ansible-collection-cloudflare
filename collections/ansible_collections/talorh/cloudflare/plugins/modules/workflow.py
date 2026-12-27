@@ -33,7 +33,7 @@ options:
     type: str
   concurrency:
     description:
-      - The concurrency.
+      - How many instances can run at once.
     type: dict
     suboptions:
       limit:
@@ -66,23 +66,23 @@ options:
       - us
   limits:
     description:
-      - The limits.
+      - The most that one instance may do.
     type: dict
     suboptions:
       steps:
         description:
-          - The steps.
+          - The most steps in one instance.
           - Between 1 and 9007199254740991.
         type: int
   schedules:
     description:
-      - The schedules.
+      - When to start an instance.
     type: list
     elements: dict
     suboptions:
       cron:
         description:
-          - The cron.
+          - The time, as a cron expression.
         type: str
         required: true
   script_name:
@@ -149,7 +149,7 @@ resource:
       type: str
     concurrency:
       description:
-        - The concurrency.
+        - How many instances can run at once.
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -198,13 +198,13 @@ resource:
       type: str
     limits:
       description:
-        - The limits.
+        - The most that one instance may do.
       returned: when Cloudflare returns it
       type: dict
       contains:
         steps:
           description:
-            - The steps.
+            - The most steps in one instance.
           returned: when Cloudflare returns it
           type: int
     modified_on:
@@ -219,14 +219,14 @@ resource:
       type: str
     schedules:
       description:
-        - The schedules.
+        - When to start an instance.
       returned: when Cloudflare returns it
       type: list
       elements: dict
       contains:
         cron:
           description:
-            - The cron.
+            - The time, as a cron expression.
           returned: when Cloudflare returns it
           type: str
     script_deleted:

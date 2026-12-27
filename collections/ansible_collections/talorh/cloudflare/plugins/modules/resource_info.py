@@ -19,8 +19,15 @@ options:
   resource:
     description:
       - What to read. Use the name of the module that manages it, such as V(dns_record) or V(load_balancer_pool).
+      - Set this or O(kinds).
     type: str
-    required: true
+  kinds:
+    description:
+      - Several things to read in one task, which is much faster than a task for each. Returned in RV(kinds).
+      - A kind that the token or the plan doesn't cover doesn't stop the others. Its entry says why.
+      - With both O(account_id) and O(zone_id) set, something that can belong to either is read from the zone.
+    type: list
+    elements: str
   account_id:
     description:
       - The ID or name of the account. Set it for anything that belongs to an account.
@@ -42,12 +49,10 @@ options:
       - A value can be an ID or a name.
       - If you leave it out, the module looks inside all of them.
     type: dict
-    default: {}
   match:
     description:
       - Return only the objects with these values. Use the option names of the resource's own module.
     type: dict
-    default: {}
   details:
     description:
       - Whether to read each object on its own.
@@ -108,14 +113,36 @@ EXAMPLES = r"""
     account_id: Example Company
     as_options: true
   register: policies
+
+- name: Read the DNS records and the settings of a zone together
+  talorh.cloudflare.resource_info:
+    kinds:
+      - dns_record
+      - zone_setting
+    zone_id: example.com
+  register: zone
 """
 
 RETURN = r"""
+kinds:
+  description:
+    - What was read for each entry of O(kinds), in the same order.
+    - Each one has its O(resource), and either RV(resources) and what goes with it or a RV(ignore:msg) that says why it
+      couldn't be read.
+  returned: when O(kinds) is set
+  type: list
+  elements: dict
+  sample:
+    - resource: dns_record
+      resources: []
+    - resource: load_balancer
+      msg: "Cloudflare API error 403: Authentication error (code 10000)"
+      status: 403
 resources:
   description:
     - The objects, with option names in place of API names.
     - See the return values of the resource's own module for what is in each one.
-  returned: success
+  returned: when O(resource) is set
   type: list
   elements: dict
   sample:
@@ -168,16 +195,17 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.client import (
     CloudflareError,
     auth_argument_spec,
 )
-from ansible_collections.talorh.cloudflare.plugins.module_utils.info import Reader
+from ansible_collections.talorh.cloudflare.plugins.module_utils.info import Reader, lookup
 from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import ResourceError, unexpected
 
 ARGUMENT_SPEC = {
-    "resource": dict(type="str", required=True),
+    "resource": dict(type="str"),
+    "kinds": dict(type="list", elements="str"),
     "account_id": dict(type="str"),
     "zone_id": dict(type="str"),
     "id": dict(type="str"),
-    "inside": dict(type="dict", default={}),
-    "match": dict(type="dict", default={}),
+    "inside": dict(type="dict"),
+    "match": dict(type="dict"),
     "details": dict(type="bool", default=False),
     "as_options": dict(type="bool", default=False),
     "include_secrets": dict(type="bool", default=False),
@@ -197,9 +225,37 @@ def scopes(params):
     return found
 
 
-def read(params):
+def read_kinds(params, client=None):
+    """Return the result of every kind. One that can't be read says why, so the rest are still useful."""
+    client = client or CloudflareClient.from_params(params)
+    given, results, warnings = scopes(params), [], []
+    for name in params["kinds"]:
+        entry = dict(resource=name)
+        try:
+            found, more = read(dict(params, resource=name, **scope_of(name, given)), client)
+            entry.update((k, v) for k, v in found.items() if k != "changed")
+            warnings += more
+        except ResourceError as error:
+            entry["msg"] = str(error)
+        except CloudflareError as error:
+            if error.status is None:
+                raise  # nothing answered, and it won't for the next kind either
+            entry.update(error.as_result(), msg=error.message)
+        results.append(entry)
+    return dict(changed=False, kinds=results), warnings
+
+
+def scope_of(name, given):
+    """Return the account and zone to read a kind with. Something that can belong to either comes from the zone."""
+    definition = lookup(name)["definition"]
+    path = definition.get("list") or (definition.get("read") or [None, ""])[1]
+    account = None if "{scope}" in path and given.get("zone_id") else given.get("account_id")
+    return dict(account_id=account, zone_id=given.get("zone_id"))
+
+
+def read(params, client=None):
     """Return the module's result."""
-    client = CloudflareClient.from_params(params)
+    client = client or CloudflareClient.from_params(params)
     reader = Reader(client, params["resource"], inside=params["inside"], **scopes(params))
     details = params["details"] or params["as_options"]
     found = list(reader.read(params["id"], params["match"], details))
@@ -217,9 +273,14 @@ def read(params):
 
 
 def main():
-    module = AnsibleModule(argument_spec=dict(auth_argument_spec(), **ARGUMENT_SPEC), supports_check_mode=True)
+    module = AnsibleModule(
+        argument_spec=dict(auth_argument_spec(), **ARGUMENT_SPEC),
+        mutually_exclusive=[("resource", "kinds"), ("kinds", "id"), ("kinds", "match"), ("kinds", "inside")],
+        required_one_of=[("resource", "kinds")],
+        supports_check_mode=True,
+    )
     try:
-        result, warnings = read(module.params)
+        result, warnings = read_kinds(module.params) if module.params["kinds"] else read(module.params)
     except ResourceError as error:
         module.fail_json(msg=str(error))
     except CloudflareError as error:

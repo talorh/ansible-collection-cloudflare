@@ -2,8 +2,8 @@
 ---
 - name: Manage Universal SSL
   talorh.cloudflare.universal_ssl_setting:
-    zone_id: "{{ tls_universal_ssl['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
-    enabled: "{{ tls_universal_ssl['enabled'] | default(omit) }}"
+    zone_id: "{{ tls_universal_ssl.zone_id | default(tls_zone_id, true) | default(omit, true) }}"
+    enabled: "{{ tls_universal_ssl.enabled | default(omit) }}"
   when: tls_universal_ssl | length > 0
   register: tls_universal_ssl_result
   tags:

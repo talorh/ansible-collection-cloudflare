@@ -171,16 +171,16 @@ argument_specs:
             description: The ID of an existing DLP detection.
           description:
             type: str
-            description: The description.
+            description: A note about what it is for.
           enabled:
             type: bool
-            description: The enabled.
+            description: Whether it is on.
           name:
             type: str
             description: The name of the detection.
           pattern:
             type: dict
-            description: The pattern.
+            description: The pattern to look for.
           profile_id:
             type: str
             description: The ID or name of a custom profile to add the detection to. It's better to add it
@@ -268,7 +268,7 @@ argument_specs:
             description: The ID of an existing data tag group.
           description:
             type: str
-            description: The description.
+            description: A note about what it is for.
           name:
             type: str
             description: The name of the group.
@@ -304,7 +304,7 @@ argument_specs:
             required: true
           description:
             type: str
-            description: The description.
+            description: A note about what it is for.
           name:
             type: str
             description: The name of the tag.
@@ -336,7 +336,7 @@ argument_specs:
             description: The ID of an existing sensitivity schema.
           description:
             type: str
-            description: The description.
+            description: A note about what it is for.
           name:
             type: str
             description: The name of the schema.
@@ -372,7 +372,7 @@ argument_specs:
             required: true
           description:
             type: str
-            description: The description.
+            description: A note about what it is for.
           name:
             type: str
             description: The name of the level.
@@ -428,10 +428,10 @@ argument_specs:
             elements: str
           description:
             type: str
-            description: The description.
+            description: A note about what it is for.
           expression:
             type: str
-            description: The expression.
+            description: Which detections have to match, joined with V(and), V(or) and V(not).
           name:
             type: str
             description: The name of the data class.
@@ -468,7 +468,7 @@ argument_specs:
             description: The ID of an existing DLP profile.
           ai_context_enabled:
             type: bool
-            description: The AI context enabled.
+            description: Whether a model looks at the text around a match, to find fewer false ones.
           allowed_match_count:
             type: int
             description: How many matches to allow before the profile counts as matched. With V(0), one match
@@ -538,7 +538,7 @@ argument_specs:
             description: The ID of the profile. You can use O(name) instead.
           ai_context_enabled:
             type: bool
-            description: The AI context enabled.
+            description: Whether a model looks at the text around a match, to find fewer false ones.
           allowed_match_count:
             type: int
             description: How many matches to allow before the profile counts as matched. With V(0), one match
@@ -871,7 +871,7 @@ argument_specs:
             description: Whether Cloudflare sends the scores.
           integration_type:
             type: str
-            description: The integration type.
+            description: The service that gets the risk scores.
             choices:
               - Okta
           reference_id:

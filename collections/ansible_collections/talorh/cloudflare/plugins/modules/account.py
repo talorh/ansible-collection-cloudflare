@@ -118,6 +118,7 @@ EXAMPLES = r"""
       enforce_twofactor: true
       abuse_contact_email: abuse@example.com
     state: present
+
 - name: Create an account for a new team
   talorh.cloudflare.account:
     name: Example Company - Platform
@@ -140,7 +141,7 @@ resource:
         - Timestamp for the creation of the account.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-03-01T12:21:02.0000Z'
+      sample: "2014-03-01T12:21:02.0000Z"
     id:
       description:
         - Identifier.

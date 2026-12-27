@@ -2,8 +2,8 @@
 ---
 - name: Manage waiting room settings
   talorh.cloudflare.waiting_room_settings:
-    zone_id: "{{ load_balancing_waiting_room_settings['zone_id'] | default(load_balancing_zone_id, true) | default(omit, true) }}"
-    search_engine_crawler_bypass: "{{ load_balancing_waiting_room_settings['search_engine_crawler_bypass'] | default(omit) }}"
+    zone_id: "{{ load_balancing_waiting_room_settings.zone_id | default(load_balancing_zone_id, true) | default(omit, true) }}"
+    search_engine_crawler_bypass: "{{ load_balancing_waiting_room_settings.search_engine_crawler_bypass | default(omit) }}"
   when: load_balancing_waiting_room_settings | length > 0
   register: load_balancing_waiting_room_settings_result
   tags:

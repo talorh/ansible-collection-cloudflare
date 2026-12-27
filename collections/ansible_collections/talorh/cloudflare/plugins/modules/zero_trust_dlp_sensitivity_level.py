@@ -33,7 +33,7 @@ options:
     required: true
   description:
     description:
-      - The description.
+      - A note about what it is for.
     type: str
   name:
     description:
@@ -76,6 +76,7 @@ EXAMPLES = r"""
     sensitivity_group_id: Example Company data policy
     name: Internal
     state: present
+
 - name: Create the confidential level
   talorh.cloudflare.zero_trust_dlp_sensitivity_level:
     account_id: Example Company
@@ -104,7 +105,7 @@ resource:
       type: str
     description:
       description:
-        - The description.
+        - A note about what it is for.
       returned: when Cloudflare returns it
       type: str
     id:

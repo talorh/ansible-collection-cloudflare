@@ -39,7 +39,7 @@ options:
     type: str
   legacy:
     description:
-      - The legacy.
+      - Whether it is a token of the older kind.
       - Cloudflare uses V(true) if you never set it.
     type: bool
   name:
@@ -93,7 +93,7 @@ EXAMPLES = r"""
     account_id: Example Company
     name: support-indexing
     cf_api_id: 023e105f4ecef8ad9ca31a8372d0c353
-    cf_api_key: '{{ vault_ai_search_token }}'
+    cf_api_key: "{{ vault_ai_search_token }}"
     state: present
 """
 
@@ -142,7 +142,7 @@ resource:
       type: str
     legacy:
       description:
-        - The legacy.
+        - Whether it is a token of the older kind.
       returned: when Cloudflare returns it
       type: bool
     modified_at:

@@ -4,6 +4,7 @@ _area:
   scope: zone
 
 dns_record:
+  complete_list: true
   title: DNS records
   singular: DNS record
   about: >-
@@ -78,7 +79,7 @@ account_dns_settings_internal_view:
     zones: {unordered: true, description: "The IDs of the internal zones in this view."}
   examples:
     - name: Create a view for the Sydney office
-      options: {name: sydney-office, zones: [372e67954025e0ba6aaa6d586b9e0b59]}
+      options: {name: sydney-office, zones: [example.net]}
 
 dns_firewall:
   title: DNS Firewall clusters
@@ -112,7 +113,7 @@ dns_zone_transfers_incoming:
     peers: {unordered: true}
   examples:
     - name: Copy the zone from the primary nameserver every day
-      options: {name: example.com, peers: [23ff594956f20c2a721606e94745a8aa], auto_refresh_seconds: 86400}
+      options: {name: example.com, peers: [datacentre-primary], auto_refresh_seconds: 86400}
 
 dns_zone_transfers_outgoing:
   title: outgoing zone transfers
@@ -125,7 +126,7 @@ dns_zone_transfers_outgoing:
     peers: {unordered: true}
   examples:
     - name: Let the secondary nameservers copy the zone
-      options: {name: example.com, peers: [23ff594956f20c2a721606e94745a8aa]}
+      options: {name: example.com, peers: [datacentre-primary]}
 
 dns_zone_transfers_peer:
   title: secondary DNS peers

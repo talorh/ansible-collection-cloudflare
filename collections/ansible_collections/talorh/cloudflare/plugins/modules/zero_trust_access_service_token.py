@@ -87,7 +87,7 @@ options:
 notes:
   - Cloudflare returns C(client_secret) only when it creates or rotates the token. Set C(no_log=true) on the
     task and store the secret straight away.
-  - 'The API token needs the C(Access: Service Tokens Write) permission.'
+  - "The API token needs the C(Access: Service Tokens Write) permission."
 seealso:
   - name: Cloudflare documentation for Access service tokens
     description: Product guide, limits and plan details.
@@ -104,12 +104,13 @@ EXAMPLES = r"""
     state: present
   no_log: true
   register: monitoring_token
+
 - name: Replace the secret, and accept the old one for a while
   talorh.cloudflare.zero_trust_access_service_token:
     account_id: Example Company
     name: monitoring
     rotate: true
-    previous_client_secret_expires_at: '2027-01-08T00:00:00Z'
+    previous_client_secret_expires_at: "2027-01-08T00:00:00Z"
     state: present
   no_log: true
   register: monitoring_token

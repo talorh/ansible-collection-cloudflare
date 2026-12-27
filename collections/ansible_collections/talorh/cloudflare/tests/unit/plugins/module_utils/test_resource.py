@@ -4,7 +4,7 @@ import copy
 
 import pytest
 
-from ansible_collections.talorh.cloudflare.plugins.module_utils.client import CloudflareClient
+from ansible_collections.talorh.cloudflare.plugins.module_utils.client import CloudflareClient, CloudflareError
 from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import (
     Resource,
     ResourceError,
@@ -491,3 +491,58 @@ def test_a_value_that_cloudflare_leaves_out_identifies_nothing(api, make):
     api.add(LISTS, id="theirs", type="IP")
     assert make(definition, name="mine", type="IP", state="absent").absent()[0] is False
     assert "theirs" in api.store[LISTS]
+
+
+def test_recreating_finds_a_missing_option_before_it_deletes(api, make):
+    # The object is found by its ID, and nothing says what a required option should be.
+    definition = dict(LIST, required=["name", "type", "purpose"], fields=dict(LIST["fields"], purpose={}))
+    api.add(LISTS, id="l1", name="blocked", type="IP")
+    with pytest.raises(ResourceError, match="creating it needs: purpose"):
+        make(definition, id="l1", type="DOMAIN", recreate=True).present()
+    assert "l1" in api.store[LISTS] and api.writes() == []
+
+
+def test_recreating_keeps_what_the_user_left_out(api, make):
+    api.add(LISTS, id="l1", name="blocked", type="IP", description="Ours")
+    assert make(LIST, id="l1", type="DOMAIN", recreate=True).present()[0] is True
+    (new,) = api.store[LISTS].values()
+    assert (new["name"], new["type"], new["description"]) == ("blocked", "DOMAIN", "Ours")
+
+
+def test_a_failure_after_the_delete_says_that_the_old_object_is_gone(api, make):
+    api.add(LISTS, id="l1", name="blocked", type="IP")
+    api.failures = [None, None, None, error(400, 2009, "invalid type")]
+    with pytest.raises(CloudflareError) as caught:
+        make(LIST, name="blocked", type="DOMAIN", recreate=True).present()
+    assert "The old zero trust list has already been deleted" in caught.value.message
+    assert "invalid type" in caught.value.message
+
+
+def test_a_list_that_repeats_an_object_shows_it_once(api, make):
+    api.add(LISTS, id="l1", name="blocked", type="IP")
+    api.store[LISTS]["again"] = dict(api.store[LISTS]["l1"])
+    assert [item["id"] for item in make(LIST).all()] == ["l1"]
+
+
+def test_matching_on_something_that_cannot_be_compared_matches_nothing(api, make):
+    api.add(LISTS, id="theirs", name="blocked", type="IP")
+    with pytest.raises(ResourceError, match="can't find a zero trust list by colour"):
+        make(dict(LIST, match=["colour"]), colour="red", state="absent").absent()
+    assert "theirs" in api.store[LISTS]
+
+
+def test_a_patch_asks_for_a_secret_inside_the_part_it_sends(api, make):
+    tree = {"name": {}, "login": {"fields": {"user": {}, "password": {"secret": True, "needed": True}}}, "note": {}}
+    definition = dict(LIST, fields=tree, required=["name"], immutable=[], update=["PATCH", LIST["update"][1]])
+    api.add(LISTS, id="l1", name="db", login={"user": "a"}, note="x")
+    with pytest.raises(ResourceError, match="set login.password too"):
+        make(definition, name="db", login={"user": "b"}).present()
+    assert make(definition, name="db", note="y").present()[0] is True  # login isn't sent, so nothing is needed
+    assert make(definition, name="db", login={"user": "b", "password": "p"}).present()[0] is True
+
+
+def test_a_zone_name_in_capitals_is_the_same_zone(api, make):
+    api.add("/zones", id="b" * 32, name="example.com")
+    resource = make(LIST, zone_id="Example.COM")
+    resource.resolve_scopes()
+    assert resource.params["zone_id"] == "b" * 32

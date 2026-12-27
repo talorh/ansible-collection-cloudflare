@@ -62,7 +62,7 @@ EXAMPLES = r"""
 - name: Run the clean-up every night at 03:00 UTC
   talorh.cloudflare.workers_cron_trigger:
     account_id: Example Company
-    script_name: orders-cleanup
+    script_name: orders-api
     schedules:
       - cron: 0 3 * * *
     state: present

@@ -186,9 +186,9 @@ options:
       - managed_challenge
   sbfm_static_resource_protection:
     description:
-      - 'Super Bot Fight Mode (SBFM) to enable static resource protection. Enable if static resources on your
+      - "Super Bot Fight Mode (SBFM) to enable static resource protection. Enable if static resources on your
         application need bot protection. Note: Static resource protection can also result in legitimate
-        traffic being blocked.'
+        traffic being blocked."
     type: bool
   sbfm_verified_bots:
     description:
@@ -217,6 +217,7 @@ EXAMPLES = r"""
     zone_id: example.com
     fight_mode: true
     enable_js: true
+
 - name: Challenge likely bots on a Business zone
   talorh.cloudflare.bot_management:
     zone_id: example.com
@@ -224,6 +225,7 @@ EXAMPLES = r"""
     sbfm_likely_automated: managed_challenge
     sbfm_verified_bots: allow
     enable_js: true
+
 - name: Block AI crawlers
   talorh.cloudflare.bot_management:
     zone_id: example.com
@@ -368,9 +370,9 @@ resource:
       type: str
     sbfm_static_resource_protection:
       description:
-        - 'Super Bot Fight Mode (SBFM) to enable static resource protection. Enable if static resources on
+        - "Super Bot Fight Mode (SBFM) to enable static resource protection. Enable if static resources on
           your application need bot protection. Note: Static resource protection can also result in legitimate
-          traffic being blocked.'
+          traffic being blocked."
       returned: when Cloudflare returns it
       type: bool
     sbfm_verified_bots:

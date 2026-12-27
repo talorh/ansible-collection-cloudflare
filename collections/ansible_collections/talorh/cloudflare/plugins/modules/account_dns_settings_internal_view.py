@@ -73,7 +73,7 @@ EXAMPLES = r"""
     account_id: Example Company
     name: sydney-office
     zones:
-      - 372e67954025e0ba6aaa6d586b9e0b59
+      - example.net
     state: present
 """
 
@@ -95,7 +95,7 @@ resource:
         - When the view was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     id:
       description:
         - Identifier.
@@ -107,7 +107,7 @@ resource:
         - When the view was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00.12345Z'
+      sample: "2014-01-01T05:20:00.12345Z"
     name:
       description:
         - The name of the view.

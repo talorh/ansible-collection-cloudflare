@@ -33,7 +33,7 @@ The token needs the permissions for the parts you use:
         type: https
         method: GET
         path: /healthz
-        expected_codes: '200'
+        expected_codes: "200"
         interval: 60
         header:
           Host:

@@ -430,9 +430,9 @@ options:
         type: str
   cache_options:
     description:
-      - 'Global CacheW configuration for the Worker. When caching is on, the platform provisions a
+      - "Global CacheW configuration for the Worker. When caching is on, the platform provisions a
         V(cloudflare.app) zone for the Worker. A V(type: worker) entry in the V(exports) map can override this
-        value for a single entrypoint.'
+        value for a single entrypoint."
     type: dict
     suboptions:
       cross_version_cache:
@@ -536,11 +536,11 @@ options:
         suboptions:
           from:
             description:
-              - The from.
+              - The old name of the class.
             type: str
           to:
             description:
-              - The to.
+              - The new name of the class.
             type: str
       steps:
         description:
@@ -571,11 +571,11 @@ options:
             suboptions:
               from:
                 description:
-                  - The from.
+                  - The old name of the class.
                 type: str
               to:
                 description:
-                  - The to.
+                  - The new name of the class.
                 type: str
           transferred_classes:
             description:
@@ -586,15 +586,15 @@ options:
             suboptions:
               from:
                 description:
-                  - The from.
+                  - The name of the class in the other Worker.
                 type: str
               from_script:
                 description:
-                  - The from script.
+                  - The Worker that has the class now.
                 type: str
               to:
                 description:
-                  - The to.
+                  - The name of the class in this Worker.
                 type: str
       transferred_classes:
         description:
@@ -605,15 +605,15 @@ options:
         suboptions:
           from:
             description:
-              - The from.
+              - The name of the class in the other Worker.
             type: str
           from_script:
             description:
-              - The from script.
+              - The Worker that has the class now.
             type: str
           to:
             description:
-              - The to.
+              - The name of the class in this Worker.
             type: str
   observability:
     description:
@@ -875,8 +875,8 @@ EXAMPLES = r"""
     script_name: orders-api
     files:
       - name: index.js
-        src: '{{ playbook_dir }}/files/orders-api/index.js'
-    compatibility_date: '2026-12-01'
+        src: "{{ playbook_dir }}/files/orders-api/index.js"
+    compatibility_date: "2026-12-01"
     observability:
       enabled: true
       logs:
@@ -888,12 +888,13 @@ EXAMPLES = r"""
         text: production
       - type: secret_text
         name: API_KEY
-        secret: '{{ vault_worker_api_key }}'
+        secret: "{{ vault_worker_api_key }}"
       - type: kv_namespace
         name: SETTINGS
         namespace_id: app-settings
     note: Deployed by Ansible
     state: present
+
 - name: Upload a static website
   talorh.cloudflare.workers_script:
     account_id: Example Company
@@ -902,12 +903,12 @@ EXAMPLES = r"""
       - name: index.js
         content: |
           export default { fetch: (request, env) => env.ASSETS.fetch(request) };
-    compatibility_date: '2026-12-01'
+    compatibility_date: "2026-12-01"
     bindings:
       - type: assets
         name: ASSETS
     assets:
-      directory: '{{ playbook_dir }}/files/docs-site'
+      directory: "{{ playbook_dir }}/files/docs-site"
       config:
         not_found_handling: 404-page
     state: present
@@ -1316,9 +1317,9 @@ resource:
           type: str
     cache_options:
       description:
-        - 'Global CacheW configuration for the Worker. When caching is on, the platform provisions a
+        - "Global CacheW configuration for the Worker. When caching is on, the platform provisions a
           V(cloudflare.app) zone for the Worker. A V(type: worker) entry in the V(exports) map can override
-          this value for a single entrypoint.'
+          this value for a single entrypoint."
       returned: when Cloudflare returns it
       type: dict
       contains:
@@ -1357,7 +1358,7 @@ resource:
         - The date that decides which runtime changes the Worker gets, such as V(2026-12-01).
       returned: when Cloudflare returns it
       type: str
-      sample: '2021-01-01'
+      sample: "2021-01-01"
     compatibility_flags:
       description:
         - Features of the runtime to turn on or off.
@@ -1369,7 +1370,7 @@ resource:
         - When the script was created.
       returned: when Cloudflare returns it
       type: str
-      sample: '2017-01-01T00:00:00Z'
+      sample: "2017-01-01T00:00:00Z"
     etag:
       description:
         - Hashed script content, can be used in a If-None-Match header when updating.
@@ -1483,12 +1484,12 @@ resource:
           contains:
             from:
               description:
-                - The from.
+                - The old name of the class.
               returned: when Cloudflare returns it
               type: str
             to:
               description:
-                - The to.
+                - The new name of the class.
               returned: when Cloudflare returns it
               type: str
         steps:
@@ -1525,12 +1526,12 @@ resource:
               contains:
                 from:
                   description:
-                    - The from.
+                    - The old name of the class.
                   returned: when Cloudflare returns it
                   type: str
                 to:
                   description:
-                    - The to.
+                    - The new name of the class.
                   returned: when Cloudflare returns it
                   type: str
             transferred_classes:
@@ -1543,17 +1544,17 @@ resource:
               contains:
                 from:
                   description:
-                    - The from.
+                    - The name of the class in the other Worker.
                   returned: when Cloudflare returns it
                   type: str
                 from_script:
                   description:
-                    - The from script.
+                    - The Worker that has the class now.
                   returned: when Cloudflare returns it
                   type: str
                 to:
                   description:
-                    - The to.
+                    - The name of the class in this Worker.
                   returned: when Cloudflare returns it
                   type: str
         transferred_classes:
@@ -1566,17 +1567,17 @@ resource:
           contains:
             from:
               description:
-                - The from.
+                - The name of the class in the other Worker.
               returned: when Cloudflare returns it
               type: str
             from_script:
               description:
-                - The from script.
+                - The Worker that has the class now.
               returned: when Cloudflare returns it
               type: str
             to:
               description:
-                - The to.
+                - The name of the class in this Worker.
               returned: when Cloudflare returns it
               type: str
     modified_on:
@@ -1584,7 +1585,7 @@ resource:
         - When the script was last modified.
       returned: when Cloudflare returns it
       type: str
-      sample: '2017-01-01T00:00:00Z'
+      sample: "2017-01-01T00:00:00Z"
     named_handlers:
       description:
         - Named exports, such as Durable Object class implementations and named entrypoints.

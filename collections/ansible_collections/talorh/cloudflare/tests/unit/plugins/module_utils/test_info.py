@@ -8,6 +8,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils import info
 from ansible_collections.talorh.cloudflare.plugins.module_utils.client import CloudflareClient
 from ansible_collections.talorh.cloudflare.plugins.module_utils.info import Reader
 from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import ResourceError
+from ansible_collections.talorh.cloudflare.plugins.module_utils.zero_trust import GatewayList
 from ansible_collections.talorh.cloudflare.tests.unit.plugins.module_utils.fake_api import BASE, FakeApi
 
 ACCOUNT, ZONE = "a" * 32, "b" * 32
@@ -293,3 +294,82 @@ def test_a_secret_cloudflare_never_returns_is_listed(api, monkeypatch):
     databases = reader(api, "database")
     [(options, secrets)] = databases.every_as_options(list(databases.read()))
     assert options == {"origin": {"host": "db.example.com"}} and secrets == ["origin.password"]
+
+
+def test_a_list_comes_with_its_items(api, monkeypatch):
+    kept = "/accounts/%s/gateway/lists" % ACCOUNT
+    definition = {
+        "name": "zero_trust_list",
+        "fields": {"name": {}, "items": {"unordered": True, "fields": {"value": {}}}},
+        "read": ["GET", "/accounts/{account_id}/gateway/lists/{id}"],
+        "list": "/accounts/{account_id}/gateway/lists",
+        "match": ["name"],
+    }
+    monkeypatch.setitem(info.REGISTRY, "zero_trust_list", {"definition": definition, "handler": GatewayList})
+    api.add(kept, id="l1", name="Partners")
+    api.add(kept + "/l1/items", value="partner.example.com")
+    client = CloudflareClient(api_token="t", base_url=BASE, opener=api, sleep=lambda s: None)
+    reader = Reader(client, "zero_trust_list", account_id=ACCOUNT)
+    ((options, _secrets),) = reader.every_as_options(list(reader.read(details=True)))
+    assert options == {"name": "Partners", "items": [{"value": "partner.example.com"}]}
+
+
+def test_a_complete_list_is_not_read_again_one_by_one(api, monkeypatch):
+    definition = dict(REGISTRY["dns_record"]["definition"], complete_list=True)
+    monkeypatch.setitem(info.REGISTRY, "dns_record", {"definition": definition})
+    for number in range(30):
+        api.add(RECORDS, name="host%d.example.com" % number, type="A", content="192.0.2.1")
+    client = CloudflareClient(api_token="t", base_url=BASE, opener=api, sleep=lambda s: None)
+    before = len(api.requests)
+    found = list(Reader(client, "dns_record", zone_id=ZONE).read(details=True))
+    assert len(found) >= 30
+    assert not [r for r in api.requests[before:] if r[1].startswith(RECORDS + "/")]
+
+
+def test_names_that_cannot_be_listed_are_asked_for_once(api):
+    refused = "/accounts/%s/pools" % ACCOUNT
+    tries = []
+
+    def opener(method, url, headers, body):
+        if refused in url:
+            tries.append(url)
+            return 403, {}, b'{"success": false, "errors": [{"code": 10000, "message": "Authentication error"}]}'
+        return api(method, url, headers, body)
+
+    api.store["/zones/%s/load_balancers" % ZONE] = {}
+    for number in range(5):
+        api.add("/zones/%s/load_balancers" % ZONE, name="lb%d" % number, default_pools=["p1"])
+    client = CloudflareClient(api_token="t", base_url=BASE, opener=opener, sleep=lambda s: None)
+    reader = Reader(client, "load_balancer", account_id=ACCOUNT, zone_id=ZONE)
+    options = reader.every_as_options(list(reader.read()))
+    assert [o["default_pools"] for o, _secrets in options] == [["p1"]] * 5
+    assert len(tries) == 1 and len(reader.warnings) == 1
+
+
+def test_the_settings_of_a_zone_take_one_request(monkeypatch):
+    settings = "/zones/%s/settings" % ZONE
+    entry = {
+        "definition": {
+            "name": "zone_setting",
+            "fields": {"value": {}},
+            "read": ["GET", "/zones/{zone_id}/settings/{setting_id}"],
+            "complete_list": True,
+        },
+        "every": {"setting_id": {"label": "setting", "list": "/zones/{zone_id}/settings", "id": "id"}},
+    }
+    monkeypatch.setitem(info.REGISTRY, "zone_setting", entry)
+    api = FakeApi(page_size=50)
+    for name, value in (("min_tls_version", "1.3"), ("ciphers", []), ("http2", "on")):
+        api.add(settings, id=name, value=value)
+    client = CloudflareClient(api_token="t", base_url=BASE, opener=api, sleep=lambda s: None)
+    reader = Reader(client, "zone_setting", zone_id=ZONE)
+    options = [given for given, _secrets in reader.every_as_options(list(reader.read(details=True)))]
+    # One without a value, such as an empty list of ciphers, has nothing to set.
+    assert options == [
+        {"setting_id": "min_tls_version", "value": "1.3"},
+        {"setting_id": "ciphers"},
+        {"setting_id": "http2", "value": "on"},
+    ]
+    assert [r[1] for r in api.requests] == [settings]
+    one = Reader(client, "zone_setting", zone_id=ZONE, inside={"setting_id": "http2"})
+    assert [body["value"] for _resource, body in one.read()] == ["on"]

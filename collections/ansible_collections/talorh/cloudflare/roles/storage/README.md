@@ -33,7 +33,6 @@ The token needs the permissions for the parts you use:
     cloudflare_zone_id: example.com
     storage_r2_buckets:
       - name: example-logs
-        jurisdiction: eu
     storage_d1_databases:
       - name: orders
         primary_location_hint: oc

@@ -371,11 +371,11 @@ argument_specs:
             elements: str
           pool_sets:
             type: list
-            description: 'An optional list of pool sets, evaluated in array order with first match wins. Pool
+            description: "An optional list of pool sets, evaluated in array order with first match wins. Pool
               sets are independent from the standard steering fields (O(region_pools) / O(country_pools) /
               O(pop_pools) / O(default_pools) / O(steering_policy) / O(random_steering) / O(fallback_pool) /
               O(rules)). On a PATCH, an empty array (V(pool_sets: [])) clears all pool sets, while omitting
-              the field leaves existing pool sets unchanged.'
+              the field leaves existing pool sets unchanged."
             elements: dict
           pop_pools:
             type: dict
@@ -391,7 +391,7 @@ argument_specs:
             description: The pools to use for each region.
           rules:
             type: list
-            description: 'BETA Field Not General Access: A list of rules for this load balancer to execute.'
+            description: "BETA Field Not General Access: A list of rules for this load balancer to execute."
             elements: dict
           session_affinity:
             type: str
@@ -440,7 +440,7 @@ argument_specs:
               - proximity
               - least_outstanding_requests
               - least_connections
-              - ''
+              - ""
           ttl:
             type: int
             description: How many seconds resolvers can cache the answer. Only used when O(proxied) is off.
@@ -606,10 +606,10 @@ argument_specs:
               V(__cf_waitingroom_abcd). This field is required if using O(additional_routes).
           custom_page_html:
             type: str
-            description: 'Only available for the Waiting Room Advanced subscription. This is a template html
+            description: "Only available for the Waiting Room Advanced subscription. This is a template html
               file that will be rendered at the edge. If no custom_page_html is provided, the default waiting
               room will be used. The template is based on mustache ( U(https://mustache.github.io/) ). There
-              are several variables that are evaluated by the Cloudflare edge:'
+              are several variables that are evaluated by the Cloudflare edge:"
           default_template_language:
             type: str
             description: The language of the default page template. If no default_template_language is
@@ -674,11 +674,11 @@ argument_specs:
             description: The hostname to protect.
           json_response_enabled:
             type: bool
-            description: 'Only available for the Waiting Room Advanced subscription. If V(true), requests to
+            description: "Only available for the Waiting Room Advanced subscription. If V(true), requests to
               the waiting room with the header V(Accept: application/json) will receive a JSON response object
-              with information on the user''s status in the waiting room as opposed to the configured static
+              with information on the user's status in the waiting room as opposed to the configured static
               HTML page. This JSON response object has one property V(cfWaitingRoom) which is an object
-              containing the following fields:'
+              containing the following fields:"
           name:
             type: str
             description: The name of the waiting room. Use letters, numbers, hyphens and underscores.
@@ -698,11 +698,11 @@ argument_specs:
               will become unavailable.
           queueing_method:
             type: str
-            description: 'Sets the queueing method used by the waiting room. Changing this parameter from the
+            description: "Sets the queueing method used by the waiting room. Changing this parameter from the
               default queueing method is only available for the Waiting Room Advanced subscription. Regardless
               of the queueing method, if O(queue_all) is enabled or an event is prequeueing, users in the
               waiting room will not be accepted to the origin. These users will always see a waiting room page
-              that refreshes automatically. The valid queueing methods are:'
+              that refreshes automatically. The valid queueing methods are:"
             choices:
               - fifo
               - random

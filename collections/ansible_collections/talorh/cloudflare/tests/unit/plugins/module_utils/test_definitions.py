@@ -8,7 +8,8 @@ import pkgutil
 import pytest
 
 from ansible_collections.talorh.cloudflare.plugins import modules
-from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import HOLE
+from ansible_collections.talorh.cloudflare.plugins.module_utils.registry import REGISTRY
+from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import HOLE, Resource
 
 SCOPES = {"id", "scope"}
 
@@ -55,3 +56,15 @@ class TestDefinition:
         assert needed == set(definition.get("targets") or {})
         for target in (definition.get("targets") or {}).values():
             assert {"label", "list", "name", "id"} <= set(target)
+
+
+def test_what_a_module_finds_can_also_be_read_by_resource_info():
+    """resource_info reads with get(). A handler that only teaches find() where things are would seem to have nothing."""
+    silent = []
+    for name, entry in REGISTRY.items():
+        kind, definition = entry.get("handler"), entry["definition"]
+        if kind is None or definition.get("list") or "{id}" in definition["read"][1]:
+            continue
+        if kind.find is not Resource.find and kind.get is Resource.get:
+            silent.append(name)
+    assert silent == ["stream_caption_language"]  # its find() only adds the text, for comparing

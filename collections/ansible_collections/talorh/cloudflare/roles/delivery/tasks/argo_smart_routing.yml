@@ -2,8 +2,8 @@
 ---
 - name: Manage Argo Smart Routing
   talorh.cloudflare.argo_smart_routing:
-    zone_id: "{{ delivery_argo_smart_routing['zone_id'] | default(delivery_zone_id, true) | default(omit, true) }}"
-    value: "{{ delivery_argo_smart_routing['value'] | default(omit) }}"
+    zone_id: "{{ delivery_argo_smart_routing.zone_id | default(delivery_zone_id, true) | default(omit, true) }}"
+    value: "{{ delivery_argo_smart_routing.value | default(omit) }}"
   when: delivery_argo_smart_routing | length > 0
   register: delivery_argo_smart_routing_result
   tags:

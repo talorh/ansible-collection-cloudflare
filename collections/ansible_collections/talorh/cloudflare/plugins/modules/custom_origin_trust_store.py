@@ -72,7 +72,7 @@ EXAMPLES = r"""
 - name: Trust the internal certificate authority
   talorh.cloudflare.custom_origin_trust_store:
     zone_id: example.com
-    certificate: '{{ lookup(''ansible.builtin.file'', ''files/internal-ca.pem'') }}'
+    certificate: "{{ lookup('ansible.builtin.file', 'files/internal-ca.pem') }}"
     state: present
 """
 
@@ -98,7 +98,7 @@ resource:
         - When the certificate expires.
       returned: when Cloudflare returns it
       type: str
-      sample: '2122-10-29T16:59:47Z'
+      sample: "2122-10-29T16:59:47Z"
     id:
       description:
         - Certificate identifier tag.
@@ -128,13 +128,13 @@ resource:
         - When the certificate was last modified. Only returned when uploading a certificate.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00Z'
+      sample: "2014-01-01T05:20:00Z"
     uploaded_on:
       description:
         - When the certificate was uploaded to Cloudflare.
       returned: when Cloudflare returns it
       type: str
-      sample: '2014-01-01T05:20:00Z'
+      sample: "2014-01-01T05:20:00Z"
     zone_id:
       description:
         - Identifier.

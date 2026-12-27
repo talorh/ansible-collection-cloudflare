@@ -2,8 +2,8 @@
 ---
 - name: Manage Access signing key rotation
   talorh.cloudflare.zero_trust_access_key_configuration:
-    account_id: "{{ access_key_rotation['account_id'] | default(access_account_id, true) | default(omit, true) }}"
-    key_rotation_interval_days: "{{ access_key_rotation['key_rotation_interval_days'] | default(omit) }}"
+    account_id: "{{ access_key_rotation.account_id | default(access_account_id, true) | default(omit, true) }}"
+    key_rotation_interval_days: "{{ access_key_rotation.key_rotation_interval_days | default(omit) }}"
   when: access_key_rotation | length > 0
   register: access_key_rotation_result
   tags:

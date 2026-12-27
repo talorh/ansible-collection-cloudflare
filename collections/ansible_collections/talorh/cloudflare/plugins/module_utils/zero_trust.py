@@ -52,10 +52,11 @@ class GatewayList(Resource):
 
     def find(self):
         current = super().find()
-        if current is None:
-            return None
-        path = self.path(self.definition["read"][1], self.identify(current)) + "/items"
-        return dict(current, items=list(self.client.paginate(path)))
+        return None if current is None else self.complete(current)
+
+    def complete(self, body):
+        path = self.path(self.definition["read"][1], self.identify(body)) + "/items"
+        return dict(body, items=list(self.client.paginate(path)))
 
 
 class GatewayCertificate(Resource):
