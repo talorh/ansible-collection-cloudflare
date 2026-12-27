@@ -48,7 +48,7 @@ options:
         required: true
       monitor_id:
         description:
-          - The ID of the monitor.
+          - The ID or name of the monitor.
         type: str
         required: true
       monitoring_only:
@@ -195,7 +195,7 @@ DEFINITION = {
         "description": {},
         "members": {
             "unordered": True,
-            "fields": {"enabled": {}, "monitor_id": {}, "monitoring_only": {}, "must_be_healthy": {}},
+            "fields": {"enabled": {}, "monitor_id": {"ref": "monitor"}, "monitoring_only": {}, "must_be_healthy": {}},
         },
     },
     "create": ["POST", "/accounts/{account_id}/load_balancers/monitor_groups"],
@@ -205,6 +205,14 @@ DEFINITION = {
     "list": "/accounts/{account_id}/load_balancers/monitor_groups",
     "match": ["description"],
     "required": ["description", "members"],
+    "targets": {
+        "monitor": {
+            "label": "load balancing monitor",
+            "list": "/accounts/{account_id}/load_balancers/monitors",
+            "name": "description",
+            "id": "id",
+        }
+    },
 }
 
 ARGUMENT_SPEC = {

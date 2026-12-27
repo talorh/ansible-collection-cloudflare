@@ -32,7 +32,7 @@ options:
     type: str
   site_id:
     description:
-      - The ID of the site.
+      - The ID or name of the site.
     type: str
     required: true
   description:
@@ -53,7 +53,7 @@ options:
     suboptions:
       lan_id:
         description:
-          - The ID of the LAN.
+          - The ID or name of the LAN.
         type: str
         required: true
       lan_name:
@@ -86,7 +86,7 @@ options:
     suboptions:
       lan_id:
         description:
-          - The ID of the LAN.
+          - The ID or name of the LAN.
         type: str
         required: true
       lan_name:
@@ -318,8 +318,12 @@ DEFINITION = {
     "fields": {
         "description": {},
         "forward_locally": {},
-        "lan_1": {"fields": {"lan_id": {}, "lan_name": {}, "port_ranges": {}, "ports": {}, "subnets": {}}},
-        "lan_2": {"fields": {"lan_id": {}, "lan_name": {}, "port_ranges": {}, "ports": {}, "subnets": {}}},
+        "lan_1": {
+            "fields": {"lan_id": {"ref": "site_lan"}, "lan_name": {}, "port_ranges": {}, "ports": {}, "subnets": {}}
+        },
+        "lan_2": {
+            "fields": {"lan_id": {"ref": "site_lan"}, "lan_name": {}, "port_ranges": {}, "ports": {}, "subnets": {}}
+        },
         "name": {},
         "protocols": {"unordered": True, "nocase": True},
         "unidirectional": {},
@@ -331,6 +335,16 @@ DEFINITION = {
     "list": "/accounts/{account_id}/magic/sites/{site_id}/acls",
     "match": ["name"],
     "required": ["lan_1", "lan_2", "name"],
+    "path_refs": {"site_id": "site"},
+    "targets": {
+        "site": {"label": "site", "list": "/accounts/{account_id}/magic/sites", "name": "name", "id": "id"},
+        "site_lan": {
+            "label": "LAN",
+            "list": "/accounts/{account_id}/magic/sites/{site_id}/lans",
+            "name": "name",
+            "id": "id",
+        },
+    },
 }
 
 ARGUMENT_SPEC = {

@@ -1,0 +1,460 @@
+_area:
+  title: Data protection
+  about: Data Loss Prevention, Cloud Access Security Broker, user risk scores and the application library.
+  scope: account
+
+zero_trust_dlp_custom_profile:
+  title: custom DLP profiles
+  singular: DLP profile
+  plural: dlp_profiles
+  permissions: [Zero Trust Write]
+  about: Groups the detections you want to use together, so Gateway policies can look for them.
+  docs: cloudflare-one/data-loss-prevention/dlp-profiles/
+  plans: []
+  match: [name]
+  query: {}
+  list_path: /accounts/{account_id}/dlp/profiles
+  handler: data_protection.CustomProfile
+  drop: [context_awareness, entries]
+  options:
+    name: {description: "The name of the profile."}
+    allowed_match_count: {description: "How many matches to allow before the profile counts as matched. With `0`, one match is enough."}
+    confidence_threshold: {choices: [low, medium, high, very_high], description: "How sure Cloudflare has to be. A higher value finds less, with fewer mistakes."}
+    shared_entries: {unordered: true, hidden: false, description: "The detections in the profile. This is the complete list. Create your own with `talorh.cloudflare.zero_trust_dlp_custom_entry`."}
+    data_classes: {unordered: true, description: "The IDs of the data classes in the profile."}
+    data_tags: {unordered: true, description: "The IDs of the data tags in the profile."}
+    sensitivity_levels: {unordered: true, description: "The sensitivity levels in the profile. A level also matches every higher level."}
+    ocr_enabled: {description: "Whether to look for text in images."}
+  examples:
+    - name: Look for employee numbers
+      options:
+        name: Employee data
+        confidence_threshold: medium
+        shared_entries: [{enabled: true, entry_id: "{{ employee_number.id }}", entry_type: custom}]
+
+zero_trust_dlp_predefined_profile:
+  title: predefined DLP profiles
+  singular: predefined DLP profile
+  permissions: [Zero Trust Write]
+  about: Chooses which detections are on in a DLP profile that Cloudflare provides, such as the one for financial information.
+  docs: cloudflare-one/data-loss-prevention/dlp-profiles/predefined-profiles/
+  plans: []
+  handler: data_protection.PredefinedProfile
+  endpoints: {delete: null}
+  list_path: /accounts/{account_id}/dlp/profiles
+  list_query: {all: true}
+  drop: [entries]
+  options:
+    name: {type: str, where: local, optional: true, description: "The name of the profile, such as `Financial Information`."}
+    profile_id: {required: false, description: "The ID of the profile. You can use `name` instead."}
+    allowed_match_count: {description: "How many matches to allow before the profile counts as matched. With `0`, one match is enough."}
+    confidence_threshold: {choices: [low, medium, high, very_high], description: "How sure Cloudflare has to be. A higher value finds less, with fewer mistakes."}
+    enabled_entries: {unordered: true, description: "The names or IDs of the detections that are on. Every other detection in the profile is off."}
+    ocr_enabled: {description: "Whether to look for text in images."}
+  examples:
+    - name: Look for card numbers in the financial profile
+      options: {name: Financial Information, enabled_entries: [Visa Card Number, Mastercard Card Number], confidence_threshold: high}
+
+zero_trust_dlp_custom_entry:
+  title: custom DLP detections
+  singular: DLP detection
+  plural: dlp_entries
+  permissions: [Zero Trust Write]
+  about: Creates detections that look for your own kinds of sensitive data, using a regular expression.
+  docs: cloudflare-one/data-loss-prevention/detection-entries/configure-detection-entries/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the detection."}
+    pattern.regex: {description: "The regular expression to look for. Cloudflare only accepts one with a limited length, so use `{1,10}` and not `+` or `*`."}
+    pattern.validation: {description: "Set `luhn` to check the last digit too, as payment cards do."}
+    profile_id: {hidden: true, description: "The ID of a custom profile to add the detection to. It's better to add it with `shared_entries` in the profile."}
+    validator_ids: {unordered: true}
+  examples:
+    - name: Look for employee numbers
+      options: {name: Employee number, enabled: true, pattern: {regex: "EMP-[0-9]{6}"}}
+      task: {register: employee_number}
+
+zero_trust_dlp_entry:
+  exclude: Terraform has two resources for the same thing. Use `zero_trust_dlp_custom_entry`.
+
+zero_trust_dlp_predefined_entry:
+  title: predefined DLP detections
+  singular: predefined DLP detection
+  permissions: [Zero Trust Write]
+  about: Turns a detection that Cloudflare provides on or off.
+  docs: cloudflare-one/data-loss-prevention/detection-entries/predefined-detection-entries/
+  plans: []
+  handler: data_protection.BuiltIn
+  endpoints:
+    create: [PUT, "/accounts/{account_id}/dlp/entries/predefined/{entry_id}"]
+    delete: null
+  list_path: /accounts/{account_id}/dlp/entries
+  drop: [profile_id]
+  options:
+    name: {type: str, where: local, optional: true, description: "The name of the detection, such as `Visa Card Number`."}
+    entry_id: {required: false, where: path, description: "The ID of the detection. You can use `name` instead."}
+    enabled: {description: "Whether the detection is on."}
+  examples:
+    - name: Look for card numbers
+      options: {name: Visa Card Number, enabled: true}
+
+zero_trust_dlp_integration_entry:
+  title: DLP detections from other services
+  singular: DLP integration detection
+  permissions: [Zero Trust Write]
+  about: Turns a detection that comes from another service on or off, such as a Microsoft Purview sensitivity label.
+  docs: cloudflare-one/data-loss-prevention/dlp-profiles/integration-profiles/
+  plans: []
+  handler: data_protection.BuiltIn
+  endpoints:
+    create: [PUT, "/accounts/{account_id}/dlp/entries/integration/{entry_id}"]
+    delete: null
+  list_path: /accounts/{account_id}/dlp/entries
+  drop: [profile_id]
+  options:
+    name: {type: str, where: local, optional: true, description: "The name of the detection, such as the name of the label."}
+    entry_id: {required: false, where: path, description: "The ID of the detection. You can use `name` instead."}
+    enabled: {description: "Whether the detection is on."}
+  examples:
+    - name: Look for documents with the Confidential label
+      options: {name: Confidential, enabled: true}
+
+zero_trust_dlp_dataset:
+  title: DLP datasets
+  singular: DLP dataset
+  permissions: [Zero Trust Write]
+  about: Creates datasets, which look for exact values such as your customer numbers.
+  docs: cloudflare-one/data-loss-prevention/detection-entries/configure-detection-entries/
+  plans: [enterprise]
+  match: [name]
+  query: {}
+  notes:
+    - This module creates the dataset, and doesn't upload its values. Upload them with the dashboard or Cloudflare's command-line uploader.
+  options:
+    name: {description: "The name of the dataset."}
+    secret: {description: "Whether the values are hashed before they are uploaded, so Cloudflare never sees them. Use `true` for exact data match and `false` for a custom word list."}
+    encoding_version: {description: "How the values are encoded, which is `0` or `1`. A dataset with several columns needs `1`."}
+    case_sensitive: {description: "Whether capital letters matter."}
+  examples:
+    - name: Create a dataset for customer numbers
+      options: {name: Customer numbers, secret: true, description: Exported every night from the CRM}
+
+zero_trust_dlp_proximity_validator:
+  title: DLP word checks
+  singular: DLP word check
+  plural: dlp_proximity_validators
+  permissions: [Zero Trust Write]
+  about: Creates checks that a detection only counts when certain words are near it.
+  docs: cloudflare-one/data-loss-prevention/detection-entries/configure-detection-entries/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the check."}
+    words: {unordered: true, description: "The words to look for."}
+    words.weight: {description: "How much the word counts."}
+  examples:
+    - name: Look for words about payroll
+      options: {name: Payroll words, words: [{word: salary, weight: strong}, {word: payslip, weight: moderate}]}
+
+zero_trust_dlp_data_class:
+  title: DLP data classes
+  singular: data class
+  plural: dlp_data_classes
+  permissions: [Zero Trust Write]
+  about: Creates rules that combine several detections, and give what they find a sensitivity level and tags.
+  docs: cloudflare-one/data-loss-prevention/data-classification/build-a-data-class/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the data class."}
+    data_tags: {unordered: true, description: "The IDs of the data tags to give what is found."}
+    sensitivity_levels: {unordered: true, description: "The sensitivity levels to give what is found."}
+  examples:
+    - name: Mark employee data as confidential
+      options:
+        name: Employee data
+        expression: "entry(\"{{ employee_number.id }}\")"
+        data_tags: ["{{ hr_tag.id }}"]
+        sensitivity_levels: [{group_id: "{{ sensitivity.id }}", level_id: "{{ confidential.id }}"}]
+
+zero_trust_dlp_data_tag_category:
+  title: DLP data tag groups
+  singular: data tag group
+  plural: dlp_data_tag_categories
+  permissions: [Zero Trust Write]
+  about: Creates groups of data tags, such as one for the departments that own data.
+  docs: cloudflare-one/data-loss-prevention/data-classification/configure-labels-and-templates/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the group."}
+  examples:
+    - name: Create a group for departments
+      options: {name: Department, description: Who owns the data}
+      task: {register: department_tags}
+
+zero_trust_dlp_data_tag:
+  title: DLP data tags
+  singular: data tag
+  plural: dlp_data_tags
+  permissions: [Zero Trust Write]
+  about: Creates tags that say what kind of data was found.
+  docs: cloudflare-one/data-loss-prevention/data-classification/configure-labels-and-templates/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the tag."}
+    category_id: {description: "The ID of the group the tag is in."}
+  examples:
+    - name: Create a tag for human resources
+      options: {category_id: "{{ department_tags.id }}", name: Human resources}
+
+zero_trust_dlp_sensitivity_group:
+  title: DLP sensitivity schemas
+  singular: sensitivity schema
+  plural: dlp_sensitivity_groups
+  permissions: [Zero Trust Write]
+  about: Creates schemas that hold your sensitivity levels, such as public, internal and confidential.
+  docs: cloudflare-one/data-loss-prevention/data-classification/configure-labels-and-templates/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the schema."}
+  examples:
+    - name: Create our sensitivity schema
+      options: {name: Example Bank data policy}
+      task: {register: sensitivity}
+
+zero_trust_dlp_sensitivity_level:
+  title: DLP sensitivity levels
+  singular: sensitivity level
+  plural: dlp_sensitivity_levels
+  permissions: [Zero Trust Write]
+  about: Creates the levels of a sensitivity schema.
+  docs: cloudflare-one/data-loss-prevention/data-classification/configure-labels-and-templates/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the level."}
+    sensitivity_group_id: {description: "The ID of the schema the level is in."}
+  examples:
+    - name: Create the confidential level
+      options: {sensitivity_group_id: "{{ sensitivity.id }}", name: Confidential}
+      task: {register: confidential}
+
+zero_trust_dlp_sensitivity_level_order:
+  title: the order of DLP sensitivity levels
+  singular: sensitivity level order
+  plural: dlp_sensitivity_level_orders
+  permissions: [Zero Trust Write]
+  about: Puts the levels of a sensitivity schema in order.
+  docs: cloudflare-one/data-loss-prevention/data-classification/configure-labels-and-templates/
+  plans: []
+  options:
+    sensitivity_group_id: {description: "The ID of the schema."}
+    level_ids: {description: "The IDs of every level in the schema, from the least to the most sensitive."}
+  examples:
+    - name: Put the levels in order
+      options: {sensitivity_group_id: "{{ sensitivity.id }}", level_ids: ["{{ internal.id }}", "{{ confidential.id }}"]}
+
+zero_trust_dlp_settings:
+  title: DLP settings
+  singular: DLP setting
+  plural: dlp_settings
+  permissions: [Zero Trust Write]
+  about: Changes the DLP settings of the whole account, such as reading text in images and storing what was found.
+  docs: cloudflare-one/data-loss-prevention/dlp-settings/
+  plans: []
+  endpoints: {delete: null}
+  options:
+    ocr: {description: "Whether to look for text in images."}
+    ai_context_analysis: {description: "Whether to use AI to look at the text around a match and make fewer mistakes."}
+    payload_logging: {description: "How to store the text that was found."}
+    payload_logging.public_key: {description: "The public key that Cloudflare encrypts the text with. Only somebody with the private key can read it."}
+    payload_logging.masking_level: {description: "How much of the text to hide."}
+  examples:
+    - name: Store what was found, but hide part of it
+      options: {payload_logging: {public_key: EmpOvSXw8BfbrGCi0fhGiD/3yXk2SiV1Nzg2lru3oj0=, masking_level: partial}}
+
+zero_trust_casb_integration:
+  title: CASB integrations
+  singular: CASB integration
+  permissions: [CASB Write]
+  about: Connects Cloudflare to a cloud or SaaS service, to find security problems in its settings and files.
+  docs: cloudflare-one/integrations/cloud-and-saas/
+  plans: [enterprise]
+  handler: data_protection.CasbIntegration
+  embedded: true
+  match: [name]
+  query: {}
+  list_path: /accounts/{account_id}/one/integrations
+  endpoints:
+    create: [POST, "/accounts/{account_id}/one/integrations"]
+    update: [PATCH, "/accounts/{account_id}/one/integrations/{id}"]
+    delete: [DELETE, "/accounts/{account_id}/one/integrations/{id}"]
+  required: [name, use_cases]
+  notes:
+    - Set one service with one way to sign in. Services that need somebody to approve access in a browser, such as Microsoft 365, have to be added in the dashboard.
+  options:
+    name: {description: "The name of the integration."}
+    paused: {required: false, description: "Whether the integration is paused."}
+    dlp_profiles: {unordered: true, description: "The IDs of the DLP profiles to scan files with."}
+    permissions: {unordered: true, hidden: true, description: "The permissions the integration has in the service."}
+    use_cases: {unordered: true, description: "What to use the integration for."}
+    anthropic: {hidden: true, description: "How to sign in to Anthropic."}
+    aws: {hidden: true, description: "How to sign in to AWS."}
+    box: {hidden: true, description: "How to sign in to Box."}
+    google_cloud_platform: {hidden: true, description: "How to sign in to Google Cloud."}
+    google_workspace: {hidden: true, description: "How to sign in to Google Workspace."}
+    openai: {hidden: true, description: "How to sign in to OpenAI."}
+    google_cloud_platform.google_cloud_platform_service_account.service_account_key_json: {wire: service_account_credentials, type: dict, description: "The service account key that Google gives you as a JSON file."}
+    google_workspace.google_domain_wide_delegation_service_account.service_account_key_json: {wire: service_account_credentials, type: dict, description: "The service account key that Google gives you as a JSON file."}
+  examples:
+    - name: Look for security problems in an AWS account
+      options:
+        name: Production AWS
+        use_cases: [casb]
+        aws: {aws_iam_role: {role_arn: "arn:aws:iam::123456789012:role/CloudflareCASB", external_id: "{{ vault_casb_external_id }}"}}
+
+zero_trust_casb_finding_type:
+  title: custom CASB finding types
+  singular: finding type
+  plural: casb_finding_types
+  permissions: [CASB Write]
+  about: Creates your own checks for the services that CASB scans, written in Rego.
+  docs: cloudflare-one/cloud-and-saas-findings/custom-finding-types/
+  plans: [enterprise]
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the finding type."}
+    severity: {description: "How serious a finding is."}
+    expression: {description: "The Rego source. It sets `result` to `pass` or `fail`."}
+    integration_ids: {unordered: true, description: "The IDs of the integrations to check, when `applies_to_all_integrations` is `false`."}
+  examples:
+    - name: Find disabled Microsoft users
+      options:
+        name: Disabled Microsoft user
+        description: Finds Microsoft users whose account is disabled
+        severity: Medium
+        asset_vendor: MICROSOFT
+        asset_class: MicrosoftUser
+        applies_to_all_integrations: true
+        expression: |
+          default result := "pass"
+
+          result := "fail" if {
+            input.asset.isEnabled == false
+          }
+
+zero_trust_casb_policy:
+  title: CASB policies
+  singular: CASB policy
+  plural: casb_policies
+  permissions: [CASB Write]
+  about: Fixes a problem or calls a webhook every time CASB finds something.
+  docs: cloudflare-one/cloud-and-saas-findings/policies/
+  plans: [enterprise]
+  match: [display_name]
+  query: {}
+  options:
+    display_name: {description: "The name of the policy."}
+    finding_type_id: {description: "The ID of the finding type that starts the policy."}
+    actions: {description: "What to do. Set at least one action."}
+    actions.remediation_types: {unordered: true}
+    actions.webhook_configs: {unordered: true}
+    integration_ids: {unordered: true, description: "The IDs of the integrations, when `applies_to_all_integrations` is `false`."}
+  examples:
+    - name: Tell the security team about public files
+      options:
+        display_name: Report public files
+        enabled: true
+        applies_to_all_integrations: true
+        finding_type_id: 5a7d9e2f-1b3c-4d5e-8f6a-7b8c9d0e1f2a
+        actions: {webhook_configs: [{webhook_config_id: "{{ siem_webhook.id }}"}]}
+
+zero_trust_casb_webhook:
+  title: CASB webhooks
+  singular: CASB webhook
+  permissions: [CASB Write]
+  about: Creates destinations that CASB policies send findings to.
+  docs: cloudflare-one/integrations/cloud-and-saas/webhooks/
+  plans: [enterprise]
+  match: [label]
+  query: {}
+  options:
+    label: {description: "The name of the webhook."}
+    destination_url: {description: "The HTTPS address to call."}
+    headers: {unordered: true, description: "The headers to send, when `authentication_type` needs them."}
+  examples:
+    - name: Send findings to the SIEM
+      options:
+        label: SIEM
+        destination_url: https://siem.example.com/cloudflare
+        authentication_type: Bearer Auth
+        headers: [{key: Authorization, value: "Bearer {{ vault_siem_token }}"}]
+      task: {register: siem_webhook}
+
+zero_trust_risk_behavior:
+  title: risk behaviours
+  singular: risk behaviour
+  permissions: [Zero Trust Write]
+  about: Chooses which behaviours raise a user's risk score, such as signing in from two countries at once.
+  docs: cloudflare-one/team-and-resources/users/risk-score/
+  plans: [enterprise]
+  handler: data_protection.RiskBehaviors
+  options:
+    behaviors: {description: "The behaviours to change, with the name Cloudflare gives each one, such as `imp_travel` or `high_dlp`. The others stay as they are."}
+    behaviors.points: {computed: true}
+    behaviors.risk_level: {computed: true}
+  examples:
+    - name: Treat impossible travel as a high risk
+      options: {behaviors: {imp_travel: {enabled: true, risk_level: high}}}
+
+zero_trust_risk_scoring_integration:
+  title: risk score sharing
+  singular: risk score integration
+  permissions: [Zero Trust Write]
+  about: Sends the risk scores of your users to Okta.
+  docs: cloudflare-one/team-and-resources/users/risk-score/
+  plans: [enterprise]
+  match: [integration_type, tenant_url]
+  query: {}
+  options:
+    tenant_url: {description: "The address of your Okta organisation, such as `https://example.okta.com`."}
+    reference_id: {description: "The ID of the Okta identity provider in Cloudflare."}
+    active: {description: "Whether Cloudflare sends the scores."}
+  examples:
+    - name: Send risk scores to Okta
+      options: {integration_type: Okta, tenant_url: "https://example.okta.com", reference_id: "{{ okta.id }}", active: true}
+
+zero_trust_resource_library_application:
+  title: applications in the application library
+  singular: library application
+  permissions: [Resource Library Write]
+  about: Adds your own applications to the library, so you can choose them by name in Gateway policies.
+  docs: cloudflare-one/team-and-resources/app-library/custom-applications/
+  plans: []
+  match: [human_id]
+  query: {}
+  list_query: {limit: 250}
+  required: [human_id, name, category_id]
+  options:
+    name: {description: "The name of the application."}
+    human_id: {description: "A short name without spaces, such as `examplePayroll`."}
+    category_id: {description: "The number of the application's category."}
+    hostnames: {unordered: true, description: "The hostnames of the application."}
+    support_domains: {unordered: true, description: "Other domains the application uses, for example for its images."}
+    ip_subnets: {unordered: true, description: "The addresses of the application."}
+    port_protocols: {unordered: true, description: "The ports of the application, such as `tcp/443`."}
+  examples:
+    - name: Add the payroll application
+      options: {human_id: examplePayroll, name: Example payroll, category_id: 9, hostnames: [payroll.example.com]}

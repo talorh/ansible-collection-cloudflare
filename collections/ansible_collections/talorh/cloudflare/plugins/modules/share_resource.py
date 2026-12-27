@@ -32,7 +32,7 @@ options:
     type: str
   share_id:
     description:
-      - The ID of the share.
+      - The ID or name of the share.
     type: str
     required: true
   meta:
@@ -199,6 +199,10 @@ DEFINITION = {
     "query": {"resource_type": "resource_type"},
     "required": ["meta", "resource_account_id", "resource_id", "resource_type"],
     "immutable": ["resource_account_id", "resource_id", "resource_type"],
+    "path_refs": {"share_id": "share"},
+    "targets": {
+        "share": {"label": "resource share", "list": "/accounts/{account_id}/shares", "name": "name", "id": "id"}
+    },
 }
 
 ARGUMENT_SPEC = {

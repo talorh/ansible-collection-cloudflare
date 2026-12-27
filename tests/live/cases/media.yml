@@ -1,0 +1,56 @@
+---
+media.live_input:
+  - module: stream_live_input
+    options: {account_id: "{{ env.account }}", name: ansible-test-live, recording: {mode: automatic, timeout_seconds: 30}, delete_recording_after_days: 45}
+    change: {recording: {mode: "off"}, prefer_low_latency: true}
+
+media.keys:
+  - module: stream_key
+    options: {account_id: "{{ env.account }}"}
+
+media.webhook:
+  - module: stream_webhook
+    options: {account_id: "{{ env.account }}", notification_url: "https://www.cloudflare.com/?ansible-test=1"}
+    change: {notification_url: "https://www.cloudflare.com/?ansible-test=2"}
+
+media.watermark:
+  - module: stream_watermark
+    options: {account_id: "{{ env.account }}", name: ansible-test-logo, src: "{{ env.files }}/logo.png", position: lowerRight, scale: 0.1}
+    change: {scale: 0.2, recreate: true}
+
+media.video:
+  - module: stream
+    save: video
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-video
+      url: https://pub-0123456789abcdef0123456789abcdef.r2.dev/aus-mobile.mp4
+      allowed_origins: [www.example.com]
+    change: {allowed_origins: [www.example.com, shop.example.com], require_signed_urls: true}
+  - module: stream_caption_language
+    options: {account_id: "{{ env.account }}", identifier: "{{ video.uid }}", language: en, src: "{{ env.files }}/captions.vtt"}
+
+media.image:
+  - module: image
+    options: {account_id: "{{ env.account }}", id: ansible-test/logo, src: "{{ env.files }}/logo.png", metadata: {team: shop}}
+    change: {metadata: {team: web}}
+
+media.image_variant:
+  - module: image_variant
+    options: {account_id: "{{ env.account }}", id: ansibletest, options: {fit: cover, width: 200, height: 200, metadata: none}}
+    change: {options: {fit: contain, width: 300, height: 200, metadata: none}}
+
+media.realtime:
+  - module: calls_sfu_app
+    options: {account_id: "{{ env.account }}", name: ansible-test-calls}
+    change_by_id: true
+    change: {name: ansible-test-calls-2}
+  - module: calls_turn_app
+    options: {account_id: "{{ env.account }}", name: ansible-test-turn}
+    change_by_id: true
+    change: {name: ansible-test-turn-2}
+
+media.moq:
+  - module: moq_relay
+    options: {account_id: "{{ env.account }}", name: ansible-test-relay}
+    change: {config: {upstreams: {enabled: true, upstreams: [{url: "https://relay.example.com"}]}}}

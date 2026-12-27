@@ -31,7 +31,7 @@ options:
     type: str
   site_id:
     description:
-      - The ID of the site.
+      - The ID or name of the site.
     type: str
     required: true
   health_check_rate:
@@ -260,6 +260,8 @@ DEFINITION = {
     "match": ["name"],
     "required": ["physport"],
     "defaults": {"health_check_rate": "mid", "load_balance_inner_flows": True},
+    "path_refs": {"site_id": "site"},
+    "targets": {"site": {"label": "site", "list": "/accounts/{account_id}/magic/sites", "name": "name", "id": "id"}},
 }
 
 ARGUMENT_SPEC = {

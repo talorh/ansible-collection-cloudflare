@@ -48,7 +48,7 @@ options:
         suboptions:
           reference_zone_id:
             description:
-              - The ID of the zone to fallback to.
+              - The ID or name of the zone to fallback to.
             type: str
       multi_provider:
         description:
@@ -288,7 +288,7 @@ DEFINITION = {
         "zone_defaults": {
             "fields": {
                 "flatten_all_cnames": {},
-                "internal_dns": {"fields": {"reference_zone_id": {}}},
+                "internal_dns": {"fields": {"reference_zone_id": {"ref": "zone"}}},
                 "multi_provider": {},
                 "nameservers": {"fields": {"type": {"nocase": True}}},
                 "ns_ttl": {},
@@ -311,6 +311,7 @@ DEFINITION = {
     "create": ["PATCH", "/accounts/{account_id}/dns_settings"],
     "read": ["GET", "/accounts/{account_id}/dns_settings"],
     "update": ["PATCH", "/accounts/{account_id}/dns_settings"],
+    "targets": {"zone": {"label": "zone", "list": "/zones", "name": "name", "id": "id"}},
 }
 
 ARGUMENT_SPEC = {

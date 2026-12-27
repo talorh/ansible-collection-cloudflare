@@ -1,0 +1,35 @@
+---
+ai.gateway:
+  - module: ai_gateway
+    options: {account_id: "{{ env.account }}", id: ansible-test-gateway, cache_ttl: 300, rate_limiting_interval: 60, rate_limiting_limit: 500, rate_limiting_technique: sliding}
+    change: {cache_ttl: 0, collect_logs: false}
+  - module: ai_gateway_dynamic_routing
+    options:
+      account_id: "{{ env.account }}"
+      gateway_id: ansible-test-gateway
+      name: chat
+      elements:
+        - {id: start, type: start, outputs: {next: {element_id: first}}}
+        - id: first
+          type: model
+          properties: {provider: workers-ai, model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", retries: 1, timeout: 10000}
+          outputs: {success: {element_id: end}, fallback: {element_id: end}}
+        - {id: end, type: end, outputs: {}}
+    change:
+      elements:
+        - {id: start, type: start, outputs: {next: {element_id: first}}}
+        - id: first
+          type: model
+          properties: {provider: workers-ai, model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", retries: 2, timeout: 20000}
+          outputs: {success: {element_id: end}, fallback: {element_id: end}}
+        - {id: end, type: end, outputs: {}}
+
+ai.search:
+  - module: ai_search_namespace
+    settle: 10
+    options: {account_id: "{{ env.account }}", name: ansible-test-search, description: One}
+    change: {description: Two}
+  - module: ai_search_instance
+    settle: 15
+    options: {account_id: "{{ env.account }}", namespace: ansible-test-search, id: ansible-test-index, max_num_results: 5}
+    change: {max_num_results: 8}

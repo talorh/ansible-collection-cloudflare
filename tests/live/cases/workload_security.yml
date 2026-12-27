@@ -1,0 +1,59 @@
+---
+workload_security.policies:
+  - module: zero_trust_cws_workload
+    save: workload
+    options: {account_id: "{{ env.account }}", name: ansible-test-workload, filter: application.name == "Cloudflare"}
+    change: {description: Changed}
+  - module: zero_trust_cws_rego_module
+    options: {account_id: "{{ env.account }}", name: ansible-test-module, rego_source: "package lib.ansible_test\n\nprivate if {\n  input.http.request.body.enabled == false\n}\n"}
+    change: {rego_source: "package lib.ansible_test\n\nprivate if {\n  input.http.request.body.enabled == true\n}\n"}
+  - module: zero_trust_cws_rego_metadata
+    options: {account_id: "{{ env.account }}", name: ansible-test-metadata, import_path: metadata.ansible_test, data: {regions: [ap-southeast-2], strict: true}}
+    change: {data: {regions: [ap-southeast-4]}}
+  - module: zero_trust_cws_policy
+    save: policy
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-policy
+      filter: application.name == "Cloudflare" and application.service == "r2"
+      entrypoint: valid
+      rego_source: |
+        package policy.ansible_test
+
+        default valid := false
+
+        valid if {
+          input.http.request.method == "GET"
+        }
+    change: {description: Changed}
+  - module: zero_trust_cws_policy_set
+    save: set
+    options: {account_id: "{{ env.account }}", name: ansible-test-set, policies: [{policy_id: "{{ policy.id }}", enforce: false}]}
+    change: {include_workload_ids: ["{{ workload.id }}"], policies: [{policy_id: "{{ policy.id }}", enforce: true}]}
+  - module: zero_trust_cws_domain_acl
+    save: acl
+    options: {account_id: "{{ env.account }}", name: ansible-test-acl, default_action: BLOCK, entries: [{domain: .example.com, action: ALLOW}]}
+    change: {entries: [{domain: .example.com, action: ALLOW}, {domain: example.net, action: BLOCK}]}
+  - module: zero_trust_cws_basic_auth_credential
+    save: credential
+    options: {account_id: "{{ env.account }}", username: ansible-test-user}
+  - module: zero_trust_cws_basic_auth_secret
+    options: {account_id: "{{ env.account }}", credential_id: "{{ credential.id }}", password: ansible-test-not-a-real-password, expires_at: "2027-07-01T00:00:00Z"}
+  - module: zero_trust_cws_deployment
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-deployment
+      default_mode: ALLOW
+      policy_set_ids: ["{{ set.id }}"]
+      basic_auth_credential_ids: ["{{ credential.id }}"]
+    change: {default_mode: BLOCK, domain_acl_id: "{{ acl.id }}"}
+
+workload_security.tenant:
+  - module: zero_trust_cws_tenant_structure
+    save: structure
+    options: {account_id: "{{ env.account }}", name: ansible-test-structure, application: aws, import_path: tenant.aws.ansible_test}
+    change: {name: ansible-test-structure-2}
+    change_by_id: true
+  - module: zero_trust_cws_tenant_structure_node
+    options: {account_id: "{{ env.account }}", structure_id: "{{ structure.id }}", native_id: r-exmp, node_kind: root, name: Example}
+    change: {name: Changed}

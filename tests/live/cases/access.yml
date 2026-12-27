@@ -1,0 +1,112 @@
+---
+access.settings:
+  - module: zero_trust_organization
+    check_only: true
+    options: {account_id: "{{ env.account }}", session_duration: 13h, user_seat_expiration_inactive_time: 1461h}
+  - module: zero_trust_access_key_configuration
+    check_only: true
+    options: {account_id: "{{ env.account }}", key_rotation_interval_days: 30}
+
+access.application:
+  - module: zero_trust_access_tag
+    options: {account_id: "{{ env.account }}", name: ansible-test-tag}
+  - module: zero_trust_access_service_token
+    save: token
+    options: {account_id: "{{ env.account }}", name: ansible-test-token, duration: 8760h}
+    change: {duration: 17520h}
+  - module: zero_trust_access_policy
+    save: policy
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-policy
+      decision: non_identity
+      include: [{service_token: {token_id: "{{ token.id }}"}}]
+    change:
+      include: [{service_token: {token_id: "{{ token.id }}"}}, {ip: {ip: 192.0.2.0/24}}]
+      exclude: [{geo: {country_code: AQ}}]
+  - module: zero_trust_access_application
+    save: app
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-app
+      type: self_hosted
+      domain: ansible-test-access.example.com
+      session_duration: 12h
+      tags: [ansible-test-tag]
+      policies: [{id: "{{ policy.id }}"}]
+    change:
+      domain: ansible-test-access.example.com/admin
+      session_duration: 8h
+      policies:
+        - {id: "{{ policy.id }}"}
+        - {name: Own, decision: deny, include: [{everyone: {}}]}
+
+access.ssh:
+  - module: zero_trust_access_application
+    save: app
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-ssh
+      type: ssh
+      domain: ansible-test-ssh.example.com
+  - module: zero_trust_access_short_lived_certificate
+    options: {account_id: "{{ env.account }}", app_id: "{{ app.id }}"}
+
+access.saas:
+  - module: zero_trust_access_application
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-saas
+      type: saas
+      saas_app:
+        auth_type: saml
+        sp_entity_id: https://crm.example.net/saml/metadata
+        consumer_service_url: https://crm.example.net/saml/acs
+        name_id_format: email
+    change:
+      saas_app:
+        auth_type: saml
+        sp_entity_id: https://crm.example.net/saml/metadata
+        consumer_service_url: https://crm.example.net/saml/acs2
+        name_id_format: id
+
+access.group:
+  - module: zero_trust_access_group
+    options: {account_id: "{{ env.account }}", name: ansible-test-group, include: [{email_domain: {domain: example.com}}]}
+    change: {require: [{geo: {country_code: AU}}]}
+
+access.identity_provider:
+  - module: zero_trust_access_identity_provider
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-idp
+      type: github
+      config: {client_id: ansible-test, client_secret: not-a-real-secret}
+
+access.custom_page:
+  - module: zero_trust_access_custom_page
+    options: {account_id: "{{ env.account }}", name: ansible-test-page, type: forbidden, custom_html: "<html><body>No access</body></html>"}
+    change: {custom_html: "<html><body>Sorry</body></html>"}
+
+access.mtls:
+  - module: zero_trust_access_mtls_hostname_settings
+    check_only: true
+    options: {account_id: "{{ env.account }}", settings: [{hostname: ansible-test-mtls.example.com, client_certificate_forwarding: true}]}
+
+access.target:
+  - module: zero_trust_access_infrastructure_target
+    options: {account_id: "{{ env.account }}", hostname: ansible-test-target, ip: {ipv4: {ip_addr: 10.99.0.15}}}
+    change: {ip: {ipv4: {ip_addr: 10.99.0.16}}}
+
+access.mcp:
+  - module: zero_trust_access_ai_controls_mcp_server
+    options: {account_id: "{{ env.account }}", id: ansible-test-docs, name: ansible-test-docs, hostname: https://docs.mcp.cloudflare.com/mcp, auth_type: unauthenticated}
+    change: {description: Cloudflare documentation}
+  - module: zero_trust_access_ai_controls_mcp_portal
+    options:
+      account_id: "{{ env.account }}"
+      id: ansible-test-portal
+      name: ansible-test-portal
+      hostname: ansible-test-mcp.example.com
+      servers: [{server_id: ansible-test-docs}]
+    change: {description: Staff tools}

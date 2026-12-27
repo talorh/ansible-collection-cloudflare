@@ -126,6 +126,7 @@ options:
       certificate_id:
         description:
           - Identifier of the certificate to bind to.
+          - You can use a name in place of an ID.
         type: str
       class_name:
         description:
@@ -134,6 +135,7 @@ options:
       database_id:
         description:
           - Identifier of the D1 database to bind to.
+          - You can use a name in place of an ID.
         type: str
       dataset:
         description:
@@ -214,6 +216,7 @@ options:
       namespace_id:
         description:
           - Namespace identifier tag.
+          - You can use a name in place of an ID.
         type: str
       network_id:
         description:
@@ -308,6 +311,7 @@ options:
       service_id:
         description:
           - Identifier of the VPC service to bind to.
+          - You can use a name in place of an ID.
         type: str
       simple:
         description:
@@ -333,6 +337,7 @@ options:
       store_id:
         description:
           - ID of the store containing the secret.
+          - You can use a name in place of an ID.
         type: str
       stream:
         description:
@@ -345,6 +350,7 @@ options:
       tunnel_id:
         description:
           - UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
+          - You can use a name in place of an ID.
         type: str
       type:
         description:
@@ -1902,9 +1908,9 @@ DEFINITION = {
                 "allowed_sender_addresses": {},
                 "app_id": {},
                 "bucket_name": {},
-                "certificate_id": {},
+                "certificate_id": {"ref": "mtls_certificate"},
                 "class_name": {"kept": True},
-                "database_id": {},
+                "database_id": {"ref": "d1_database"},
                 "dataset": {},
                 "destination_address": {},
                 "dispatch_namespace": {},
@@ -1920,7 +1926,7 @@ DEFINITION = {
                 "key_jwk": {"secret": True},
                 "name": {},
                 "namespace": {},
-                "namespace_id": {"kept": True},
+                "namespace_id": {"ref": "kv_namespace", "kept": True},
                 "network_id": {},
                 "old_name": {},
                 "outbound": {
@@ -1936,12 +1942,12 @@ DEFINITION = {
                 "script_name": {},
                 "secret_name": {},
                 "service": {},
-                "service_id": {},
+                "service_id": {"ref": "vpc_service"},
                 "simple": {"fields": {"limit": {}, "mitigation_timeout": {}, "period": {}}},
-                "store_id": {},
+                "store_id": {"ref": "secrets_store"},
                 "stream": {},
                 "text": {"hidden": True},
-                "tunnel_id": {},
+                "tunnel_id": {"ref": "tunnel"},
                 "type": {"nocase": True},
                 "usages": {"unordered": True, "nocase": True},
                 "version_id": {},
@@ -2022,6 +2028,46 @@ DEFINITION = {
     "id": "script_name",
     "required": ["files"],
     "defaults": {"logpush": False, "usage_model": "standard"},
+    "targets": {
+        "d1_database": {
+            "label": "D1 database",
+            "list": "/accounts/{account_id}/d1/database",
+            "name": "name",
+            "id": "uuid",
+        },
+        "kv_namespace": {
+            "label": "KV namespace",
+            "list": "/accounts/{account_id}/storage/kv/namespaces",
+            "name": "title",
+            "id": "id",
+        },
+        "mtls_certificate": {
+            "label": "mTLS certificate",
+            "list": "/accounts/{account_id}/mtls_certificates",
+            "name": "name",
+            "id": "id",
+        },
+        "secrets_store": {
+            "label": "secrets store",
+            "list": "/accounts/{account_id}/secrets_store/stores",
+            "name": "name",
+            "id": "id",
+        },
+        "tunnel": {
+            "label": "tunnel",
+            "list": "/accounts/{account_id}/tunnels",
+            "name": "name",
+            "id": "id",
+            "list_query": {"is_deleted": False},
+            "dead": {"deleted_at": ["*"]},
+        },
+        "vpc_service": {
+            "label": "Workers VPC service",
+            "list": "/accounts/{account_id}/connectivity/directory/services",
+            "name": "name",
+            "id": "service_id",
+        },
+    },
 }
 
 ARGUMENT_SPEC = {

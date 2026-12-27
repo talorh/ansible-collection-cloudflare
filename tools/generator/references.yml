@@ -1,0 +1,160 @@
+# Options that hold the ID of another object, so people can write its name instead.
+#
+# targets: how to look a name up. Either the resource to look for, or the list to read.
+# everywhere: options with these names, in every resource. A path matches the end of an option's path.
+# resources: more options for one resource, or null for an option that isn't an ID.
+---
+targets:
+  tunnel: {label: tunnel, list: "/accounts/{account_id}/tunnels", name: name, id: id, list_query: {is_deleted: false}, dead: {deleted_at: ["*"]}}
+  zone: {label: zone, list: /zones, name: name, id: id}
+  member: {label: account member, list: "/accounts/{account_id}/members", name: user.email, id: id}
+  permission_group: {label: permission group, list: "/accounts/{account_id}/iam/permission_groups", name: name, id: id}
+  resource_group: {label: resource group, list: "/accounts/{account_id}/iam/resource_groups", name: name, id: id}
+  managed_ruleset: {label: ruleset, list: "/{scope}/rulesets", name: name, id: id}
+  dlp_profile: {label: DLP profile, list: "/accounts/{account_id}/dlp/profiles", name: name, id: id, list_query: {all: true}}
+  dlp_entry: {label: DLP detection, list: "/accounts/{account_id}/dlp/entries", name: name, id: id}
+  sensitivity_level: {label: sensitivity level, list: "/accounts/{account_id}/dlp/sensitivity_groups/{group_id}/levels", name: name, id: id}
+  ordered_level: {label: sensitivity level, list: "/accounts/{account_id}/dlp/sensitivity_groups/{sensitivity_group_id}/levels", name: name, id: id}
+  finding_type: {label: finding type, list: "/accounts/{account_id}/data-security/posture/finding_types", name: name, id: id}
+  virtual_network: {resource: zero_trust_tunnel_cloudflared_virtual_network}
+  identity_provider: {resource: zero_trust_access_identity_provider}
+  access_application: {resource: zero_trust_access_application}
+  access_policy: {resource: zero_trust_access_policy}
+  access_group: {resource: zero_trust_access_group}
+  access_custom_page: {resource: zero_trust_access_custom_page}
+  service_token: {resource: zero_trust_access_service_token}
+  gateway_list: {resource: zero_trust_list}
+  posture_rule: {resource: zero_trust_device_posture_rule}
+  posture_integration: {resource: zero_trust_device_posture_integration}
+  device_profile: {resource: zero_trust_device_custom_profile}
+  device_subnet: {resource: zero_trust_device_subnet}
+  dex_rule: {resource: zero_trust_dex_rule}
+  dns_view: {resource: account_dns_settings_internal_view}
+  data_tag_category: {resource: zero_trust_dlp_data_tag_category}
+  data_class: {resource: zero_trust_dlp_data_class}
+  sensitivity_group: {resource: zero_trust_dlp_sensitivity_group}
+  word_check: {resource: zero_trust_dlp_proximity_validator}
+  casb_webhook: {resource: zero_trust_casb_webhook}
+  casb_integration: {resource: zero_trust_casb_integration}
+  cws_policy: {resource: zero_trust_cws_policy}
+  cws_policy_set: {resource: zero_trust_cws_policy_set}
+  cws_workload: {resource: zero_trust_cws_workload}
+  cws_domain_acl: {resource: zero_trust_cws_domain_acl}
+  cws_credential: {resource: zero_trust_cws_basic_auth_credential}
+  cws_structure: {resource: zero_trust_cws_tenant_structure}
+  waiting_room: {resource: waiting_room}
+  queue: {resource: queue}
+  kv_namespace: {resource: workers_kv_namespace}
+  d1_database: {resource: d1_database}
+  vpc_service: {resource: connectivity_directory_service}
+  worker: {resource: worker}
+  mtls_certificate: {resource: mtls_certificate}
+  secrets_store: {resource: secrets_store}
+  list: {resource: list}
+  share: {resource: share}
+  site: {resource: magic_transit_site}
+  site_lan: {resource: magic_transit_site_lan}
+  bgp_filter: {resource: magic_wan_bgp_filter_profile}
+  pool: {resource: load_balancer_pool}
+  monitor: {resource: load_balancer_monitor}
+  monitor_group: {resource: load_balancer_monitor_group}
+  notification_webhook: {resource: notification_policy_webhooks}
+  transfer_peer: {resource: dns_zone_transfers_peer}
+  transfer_tsig: {resource: dns_zone_transfers_tsig}
+  user_group: {resource: user_group}
+  flagship_app: {resource: flagship_app}
+  search_token: {resource: ai_search_token}
+  credential_set: {resource: vulnerability_scanner_credential_set}
+
+everywhere:
+  tunnel_id: tunnel
+  virtual_network_id: virtual_network
+  vnet_id: virtual_network
+  identity_provider_id: identity_provider
+  include.group.id: access_group
+  exclude.group.id: access_group
+  require.group.id: access_group
+  email_list.id: gateway_list
+  ip_list.id: gateway_list
+  login_method.id: identity_provider
+  service_token.token_id: service_token
+  linked_app_token.app_uid: access_application
+  device_posture.integration_uid: posture_rule
+  waiting_room_id: waiting_room
+  queue_id: queue
+  store_id: secrets_store
+  share_id: share
+  site_id: site
+  dns_resolvers.ipv4.vnet_id: virtual_network
+  mtls_certificate_id: mtls_certificate
+  bindings.certificate_id: mtls_certificate
+  bindings.service_id: vpc_service
+  bindings.namespace_id: kv_namespace
+  bindings.database_id: d1_database
+  reference_zone_id: zone
+  export_filter_id: bgp_filter
+  import_filter_id: bgp_filter
+
+resources:
+  account_member: {policies.permission_groups.id: permission_group, policies.resource_groups.id: resource_group}
+  user_group: {policies.permission_groups.id: permission_group, policies.resource_groups.id: resource_group}
+  user_group_members: {user_group_id: user_group, members.id: member}
+  account_dns_settings_internal_view: {zones: zone}
+  dns_zone_transfers_incoming: {peers: transfer_peer}
+  dns_zone_transfers_outgoing: {peers: transfer_peer}
+  dns_zone_transfers_peer: {tsig_id: transfer_tsig}
+  load_balancer:
+    default_pools: pool
+    fallback_pool: pool
+    country_pools: pool
+    pop_pools: pool
+    region_pools: pool
+    rules.overrides.default_pools: pool
+    rules.overrides.fallback_pool: pool
+    rules.overrides.country_pools: pool
+    rules.overrides.pop_pools: pool
+    rules.overrides.region_pools: pool
+  load_balancer_pool: {monitor: monitor, monitor_group: monitor_group}
+  load_balancer_monitor_group: {members.monitor_id: monitor}
+  notification_policy: {mechanisms.webhooks.id: notification_webhook, filters.pool_id: pool, filters.tunnel_id: tunnel}
+  ruleset: {rules.action_parameters.id: managed_ruleset}
+  list_item: {list_id: list}
+  workers_kv: {namespace_id: kv_namespace}
+  worker_version: {worker_id: worker}
+  hyperdrive_config: {mtls.ca_certificate_id: mtls_certificate}
+  flagship_flag: {app_id: flagship_app}
+  ai_search_instance: {token_id: search_token}
+  magic_transit_site_acl: {lan_1.lan_id: site_lan, lan_2.lan_id: site_lan}
+  vulnerability_scanner_credential: {credential_set_id: credential_set}
+  zero_trust_access_application:
+    allowed_idps: identity_provider
+    custom_pages: access_custom_page
+    policies.id: access_policy
+    scim_config.idp_uid: identity_provider
+    saas_app.custom_attributes.source.name_by_idp.idp_id: identity_provider
+  zero_trust_access_policy: {approval_groups.email_list_uuid: gateway_list}
+  zero_trust_access_short_lived_certificate: {app_id: access_application}
+  zero_trust_device_custom_profile_local_domain_fallback: {policy_id: device_profile}
+  zero_trust_device_deployment_groups: {policy_ids: device_profile}
+  zero_trust_device_ip_profile: {subnet_id: device_subnet}
+  zero_trust_device_posture_rule: {input.connection_id: posture_integration, input.id: gateway_list}
+  zero_trust_dex_test: {target_policies.id: dex_rule}
+  zero_trust_gateway_policy: {rule_settings.resolve_dns_internally.view_id: dns_view}
+  zero_trust_risk_scoring_integration: {reference_id: identity_provider}
+  zero_trust_dlp_custom_entry: {profile_id: dlp_profile, validator_ids: word_check}
+  zero_trust_dlp_custom_profile:
+    data_classes: data_class
+    shared_entries.entry_id: dlp_entry
+    sensitivity_levels.group_id: sensitivity_group
+    sensitivity_levels.level_id: sensitivity_level
+  zero_trust_dlp_data_class: {sensitivity_levels.group_id: sensitivity_group, sensitivity_levels.level_id: sensitivity_level}
+  zero_trust_dlp_data_tag: {category_id: data_tag_category}
+  zero_trust_dlp_sensitivity_level: {sensitivity_group_id: sensitivity_group}
+  zero_trust_dlp_sensitivity_level_order: {sensitivity_group_id: sensitivity_group, level_ids: ordered_level}
+  zero_trust_casb_integration: {dlp_profiles: dlp_profile}
+  zero_trust_casb_finding_type: {integration_ids: casb_integration}
+  zero_trust_casb_policy: {finding_type_id: finding_type, integration_ids: casb_integration, actions.webhook_configs.webhook_config_id: casb_webhook}
+  zero_trust_cws_basic_auth_secret: {credential_id: cws_credential}
+  zero_trust_cws_deployment: {basic_auth_credential_ids: cws_credential, domain_acl_id: cws_domain_acl, policy_set_ids: cws_policy_set}
+  zero_trust_cws_policy_set: {exclude_workload_ids: cws_workload, include_workload_ids: cws_workload, policies.policy_id: cws_policy}
+  zero_trust_cws_tenant_structure_node: {structure_id: cws_structure}

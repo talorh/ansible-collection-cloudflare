@@ -96,7 +96,7 @@ class Ruleset(Resource):
     def absent(self):
         if not self.params.get("keep_other_rules"):
             return super().absent()
-        current = self.find()
+        current = self.existing()
         there = (current or {}).get("rules") or []
         going = [rule["ref"] for rule in self.params.get("rules") or []]
         left = [self.sendable(rule) for rule in there if rule.get("ref") not in going]

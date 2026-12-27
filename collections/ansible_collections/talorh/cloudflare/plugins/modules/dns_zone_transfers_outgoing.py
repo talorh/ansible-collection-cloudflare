@@ -32,6 +32,7 @@ options:
   peers:
     description:
       - A list of peer tags.
+      - You can use a name in place of an ID.
       - Required when the object doesn't exist yet.
     type: list
     elements: str
@@ -126,12 +127,20 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "dns_zone_transfers_outgoing",
-    "fields": {"name": {}, "peers": {"unordered": True}},
+    "fields": {"name": {}, "peers": {"unordered": True, "ref": "transfer_peer"}},
     "create": ["POST", "/zones/{zone_id}/secondary_dns/outgoing"],
     "read": ["GET", "/zones/{zone_id}/secondary_dns/outgoing"],
     "update": ["PUT", "/zones/{zone_id}/secondary_dns/outgoing"],
     "delete": ["DELETE", "/zones/{zone_id}/secondary_dns/outgoing"],
     "required": ["name", "peers"],
+    "targets": {
+        "transfer_peer": {
+            "label": "secondary DNS peer",
+            "list": "/accounts/{account_id}/secondary_dns/peers",
+            "name": "name",
+            "id": "id",
+        }
+    },
 }
 
 ARGUMENT_SPEC = {

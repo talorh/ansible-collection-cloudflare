@@ -31,7 +31,7 @@ options:
     type: str
   share_id:
     description:
-      - The ID of the share.
+      - The ID or name of the share.
     type: str
     required: true
   recipient_account_id:
@@ -187,6 +187,10 @@ DEFINITION = {
     "match": ["recipient_account_id"],
     "required": ["recipient_account_id"],
     "immutable": ["recipient_account_id"],
+    "path_refs": {"share_id": "share"},
+    "targets": {
+        "share": {"label": "resource share", "list": "/accounts/{account_id}/shares", "name": "name", "id": "id"}
+    },
 }
 
 ARGUMENT_SPEC = {

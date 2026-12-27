@@ -125,11 +125,11 @@ options:
     type: int
   monitor:
     description:
-      - The ID of the monitor that checks these servers.
+      - The ID or name of the monitor that checks these servers.
     type: str
   monitor_group:
     description:
-      - The ID of the monitor group that checks these servers.
+      - The ID or name of the monitor group that checks these servers.
     type: str
   name:
     description:
@@ -247,6 +247,7 @@ options:
         description:
           - The virtual network subnet ID the origin belongs in. Virtual network must also belong to the
             account.
+          - You can use a name in place of an ID.
         type: str
       weight:
         description:
@@ -626,8 +627,8 @@ DEFINITION = {
         },
         "longitude": {},
         "minimum_origins": {},
-        "monitor": {},
-        "monitor_group": {},
+        "monitor": {"ref": "monitor"},
+        "monitor_group": {"ref": "monitor_group"},
         "name": {},
         "notification_email": {"hidden": True},
         "notification_filter": {
@@ -646,7 +647,7 @@ DEFINITION = {
                 "header": {"fields": {"host": {"wire": "Host"}}},
                 "name": {},
                 "port": {"default": 0},
-                "virtual_network_id": {},
+                "virtual_network_id": {"ref": "virtual_network"},
                 "weight": {"default": 1},
             },
         },
@@ -659,6 +660,28 @@ DEFINITION = {
     "match": ["name"],
     "required": ["name", "origins"],
     "defaults": {"enabled": True, "minimum_origins": 1},
+    "targets": {
+        "monitor": {
+            "label": "load balancing monitor",
+            "list": "/accounts/{account_id}/load_balancers/monitors",
+            "name": "description",
+            "id": "id",
+        },
+        "monitor_group": {
+            "label": "monitor group",
+            "list": "/accounts/{account_id}/load_balancers/monitor_groups",
+            "name": "description",
+            "id": "id",
+        },
+        "virtual_network": {
+            "label": "virtual network",
+            "list": "/accounts/{account_id}/teamnet/virtual_networks",
+            "name": "name",
+            "id": "id",
+            "list_query": {"is_deleted": False},
+            "dead": {"deleted_at": ["*"]},
+        },
+    },
 }
 
 ARGUMENT_SPEC = {

@@ -32,7 +32,7 @@ options:
     type: str
   worker_id:
     description:
-      - The ID of the Worker.
+      - The ID or name of the Worker.
     type: str
     required: true
   bindings:
@@ -68,6 +68,7 @@ options:
       certificate_id:
         description:
           - 'For V(type: mtls_certificate): Identifier of the certificate to bind to.'
+          - You can use a name in place of an ID.
         type: str
       class_name:
         description:
@@ -78,6 +79,7 @@ options:
       database_id:
         description:
           - 'For V(type: d1): Identifier of the D1 database to bind to.'
+          - You can use a name in place of an ID.
         type: str
       dataset:
         description:
@@ -190,6 +192,7 @@ options:
         description:
           - 'For V(type: durable_object_namespace) or V(type: kv_namespace): Namespace identifier tag.'
           - 'For V(type: ratelimit): Identifier of the rate limit namespace to bind to.'
+          - You can use a name in place of an ID.
         type: str
       network_id:
         description:
@@ -271,6 +274,7 @@ options:
       service_id:
         description:
           - 'For V(type: vpc_service): Identifier of the VPC service to bind to.'
+          - You can use a name in place of an ID.
         type: str
       simple:
         description:
@@ -296,6 +300,7 @@ options:
       store_id:
         description:
           - 'For V(type: secrets_store_secret): ID of the store containing the secret.'
+          - You can use a name in place of an ID.
         type: str
       stream:
         description:
@@ -309,6 +314,7 @@ options:
         description:
           - 'For V(type: vpc_network): UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with
             network_id.'
+          - You can use a name in place of an ID.
         type: str
       type:
         description:
@@ -559,6 +565,10 @@ options:
     type: list
     elements: dict
     suboptions:
+      content_type:
+        description:
+          - The type of the file. The module works it out from the name when you leave this out.
+        type: str
       name:
         description:
           - The name of the file.
@@ -1537,9 +1547,9 @@ DEFINITION = {
                 "allowed_sender_addresses": {},
                 "app_id": {},
                 "bucket_name": {},
-                "certificate_id": {},
+                "certificate_id": {"ref": "mtls_certificate"},
                 "class_name": {"kept": True},
-                "database_id": {"kept": True},
+                "database_id": {"ref": "d1_database", "kept": True},
                 "dataset": {},
                 "destination_address": {},
                 "dispatch_namespace": {},
@@ -1556,7 +1566,7 @@ DEFINITION = {
                 "key_jwk": {"secret": True},
                 "name": {},
                 "namespace": {},
-                "namespace_id": {"kept": True},
+                "namespace_id": {"ref": "kv_namespace", "kept": True},
                 "network_id": {},
                 "old_name": {},
                 "outbound": {
@@ -1571,12 +1581,12 @@ DEFINITION = {
                 "script_name": {"kept": True},
                 "secret_name": {},
                 "service": {},
-                "service_id": {},
+                "service_id": {"ref": "vpc_service"},
                 "simple": {"fields": {"limit": {}, "mitigation_timeout": {}, "period": {}}},
-                "store_id": {},
+                "store_id": {"ref": "secrets_store"},
                 "stream": {},
                 "text": {"hidden": True},
-                "tunnel_id": {},
+                "tunnel_id": {"ref": "tunnel"},
                 "type": {"nocase": True},
                 "usages": {"unordered": True},
                 "version_id": {},
@@ -1608,7 +1618,7 @@ DEFINITION = {
                 "transferred_classes": {"fields": {"from": {}, "from_script": {}, "to": {}}},
             }
         },
-        "modules": {"unordered": True, "fields": {"name": {}}},
+        "modules": {"unordered": True, "fields": {"content_type": {}, "name": {}}},
         "placement": {
             "fields": {
                 "host": {},
@@ -1636,6 +1646,48 @@ DEFINITION = {
         "usage_model",
     ],
     "defaults": {"usage_model": "standard"},
+    "path_refs": {"worker_id": "worker"},
+    "targets": {
+        "d1_database": {
+            "label": "D1 database",
+            "list": "/accounts/{account_id}/d1/database",
+            "name": "name",
+            "id": "uuid",
+        },
+        "kv_namespace": {
+            "label": "KV namespace",
+            "list": "/accounts/{account_id}/storage/kv/namespaces",
+            "name": "title",
+            "id": "id",
+        },
+        "mtls_certificate": {
+            "label": "mTLS certificate",
+            "list": "/accounts/{account_id}/mtls_certificates",
+            "name": "name",
+            "id": "id",
+        },
+        "secrets_store": {
+            "label": "secrets store",
+            "list": "/accounts/{account_id}/secrets_store/stores",
+            "name": "name",
+            "id": "id",
+        },
+        "tunnel": {
+            "label": "tunnel",
+            "list": "/accounts/{account_id}/tunnels",
+            "name": "name",
+            "id": "id",
+            "list_query": {"is_deleted": False},
+            "dead": {"deleted_at": ["*"]},
+        },
+        "vpc_service": {
+            "label": "Workers VPC service",
+            "list": "/accounts/{account_id}/connectivity/directory/services",
+            "name": "name",
+            "id": "service_id",
+        },
+        "worker": {"label": "Worker", "list": "/accounts/{account_id}/workers/workers", "name": "name", "id": "id"},
+    },
 }
 
 ARGUMENT_SPEC = {
@@ -1837,6 +1889,7 @@ ARGUMENT_SPEC = {
         type="list",
         elements="dict",
         options={
+            "content_type": dict(type="str"),
             "name": dict(type="str", required=True),
             "content": dict(type="str"),
             "src": dict(type="path"),

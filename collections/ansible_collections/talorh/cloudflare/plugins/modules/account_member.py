@@ -60,7 +60,7 @@ options:
         suboptions:
           id:
             description:
-              - The ID of the permission group. Set this or O(policies.permission_groups.name).
+              - The ID or name of the permission group. Set this or O(policies.permission_groups.name).
             type: str
           name:
             description:
@@ -76,7 +76,7 @@ options:
         suboptions:
           id:
             description:
-              - The ID of the resource group. Set this or O(policies.resource_groups.name).
+              - The ID or name of the resource group. Set this or O(policies.resource_groups.name).
             type: str
           name:
             description:
@@ -300,8 +300,8 @@ DEFINITION = {
             "unordered": True,
             "fields": {
                 "access": {"nocase": True},
-                "permission_groups": {"unordered": True, "fields": {"id": {}}},
-                "resource_groups": {"unordered": True, "fields": {"id": {}}},
+                "permission_groups": {"unordered": True, "fields": {"id": {"ref": "permission_group"}}},
+                "resource_groups": {"unordered": True, "fields": {"id": {"ref": "resource_group"}}},
             },
         },
         "roles": {"unordered": True, "hidden": True, "pick": "id"},
@@ -315,6 +315,20 @@ DEFINITION = {
     "match": ["email"],
     "required": ["email"],
     "immutable": ["email", "status"],
+    "targets": {
+        "permission_group": {
+            "label": "permission group",
+            "list": "/accounts/{account_id}/iam/permission_groups",
+            "name": "name",
+            "id": "id",
+        },
+        "resource_group": {
+            "label": "resource group",
+            "list": "/accounts/{account_id}/iam/resource_groups",
+            "name": "name",
+            "id": "id",
+        },
+    },
 }
 
 ARGUMENT_SPEC = {

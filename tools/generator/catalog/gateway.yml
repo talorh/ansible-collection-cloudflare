@@ -1,0 +1,190 @@
+_area:
+  title: Gateway
+  about: Cloudflare Gateway policies, lists, DNS locations, certificates and settings.
+  scope: account
+
+zero_trust_gateway_policy:
+  title: Gateway policies
+  singular: Gateway policy
+  permissions: [Zero Trust Write]
+  about: Creates DNS, network, HTTP, egress and resolver policies.
+  docs: cloudflare-one/traffic-controls/
+  plans: []
+  match: [name]
+  query: {}
+  dead: {deleted_at: ["*"]}
+  options:
+    name: {description: "The name of the policy."}
+    action: {description: "What to do with the traffic that matches. Each kind of policy allows different actions."}
+    enabled: {description: "Whether the policy is on."}
+    filters: {unordered: true, description: "The kind of policy. Use one of `dns`, `http`, `l4`, `egress` or `dns_resolver`."}
+    traffic: {description: "The expression for the traffic, such as `any(dns.content_category[*] in {68 178})`."}
+    identity: {description: "The expression for the person, such as `any(identity.groups.name[*] in {\"Finance\"})`."}
+    device_posture: {description: "The expression for the device."}
+    precedence: {description: "The place of the policy in the order. Lower numbers are checked first."}
+    rule_settings: {description: "More settings for some of the actions."}
+    rule_settings.quarantine.file_types: {unordered: true}
+  examples:
+    - name: Block sites that are a security risk
+      options:
+        name: Block security risks
+        action: block
+        enabled: true
+        filters: [dns]
+        traffic: any(dns.security_category[*] in {68 178 80 83 176 175 117 131 134 151 153})
+        precedence: 10
+        rule_settings: {block_page_enabled: true, block_reason: This site is a security risk}
+    - name: Don't inspect banking sites
+      options:
+        name: Do not inspect banking
+        action: "off"
+        enabled: true
+        filters: [http]
+        traffic: any(http.conn.domains[*] in $f174e90afafe4643bbbc4a0ed4fc8415)
+        precedence: 20
+
+zero_trust_list:
+  title: Gateway lists
+  singular: list
+  plural: gateway_lists
+  permissions: [Zero Trust Write]
+  about: Creates lists of domains, addresses, device serial numbers and more, to use in Gateway and Access policies.
+  docs: cloudflare-one/reusable-components/lists/
+  plans: []
+  handler: zero_trust.GatewayList
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the list."}
+    type: {description: "What the list holds."}
+    items: {unordered: true, description: "Every item. An item that isn't in the list is removed."}
+    items.value: {required: true, nocase: true, description: "The value of the item."}
+  examples:
+    - name: List the domains of our banks
+      options:
+        name: Banking domains
+        type: DOMAIN
+        items: [{value: bank.example.com, description: Main bank}, {value: bank.example.net}]
+
+zero_trust_dns_location:
+  title: Gateway DNS locations
+  singular: DNS location
+  plural: gateway_dns_locations
+  permissions: [Cloudflare Zero Trust Secure DNS Locations Write]
+  about: Creates DNS endpoints for your offices, so Gateway can filter their DNS queries.
+  docs: cloudflare-one/traffic-controls/dns-policies/
+  plans: []
+  match: [name]
+  query: {}
+  missing: [1103]
+  options:
+    name: {description: "The name of the location."}
+    networks: {unordered: true, description: "The public addresses that queries come from."}
+    client_default: {description: "Whether devices with the Cloudflare One Client use this location. An account has one default location."}
+    dns_destination_ips_id: {hidden: true}
+    endpoints.doh.networks: {unordered: true}
+    endpoints.dot.networks: {unordered: true}
+    endpoints.ipv6.networks: {unordered: true}
+  examples:
+    - name: Filter the DNS queries of the Sydney office
+      options: {name: Sydney office, networks: [{network: 192.0.2.1/32}]}
+
+zero_trust_gateway_settings:
+  title: Gateway settings
+  singular: Gateway setting
+  permissions: [Zero Trust Write]
+  about: Changes account-wide Gateway settings, such as TLS inspection, antivirus scanning and the block page.
+  docs: cloudflare-one/traffic-controls/
+  plans: []
+  drop:
+    - settings.block_page.read_only
+    - settings.block_page.source_account
+    - settings.block_page.version
+    - settings.custom_certificate.binding_status
+    - settings.custom_certificate.updated_at
+  required: [settings]
+  options:
+    settings: {description: "The settings to change."}
+  examples:
+    - name: Inspect HTTPS traffic and scan downloads
+      options:
+        settings:
+          tls_decrypt: {enabled: true}
+          antivirus: {enabled_download_phase: true, enabled_upload_phase: true, fail_closed: false}
+          activity_log: {enabled: true}
+
+zero_trust_gateway_logging:
+  title: Gateway logging settings
+  singular: logging setting
+  plural: gateway_logging
+  permissions: [Zero Trust Write]
+  about: Chooses which Gateway activity Cloudflare keeps in its logs.
+  docs: cloudflare-one/insights/logs/
+  plans: []
+  options:
+    redact_pii: {description: "Whether to leave personal details, such as names and email addresses, out of the logs."}
+  examples:
+    - name: Log blocked requests only, without personal details
+      options:
+        redact_pii: true
+        settings_by_rule_type:
+          dns: {log_all: false, log_blocks: true}
+          http: {log_all: false, log_blocks: true}
+          l4: {log_all: false, log_blocks: true}
+
+zero_trust_gateway_certificate:
+  title: Gateway certificates
+  singular: Gateway certificate
+  permissions: [Zero Trust Write]
+  about: Creates and turns on the certificate that Gateway inspects HTTPS traffic with.
+  docs: cloudflare-one/team-and-resources/devices/user-side-certificates/
+  plans: []
+  handler: zero_trust.GatewayCertificate
+  match: []
+  notes:
+    - Certificates have no name. Without O(id), the module uses the newest certificate that Cloudflare made, and only creates one when there is none.
+    - A new certificate must be installed on your devices before you use it to inspect traffic.
+  options:
+    activate: {where: local, description: "Whether Cloudflare can use the certificate. Choose the one to use with `talorh.cloudflare.zero_trust_gateway_settings`."}
+    validity_period_days: {immutable: false, hidden: true, description: "How many days a new certificate is valid. The default is five years."}
+    region: {immutable: false, hidden: true}
+  examples:
+    - name: Make sure there is a certificate, and that it can be used
+      options: {activate: true}
+      task: {register: gateway_certificate}
+
+zero_trust_gateway_pacfile:
+  title: Gateway PAC files
+  singular: PAC file
+  plural: gateway_pacfiles
+  permissions: [Zero Trust Write]
+  about: Hosts PAC files, which tell browsers when to use a Gateway proxy endpoint.
+  docs: cloudflare-one/networks/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the file."}
+    contents: {description: "The JavaScript of the PAC file."}
+    slug: {description: "The name of the file in its address."}
+  examples:
+    - name: Send web traffic to the proxy endpoint
+      options: {name: Office browsers, slug: office, contents: "{{ lookup('ansible.builtin.file', 'office.pac') }}"}
+
+zero_trust_gateway_proxy_endpoint:
+  title: Gateway proxy endpoints
+  singular: proxy endpoint
+  plural: gateway_proxy_endpoints
+  permissions: [Zero Trust Write]
+  about: Creates proxy servers for browsers on devices without the Cloudflare One Client.
+  docs: cloudflare-one/networks/
+  plans: [enterprise]
+  match: [name]
+  query: {}
+  missing: [2002]
+  options:
+    name: {description: "The name of the endpoint."}
+    ips: {unordered: true, description: "The addresses that can use the endpoint."}
+  examples:
+    - name: Create a proxy for the Sydney office
+      options: {name: Sydney office, ips: [192.0.2.1/32]}

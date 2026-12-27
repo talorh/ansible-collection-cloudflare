@@ -52,6 +52,7 @@ options:
   tsig_id:
     description:
       - TSIG authentication will be used for zone transfer if configured.
+      - You can use a name in place of an ID.
     type: str
   match_on:
     description:
@@ -159,7 +160,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "dns_zone_transfers_peer",
-    "fields": {"ip": {}, "ixfr_enable": {}, "name": {}, "port": {}, "tsig_id": {}},
+    "fields": {"ip": {}, "ixfr_enable": {}, "name": {}, "port": {}, "tsig_id": {"ref": "transfer_tsig"}},
     "create": ["POST", "/accounts/{account_id}/secondary_dns/peers"],
     "read": ["GET", "/accounts/{account_id}/secondary_dns/peers/{id}"],
     "update": ["PUT", "/accounts/{account_id}/secondary_dns/peers/{id}"],
@@ -167,6 +168,14 @@ DEFINITION = {
     "list": "/accounts/{account_id}/secondary_dns/peers",
     "match": ["name"],
     "required": ["name"],
+    "targets": {
+        "transfer_tsig": {
+            "label": "TSIG key",
+            "list": "/accounts/{account_id}/secondary_dns/tsigs",
+            "name": "name",
+            "id": "id",
+        }
+    },
 }
 
 ARGUMENT_SPEC = {

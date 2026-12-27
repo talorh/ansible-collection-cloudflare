@@ -7,6 +7,9 @@ from .model import Field
 from .openapi import OpenAPI
 
 
+NOT_SENT = ("id", "account_id", "zone_id")
+
+
 def find_field(fields: dict[str, Field], path: str) -> Field:
     head, _dot, rest = path.partition(".")
     if head not in fields:
@@ -36,7 +39,7 @@ def apply(made: Resource, entry: dict, api: OpenAPI) -> Resource:
     for name, field in list(made.fields.items()):
         if field.wire == "-":
             del made.fields[name]
-        elif entry.get("embedded") and field.where == "none" and field.is_option:
+        elif entry.get("embedded") and field.where == "none" and field.is_option and name not in NOT_SENT:
             to_body(field)
     for path in entry.get("drop") or []:
         drop(made.fields, path)
@@ -52,10 +55,14 @@ def apply(made: Resource, entry: dict, api: OpenAPI) -> Resource:
             if not hasattr(parent[last], key):
                 raise KeyError(f"{made.name}.{path}: {key}")
             setattr(parent[last], key, value)
+        if changes.get("required") is False:
+            parent[last].optional = True
     for old, new in (entry.get("rename") or {}).items():
-        field = made.fields.pop(old)
+        head, _dot, last = old.rpartition(".")
+        parent = find_field(made.fields, head).fields if head else made.fields
+        field = parent.pop(last)
         field.name = new
-        made.fields[new] = field
+        parent[new] = field
     for action, call in (entry.get("endpoints") or {}).items():
         setattr(made, action, tuple(call) if call else None)
     if "id_field" in entry:

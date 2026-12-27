@@ -31,7 +31,7 @@ options:
     type: str
   waiting_room_id:
     description:
-      - The ID of the waiting room.
+      - The ID or name of the waiting room.
     type: str
     required: true
   custom_page_html:
@@ -344,6 +344,10 @@ DEFINITION = {
     "match": ["name"],
     "required": ["event_end_time", "event_start_time", "name"],
     "defaults": {"shuffle_at_event_start": False, "suspended": False},
+    "path_refs": {"waiting_room_id": "waiting_room"},
+    "targets": {
+        "waiting_room": {"label": "waiting room", "list": "/zones/{zone_id}/waiting_rooms", "name": "name", "id": "id"}
+    },
 }
 
 ARGUMENT_SPEC = {

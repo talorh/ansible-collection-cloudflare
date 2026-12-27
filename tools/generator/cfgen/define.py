@@ -49,7 +49,9 @@ def go_names(service: dict) -> dict[str, str]:
     return out
 
 
-def option_path(call: Call, names: dict[str, str], fields: dict[str, Field]) -> tuple[str, str | None]:
+def option_path(
+    call: Call, names: dict[str, str], fields: dict[str, Field], own_ids: set[str]
+) -> tuple[str, str | None]:
     """Rewrite a call's placeholders to option names. The object's own ID becomes {id}."""
     path, identity = call.path.replace(SCOPE, "/{scope}/"), None
     for label, go in call.fields:
@@ -60,11 +62,12 @@ def option_path(call: Call, names: dict[str, str], fields: dict[str, Field]) -> 
             name = label
         known = fields.get(name) if name else None
         given_id = known and known.where == "path" and not known.required and name not in ("account_id", "zone_id")
-        if name is None or given_id or (known and not known.is_option) or name == "id":
+        if name is None or name in own_ids or given_id or (known and not known.is_option) or name == "id":
             identity = name or "id"
             path = path.replace("{%s}" % label, "{id}")
             if given_id and name != "id":
                 fields.pop(name)
+                own_ids.add(name)
         else:
             path = path.replace("{%s}" % label, "{%s}" % name)
     return path, identity
@@ -80,11 +83,15 @@ def define(name: str, service: dict, sdk: SDK, api: OpenAPI) -> Resource:
     calls, _unresolved = resource_calls(sdk, service)
     names = go_names(service)
     wanted = {"create": WRITES, "read": ("GET",), "update": WRITES, "delete": ("DELETE",)}
-    identity = None
+    identity, own_ids = None, set()
     for action, methods in wanted.items():
         call = pick(calls.get(action, []), methods)
+        if action == "read":
+            # The provider can list objects first, for example to find one by an old kind of ID. Read the one it changes.
+            written = {c.path for a in ("update", "delete") for c in calls.get(a, []) if c.method in wanted[a]}
+            call = next((c for c in calls.get("read", []) if c.method == "GET" and c.path in written), call)
         if call:
-            path, found = option_path(call, names, fields)
+            path, found = option_path(call, names, fields, own_ids)
             setattr(made, action, (call.method, path))
             identity = identity or found
     if identity:

@@ -91,6 +91,14 @@ def test_a_create_is_retried_when_rate_limited(api, client):
     assert client.result("POST", "/zones", body={"name": "example.com"})["name"] == "example.com"
 
 
+def test_a_conflict_is_only_retried_when_the_api_asks_for_it(api, client):
+    api.failures = [error(409, 7104, "modified_concurrently_please_retry")]
+    assert client.result("POST", "/zones", body={"name": "example.com"})["name"] == "example.com"
+    api.failures = [error(409, 81057, "An identical record already exists.")]
+    with pytest.raises(CloudflareError):
+        client.result("POST", "/zones", body={"name": "example.org"})
+
+
 def test_retries_stop_at_the_limit(api, naps):
     client = CloudflareClient(api_token="test", base_url=BASE, opener=api, retries=2, sleep=naps.append)
     api.failures = [error(503, 0, "down")] * 5

@@ -7,6 +7,7 @@ import re
 
 import yaml
 
+from . import references
 from .catalog import Area
 from .define import Resource
 from .model import Field
@@ -114,6 +115,7 @@ class Module:
         self.area = area
         self.entry = entry
         self.api = api
+        self.targets: dict[str, dict] = {}
         self.name = made.name
         self.operation = api.find(*(made.create or made.read or ("GET", "/")))
         self.scoped = any("{scope}" in p for p in [*made.paths, made.list_path or ""])
@@ -204,7 +206,7 @@ class Module:
             out["list"] = made.list_path
         if made.id_field != "id":
             out["id"] = made.id_field
-        if self.has_match:
+        if self.has_match or (made.match and made.list_path and not made.read):
             out["match"] = made.match
             if made.query:
                 out["query"] = made.query
@@ -234,7 +236,17 @@ class Module:
         ):
             if self.entry.get(key):
                 out[key] = self.entry[key]
+        in_path = {n: f.ref for n, f in self.path_options.items() if f.ref and f.where != "body"}
+        if in_path:
+            out["path_refs"] = in_path
+        needed = references.used({**self.path_options, **self.body_options})
+        if needed:
+            out["targets"] = {name: self.targets[name] for name in sorted(needed)}
         return out
+
+    def _needs(self, name: str) -> bool:
+        """Path options are required, unless the catalogue says there is another way to find the object."""
+        return (self.entry.get("options") or {}).get(name, {}).get("required") is not False
 
     def _sent_path_options(self) -> dict[str, Field]:
         """Return path options that also belong in the body, such as a bucket's name."""
@@ -249,7 +261,9 @@ class Module:
         if self.has_id_option:
             spec["id"] = {"type": "str"}
         for name, field in self.path_options.items():
-            spec[name] = {**option_spec(name, field), "required": True}
+            spec[name] = {**option_spec(name, field), "required": self._needs(name)}
+            if not spec[name]["required"]:
+                del spec[name]["required"]
         for name, field in {**self.body_options, **self.query_options, **self.local_options}.items():
             spec[name] = option_spec(name, field)
             spec[name].pop("required", None)
@@ -416,7 +430,10 @@ class Module:
     def example_options(self, example: dict) -> dict:
         """Return an example's options with the usual account or zone filled in."""
         usual = {"account_id": "Example Bank", "zone_id": "example.com"}
-        added = {} if self.scoped else {n: usual[n] for n in self.scopes if n not in example["options"]}
+        needed = self.scopes
+        if self.scoped:
+            needed = [] if set(usual) & set(example["options"]) else [f"{self.area.scope}_id"]
+        added = {n: usual[n] for n in needed if n not in example["options"]}
         return {**added, **example["options"]}
 
     def returns(self) -> dict:
@@ -454,6 +471,13 @@ class Module:
     def check_examples(self) -> list[str]:
         problems = []
         spec = self.argument_spec()
+        for action in ("create", "read", "update", "delete", "list"):
+            path = str(self.definition().get(action))
+            unknown = set(re.findall(r"\{(\w+)\}", path)) - set(spec) - {"id", "scope"}
+            problems += [f"{self.name}: {action} needs {name}, which isn't an option" for name in sorted(unknown)]
+        made = self.made
+        if made.read and "{id}" not in made.read[1] and any("{id}" in c[1] for c in (made.update, made.delete) if c):
+            problems.append(f"{self.name}: it reads {made.read[1]} but changes an object with an ID")
         given = [e for e in self.entry.get("examples") or [] if "raw" not in e]
         if not given:
             problems.append(f"{self.name}: no examples")
@@ -463,7 +487,7 @@ class Module:
             present = example.get("state", "present") == "present"
             if present and "id" not in example["options"] and not example.get("existing"):
                 problems += [f"{where}: missing {n}" for n in self.required if n not in example["options"]]
-            if self.scoped and len({"account_id", "zone_id"} & set(example["options"])) != 1:
+            if self.scoped and len({"account_id", "zone_id"} & set(self.example_options(example))) != 1:
                 problems.append(f"{where}: needs exactly one of account_id and zone_id")
         return problems
 
@@ -537,6 +561,8 @@ def tree(fields: dict[str, Field], item: bool = False) -> dict:
             settings["pick"] = field.pick
         if field.by:
             settings["by"] = field.by
+        if field.ref:
+            settings["ref"] = field.ref
         if item and field.default not in (None, ""):
             settings["default"] = field.default
         elif item and field.computed:
@@ -571,6 +597,15 @@ def doc_rules(rules: dict) -> dict:
     return {k: v for k, v in rules.items() if k in ("type", "elements", "choices", "required", "default")}
 
 
+def or_name(lines: list[str]) -> list[str]:
+    """Say that an option for an ID also takes a name."""
+    first, rest = lines[0], lines[1:]
+    for start, better in (("The ID of", "The ID or name of"), ("The IDs of", "The IDs or names of")):
+        if first.startswith(start):
+            return [better + first[len(start) :], *rest]
+    return [first, *rest, "You can use a name in place of an ID."]
+
+
 def option_doc(name: str, field: Field, rules: dict) -> dict:
     lines = describe(name, field.description, field.limits, field.elements)
     if field.deprecated:
@@ -579,6 +614,8 @@ def option_doc(name: str, field: Field, rules: dict) -> dict:
         lines.append(
             f"Cloudflare uses V({str(field.default).lower() if isinstance(field.default, bool) else field.default}) if you never set it."
         )
+    if field.ref:
+        lines = or_name(lines)
     if field.is_map and field.fields:
         lines.append("Each key is a name you choose. Each value is a dictionary with these keys.")
         lines += [

@@ -32,7 +32,7 @@ options:
     type: str
   queue_id:
     description:
-      - The ID of the queue.
+      - The ID or name of the queue.
     type: str
     required: true
   dead_letter_queue:
@@ -318,6 +318,10 @@ DEFINITION = {
     "id": "consumer_id",
     "match": ["type", "script_name"],
     "required": ["type"],
+    "path_refs": {"queue_id": "queue"},
+    "targets": {
+        "queue": {"label": "queue", "list": "/accounts/{account_id}/queues", "name": "queue_name", "id": "queue_id"}
+    },
 }
 
 ARGUMENT_SPEC = {

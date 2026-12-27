@@ -134,7 +134,7 @@ class ListItem(BulkItems):
         return next((dict(tidy_item(i), id=i["id"]) for i in found if item_key(tidy_item(i)) == wanted), None)
 
     def present(self):
-        current = self.find()
+        current = self.existing()
         desired = tidy_item(to_wire(self.fields, self.params))
         if current is not None:
             if self.params.get("comment") is None and "comment" in current:
@@ -148,7 +148,7 @@ class ListItem(BulkItems):
         return True, current, self.find() or desired
 
     def absent(self):
-        current = self.find()
+        current = self.existing()
         if current is None:
             return False, None, None
         if not self.check_mode:

@@ -1,0 +1,391 @@
+_area:
+  title: Access
+  about: Cloudflare Access applications, policies, groups, identity providers, service tokens and MCP portals.
+  scope: account
+
+zero_trust_organization:
+  title: the Zero Trust organisation
+  singular: organisation
+  plural: access_organizations
+  permissions: ["Access: Organizations, Identity Providers, and Groups Write"]
+  about: Changes the settings of your Zero Trust organisation, such as its name, sign-in page and session length.
+  docs: cloudflare-one/access-controls/access-settings/
+  plans: []
+  options:
+    auth_domain: {description: "Your team domain, such as `example.cloudflareaccess.com`. A change breaks every sign-in link and identity provider that uses the old name."}
+    session_duration: {description: "How long people stay signed in, such as `24h`."}
+    warp_auth_session_duration: {description: "How long a sign-in with the Cloudflare One Client lasts, such as `24h`."}
+    user_seat_expiration_inactive_time: {description: "How long a user can be inactive before they lose their seat, such as `730h`. The shortest is `730h`."}
+    deny_unmatched_requests_exempted_zone_names: {unordered: true}
+    mfa_config.allowed_authenticators: {unordered: true}
+  examples:
+    - name: Set the name, the session length and the colours of the sign-in page
+      options:
+        name: Example Bank
+        session_duration: 12h
+        user_seat_expiration_inactive_time: 1460h
+        login_design: {background_color: "#ffffff", text_color: "#111111", header_text: Example Bank}
+
+zero_trust_organization_trust_settings:
+  title: Access trust between accounts
+  singular: trust setting
+  plural: access_trust_settings
+  permissions: ["Access: Organizations, Identity Providers, and Groups Write"]
+  about: Chooses which other accounts of your organisation can use this account's Access policies.
+  docs: cloudflare-one/access-controls/access-settings/
+  plans: [enterprise]
+  gone: {grant_trust_to_all_accounts_in_org: [false]}
+  options:
+    trusting_accounts: {unordered: true, description: "The IDs of the accounts to trust."}
+  examples:
+    - name: Trust every account of the organisation
+      options: {grant_trust_to_all_accounts_in_org: true}
+
+zero_trust_access_identity_provider:
+  title: Access identity providers
+  singular: identity provider
+  plural: access_identity_providers
+  permissions: ["Access: Organizations, Identity Providers, and Groups Write"]
+  about: Connects Access to the service your people sign in with, such as Microsoft Entra ID or Okta.
+  docs: cloudflare-one/integrations/identity-providers/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name people see on the sign-in page."}
+    type: {description: "The kind of identity provider, which decides the settings you need in `config`."}
+    config: {description: "The settings of the identity provider."}
+    config.claims: {unordered: true}
+    config.scopes: {unordered: true}
+    config.attributes: {unordered: true}
+    config.client_secret: {description: "The client secret. Cloudflare never returns it."}
+    read_only: {hidden: true}
+  examples:
+    - name: Sign in with Microsoft Entra ID
+      options:
+        name: Entra ID
+        type: azureAD
+        config:
+          client_id: 5e0f1d0c-3c55-4e16-9ee1-2b1d8f8b9c51
+          client_secret: "{{ vault_entra_client_secret }}"
+          directory_id: 0d2a1f0a-7a7c-4b5e-a7d0-4e0d5a0c1f11
+          support_groups: true
+        scim_config: {enabled: true, user_deprovision: true, identity_update_behavior: automatic}
+    - name: Let people sign in with a code sent by email
+      options: {name: Email code, type: onetimepin, config: {}}
+
+zero_trust_access_group:
+  title: Access groups
+  singular: Access group
+  permissions: ["Access: Organizations, Identity Providers, and Groups Write"]
+  about: Saves a set of rules under a name, to use in many Access policies.
+  docs: cloudflare-one/access-controls/policies/groups/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the group."}
+    include: {unordered: true, description: "The rules that let somebody into the group. One match is enough."}
+    require: {unordered: true, description: "The rules that must all match."}
+    exclude: {unordered: true, description: "The rules that keep somebody out of the group."}
+    is_default: {hidden: true}
+  examples:
+    - name: Create a group for the operations team
+      options:
+        name: Operations
+        include:
+          - {azure_ad: {id: 86773093-5feb-48dd-814b-7ccd3676ff50, identity_provider_id: "{{ entra_id.id }}"}}
+        require:
+          - {geo: {country_code: AU}}
+
+zero_trust_access_policy:
+  title: Access policies
+  singular: Access policy
+  permissions: ["Access: Apps and Policies Write"]
+  about: Creates policies that say who can reach an application. You can use a policy in many applications.
+  docs: cloudflare-one/access-controls/policies/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the policy."}
+    decision: {description: "What to do with the people and services that match."}
+    include: {unordered: true, description: "The rules that let somebody through. One match is enough."}
+    require: {unordered: true, description: "The rules that must all match."}
+    exclude: {unordered: true, description: "The rules that keep somebody out, even when they match `include`."}
+    connection_rules.rdp.allowed_clipboard_local_to_remote_formats: {unordered: true}
+    connection_rules.rdp.allowed_clipboard_remote_to_local_formats: {unordered: true}
+    mfa_config.allowed_authenticators: {unordered: true}
+    policy_resolution_account_id: {hidden: true}
+  examples:
+    - name: Let the operations team in from managed laptops
+      options:
+        name: Operations on managed laptops
+        decision: allow
+        include: [{group: {id: "{{ operations.id }}"}}]
+        require: [{device_posture: {integration_uid: "{{ managed_laptop.id }}"}}]
+        session_duration: 8h
+    - name: Let the monitoring service in with its token
+      options:
+        name: Monitoring
+        decision: non_identity
+        include: [{service_token: {token_id: "{{ monitoring_token.id }}"}}]
+
+zero_trust_access_application:
+  title: Access applications
+  singular: Access application
+  permissions: ["Access: Apps and Policies Write"]
+  about: Puts your own sites, SaaS applications, SSH servers and MCP servers behind Cloudflare Access.
+  docs: cloudflare-one/access-controls/applications/
+  plans: []
+  handler: access.Application
+  match: [name]
+  query: {}
+  required: [type]
+  options:
+    name: {description: "The name of the application."}
+    type: {description: "The kind of application. Use `self_hosted` for your own site."}
+    domain: {description: "The address of the application, such as `intranet.example.com/admin`."}
+    destinations: {unordered: true}
+    self_hosted_domains: {unordered: true}
+    allowed_idps: {unordered: true, description: "The IDs of the identity providers people can use. The default is all of them."}
+    tags: {unordered: true, description: "The tags of the application. Create them with `talorh.cloudflare.zero_trust_access_tag` first."}
+    custom_pages: {unordered: true}
+    session_duration: {description: "How long a sign-in lasts, such as `24h`."}
+    policies: {unordered: true, description: "The policies of the application, in the order they are checked. To use a policy from `talorh.cloudflare.zero_trust_access_policy`, set only its `id`. The complete list replaces the current one."}
+    policies.id: {description: "The ID of a reusable policy."}
+    policies.precedence: {description: "The place of the policy in the order. The default is its place in the list."}
+    policies.include: {unordered: true}
+    policies.require: {unordered: true}
+    policies.exclude: {unordered: true}
+    policies.mfa_config.allowed_authenticators: {unordered: true}
+    mfa_config.allowed_authenticators: {unordered: true}
+    cors_headers.allowed_headers: {unordered: true}
+    cors_headers.allowed_methods: {unordered: true}
+    cors_headers.allowed_origins: {unordered: true}
+    saas_app.redirect_uris: {unordered: true}
+    saas_app.scopes: {unordered: true}
+    saas_app.grant_types: {unordered: true}
+  examples:
+    - name: Protect the intranet
+      options:
+        name: Intranet
+        type: self_hosted
+        domain: intranet.example.com
+        session_duration: 12h
+        policies: [{id: "{{ operations_policy.id }}"}]
+      task: {register: intranet}
+    - name: Protect a private server that people reach with the Cloudflare One Client
+      options:
+        name: Payments database console
+        type: self_hosted
+        destinations: [{type: private, cidr: 10.20.0.15/32, port_range: "443"}]
+        policies: [{id: "{{ operations_policy.id }}"}]
+    - name: Sign in to a SaaS application with SAML
+      options:
+        name: Example CRM
+        type: saas
+        saas_app:
+          auth_type: saml
+          sp_entity_id: https://crm.example.net/saml/metadata
+          consumer_service_url: https://crm.example.net/saml/acs
+          name_id_format: email
+        policies: [{id: "{{ operations_policy.id }}"}]
+
+zero_trust_access_service_token:
+  title: Access service tokens
+  singular: service token
+  permissions: ["Access: Service Tokens Write"]
+  about: Creates tokens that let programs through Access without a person signing in.
+  docs: cloudflare-one/access-controls/service-credentials/service-tokens/
+  plans: []
+  handler: access.ServiceToken
+  match: [name]
+  query: {}
+  drop: [client_secret_version]
+  notes:
+    - Cloudflare returns C(client_secret) only when it creates or rotates the token. Set C(no_log=true) on the task and store the secret straight away.
+  options:
+    name: {description: "The name of the token."}
+    duration: {description: "How long the token is valid, in hours, such as `8760h`. Use `forever` for a token that doesn't expire."}
+    rotate: {type: bool, where: local, default: false, description: "Whether to replace the secret of an existing token. Every run with this option makes a new secret, so set it with `--extra-vars` when you need it."}
+    previous_client_secret_expires_at: {where: local, description: "When the old secret stops working after `rotate`, such as `2026-12-31T00:00:00Z`. By default it stops straight away."}
+  examples:
+    - name: Create a token for the monitoring service
+      options: {name: monitoring, duration: 8760h}
+      task: {no_log: true, register: monitoring_token}
+    - name: Replace the secret, and accept the old one for a while
+      options: {name: monitoring, rotate: true, previous_client_secret_expires_at: "2027-01-08T00:00:00Z"}
+      task: {no_log: true, register: monitoring_token}
+
+zero_trust_access_key_configuration:
+  title: Access signing key rotation
+  singular: rotation setting
+  plural: access_key_rotation
+  permissions: ["Access: Keys Write"]
+  about: Sets how often Access replaces the keys that sign its tokens.
+  docs: cloudflare-one/access-controls/
+  plans: []
+  options:
+    key_rotation_interval_days: {description: "The number of days between rotations."}
+  examples:
+    - name: Rotate the signing keys every 30 days
+      options: {key_rotation_interval_days: 30}
+
+zero_trust_access_mtls_certificate:
+  title: Access mTLS certificates
+  singular: CA certificate
+  plural: access_mtls_certificates
+  permissions: ["Access: Mutual TLS Certificates Write"]
+  about: Adds the CA certificates that sign your client certificates, so Access can check them.
+  docs: cloudflare-one/access-controls/service-credentials/mutual-tls-authentication/
+  plans: [enterprise]
+  handler: access.MtlsCertificate
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the certificate."}
+    certificate: {hidden: true, description: "The CA certificate in PEM format."}
+    associated_hostnames: {unordered: true, description: "The hostnames that ask for a client certificate from this CA."}
+  examples:
+    - name: Ask partners for a client certificate
+      options:
+        name: Partner CA
+        certificate: "{{ lookup('ansible.builtin.file', 'partner-ca.pem') }}"
+        associated_hostnames: [partners.example.com]
+
+zero_trust_access_mtls_hostname_settings:
+  title: Access mTLS hostname settings
+  singular: list of hostname settings
+  plural: access_mtls_hostname_settings
+  permissions: ["Access: Mutual TLS Certificates Write"]
+  about: Chooses what Access does with client certificates for each hostname.
+  docs: cloudflare-one/access-controls/service-credentials/mutual-tls-authentication/
+  plans: [enterprise]
+  handler: access.HostnameSettings
+  options:
+    settings: {unordered: true, description: "The settings of every hostname."}
+    settings.hostname: {nocase: true}
+    settings.china_network: {required: false, optional: true, default: false, description: "Whether to ask for client certificates on the China Network too."}
+    settings.client_certificate_forwarding: {required: false, optional: true, default: false, description: "Whether to send the client certificate to your origin server in the `Cf-Client-Cert-Der-Base64` header."}
+  examples:
+    - name: Send the client certificate to the origin server
+      options: {settings: [{hostname: partners.example.com, client_certificate_forwarding: true}]}
+
+zero_trust_access_short_lived_certificate:
+  title: Access SSH certificates
+  singular: SSH certificate authority
+  plural: access_ssh_certificates
+  permissions: ["Access: Apps and Policies Write"]
+  about: Creates the certificate authority that signs short-lived SSH certificates for an application.
+  docs: cloudflare-one/access-controls/applications/non-http/
+  plans: []
+  options:
+    app_id: {description: "The ID of the Access application."}
+  examples:
+    - name: Create a certificate authority for the SSH application
+      options: {app_id: "{{ ssh_application.id }}"}
+      task: {register: ssh_ca}
+
+zero_trust_access_tag:
+  title: Access tags
+  singular: tag
+  plural: access_tags
+  permissions: ["Access: Tags Write"]
+  about: Creates tags that group applications in the App Launcher.
+  docs: cloudflare-one/access-controls/applications/
+  plans: []
+  id_field: name
+  endpoints:
+    read: [GET, "/accounts/{account_id}/access/tags/{name}"]
+    update: null
+    delete: [DELETE, "/accounts/{account_id}/access/tags/{name}"]
+  options:
+    name: {description: "The name of the tag."}
+  examples:
+    - name: Create a tag for finance applications
+      options: {name: finance}
+
+zero_trust_access_custom_page:
+  title: Access custom pages
+  singular: Access page
+  plural: access_custom_pages
+  permissions: ["Access: Custom Pages Write"]
+  about: Uploads your own version of the page people see when Access refuses them.
+  docs: cloudflare-one/reusable-components/custom-pages/
+  plans: [enterprise]
+  handler: access.CustomPage
+  id_field: uid
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the page."}
+    custom_html: {description: "The HTML of the page."}
+  examples:
+    - name: Show our own page to people without access
+      options: {name: No access, type: forbidden, custom_html: "{{ lookup('ansible.builtin.file', 'no-access.html') }}"}
+
+zero_trust_access_infrastructure_target:
+  title: Access infrastructure targets
+  singular: target
+  plural: access_targets
+  permissions: ["Zero Trust Write"]
+  about: Describes the private servers that infrastructure applications connect to.
+  docs: cloudflare-one/access-controls/applications/non-http/
+  plans: []
+  match: [hostname]
+  query: {}
+  options:
+    hostname: {description: "The name of the server. It doesn't have to be a real hostname."}
+    tags: {type: dict}
+  examples:
+    - name: Describe the payments database server
+      options: {hostname: payments-db-1, ip: {ipv4: {ip_addr: 10.20.0.15}}}
+
+zero_trust_access_ai_controls_mcp_server:
+  title: Access MCP servers
+  singular: MCP server
+  plural: access_mcp_servers
+  permissions: ["Access: Apps and Policies Write"]
+  about: Adds the MCP servers that people can use through a portal.
+  docs: cloudflare-one/access-controls/ai-controls/secure-mcp-servers/
+  plans: []
+  id_field: id
+  endpoints:
+    read: [GET, "/accounts/{account_id}/access/ai-controls/mcp/servers/{id}"]
+    update: [PUT, "/accounts/{account_id}/access/ai-controls/mcp/servers/{id}"]
+    delete: [DELETE, "/accounts/{account_id}/access/ai-controls/mcp/servers/{id}"]
+  options:
+    id: {description: "The ID of the server. You choose it."}
+    name: {description: "The name of the server."}
+    hostname: {description: "The address of the server, such as `https://mcp.example.com/mcp`."}
+    updated_tools: {unordered: true, description: "Changes to the tools of the server."}
+    updated_prompts: {unordered: true, description: "Changes to the prompts of the server."}
+  examples:
+    - name: Add the MCP server of the ticket system
+      options: {id: tickets, name: Tickets, hostname: https://tickets.example.com/mcp, auth_type: oauth}
+
+zero_trust_access_ai_controls_mcp_portal:
+  title: Access MCP portals
+  singular: MCP portal
+  plural: access_mcp_portals
+  permissions: ["Access: Apps and Policies Write"]
+  about: Gives people one address for all the MCP servers they can use.
+  docs: cloudflare-one/access-controls/ai-controls/mcp-portals/
+  plans: []
+  handler: access.McpPortal
+  id_field: id
+  endpoints:
+    read: [GET, "/accounts/{account_id}/access/ai-controls/mcp/portals/{id}"]
+    update: [PUT, "/accounts/{account_id}/access/ai-controls/mcp/portals/{id}"]
+    delete: [DELETE, "/accounts/{account_id}/access/ai-controls/mcp/portals/{id}"]
+  options:
+    id: {description: "The ID of the portal. You choose it."}
+    name: {description: "The name of the portal."}
+    hostname: {nocase: true, description: "The hostname of the portal."}
+    servers: {unordered: true, description: "The MCP servers in the portal."}
+    servers.updated_tools: {unordered: true}
+    servers.updated_prompts: {unordered: true}
+  examples:
+    - name: Create the portal
+      options: {id: staff, name: Staff tools, hostname: mcp.example.com, servers: [{server_id: tickets}]}

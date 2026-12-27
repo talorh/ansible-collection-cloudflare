@@ -27,7 +27,7 @@ options:
     required: true
   waiting_room_id:
     description:
-      - The ID of the waiting room.
+      - The ID or name of the waiting room.
     type: str
     required: true
   rules:
@@ -153,6 +153,10 @@ DEFINITION = {
     "required": ["rules"],
     "gone": {"rules": [[]]},
     "whole": "rules",
+    "path_refs": {"waiting_room_id": "waiting_room"},
+    "targets": {
+        "waiting_room": {"label": "waiting room", "list": "/zones/{zone_id}/waiting_rooms", "name": "name", "id": "id"}
+    },
 }
 
 ARGUMENT_SPEC = {

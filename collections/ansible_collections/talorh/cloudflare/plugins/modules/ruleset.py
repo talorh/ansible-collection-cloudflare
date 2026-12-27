@@ -517,7 +517,7 @@ options:
             type: bool
           id:
             description:
-              - The ID of the ruleset to execute.
+              - The ID or name of the ruleset to execute.
             type: str
           immutable:
             description:
@@ -2869,7 +2869,7 @@ DEFINITION = {
                         },
                         "host_header": {},
                         "hotlink_protection": {},
-                        "id": {},
+                        "id": {"ref": "managed_ruleset"},
                         "immutable": {"fields": {"cloudflare_only": {"default": False}, "operation": {"nocase": True}}},
                         "increment": {},
                         "matched_data": {"fields": {"public_key": {}}},
@@ -3045,6 +3045,7 @@ DEFINITION = {
     "match": ["name"],
     "required": ["phase"],
     "immutable": ["kind", "name", "phase"],
+    "targets": {"managed_ruleset": {"label": "ruleset", "list": "/{scope}/rulesets", "name": "name", "id": "id"}},
 }
 
 ARGUMENT_SPEC = {

@@ -49,6 +49,7 @@ options:
       export_filter_id:
         description:
           - ID of the BGP filter profile applied to routes advertised to the customer.
+          - You can use a name in place of an ID.
         type: str
       extra_prefixes:
         description:
@@ -59,6 +60,7 @@ options:
       import_filter_id:
         description:
           - ID of the BGP filter profile applied to routes received from the customer.
+          - You can use a name in place of an ID.
         type: str
       md5_key:
         description:
@@ -976,9 +978,9 @@ DEFINITION = {
             "hidden": True,
             "fields": {
                 "customer_asn": {},
-                "export_filter_id": {},
+                "export_filter_id": {"ref": "bgp_filter"},
                 "extra_prefixes": {},
-                "import_filter_id": {},
+                "import_filter_id": {"ref": "bgp_filter"},
                 "md5_key": {"secret": True},
             },
         },
@@ -1011,6 +1013,14 @@ DEFINITION = {
     "required": ["cloudflare_endpoint", "interface_address", "name"],
     "defaults": {"automatic_return_routing": False, "replay_protection": False},
     "headers": {"x-magic-new-hc-target": "true"},
+    "targets": {
+        "bgp_filter": {
+            "label": "BGP filter profile",
+            "list": "/accounts/{account_id}/magic/bgp/filter_profiles",
+            "name": "name",
+            "id": "id",
+        }
+    },
 }
 
 ARGUMENT_SPEC = {

@@ -17,6 +17,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import yaml
@@ -95,13 +96,17 @@ def expect(result: dict, changed: bool, what: str, not_entitled: tuple = ()) -> 
 def run_object(module: str, step: dict, saved: dict, cleanup: list) -> None:
     options = fill(step["options"], saved)
     no_plan = step.get("not_entitled", ())
-    expect(run(module, options, check=True), True, "preview of the create", no_plan)
+    preview = expect(run(module, options, check=True), True, "preview of the create", no_plan)
+    if preview["diff"]["before"]:
+        # Never go on: the next step would change, and then delete, something that isn't ours.
+        raise Failed(f"this would change an object that already exists: {preview['diff']['before']}")
     made = run(module, options)
     keeps_history = "state" not in argument_spec(module)  # versions and deployments go away with their Worker
     if not keeps_history and (made.get("id") or not made.get("failed")):
         cleanup.append((module, {**options, "state": "absent"}, made.get("id")))
     expect(made, True, "create", no_plan)
     saved[step.get("save", module)] = made["resource"]
+    time.sleep(step.get("settle", 0))
     expect(run(module, options), False, "second run")
     expect(run(module, options, check=True), False, "preview of the second run")
     if step.get("change"):
@@ -117,6 +122,7 @@ def run_object(module: str, step: dict, saved: dict, cleanup: list) -> None:
             and str(after.get("id")) != str(made["id"])
         ):
             raise Failed(f"the change made a new object: {made['id']} became {after.get('id')}")
+        time.sleep(step.get("settle", 0))
         expect(run(module, changed), False, "second run of the change")
         if not keeps_history:
             cleanup[-1] = (module, {**changed, "state": "absent"}, after.get("id"))
@@ -139,6 +145,22 @@ def run_setting(module: str, step: dict, saved: dict, cleanup: list) -> None:
             expect(run(module, wanted), True, "change")
         expect(run(module, wanted), False, "second run")
     saved[step.get("save", module)] = first["resource"]
+
+
+def run_check_only(module: str, step: dict, saved: dict, cleanup: list) -> None:
+    """Preview a change to something people rely on, without making it."""
+    options = fill(step["options"], saved)
+    preview = expect(run(module, options, check=True), True, "preview")
+    before = accepted(argument_spec(module), preview["diff"]["before"])
+    never_set = set(argument_spec(module)) & set(preview["diff"]["after"]) - set(before)
+    same = {**{k: v for k, v in options.items() if k not in never_set}, **{k: before[k] for k in options if k in before}}
+    expect(run(module, same, check=True), False, "preview of the values it has now")
+
+
+def run_unchanged(module: str, step: dict, saved: dict, cleanup: list) -> None:
+    """Preview options that describe what is already there."""
+    result = expect(run(module, fill(step["options"], saved), check=True), False, "preview")
+    saved[step.get("save", module)] = result["resource"]
 
 
 def clean(cleanup: list) -> list[str]:
@@ -188,10 +210,12 @@ def run_case(name: str, steps: list[dict]) -> tuple[str, list[str]]:
         saved["env"]["csr"] = signing_request()
     cleanup: list = []
     problems = []
+    kinds = {"check_only": run_check_only, "unchanged": run_unchanged, "setting": run_setting}
     for step in steps:
         module = step["module"]
         try:
-            (run_setting if step.get("setting") else run_object)(module, step, saved, cleanup)
+            kind = next((kinds[key] for key in kinds if step.get(key)), run_object)
+            kind(module, step, saved, cleanup)
         except NotAllowed as failure:
             left = clean(cleanup)
             return ("FAIL", left) if left else ("SKIP", [f"{module}: {failure}"])

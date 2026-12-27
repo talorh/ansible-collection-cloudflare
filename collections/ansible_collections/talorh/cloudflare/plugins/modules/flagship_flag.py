@@ -26,7 +26,7 @@ options:
     required: true
   app_id:
     description:
-      - The ID of the app.
+      - The ID or name of the app.
     type: str
     required: true
   key:
@@ -719,6 +719,15 @@ DEFINITION = {
     "delete": ["DELETE", "/accounts/{account_id}/flagship/apps/{app_id}/flags/{key}"],
     "id": "key",
     "required": ["default_variation", "enabled", "rules", "variations"],
+    "path_refs": {"app_id": "flagship_app"},
+    "targets": {
+        "flagship_app": {
+            "label": "Flagship app",
+            "list": "/accounts/{account_id}/flagship/apps",
+            "name": "name",
+            "id": "id",
+        }
+    },
 }
 
 ARGUMENT_SPEC = {

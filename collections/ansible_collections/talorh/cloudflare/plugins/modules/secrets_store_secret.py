@@ -33,7 +33,7 @@ options:
     type: str
   store_id:
     description:
-      - The ID of the secrets store.
+      - The ID or name of the secrets store.
     type: str
     required: true
   comment:
@@ -198,6 +198,15 @@ DEFINITION = {
     "required": ["name", "value"],
     "immutable": ["name"],
     "body": "list",
+    "path_refs": {"store_id": "secrets_store"},
+    "targets": {
+        "secrets_store": {
+            "label": "secrets store",
+            "list": "/accounts/{account_id}/secrets_store/stores",
+            "name": "name",
+            "id": "id",
+        }
+    },
 }
 
 ARGUMENT_SPEC = {

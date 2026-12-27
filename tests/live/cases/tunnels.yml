@@ -1,0 +1,48 @@
+---
+tunnels.cloudflared:
+  - module: zero_trust_tunnel_cloudflared
+    save: tunnel
+    options: {account_id: "{{ env.account }}", name: ansible-test-tunnel, include_token: true}
+    change_by_id: true
+    change: {name: ansible-test-tunnel-2}
+  - module: zero_trust_tunnel_cloudflared_config
+    options:
+      account_id: "{{ env.account }}"
+      tunnel_id: "{{ tunnel.id }}"
+      config:
+        ingress:
+          - {hostname: ansible-test-tunnel.example.com, service: "https://10.99.0.5:8443", origin_request: {origin_server_name: test.internal, connect_timeout: 10}}
+          - {service: "http_status:404"}
+    change:
+      config:
+        origin_request: {no_tls_verify: true}
+        ingress:
+          - {hostname: ansible-test-tunnel.example.com, path: /admin, service: "https://10.99.0.5:8443"}
+          - {service: "http_status:503"}
+  - module: zero_trust_tunnel_cloudflared_virtual_network
+    save: network
+    options: {account_id: "{{ env.account }}", name: ansible-test-network, comment: One}
+    change: {comment: Two}
+  - module: zero_trust_tunnel_cloudflared_route
+    options: {account_id: "{{ env.account }}", network: 10.99.0.0/24, tunnel_id: "{{ tunnel.id }}", virtual_network_id: "{{ network.id }}", comment: One}
+    change: {comment: Two}
+  - module: zero_trust_network_hostname_route
+    options: {account_id: "{{ env.account }}", hostname: ansible-test.example.internal, tunnel_id: "{{ tunnel.id }}"}
+    change: {comment: Two}
+  - module: connectivity_directory_service
+    options: {account_id: "{{ env.account }}", name: ansible-test-service, type: http, http_port: 8080, host: {ipv4: 10.99.0.5, network: {tunnel_id: "{{ tunnel.id }}"}}}
+    change: {http_port: 8081}
+
+tunnels.warp_connector:
+  - module: zero_trust_tunnel_warp_connector
+    options: {account_id: "{{ env.account }}", name: ansible-test-connector, include_token: true}
+
+tunnels.subnet:
+  - module: zero_trust_device_subnet
+    options: {account_id: "{{ env.account }}", name: ansible-test-subnet, network: 100.127.240.0/24}
+    change: {comment: Two}
+
+tunnels.settings:
+  - module: zero_trust_connectivity_settings
+    check_only: true
+    options: {account_id: "{{ env.account }}", icmp_proxy_enabled: true}

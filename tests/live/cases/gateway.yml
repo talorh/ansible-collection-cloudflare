@@ -1,0 +1,61 @@
+---
+gateway.settings:
+  - module: zero_trust_gateway_settings
+    check_only: true
+    options: {account_id: "{{ env.account }}", settings: {antivirus: {enabled_download_phase: true, enabled_upload_phase: true}, tls_decrypt: {enabled: true}}}
+  - module: zero_trust_gateway_logging
+    check_only: true
+    options: {account_id: "{{ env.account }}", redact_pii: true, settings_by_rule_type: {dns: {log_all: false, log_blocks: true}}}
+  - module: zero_trust_gateway_certificate
+    unchanged: true
+    options: {account_id: "{{ env.account }}"}
+
+gateway.policies:
+  - module: zero_trust_list
+    save: list
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-domains
+      type: DOMAIN
+      items: [{value: a.example.com, description: One}, {value: b.example.com}]
+    change:
+      items: [{value: B.example.com}, {value: c.example.com, description: Three}]
+  - module: zero_trust_gateway_policy
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-dns
+      action: block
+      enabled: false
+      filters: [dns]
+      traffic: any(dns.domains[*] in {"ansible-test.example.com"})
+      precedence: 9000
+      rule_settings: {block_page_enabled: true, block_reason: Test}
+    change:
+      traffic: any(dns.domains[*] in {"ansible-test.example.org"})
+      rule_settings: {block_page_enabled: false, block_reason: Changed}
+  - module: zero_trust_gateway_policy
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-network
+      action: allow
+      enabled: false
+      filters: [l4]
+      traffic: net.dst.ip in {192.0.2.0/24}
+      identity: identity.email == "ansible-test@example.invalid"
+      precedence: 9001
+      rule_settings: {check_session: {enforce: true, duration: 24h}}
+    change: {rule_settings: {check_session: {enforce: true, duration: 12h}}}
+
+gateway.location:
+  - module: zero_trust_dns_location
+    options: {account_id: "{{ env.account }}", name: ansible-test-location, endpoints: {doh: {enabled: true}, dot: {enabled: false}, ipv4: {enabled: false}, ipv6: {enabled: false}}}
+    change: {ecs_support: true}
+
+gateway.pacfile:
+  - module: zero_trust_gateway_pacfile
+    options: {account_id: "{{ env.account }}", name: ansible-test-pac, slug: ansible-test, contents: "function FindProxyForURL(url, host) { return 'DIRECT'; }"}
+    change: {description: Changed}
+
+gateway.proxy:
+  - module: zero_trust_gateway_proxy_endpoint
+    options: {account_id: "{{ env.account }}", name: ansible-test-proxy, ips: [192.0.2.1/32]}

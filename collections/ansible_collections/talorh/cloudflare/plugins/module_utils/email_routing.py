@@ -27,6 +27,9 @@ class RoutingDns(Resource):
             return None
         return {"name": name or needed[0]["name"], "records": needed}
 
+    def get(self, object_id):
+        return self.find()
+
     def call(self, action, object_id=None, body=None):
         given = self.params.get("name")
         super().call(action, object_id, {"name": given} if given else None)

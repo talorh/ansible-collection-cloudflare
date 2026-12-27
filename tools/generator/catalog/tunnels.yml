@@ -1,0 +1,190 @@
+_area:
+  title: Tunnels and private networks
+  about: Cloudflare Tunnel, WARP Connector, private network routes and virtual networks.
+  scope: account
+
+zero_trust_tunnel_cloudflared:
+  title: Cloudflare Tunnels
+  singular: tunnel
+  plural: tunnels
+  permissions: [Cloudflare Tunnel Write]
+  about: Creates tunnels, which connect your servers to Cloudflare without opening a port in your firewall.
+  docs: cloudflare-one/networks/connectors/cloudflare-tunnel/
+  plans: []
+  handler: zero_trust.Tunnel
+  match: [name]
+  query: {name: name}
+  list_query: {is_deleted: false}
+  dead: {deleted_at: ["*"]}
+  defaults: {config_src: cloudflare}
+  notes:
+    - Cloudflare refuses to delete a tunnel while C(cloudflared) is connected to it. Stop C(cloudflared) first.
+  options:
+    name: {description: "The name of the tunnel."}
+    config_src: {default: null, description: "Where the tunnel's settings are kept. Use `cloudflare` to manage them with `talorh.cloudflare.zero_trust_tunnel_cloudflared_config`, or `local` to keep them in a file on the server. The default is `cloudflare`."}
+    tunnel_secret: {description: "The secret of the tunnel, at least 32 bytes in Base64. Cloudflare makes one when you leave it out, which is what you normally want."}
+    include_token: {type: bool, where: local, default: false, description: "Whether to return the token that `cloudflared` starts with. Set `no_log=true` on the task, because anybody with the token can run the tunnel."}
+  examples:
+    - name: Create a tunnel and get its token
+      options: {name: sydney-dc1, include_token: true}
+      task: {no_log: true, register: sydney_tunnel}
+
+zero_trust_tunnel_cloudflared_config:
+  title: Cloudflare Tunnel settings
+  singular: tunnel configuration
+  plural: tunnel_configs
+  permissions: [Cloudflare Tunnel Write]
+  about: Chooses which hostnames a tunnel serves, and where it sends the requests.
+  docs: cloudflare-one/networks/connectors/cloudflare-tunnel/
+  plans: []
+  drop: [source]
+  endpoints: {delete: null}
+  rename:
+    config.origin_request.match_sn_ito_host: match_sni_to_host
+    config.ingress.origin_request.match_sn_ito_host: match_sni_to_host
+  options:
+    tunnel_id: {description: "The ID of the tunnel."}
+    config.ingress: {description: "The hostnames to serve, checked from the top. The last rule must have no `hostname`, and catches everything else."}
+    config.ingress.hostname: {nocase: true}
+    config.ingress.service: {description: "Where to send the requests, such as `https://10.20.0.5:8443` or `http_status:404`."}
+  examples:
+    - name: Serve the intranet through the tunnel
+      options:
+        tunnel_id: "{{ sydney_tunnel.id }}"
+        config:
+          ingress:
+            - {hostname: intranet.example.com, service: "https://10.20.0.5:8443", origin_request: {origin_server_name: intranet.example.internal}}
+            - {service: "http_status:404"}
+
+zero_trust_tunnel_cloudflared_route:
+  title: private network routes
+  singular: route
+  plural: tunnel_routes
+  permissions: [Cloudflare Tunnel Write]
+  about: Sends traffic for a private network through a tunnel, for people who use the Cloudflare One Client.
+  docs: cloudflare-one/networks/routes/add-routes/
+  plans: []
+  match: [network, virtual_network_id]
+  query: {}
+  list_query: {is_deleted: false}
+  dead: {deleted_at: ["*"]}
+  options:
+    network: {description: "The private network, such as `10.20.0.0/16`."}
+    tunnel_id: {description: "The ID of the tunnel."}
+    virtual_network_id: {description: "The ID of the virtual network. The default is your default virtual network."}
+  examples:
+    - name: Reach the data centre through the tunnel
+      options: {network: 10.20.0.0/16, tunnel_id: "{{ sydney_tunnel.id }}", comment: Sydney data centre}
+
+zero_trust_tunnel_cloudflared_virtual_network:
+  title: virtual networks
+  singular: virtual network
+  plural: virtual_networks
+  permissions: [Cloudflare Tunnel Write]
+  about: Creates virtual networks, which keep private networks with the same addresses apart.
+  docs: cloudflare-one/networks/virtual-networks/
+  plans: []
+  match: [name]
+  query: {name: name}
+  list_query: {is_deleted: false}
+  dead: {deleted_at: ["*"]}
+  drop: [is_default]
+  options:
+    name: {description: "The name of the virtual network."}
+    is_default_network: {description: "Whether routes use this virtual network when they don't name one."}
+  examples:
+    - name: Create a virtual network for the staging environment
+      options: {name: staging, comment: Same addresses as production}
+
+zero_trust_tunnel_warp_connector:
+  title: WARP Connector tunnels
+  singular: WARP Connector tunnel
+  plural: warp_connectors
+  permissions: ["Cloudflare One Connector: WARP Write"]
+  about: Creates tunnels for WARP Connector, which joins whole networks together in both directions.
+  docs: cloudflare-one/networks/connectors/cloudflare-mesh/
+  plans: []
+  handler: zero_trust.Tunnel
+  match: [name]
+  query: {name: name}
+  list_query: {is_deleted: false}
+  dead: {deleted_at: ["*"]}
+  options:
+    name: {description: "The name of the tunnel."}
+    ha: {hidden: true, description: "Whether several connectors share the tunnel."}
+    tunnel_secret: {description: "The secret of the tunnel, at least 32 bytes in Base64. Cloudflare makes one when you leave it out."}
+    include_token: {type: bool, where: local, default: false, description: "Whether to return the token that the connector starts with. Set `no_log=true` on the task."}
+  examples:
+    - name: Create a tunnel for the branch office
+      options: {name: melbourne-branch, include_token: true}
+      task: {no_log: true, register: melbourne_branch}
+
+zero_trust_tunnel_warp_connector_config:
+  title: WARP Connector settings
+  singular: WARP Connector configuration
+  plural: warp_connector_configs
+  permissions: ["Cloudflare One Connector: WARP Write"]
+  about: Sets up high availability for WARP Connector.
+  docs: cloudflare-one/networks/connectors/cloudflare-mesh/
+  plans: []
+  drop: [config.vips_previous]
+  options:
+    tunnel_id: {description: "The ID of the tunnel."}
+  examples:
+    - name: Share an address between two connectors
+      options: {tunnel_id: "{{ melbourne_branch.id }}", ha_mode: local, config: {vips: [{address: 10.30.0.1/24}]}}
+
+zero_trust_network_hostname_route:
+  title: private hostname routes
+  singular: hostname route
+  plural: hostname_routes
+  permissions: [Cloudflare Tunnel Write]
+  about: Sends traffic for a private hostname through a tunnel, whatever its address is.
+  docs: cloudflare-one/networks/routes/add-routes/
+  plans: []
+  match: [hostname]
+  query: {}
+  list_query: {is_deleted: false}
+  dead: {deleted_at: ["*"]}
+  required: [hostname, tunnel_id]
+  options:
+    hostname: {nocase: true, description: "The private hostname."}
+    tunnel_id: {description: "The ID of the tunnel."}
+  examples:
+    - name: Reach the wiki by name
+      options: {hostname: wiki.example.internal, tunnel_id: "{{ sydney_tunnel.id }}"}
+
+zero_trust_device_subnet:
+  title: device address ranges
+  singular: address range
+  plural: device_subnets
+  permissions: [Cloudflare Tunnel Write]
+  about: Chooses the private addresses that devices with the Cloudflare One Client get.
+  docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
+  plans: []
+  match: [name]
+  query: {}
+  list_path: /accounts/{account_id}/zerotrust/subnets
+  list_query: {is_deleted: false}
+  dead: {deleted_at: ["*"]}
+  options:
+    name: {description: "The name of the range."}
+    network: {description: "The range, such as `100.96.0.0/12`."}
+  examples:
+    - name: Give contractors their own addresses
+      options: {name: Contractors, network: 100.80.0.0/20}
+
+zero_trust_connectivity_settings:
+  title: private network settings
+  singular: connectivity setting
+  plural: connectivity_settings
+  permissions: [Zero Trust Write]
+  about: Lets devices reach each other, and lets ping work through tunnels.
+  docs: cloudflare-one/networks/
+  plans: []
+  options:
+    icmp_proxy_enabled: {description: "Whether ping and other ICMP traffic works through tunnels."}
+    offramp_warp_enabled: {description: "Whether devices with the Cloudflare One Client can reach each other."}
+  examples:
+    - name: Let ping work through tunnels
+      options: {icmp_proxy_enabled: true}

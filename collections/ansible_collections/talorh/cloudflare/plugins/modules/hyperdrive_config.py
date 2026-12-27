@@ -64,10 +64,12 @@ options:
       ca_certificate_id:
         description:
           - Define CA certificate ID obtained after uploading CA cert.
+          - You can use a name in place of an ID.
         type: str
       mtls_certificate_id:
         description:
           - Define mTLS certificate ID obtained after uploading client cert.
+          - You can use a name in place of an ID.
         type: str
       sslmode:
         description:
@@ -376,7 +378,13 @@ DEFINITION = {
     "fields": {
         "caching": {"fields": {"disabled": {}, "max_age": {}, "stale_while_revalidate": {}}},
         "integration": {"hidden": True},
-        "mtls": {"fields": {"ca_certificate_id": {}, "mtls_certificate_id": {}, "sslmode": {}}},
+        "mtls": {
+            "fields": {
+                "ca_certificate_id": {"ref": "mtls_certificate"},
+                "mtls_certificate_id": {"ref": "mtls_certificate"},
+                "sslmode": {},
+            }
+        },
         "name": {},
         "origin": {
             "fields": {
@@ -400,6 +408,14 @@ DEFINITION = {
     "list": "/accounts/{account_id}/hyperdrive/configs",
     "match": ["name"],
     "required": ["name"],
+    "targets": {
+        "mtls_certificate": {
+            "label": "mTLS certificate",
+            "list": "/accounts/{account_id}/mtls_certificates",
+            "name": "name",
+            "id": "id",
+        }
+    },
 }
 
 ARGUMENT_SPEC = {

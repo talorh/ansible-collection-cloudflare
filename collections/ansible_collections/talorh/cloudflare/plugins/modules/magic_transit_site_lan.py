@@ -31,7 +31,7 @@ options:
     type: str
   site_id:
     description:
-      - The ID of the site.
+      - The ID or name of the site.
     type: str
     required: true
   bond_id:
@@ -515,6 +515,8 @@ DEFINITION = {
     "list": "/accounts/{account_id}/magic/sites/{site_id}/lans",
     "match": ["name"],
     "immutable": ["ha_link"],
+    "path_refs": {"site_id": "site"},
+    "targets": {"site": {"label": "site", "list": "/accounts/{account_id}/magic/sites", "name": "name", "id": "id"}},
 }
 
 ARGUMENT_SPEC = {

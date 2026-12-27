@@ -13,6 +13,7 @@ from .calls import SDK
 from .catalog import load
 from .define import define
 from .openapi import OpenAPI
+from .references import link, load as load_references, targets
 from .render import Module
 
 HERE = Path(__file__).resolve().parent.parent
@@ -24,6 +25,7 @@ def build(facts_file: Path, openapi_file: Path) -> tuple[list[Module], list[str]
     api = OpenAPI(json.loads(openapi_file.read_text(encoding="utf-8")))
     sdk = SDK(facts["sdk"])
     modules, problems = [], []
+    rules = load_references(HERE / "references.yml")
     areas = load(HERE / "catalog")
     known = {name for area in areas.values() for name in area.entries}
     problems += [f"{n}: not in the catalogue" for n in sorted(set(facts["resources"]) - known)]
@@ -35,11 +37,15 @@ def build(facts_file: Path, openapi_file: Path) -> tuple[list[Module], list[str]
             if "exclude" in entry or name not in facts["resources"]:
                 continue
             made = apply(define(name, facts["resources"][name], sdk, api), entry, api)
+            problems += link(made, rules)
             module = Module(made, area, entry, api)
             if not (module.own_id or not module.has_id_option):
                 problems += [f"{name}: {p}" for p in made.problems]
-            problems += module.check_examples()
             modules.append(module)
+    found = targets(rules, {m.name: m.made for m in modules}, {m.name: m.entry for m in modules})
+    for module in modules:
+        module.targets = found
+        problems += module.check_examples()
     return modules, problems
 
 

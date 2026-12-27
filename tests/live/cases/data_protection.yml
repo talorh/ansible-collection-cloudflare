@@ -1,0 +1,84 @@
+---
+data_protection.dlp:
+  - module: zero_trust_dlp_custom_entry
+    save: entry
+    options: {account_id: "{{ env.account }}", name: ansible-test-entry, enabled: true, pattern: {regex: "EMP-[0-9]{6}"}}
+    change: {pattern: {regex: "EMP-[0-9]{8}"}, description: Changed}
+  - module: zero_trust_dlp_custom_profile
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-profile
+      confidence_threshold: medium
+      shared_entries: [{enabled: true, entry_id: "{{ entry.id }}", entry_type: custom}]
+    change: {allowed_match_count: 2, description: Changed}
+
+data_protection.dataset:
+  - module: zero_trust_dlp_dataset
+    options: {account_id: "{{ env.account }}", name: ansible-test-dataset, secret: false}
+    change: {description: Changed}
+
+data_protection.words:
+  - module: zero_trust_dlp_proximity_validator
+    options: {account_id: "{{ env.account }}", name: ansible-test-words, words: [{word: salary, weight: strong}]}
+    change: {words: [{word: payslip, weight: weak}, {word: salary, weight: strong}]}
+
+data_protection.labels:
+  - module: zero_trust_dlp_sensitivity_group
+    save: group
+    options: {account_id: "{{ env.account }}", name: ansible-test-schema, description: One}
+    change: {description: Two}
+  - module: zero_trust_dlp_sensitivity_level
+    save: low
+    options: {account_id: "{{ env.account }}", sensitivity_group_id: "{{ group.id }}", name: Internal}
+    change: {description: Two}
+  - module: zero_trust_dlp_sensitivity_level
+    save: high
+    options: {account_id: "{{ env.account }}", sensitivity_group_id: "{{ group.id }}", name: Confidential}
+  - module: zero_trust_dlp_sensitivity_level_order
+    setting: true
+    options: {account_id: "{{ env.account }}", sensitivity_group_id: "{{ group.id }}", level_ids: ["{{ high.id }}", "{{ low.id }}"]}
+  - module: zero_trust_dlp_data_tag_category
+    save: tags
+    options: {account_id: "{{ env.account }}", name: ansible-test-tags, description: One}
+    change: {description: Two}
+  - module: zero_trust_dlp_data_tag
+    save: tag
+    options: {account_id: "{{ env.account }}", category_id: "{{ tags.id }}", name: Human resources}
+    change: {description: Two}
+
+data_protection.settings:
+  - module: zero_trust_dlp_settings
+    check_only: true
+    options: {account_id: "{{ env.account }}", ocr: true, payload_logging: {masking_level: partial}}
+  - module: zero_trust_dlp_predefined_entry
+    check_only: true
+    options: {account_id: "{{ env.account }}", name: American Express Card Number, enabled: true}
+  - module: zero_trust_risk_behavior
+    check_only: true
+    options: {account_id: "{{ env.account }}", behaviors: {beaconing: {enabled: true}}}
+
+data_protection.library:
+  - module: zero_trust_resource_library_application
+    options: {account_id: "{{ env.account }}", human_id: ansibleTestApp, name: ansible-test-app, category_id: 9, hostnames: [ansible-test.example.com]}
+    change: {hostnames: [ansible-test.example.com, ansible-test-2.example.com]}
+
+data_protection.casb:
+  - module: zero_trust_casb_webhook
+    options: {account_id: "{{ env.account }}", label: ansible-test-webhook, destination_url: "https://www.cloudflare.com/?ansible-test=1", authentication_type: None}
+    change: {status: disabled}
+  - module: zero_trust_casb_finding_type
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-finding
+      description: Finds disabled users
+      severity: Low
+      asset_vendor: MICROSOFT
+      asset_class: MicrosoftUser
+      applies_to_all_integrations: true
+      expression: |
+        default result := "pass"
+
+        result := "fail" if {
+          input.asset.isEnabled == false
+        }
+    change: {severity: Medium}

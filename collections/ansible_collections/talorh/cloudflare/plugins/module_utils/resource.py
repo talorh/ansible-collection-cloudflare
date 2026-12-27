@@ -25,11 +25,13 @@ option_headers  options sent as headers, as {option: header}
 gone       values that mean a setting is already off, as {API field: [value, ...]}
 body       "list" when the create call takes a list with one object in it
 whole      the API name of the one option that is the entire request and reply, such as a list of rules
-dead       values that mean an object no longer exists, as {API field: [value, ...]}
+dead       values that mean an object no longer exists, as {API field: [value, ...]}, or ["*"] for any value
 list_query query parameters to send with every list request
 read_query options sent as query parameters when reading, as {option: query parameter}
 missing    API error codes that mean the object doesn't exist, for endpoints that don't answer 404
 slow_list  true when a new object takes a few seconds to appear in the list
+targets    how to find the ID of another object from its name (see references.py)
+path_refs  options in a path that can hold a name, as {option: target}
 partial    true when a PUT keeps the fields left out of it
 
 A path can also hold {scope}, which becomes accounts/<id> or zones/<id>.
@@ -56,6 +58,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.fields import (
     unknown_secrets,
     writable,
 )
+from ansible_collections.talorh.cloudflare.plugins.module_utils.references import References
 
 HOLE = re.compile(r"\{(\w+)\}")
 CLOUDFLARE_ID = re.compile(r"^[0-9a-f]{32}$")
@@ -86,6 +89,7 @@ class Resource:
         self.fields = definition.get("fields") or {}
         self.id_field = definition.get("id") or "id"
         self.warnings = []
+        self.orphan = False
 
     def resolve_scopes(self):
         """Turn an account or zone name into its ID."""
@@ -100,6 +104,25 @@ class Resource:
                     % (option, "no " + kind if not found else "%d %s" % (len(found), kind), value)
                 )
             self.params[option] = found[0]["id"]
+
+    def resolve_references(self):
+        """Turn the names of other objects into their IDs."""
+        if not self.definition.get("targets"):
+            return
+        absent = self.params.get("state") == "absent"
+        inside = self.definition.get("path_refs") or {}
+
+        def on_missing(option, message):
+            identifies = option in inside or option in self.match_options()
+            if absent or self.check_mode:
+                # Nothing can exist inside an object that doesn't, and check mode may be ahead of an earlier task.
+                self.orphan = self.orphan or identifies
+                if not absent:
+                    self.warnings.append(message + " This is fine if an earlier task creates it.")
+                return
+            raise ResourceError(message)
+
+        References(self).resolve(on_missing)
 
     def prepare(self):
         """Adjust the options before anything is looked up. Subclasses use this."""
@@ -163,13 +186,20 @@ class Resource:
         if self.whole and not isinstance(found, dict):
             found = {self.whole: found if isinstance(found, list) else []}
         if isinstance(found, list):
+            if len(found) > 1:
+                raise ResourceError("Cloudflare returned %d objects for one %s." % (len(found), self.label))
             found = found[0] if found else None
         if not isinstance(found, dict) or not found or self.is_dead(found):
             return None
         return self.tidy(found)
 
     def is_dead(self, found):
-        return any(found.get(name) in values for name, values in (self.definition.get("dead") or {}).items())
+        dead = self.definition.get("dead") or {}
+        return any(found.get(name) in values or ("*" in values and found.get(name)) for name, values in dead.items())
+
+    def existing(self):
+        """Return the existing object, or None. Nothing can exist inside an object that doesn't."""
+        return None if self.orphan else self.find()
 
     def find(self):
         """Return the existing object, or None."""
@@ -230,7 +260,9 @@ class Resource:
         query = dict((parameter, self.option(path)) for path, parameter in known.items())
         wanted = to_wire(self.fields, dict((n, self.params[n]) for n in options))
         by_wire = dict((self.fields[n].get("wire", n), self.fields[n]) for n in options if n in self.fields)
-        return [item for item in self.all(query) if all(same(by_wire[w], v, item.get(w)) for w, v in wanted.items())]
+        found = [item for item in self.all(query) if all(same(by_wire[w], v, item.get(w)) for w, v in wanted.items())]
+        # A few lists repeat an object on every page.
+        return list(dict((self.identify(item) or index, item) for index, item in enumerate(found)).values())
 
     def option(self, path):
         """Return an option's value from its dotted path, or None."""
@@ -248,7 +280,7 @@ class Resource:
 
     def present(self):
         """Create or update the object, and return (changed, before, after)."""
-        current = self.find()
+        current = self.existing()
         desired = self.wanted(current)
         if current is None or (self.is_off(current) and self.definition["create"] != self.definition.get("update")):
             return self.create(desired)
@@ -351,7 +383,7 @@ class Resource:
 
     def absent(self):
         """Delete the object if it exists, and return (changed, before, after)."""
-        current = self.find()
+        current = self.existing()
         if current is None or self.is_off(current):
             return False, None, None
         if self.check_mode:
@@ -410,6 +442,7 @@ def run_module(definition, argument_spec, resource_class=Resource, **kwargs):
         client = CloudflareClient.from_params(module.params)
         resource = resource_class(client, definition, module.params, module.check_mode)
         resource.resolve_scopes()
+        resource.resolve_references()
         resource.prepare()
         wanted = module.params.get("state") or "present"
         changed, before, after = resource.absent() if wanted == "absent" else resource.present()

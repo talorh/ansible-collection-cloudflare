@@ -31,7 +31,7 @@ options:
     required: true
   namespace_id:
     description:
-      - The ID of the namespace.
+      - The ID or name of the namespace.
     type: str
     required: true
   metadata:
@@ -125,6 +125,15 @@ DEFINITION = {
     "delete": ["DELETE", "/accounts/{account_id}/storage/kv/namespaces/{namespace_id}/values/{key_name}"],
     "required": ["value"],
     "path_query": {"expiration": "expiration", "expiration_ttl": "expiration_ttl"},
+    "path_refs": {"namespace_id": "kv_namespace"},
+    "targets": {
+        "kv_namespace": {
+            "label": "KV namespace",
+            "list": "/accounts/{account_id}/storage/kv/namespaces",
+            "name": "title",
+            "id": "id",
+        }
+    },
 }
 
 ARGUMENT_SPEC = {

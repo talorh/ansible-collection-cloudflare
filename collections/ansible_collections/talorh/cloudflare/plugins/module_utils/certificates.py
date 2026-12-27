@@ -130,7 +130,7 @@ class UploadedCertificate(Resource):
         return same_day[:1] or found
 
     def present(self):
-        current = self.find()
+        current = self.existing()
         given = self.given()
         if current is None or given is None or _day(current.get("expires_on")) in (None, given.not_after):
             return super().present()

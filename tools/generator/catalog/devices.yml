@@ -1,0 +1,280 @@
+_area:
+  title: Devices
+  about: Cloudflare One Client profiles, posture checks, managed networks and Digital Experience Monitoring.
+  scope: account
+
+zero_trust_device_default_profile:
+  title: the default device profile
+  singular: default device profile
+  plural: device_default_profiles
+  permissions: [Zero Trust Write]
+  about: Changes the settings of the Cloudflare One Client for devices that no other profile matches.
+  docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
+  plans: []
+  notes:
+    - Set only one of O(include) and O(exclude). Cloudflare keeps one split tunnel list, and clears the other.
+  options:
+    include: {unordered: true, description: "The only addresses and hostnames that go through Cloudflare."}
+    exclude: {unordered: true, description: "The addresses and hostnames that don't go through Cloudflare."}
+    dns_search_suffixes: {description: "The domains to try when somebody uses a short name."}
+    always_include: {hidden: true}
+    always_exclude: {hidden: true}
+  examples:
+    - name: Lock the client on, and leave the office network out
+      options:
+        switch_locked: true
+        auto_connect: 15
+        allowed_to_leave: false
+        exclude: [{address: 192.0.2.0/24, description: Office network}]
+
+zero_trust_device_custom_profile:
+  title: device profiles
+  singular: device profile
+  permissions: [Zero Trust Write]
+  about: Creates settings of the Cloudflare One Client for some people or devices.
+  docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
+  plans: []
+  id_field: policy_id
+  match: [name]
+  query: {}
+  list_path: /accounts/{account_id}/devices/policies
+  required: [name, match, precedence]
+  mutable: [profile_type]
+  notes:
+    - Set only one of O(include) and O(exclude). Cloudflare keeps one split tunnel list, and clears the other.
+  options:
+    name: {description: "The name of the profile."}
+    match: {description: "An expression that chooses the people and devices, such as `identity.email == \"ana@example.com\"`."}
+    precedence: {description: "The place of the profile in the order. Lower numbers are checked first."}
+    include: {unordered: true, description: "The only addresses and hostnames that go through Cloudflare."}
+    exclude: {unordered: true, description: "The addresses and hostnames that don't go through Cloudflare."}
+    dns_search_suffixes: {description: "The domains to try when somebody uses a short name."}
+    always_include: {hidden: true}
+    always_exclude: {hidden: true}
+  examples:
+    - name: Give contractors access to one network only
+      options:
+        name: Contractors
+        match: 'any(identity.groups.name[*] in {"Contractors"})'
+        precedence: 100
+        include: [{address: 10.20.0.0/16, description: Sydney data centre}]
+        switch_locked: true
+
+zero_trust_device_default_profile_local_domain_fallback:
+  title: the default local domain list
+  singular: local domain list
+  plural: device_default_local_domains
+  permissions: [Zero Trust Write]
+  about: Lists the domains that the Cloudflare One Client looks up with your own DNS servers. This is the complete list.
+  docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
+  plans: []
+  whole: domains
+  options:
+    domains: {unordered: true, description: "Every domain. A domain that isn't in the list is removed, including the ones Cloudflare adds to a new account."}
+    domains.suffix: {description: "The domain, such as `example.internal`."}
+    domains.dns_server: {description: "The addresses of your DNS servers."}
+  examples:
+    - name: Look up internal names with our own DNS servers
+      options: {domains: [{suffix: example.internal, dns_server: [10.20.0.53, 10.30.0.53], description: Internal names}]}
+
+zero_trust_device_custom_profile_local_domain_fallback:
+  title: the local domain list of a device profile
+  singular: local domain list
+  plural: device_profile_local_domains
+  permissions: [Zero Trust Write]
+  about: Lists the domains that devices with a profile look up with your own DNS servers. This is the complete list.
+  docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
+  plans: []
+  whole: domains
+  options:
+    policy_id: {description: "The ID of the device profile."}
+    domains: {unordered: true, description: "Every domain. A domain that isn't in the list is removed."}
+    domains.suffix: {description: "The domain, such as `example.internal`."}
+    domains.dns_server: {description: "The addresses of your DNS servers."}
+  examples:
+    - name: Look up the names of the partner network
+      options: {policy_id: "{{ contractors.id }}", domains: [{suffix: partners.example.internal, dns_server: [10.40.0.53]}]}
+
+zero_trust_device_default_profile_certificates:
+  title: client certificates for devices
+  singular: client certificate setting
+  plural: device_client_certificates
+  permissions: [SSL and Certificates Write]
+  about: Gives every device with the Cloudflare One Client a client certificate for a zone.
+  docs: cloudflare-one/team-and-resources/devices/user-side-certificates/
+  plans: [enterprise]
+  options:
+    enabled: {description: "Whether devices get a client certificate."}
+  examples:
+    - name: Give devices a client certificate
+      options: {zone_id: example.com, enabled: true}
+
+zero_trust_device_settings:
+  title: device settings
+  singular: device setting
+  plural: device_settings
+  permissions: [Zero Trust Write]
+  about: Changes the settings that apply to every device, such as inspecting traffic with Gateway.
+  docs: cloudflare-one/team-and-resources/devices/
+  plans: []
+  endpoints: {delete: null}
+  options:
+    gateway_proxy_enabled: {description: "Whether Gateway inspects TCP traffic from devices."}
+    gateway_udp_proxy_enabled: {description: "Whether Gateway inspects UDP traffic from devices."}
+    root_certificate_installation_enabled: {description: "Whether the client installs the certificate that Gateway inspects HTTPS traffic with."}
+  examples:
+    - name: Inspect all traffic from devices
+      options: {gateway_proxy_enabled: true, gateway_udp_proxy_enabled: true, root_certificate_installation_enabled: true}
+
+zero_trust_device_ip_profile:
+  title: device address profiles
+  singular: address profile
+  plural: device_ip_profiles
+  permissions: [Zero Trust Write]
+  about: Chooses which address range each device gets its private address from.
+  docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the profile."}
+    match: {description: "An expression that chooses the devices."}
+    subnet_id: {description: "The ID of the address range."}
+  examples:
+    - name: Give contractors addresses from their own range
+      options: {name: Contractors, match: 'any(identity.groups.name[*] in {"Contractors"})', precedence: 10, subnet_id: "{{ contractor_range.id }}"}
+
+zero_trust_device_managed_networks:
+  title: managed networks
+  singular: managed network
+  permissions: [Zero Trust Write]
+  about: Lets the Cloudflare One Client recognise your offices, so a profile can apply only there.
+  docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
+  plans: []
+  id_field: network_id
+  missing: [2053]
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the network."}
+    type: {description: "How to recognise the network."}
+    config.tls_sockaddr: {description: "The address and port of a TLS server that is only reachable in the office, such as `10.20.0.10:443`."}
+    config.sha256: {nocase: true, description: "The SHA-256 fingerprint of the server's certificate."}
+  examples:
+    - name: Recognise the Sydney office
+      options:
+        name: Sydney office
+        type: tls
+        config: {tls_sockaddr: "10.20.0.10:443", sha256: b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c}
+
+zero_trust_device_posture_rule:
+  title: device posture checks
+  singular: posture check
+  plural: device_posture_rules
+  permissions: ["Access: Device Posture Write"]
+  about: Checks devices, for example for disk encryption or a recent operating system. Use the checks in Access and Gateway policies.
+  docs: cloudflare-one/reusable-components/posture-checks/
+  plans: []
+  handler: zero_trust.PostureRule
+  match: [name]
+  query: {}
+  required: [name, type]
+  options:
+    name: {description: "The name of the check."}
+    type: {description: "What to check. This decides the settings you need in `input`."}
+    match: {unordered: true, description: "The operating systems to check."}
+    schedule: {description: "How often to check, such as `5m`."}
+    expiration: {description: "How long a result stays valid, such as `1h`."}
+    input.operating_system: {hidden: true}
+    input.version_operator: {hidden: true}
+    input.check_disks: {unordered: true}
+    input.extended_key_usage: {unordered: true}
+  examples:
+    - name: Check that disks are encrypted
+      options: {name: Disk encryption, type: disk_encryption, schedule: 15m, match: [{platform: windows}, {platform: mac}], input: {require_all: true}}
+      task: {register: disk_encryption}
+
+zero_trust_device_posture_integration:
+  title: device posture integrations
+  singular: posture integration
+  plural: device_posture_integrations
+  permissions: ["Access: Device Posture Write"]
+  about: Gets device information from another service, such as CrowdStrike or Microsoft Intune.
+  docs: cloudflare-one/integrations/service-providers/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the integration."}
+    interval: {description: "How often to ask the service, such as `10m`."}
+    config: {description: "How to sign in to the service."}
+  examples:
+    - name: Get device scores from CrowdStrike
+      options:
+        name: CrowdStrike
+        type: crowdstrike_s2s
+        interval: 10m
+        config:
+          api_url: https://api.crowdstrike.com
+          customer_id: 1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d-10
+          client_id: 1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d
+          client_secret: "{{ vault_crowdstrike_client_secret }}"
+
+zero_trust_device_deployment_groups:
+  title: client version groups
+  singular: version group
+  plural: device_deployment_groups
+  permissions: [Zero Trust Write]
+  about: Chooses which version of the Cloudflare One Client each group of devices gets.
+  docs: cloudflare-one/team-and-resources/devices/cloudflare-one-client/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the group."}
+    policy_ids: {unordered: true, description: "The IDs of the device profiles in the group."}
+    version_config: {unordered: true}
+  examples:
+    - name: Try a new version on the IT team first
+      options: {name: Early adopters, policy_ids: ["{{ it_team.id }}"], version_config: [{target_environment: windows, version: 2026.9.558.0}]}
+
+zero_trust_dex_test:
+  title: Digital Experience Monitoring tests
+  singular: DEX test
+  plural: dex_tests
+  permissions: [Cloudflare DEX Write]
+  about: Tests from your devices whether an application can be reached, and how quickly.
+  docs: cloudflare-one/insights/dex/tests/
+  plans: []
+  id_field: test_id
+  handler: zero_trust.DexTest
+  match: [name]
+  query: {}
+  mutable: [data]
+  options:
+    name: {description: "The name of the test."}
+    interval: {description: "How often to run the test, such as `30m`."}
+    data.host: {description: "The address to test, such as `https://intranet.example.com`."}
+    data.kind: {description: "The kind of test, which is `http` or `traceroute`."}
+    data.method: {description: "The HTTP method, which is `GET`."}
+    target_policies: {unordered: true}
+  examples:
+    - name: Test the intranet every half an hour
+      options: {name: Intranet, enabled: true, interval: 30m, data: {host: https://intranet.example.com, kind: http, method: GET}}
+
+zero_trust_dex_rule:
+  title: Digital Experience Monitoring rules
+  singular: DEX rule
+  plural: dex_rules
+  permissions: [Cloudflare DEX Write]
+  about: Chooses which people and devices run a Digital Experience Monitoring test.
+  docs: cloudflare-one/insights/dex/rules/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the rule."}
+    match: {description: "An expression that chooses the people and devices."}
+  examples:
+    - name: Choose the devices of the operations team
+      options: {name: Operations, match: 'any(identity.groups.name[*] in {"Operations"})'}

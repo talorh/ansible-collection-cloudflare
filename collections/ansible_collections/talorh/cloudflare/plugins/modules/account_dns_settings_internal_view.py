@@ -36,7 +36,7 @@ options:
     type: str
   zones:
     description:
-      - The IDs of the internal zones in this view.
+      - The IDs or names of the internal zones in this view.
       - Required when the object doesn't exist yet.
     type: list
     elements: str
@@ -133,7 +133,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "account_dns_settings_internal_view",
-    "fields": {"name": {}, "zones": {"unordered": True}},
+    "fields": {"name": {}, "zones": {"unordered": True, "ref": "zone"}},
     "create": ["POST", "/accounts/{account_id}/dns_settings/views"],
     "read": ["GET", "/accounts/{account_id}/dns_settings/views/{id}"],
     "update": ["PATCH", "/accounts/{account_id}/dns_settings/views/{id}"],
@@ -142,6 +142,7 @@ DEFINITION = {
     "match": ["name"],
     "query": {"name": "name"},
     "required": ["name", "zones"],
+    "targets": {"zone": {"label": "zone", "list": "/zones", "name": "name", "id": "id"}},
 }
 
 ARGUMENT_SPEC = {

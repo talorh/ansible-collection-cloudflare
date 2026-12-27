@@ -293,6 +293,13 @@ def test_an_object_the_api_marks_as_deleted_does_not_exist(api, make):
     assert make(definition, name="blocked").absent()[0] is False
 
 
+def test_an_object_with_a_deletion_date_does_not_exist(api, make):
+    api.add(LISTS, name="blocked", type="IP", deleted_at="2026-12-01T00:00:00Z")
+    kept = api.add(LISTS, name="blocked", type="IP", deleted_at=None)
+    changed, _before, after = make(dict(LIST, dead={"deleted_at": ["*"]}), name="blocked", type="IP").present()
+    assert (changed, after["id"]) == (False, kept["id"])
+
+
 def test_a_setting_that_is_off_is_created_again(api, make):
     path = "/zones/%s/hold" % ZONE
     definition = {

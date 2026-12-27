@@ -318,6 +318,7 @@ options:
       pool_id:
         description:
           - Usage depends on specific alert type.
+          - You can use a name in place of an ID.
         type: list
         elements: str
       pop_names:
@@ -423,6 +424,7 @@ options:
       tunnel_id:
         description:
           - Used for configuring tunnel_health_event.
+          - You can use a name in place of an ID.
         type: list
         elements: str
       tunnel_name:
@@ -479,7 +481,7 @@ options:
         suboptions:
           id:
             description:
-              - The ID of the webhook destination.
+              - The ID or name of the webhook destination.
             type: str
   name:
     description:
@@ -1025,7 +1027,7 @@ DEFINITION = {
                 "new_health": {},
                 "new_status": {},
                 "packets_per_second": {},
-                "pool_id": {},
+                "pool_id": {"ref": "pool"},
                 "pop_names": {},
                 "product": {},
                 "project_id": {},
@@ -1044,7 +1046,7 @@ DEFINITION = {
                 "token_id": {},
                 "total_spend_dollars": {},
                 "traffic_exclusions": {"nocase": True},
-                "tunnel_id": {},
+                "tunnel_id": {"ref": "tunnel"},
                 "tunnel_name": {},
                 "type": {},
                 "where": {},
@@ -1055,7 +1057,7 @@ DEFINITION = {
             "fields": {
                 "email": {"unordered": True, "fields": {"id": {}}},
                 "pagerduty": {"unordered": True, "fields": {"id": {}}},
-                "webhooks": {"unordered": True, "fields": {"id": {}}},
+                "webhooks": {"unordered": True, "fields": {"id": {"ref": "notification_webhook"}}},
             }
         },
         "name": {},
@@ -1068,6 +1070,28 @@ DEFINITION = {
     "match": ["name"],
     "required": ["alert_type", "mechanisms", "name"],
     "defaults": {"enabled": True},
+    "targets": {
+        "notification_webhook": {
+            "label": "notification webhook",
+            "list": "/accounts/{account_id}/alerting/v3/destinations/webhooks",
+            "name": "name",
+            "id": "id",
+        },
+        "pool": {
+            "label": "load balancing pool",
+            "list": "/accounts/{account_id}/load_balancers/pools",
+            "name": "name",
+            "id": "id",
+        },
+        "tunnel": {
+            "label": "tunnel",
+            "list": "/accounts/{account_id}/tunnels",
+            "name": "name",
+            "id": "id",
+            "list_query": {"is_deleted": False},
+            "dead": {"deleted_at": ["*"]},
+        },
+    },
 }
 
 ARGUMENT_SPEC = {

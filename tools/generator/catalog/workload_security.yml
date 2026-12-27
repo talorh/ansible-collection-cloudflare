@@ -1,0 +1,238 @@
+_area:
+  title: Cloud Workload Security
+  about: Policies for the API requests that your servers and pipelines send to cloud providers.
+  scope: account
+
+zero_trust_cws_deployment:
+  title: Cloud Workload Security deployments
+  singular: deployment
+  plural: cws_deployments
+  permissions: [Cloud Workload Security Write]
+  about: Creates the settings that a group of C(cws-proxy) servers loads, with the policies to apply.
+  docs: cloudflare-one/cloud-workload-security/get-started/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the deployment."}
+    default_mode: {description: "What to do with a request that no policy matches."}
+    on_error_action: {description: "What to do when a policy can't be checked."}
+    policy_set_ids: {unordered: true, description: "The IDs of the policy sets to apply."}
+    basic_auth_credential_ids: {unordered: true, description: "The IDs of the credentials that can use the proxy."}
+    domain_acl_id: {description: "The ID of the list of domains the proxy can reach."}
+  examples:
+    - name: Create a deployment for the build servers
+      options:
+        name: build-servers
+        default_mode: ALLOW
+        policy_set_ids: ["{{ private_buckets.id }}"]
+        basic_auth_credential_ids: ["{{ ci_runner.id }}"]
+
+zero_trust_cws_policy:
+  title: Cloud Workload Security policies
+  singular: policy
+  plural: cws_policies
+  permissions: [Cloud Workload Security Write]
+  about: Creates checks for API requests, written in Rego.
+  docs: cloudflare-one/cloud-workload-security/guides/configure-policies/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the policy."}
+    filter: {description: "The expression that chooses the requests to check."}
+    entrypoint: {description: "The Rego rule that says whether a request passes, which is `valid`."}
+    rego_source: {description: "The Rego source. Its package has to start with `policy.`"}
+  examples:
+    - name: Keep R2 buckets private
+      options:
+        name: r2-no-public-access
+        filter: application.name == "Cloudflare" and application.service == "r2" and application.operation == "r2-put-bucket-public-policy"
+        entrypoint: valid
+        rego_source: |
+          package policy.r2_no_public_access
+
+          default valid := false
+
+          valid if {
+            input.http.request.body.enabled == false
+          }
+      task: {register: no_public_buckets}
+
+zero_trust_cws_policy_set:
+  title: Cloud Workload Security policy sets
+  singular: policy set
+  plural: cws_policy_sets
+  permissions: [Cloud Workload Security Write]
+  about: Groups policies, and chooses which workloads they apply to.
+  docs: cloudflare-one/cloud-workload-security/guides/configure-policies/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the policy set."}
+    policies: {unordered: true, description: "Every policy in the set."}
+    policies.enforce: {default: null, description: "Whether to block requests that fail the policy. With `false`, they are only logged. The default is `true`."}
+    include_workload_ids: {unordered: true, description: "The IDs of the workloads to check. Leave it out to check them all."}
+    exclude_workload_ids: {unordered: true, description: "The IDs of the workloads to leave out."}
+  examples:
+    - name: Block public buckets everywhere
+      options: {name: private-buckets, policies: [{policy_id: "{{ no_public_buckets.id }}", enforce: true}]}
+      task: {register: private_buckets}
+
+zero_trust_cws_workload:
+  title: Cloud Workload Security workloads
+  singular: workload
+  plural: cws_workloads
+  permissions: [Cloud Workload Security Write]
+  about: Creates named groups of requests that policy sets can use.
+  docs: cloudflare-one/cloud-workload-security/guides/configure-policies/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the workload."}
+    filter: {description: "The expression that chooses the requests."}
+  examples:
+    - name: Name the requests to the Cloudflare API
+      options: {name: cloudflare-api, filter: application.name == "Cloudflare"}
+
+zero_trust_cws_domain_acl:
+  title: Cloud Workload Security domain lists
+  singular: domain list
+  plural: cws_domain_acls
+  permissions: [Cloud Workload Security Write]
+  about: Chooses which domains your workloads can reach.
+  docs: cloudflare-one/cloud-workload-security/guides/manage-traffic-scope/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the list."}
+    default_action: {description: "What to do with a domain that isn't in the list."}
+    entries: {description: "Every domain in the list."}
+    entries.domain: {description: "The domain. Start it with a dot, as in `.example.com`, to include its subdomains."}
+  examples:
+    - name: Only allow the cloud APIs we use
+      options: {name: cloud-apis, default_action: BLOCK, entries: [{domain: .amazonaws.com, action: ALLOW}, {domain: api.cloudflare.com, action: ALLOW}]}
+
+zero_trust_cws_basic_auth_credential:
+  title: Cloud Workload Security credentials
+  singular: credential
+  plural: cws_credentials
+  permissions: [Cloud Workload Security Write]
+  about: Creates user names for the clients of the proxy.
+  docs: cloudflare-one/cloud-workload-security/guides/manage-traffic-scope/
+  plans: []
+  match: [username]
+  query: {}
+  options:
+    username: {description: "The user name, without spaces or colons."}
+  examples:
+    - name: Create a credential for the build servers
+      options: {username: ci-runner}
+      task: {register: ci_runner}
+
+zero_trust_cws_basic_auth_secret:
+  title: Cloud Workload Security passwords
+  singular: password
+  plural: cws_passwords
+  permissions: [Cloud Workload Security Write]
+  about: Adds a password to a credential. A credential can have several, so you can change one without an outage.
+  docs: cloudflare-one/cloud-workload-security/guides/manage-traffic-scope/
+  plans: []
+  match: [expires_at]
+  query: {}
+  required: [password]
+  notes:
+    - Cloudflare never shows a password, so the module recognises it by O(expires_at). To change a password, add one with a new date, move your clients to it, then remove the old one.
+  options:
+    credential_id: {description: "The ID of the credential."}
+    password: {description: "The password, up to 72 bytes."}
+    expires_at: {description: "When the password stops working, such as `2027-07-01T00:00:00Z`."}
+  examples:
+    - name: Add the password for the first half of the year
+      options: {credential_id: "{{ ci_runner.id }}", password: "{{ vault_ci_runner_password }}", expires_at: "2027-07-01T00:00:00Z"}
+
+zero_trust_cws_rego_module:
+  title: Cloud Workload Security Rego modules
+  singular: Rego module
+  plural: cws_rego_modules
+  permissions: [Cloud Workload Security Write]
+  about: Stores Rego rules that several policies can import.
+  docs: cloudflare-one/cloud-workload-security/guides/policy-reference/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the module."}
+    rego_source: {description: "The Rego source. Its package has to start with `lib.`"}
+  examples:
+    - name: Share a rule about buckets
+      options:
+        name: bucket-rules
+        rego_source: |
+          package lib.bucket_rules
+
+          private if {
+            input.http.request.body.enabled == false
+          }
+
+zero_trust_cws_rego_metadata:
+  title: Cloud Workload Security metadata
+  singular: metadata
+  plural: cws_rego_metadata
+  permissions: [Cloud Workload Security Write]
+  about: Stores values that policies can read, so you can change them without editing each policy.
+  docs: cloudflare-one/cloud-workload-security/guides/policy-reference/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the metadata."}
+    import_path: {description: "Where policies find it, such as `metadata.bucket_rules`, which they read as `data.metadata.bucket_rules`."}
+    data: {type: dict, description: "The values."}
+  examples:
+    - name: Share the regions we use
+      options: {name: approved-regions, import_path: metadata.approved_regions, data: {aws: [ap-southeast-2, ap-southeast-4]}}
+
+zero_trust_cws_tenant_structure:
+  title: Cloud Workload Security tenant structures
+  singular: tenant structure
+  plural: cws_tenant_structures
+  permissions: [Cloud Workload Security Write]
+  about: Describes how your cloud accounts are organised, so policies can use it.
+  docs: cloudflare-one/cloud-workload-security/guides/policy-reference/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the structure."}
+    application: {description: "The cloud provider."}
+    import_path: {description: "Where policies find it, such as `tenant.aws.production`."}
+  examples:
+    - name: Describe our production AWS organisation
+      options: {name: production, application: aws, import_path: tenant.aws.production}
+      task: {register: aws_production}
+
+zero_trust_cws_tenant_structure_node:
+  title: Cloud Workload Security tenant structure nodes
+  singular: node
+  plural: cws_tenant_structure_nodes
+  permissions: [Cloud Workload Security Write]
+  about: Adds an account, folder or zone to a tenant structure.
+  docs: cloudflare-one/cloud-workload-security/guides/policy-reference/
+  plans: []
+  match: [native_id]
+  query: {}
+  options:
+    structure_id: {description: "The ID of the tenant structure."}
+    native_id: {description: "The ID the cloud provider uses, such as an AWS account number."}
+    node_kind: {description: "The kind of node. AWS has `root`, `ou` and `account`. Cloudflare has `org`, `account` and `zone`."}
+    name: {description: "A name for the node."}
+    parent: {description: "The `native_id` of the node above it."}
+  examples:
+    - name: Add the root of the organisation
+      options: {structure_id: "{{ aws_production.id }}", native_id: r-exmp, node_kind: root, name: Example Bank}
+    - name: Add the payments account
+      options: {structure_id: "{{ aws_production.id }}", native_id: "123456789012", node_kind: account, name: Payments, parent: r-exmp}

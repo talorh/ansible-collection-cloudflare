@@ -1,0 +1,56 @@
+---
+devices.settings:
+  - module: zero_trust_device_settings
+    check_only: true
+    options: {account_id: "{{ env.account }}", use_zt_virtual_ip: true, disable_for_time: 60}
+  - module: zero_trust_device_default_profile
+    check_only: true
+    options: {account_id: "{{ env.account }}", switch_locked: true, include: [{address: 192.0.2.0/24}]}
+  - module: zero_trust_device_default_profile_local_domain_fallback
+    check_only: true
+    options: {account_id: "{{ env.account }}", domains: [{suffix: ansible-test.internal, dns_server: [192.0.2.53]}]}
+
+devices.profile:
+  - module: zero_trust_device_custom_profile
+    save: profile
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-profile
+      match: identity.email == "ansible-test@example.invalid"
+      precedence: 900
+      enabled: false
+      exclude: [{address: 192.0.2.0/24, description: Office}, {host: "*.example.internal"}]
+    change:
+      include: [{address: 10.99.0.0/24, description: Lab}]
+      auto_connect: 15
+      exclude: null
+  - module: zero_trust_device_custom_profile_local_domain_fallback
+    setting: true
+    options: {account_id: "{{ env.account }}", policy_id: "{{ profile.policy_id }}", domains: [{suffix: example.internal, dns_server: [192.0.2.53], description: Lab}]}
+
+devices.posture:
+  - module: zero_trust_device_posture_rule
+    options: {account_id: "{{ env.account }}", name: ansible-test-disk, type: disk_encryption, schedule: 15m, match: [{platform: windows}], input: {require_all: true}}
+    change: {schedule: 1h, description: Changed}
+  - module: zero_trust_device_posture_rule
+    options: {account_id: "{{ env.account }}", name: ansible-test-os, type: os_version, schedule: 15m, match: [{platform: mac}], input: {operating_system: mac, version: 15.0.0, operator: ">="}}
+    change: {input: {operating_system: mac, version: 15.1.0, operator: ">="}}
+  - module: zero_trust_device_posture_rule
+    options: {account_id: "{{ env.account }}", name: ansible-test-warp, type: warp}
+
+devices.network:
+  - module: zero_trust_device_managed_networks
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-office
+      type: tls
+      config: {tls_sockaddr: "192.0.2.10:443", sha256: b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c}
+    change: {config: {tls_sockaddr: "192.0.2.11:443", sha256: b5bb9d8014a0f9b1d61e21e796d78dccdf1352f23cd32812f4850b878ae4944c}}
+
+devices.dex:
+  - module: zero_trust_dex_test
+    options: {account_id: "{{ env.account }}", name: ansible-test-dex, enabled: false, interval: 30m, data: {host: https://example.com, kind: http, method: GET}}
+    change: {interval: 1h, description: Changed}
+  - module: zero_trust_dex_rule
+    options: {account_id: "{{ env.account }}", name: ansible-test-rule, match: identity.email == "ansible-test@example.invalid"}
+    change: {description: Changed}

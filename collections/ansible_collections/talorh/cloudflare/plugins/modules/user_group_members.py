@@ -27,7 +27,7 @@ options:
     required: true
   user_group_id:
     description:
-      - The ID of the user group.
+      - The ID or name of the user group.
     type: str
     required: true
   members:
@@ -39,7 +39,7 @@ options:
     suboptions:
       id:
         description:
-          - The ID of the account member. This is the membership ID, not the user ID.
+          - The ID or name of the account member. This is the membership ID, not the user ID.
         type: str
         required: true
   state:
@@ -107,7 +107,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "user_group_members",
-    "fields": {"members": {"unordered": True, "fields": {"id": {}}}},
+    "fields": {"members": {"unordered": True, "fields": {"id": {"ref": "member"}}}},
     "create": ["PUT", "/accounts/{account_id}/iam/user_groups/{user_group_id}/members"],
     "read": ["GET", "/accounts/{account_id}/iam/user_groups/{user_group_id}/members"],
     "update": ["PUT", "/accounts/{account_id}/iam/user_groups/{user_group_id}/members"],
@@ -115,6 +115,21 @@ DEFINITION = {
     "required": ["members"],
     "gone": {"members": [[]]},
     "whole": "members",
+    "path_refs": {"user_group_id": "user_group"},
+    "targets": {
+        "member": {
+            "label": "account member",
+            "list": "/accounts/{account_id}/members",
+            "name": "user.email",
+            "id": "id",
+        },
+        "user_group": {
+            "label": "user group",
+            "list": "/accounts/{account_id}/iam/user_groups",
+            "name": "name",
+            "id": "id",
+        },
+    },
 }
 
 ARGUMENT_SPEC = {

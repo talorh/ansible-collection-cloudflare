@@ -1,0 +1,140 @@
+_area:
+  title: AI
+  about: AI Gateway and AI Search.
+  scope: account
+
+ai_gateway:
+  title: AI gateways
+  singular: AI gateway
+  permissions: [AI Gateway Write]
+  about: Creates gateways that log, cache, limit and protect requests to AI models.
+  docs: ai-gateway/
+  plans: []
+  id_field: id
+  endpoints:
+    read: [GET, "/accounts/{account_id}/ai-gateway/gateways/{id}"]
+    update: [PUT, "/accounts/{account_id}/ai-gateway/gateways/{id}"]
+    delete: [DELETE, "/accounts/{account_id}/ai-gateway/gateways/{id}"]
+  required: []
+  rename: {spend_limits.rules.ai_gateway_provider: provider}
+  defaults:
+    cache_invalidate_on_update: false
+    cache_ttl: 0
+    collect_logs: true
+    rate_limiting_interval: 0
+    rate_limiting_limit: 0
+  options:
+    id: {description: "The name of the gateway, which is part of its address. Use lowercase letters, numbers and hyphens."}
+    cache_invalidate_on_update: {required: false, optional: true, description: "Whether to empty the cache when you change the gateway."}
+    cache_ttl: {required: false, optional: true, description: "How long to cache replies, in seconds. Use `0` to turn off the cache."}
+    collect_logs: {required: false, optional: true, description: "Whether to keep a log of requests."}
+    rate_limiting_interval: {required: false, optional: true, description: "The period that `rate_limiting_limit` applies to, in seconds."}
+    rate_limiting_limit: {required: false, optional: true, description: "The number of requests to allow in each period. Use `0` for no limit."}
+    otel.authorization: {secret: true}
+    stripe.authorization: {secret: true}
+  examples:
+    - name: Create a gateway that caches replies and limits requests
+      options:
+        id: customer-service
+        cache_ttl: 300
+        rate_limiting_interval: 60
+        rate_limiting_limit: 500
+        rate_limiting_technique: sliding
+        authentication: true
+
+ai_gateway_dynamic_routing:
+  title: AI Gateway dynamic routes
+  singular: dynamic route
+  permissions: [AI Gateway Write]
+  about: Chooses which AI model answers a request, with conditions, limits and fallbacks.
+  docs: ai-gateway/features/routing/dynamic-routing/
+  plans: []
+  handler: media.DynamicRoute
+  list_path: /accounts/{account_id}/ai-gateway/gateways/{gateway_id}/routes
+  match: [name]
+  query: {}
+  mutable: [elements]
+  rename: {elements.properties.ai_gateway_dynamic_routing_provider: provider}
+  options:
+    gateway_id: {description: "The name of the gateway."}
+    name: {description: "The name of the route."}
+    elements: {description: "The steps of the route. A change creates a new version and deploys it."}
+  examples:
+    - name: Fall back to a second model
+      options:
+        gateway_id: customer-service
+        name: chat
+        elements:
+          - {id: start, type: start, outputs: {next: {element_id: first}}}
+          - id: first
+            type: model
+            properties: {provider: workers-ai, model: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", retries: 1, timeout: 10000}
+            outputs: {success: {element_id: end}, fallback: {element_id: second}}
+          - id: second
+            type: model
+            properties: {provider: workers-ai, model: "@cf/meta/llama-3.1-8b-instruct-fast", retries: 1, timeout: 10000}
+            outputs: {success: {element_id: end}, fallback: {element_id: end}}
+          - {id: end, type: end, outputs: {}}
+
+ai_search_namespace:
+  title: AI Search namespaces
+  singular: AI Search namespace
+  permissions: [AI Search Write]
+  about: Groups AI Search instances and sets who can search them.
+  docs: ai-search/concepts/namespaces/
+  plans: []
+  id_field: name
+  match: [name]
+  query: {}
+  list_path: /accounts/{account_id}/ai-search/namespaces
+  endpoints:
+    read: null
+    update: [PUT, "/accounts/{account_id}/ai-search/namespaces/{name}"]
+    delete: [DELETE, "/accounts/{account_id}/ai-search/namespaces/{name}"]
+  options:
+    name: {description: "The name of the namespace."}
+    public_endpoint_params.instances_allowed: {unordered: true}
+    public_endpoint_params.authorized_hosts: {unordered: true}
+    public_endpoint_params.custom_domains: {unordered: true}
+  examples:
+    - name: Create a namespace for the support team
+      options: {name: support, description: Articles for the support team}
+
+ai_search_instance:
+  title: AI Search instances
+  singular: AI Search instance
+  permissions: [AI Search Write]
+  about: Creates searchable indexes of your own content, from an R2 bucket, a website or a D1 database.
+  docs: ai-search/configuration/
+  plans: []
+  id_field: id
+  endpoints:
+    create: [POST, "/accounts/{account_id}/ai-search/namespaces/{namespace}/instances"]
+    read: [GET, "/accounts/{account_id}/ai-search/namespaces/{namespace}/instances/{id}"]
+    update: [PUT, "/accounts/{account_id}/ai-search/namespaces/{namespace}/instances/{id}"]
+    delete: [DELETE, "/accounts/{account_id}/ai-search/namespaces/{namespace}/instances/{id}"]
+  notes:
+    - Cloudflare takes a few seconds to save a change. Until then it can return the old settings, so wait a moment before you run the module again.
+  options:
+    namespace: {type: str, where: path, required: true, description: "The name of the namespace. Every account has one called `default`."}
+    id: {description: "The name of the instance."}
+  examples:
+    - name: Index the support articles in an R2 bucket
+      options: {namespace: support, id: support-articles, type: r2, source: support-articles, sync_interval: 21600}
+
+ai_search_token:
+  title: AI Search tokens
+  singular: AI Search token
+  permissions: [AI Search Write]
+  about: Saves the API token that AI Search uses to read your content.
+  docs: ai-search/configuration/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the token."}
+    cf_api_id: {description: "The ID of the API token."}
+    cf_api_key: {description: "The API token. Cloudflare never returns it."}
+  examples:
+    - name: Save the token
+      options: {name: support-indexing, cf_api_id: 023e105f4ecef8ad9ca31a8372d0c353, cf_api_key: "{{ vault_ai_search_token }}"}

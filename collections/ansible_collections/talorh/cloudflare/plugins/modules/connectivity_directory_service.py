@@ -62,6 +62,7 @@ options:
           tunnel_id:
             description:
               - The tunnel ID.
+              - You can use a name in place of an ID.
             type: str
             required: true
       resolver_network:
@@ -77,6 +78,7 @@ options:
           tunnel_id:
             description:
               - The tunnel ID.
+              - You can use a name in place of an ID.
             type: str
             required: true
   http_port:
@@ -321,8 +323,8 @@ DEFINITION = {
                 "hostname": {"nocase": True},
                 "ipv4": {},
                 "ipv6": {},
-                "network": {"fields": {"tunnel_id": {}}},
-                "resolver_network": {"fields": {"resolver_ips": {}, "tunnel_id": {}}},
+                "network": {"fields": {"tunnel_id": {"ref": "tunnel"}}},
+                "resolver_network": {"fields": {"resolver_ips": {}, "tunnel_id": {"ref": "tunnel"}}},
             }
         },
         "http_port": {},
@@ -342,6 +344,16 @@ DEFINITION = {
     "id": "service_id",
     "match": ["name"],
     "required": ["host", "name", "type"],
+    "targets": {
+        "tunnel": {
+            "label": "tunnel",
+            "list": "/accounts/{account_id}/tunnels",
+            "name": "name",
+            "id": "id",
+            "list_query": {"is_deleted": False},
+            "dead": {"deleted_at": ["*"]},
+        }
+    },
 }
 
 ARGUMENT_SPEC = {

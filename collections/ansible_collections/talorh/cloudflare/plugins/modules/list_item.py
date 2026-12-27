@@ -33,7 +33,7 @@ options:
     type: str
   list_id:
     description:
-      - The ID of the list.
+      - The ID or name of the list.
     type: str
     required: true
   asn:
@@ -287,6 +287,10 @@ DEFINITION = {
     "list": "/accounts/{account_id}/rules/lists/{list_id}/items",
     "id": "item_id",
     "match": ["ip"],
+    "path_refs": {"list_id": "list"},
+    "targets": {
+        "list": {"label": "custom list", "list": "/accounts/{account_id}/rules/lists", "name": "name", "id": "id"}
+    },
 }
 
 ARGUMENT_SPEC = {

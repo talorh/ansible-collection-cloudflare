@@ -33,7 +33,7 @@ options:
     elements: str
   mtls_certificate_id:
     description:
-      - The ID of a certificate authority you uploaded.
+      - The ID or name of a certificate authority you uploaded.
     type: str
   update_secrets:
     description:
@@ -94,12 +94,20 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "certificate_authorities_hostname_associations",
-    "fields": {"hostnames": {"unordered": True}, "mtls_certificate_id": {"hidden": True}},
+    "fields": {"hostnames": {"unordered": True}, "mtls_certificate_id": {"hidden": True, "ref": "mtls_certificate"}},
     "create": ["PUT", "/zones/{zone_id}/certificate_authorities/hostname_associations"],
     "read": ["GET", "/zones/{zone_id}/certificate_authorities/hostname_associations"],
     "update": ["PUT", "/zones/{zone_id}/certificate_authorities/hostname_associations"],
     "required": ["hostnames"],
     "read_query": {"mtls_certificate_id": "mtls_certificate_id"},
+    "targets": {
+        "mtls_certificate": {
+            "label": "mTLS certificate",
+            "list": "/accounts/{account_id}/mtls_certificates",
+            "name": "name",
+            "id": "id",
+        }
+    },
 }
 
 ARGUMENT_SPEC = {

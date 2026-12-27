@@ -1,0 +1,278 @@
+_area:
+  title: Media
+  about: Cloudflare Stream videos and live inputs, Cloudflare Images, Realtime and Media over QUIC.
+  scope: account
+
+stream:
+  title: Stream videos
+  singular: video
+  plural: stream_videos
+  permissions: [Stream Write]
+  about: Copies videos from a web address into Cloudflare Stream and manages their settings.
+  docs: stream/
+  plans: []
+  handler: media.Video
+  id_field: uid
+  match: [name]
+  query: {}
+  required: [name, url]
+  endpoints:
+    create: [POST, "/accounts/{account_id}/stream/copy"]
+  drop: [direct_user, uid, upload_expiry, max_duration_seconds]
+  notes:
+    - Cloudflare copies and encodes the video after the task has finished. The video can be played when C(readyToStream) is true.
+  options:
+    name: {type: str, where: local, description: "The name of the video. Cloudflare keeps it in the metadata."}
+    url: {type: str, where: local, description: "The address to copy the video from. Only used when the video doesn't exist yet."}
+    meta: {type: dict, description: "Your own data about the video."}
+    allowed_origins: {unordered: true, description: "The hostnames that can show the video. An empty list allows every hostname."}
+    scheduled_deletion: {description: "When to delete the video, at least 30 days after it was uploaded."}
+  examples:
+    - name: Copy the product tour into Stream
+      options:
+        name: Product tour
+        url: https://media.example.com/product-tour.mp4
+        allowed_origins: [www.example.com]
+        require_signed_urls: true
+      task: {register: product_tour}
+
+stream_audio_track:
+  title: Stream audio tracks
+  singular: audio track
+  permissions: [Stream Write]
+  about: Adds audio tracks to a video, such as another language.
+  docs: stream/edit-videos/adding-additional-audio-tracks/
+  plans: []
+  handler: media.AudioTrack
+  id_field: uid
+  match: [label]
+  required: [label, url]
+  endpoints:
+    create: [POST, "/accounts/{account_id}/stream/{identifier}/audio/copy"]
+    read: null
+  list_path: /accounts/{account_id}/stream/{identifier}/audio
+  options:
+    identifier: {description: "The ID of the video."}
+    label: {description: "The name of the track."}
+    url: {type: str, where: local, description: "The address to copy the audio from. Only used when the track doesn't exist yet."}
+  examples:
+    - name: Add the French audio track
+      options: {identifier: "{{ product_tour.id }}", label: French, url: https://media.example.com/product-tour-fr.mp3}
+
+stream_caption_language:
+  title: Stream captions
+  singular: caption file
+  plural: stream_captions
+  permissions: [Stream Write]
+  about: Uploads captions for a video, or asks Cloudflare to write them.
+  docs: stream/edit-videos/adding-captions/
+  plans: []
+  handler: media.Captions
+  drop: [file]
+  options:
+    identifier: {description: "The ID of the video."}
+    language: {description: "The language as a BCP 47 tag, such as `en` or `pt-br`."}
+    src: {type: path, where: local, description: "The path of a WebVTT file. Leave it out to have Cloudflare write the captions."}
+  examples:
+    - name: Upload English captions
+      options: {identifier: "{{ product_tour.id }}", language: en, src: "{{ playbook_dir }}/files/product-tour.en.vtt"}
+    - name: Let Cloudflare write German captions
+      options: {identifier: "{{ product_tour.id }}", language: de}
+
+stream_download:
+  title: Stream downloads
+  singular: download
+  permissions: [Stream Write]
+  about: Makes an MP4 file that people can download for a video.
+  docs: stream/viewing-videos/download-videos/
+  plans: []
+  options:
+    identifier: {description: "The ID of the video."}
+  examples:
+    - name: Let people download the product tour
+      options: {identifier: "{{ product_tour.id }}"}
+
+stream_key:
+  title: Stream signing keys
+  singular: signing key
+  permissions: [Stream Write]
+  about: Creates keys that sign the addresses of private videos.
+  docs: stream/viewing-videos/securing-your-stream/
+  plans: []
+  handler: media.SigningKey
+  match: []
+  endpoints:
+    read: null
+    delete: [DELETE, "/accounts/{account_id}/stream/keys/{id}"]
+  list_path: /accounts/{account_id}/stream/keys
+  notes:
+    - Keys have no name. Without O(id), the module creates a key only when the account has none.
+    - Cloudflare returns the private key only once, when it creates the key. Set C(no_log=true) on the task and store the key straight away.
+  examples:
+    - name: Make sure there is a signing key
+      options: {}
+      task: {register: stream_signing_key, no_log: true}
+
+stream_live_input:
+  title: Stream live inputs
+  singular: live input
+  permissions: [Stream Write]
+  about: Creates addresses to send live video to, and sets how it is recorded.
+  docs: stream/stream-live/
+  plans: []
+  handler: media.NamedByMeta
+  id_field: uid
+  match: [name]
+  query: {}
+  required: [name]
+  notes:
+    - The result holds the keys for sending video. Set C(no_log=true) on the task to keep them out of the output.
+  options:
+    name: {type: str, where: local, description: "The name of the live input. Cloudflare keeps it in the metadata."}
+    meta: {type: dict, description: "Your own data about the live input."}
+    recording.allowed_origins: {unordered: true}
+  examples:
+    - name: Create a live input for the town hall
+      options: {name: Town hall, recording: {mode: automatic, timeout_seconds: 30}, delete_recording_after_days: 45}
+      task: {no_log: true, register: town_hall}
+
+stream_watermark:
+  title: Stream watermarks
+  singular: watermark
+  permissions: [Stream Write]
+  about: Saves a picture to put on videos.
+  docs: stream/edit-videos/applying-watermarks/
+  plans: []
+  handler: media.Watermark
+  id_field: uid
+  match: [name]
+  query: {}
+  required: [name]
+  options:
+    name: {description: "The name of the watermark."}
+    url: {description: "The address to copy the picture from. Set this or `src` to create a watermark."}
+    src: {type: path, where: local, description: "The path of a PNG file to upload. The module doesn't notice when only the picture changes."}
+  examples:
+    - name: Save our logo as a watermark
+      options: {name: Logo, src: "{{ playbook_dir }}/files/logo.png", position: lowerRight, scale: 0.1}
+
+stream_webhook:
+  title: the Stream webhook
+  singular: webhook
+  plural: stream_webhooks
+  permissions: [Stream Write]
+  about: Sets the address that Cloudflare Stream calls when a video is ready or has failed. An account has one.
+  docs: stream/manage-video-library/using-webhooks/
+  plans: []
+  missing: [10003]
+  notes:
+    - The result holds the secret that signs each call. Set C(no_log=true) on the task to keep it out of the output.
+  options:
+    notification_url: {description: "The address to call."}
+  examples:
+    - name: Tell our site when a video is ready
+      options: {notification_url: https://www.example.com/hooks/stream}
+      task: {no_log: true, register: stream_webhook}
+
+image:
+  title: images
+  singular: image
+  permissions: [Images Write]
+  about: Uploads pictures to Cloudflare Images and manages who can see them.
+  docs: images/storage/
+  plans: []
+  handler: media.Image
+  drop: [file]
+  id_field: id
+  endpoints:
+    read: [GET, "/accounts/{account_id}/images/v1/{id}"]
+    update: [PATCH, "/accounts/{account_id}/images/v1/{id}"]
+    delete: [DELETE, "/accounts/{account_id}/images/v1/{id}"]
+  notes:
+    - The module doesn't notice when only the picture changes. Upload the new picture with a new O(id).
+  options:
+    id: {description: "The ID of the image. You choose it, and it can look like a path, such as `products/shoe.jpg`."}
+    src: {type: path, where: local, description: "The path of the picture. Set this or `url` to upload it."}
+    url: {type: str, where: local, description: "The address to copy the picture from."}
+    metadata: {type: dict, hidden: false, description: "Your own data about the image."}
+  examples:
+    - name: Upload a product picture
+      options: {id: products/shoe.jpg, src: "{{ playbook_dir }}/files/shoe.jpg", metadata: {team: shop}}
+
+image_variant:
+  title: image variants
+  singular: image variant
+  permissions: [Images Write]
+  about: Defines the sizes that Cloudflare Images serves.
+  docs: images/storage/manage-images/
+  plans: []
+  handler: media.ImageVariant
+  id_field: id
+  endpoints:
+    read: [GET, "/accounts/{account_id}/images/v1/variants/{id}"]
+    update: [PATCH, "/accounts/{account_id}/images/v1/variants/{id}"]
+    delete: [DELETE, "/accounts/{account_id}/images/v1/variants/{id}"]
+  options:
+    id: {description: "The name of the variant. Use only letters and numbers."}
+  examples:
+    - name: Define a thumbnail size
+      options: {id: thumbnail, options: {fit: cover, width: 200, height: 200, metadata: none}}
+
+calls_sfu_app:
+  title: Realtime SFU apps
+  singular: Realtime app
+  permissions: [Calls Write]
+  about: Creates apps for the Cloudflare Realtime SFU, which carries audio, video and data between people.
+  docs: realtime/sfu/
+  plans: []
+  id_field: uid
+  match: [name]
+  query: {}
+  required: [name]
+  notes:
+    - Cloudflare returns the app's secret only once, when it creates the app. Set C(no_log=true) on the task and store the secret straight away.
+    - Cloudflare plans to turn off this API on 15 September 2027.
+  options:
+    name: {description: "The name of the app."}
+  examples:
+    - name: Create an app for video calls
+      options: {name: video-calls}
+      task: {no_log: true, register: video_calls}
+
+calls_turn_app:
+  title: Realtime TURN keys
+  singular: TURN key
+  permissions: [Calls Write]
+  about: Creates keys for the Cloudflare TURN service, which connects people whose network blocks direct calls.
+  docs: realtime/turn/
+  plans: []
+  id_field: uid
+  match: [name]
+  query: {}
+  required: [name]
+  notes:
+    - Cloudflare returns the key only once, when it creates it. Set C(no_log=true) on the task and store the key straight away.
+    - Cloudflare plans to turn off this API on 15 September 2027.
+  options:
+    name: {description: "The name of the TURN key."}
+  examples:
+    - name: Create a TURN key for video calls
+      options: {name: video-calls}
+      task: {no_log: true, register: video_calls_turn}
+
+moq_relay:
+  title: Media over QUIC relays
+  singular: relay
+  permissions: [MoQ Write]
+  handler: media.Relay
+  about: Creates relays that pass live media from publishers to viewers over QUIC.
+  docs: moq/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the relay."}
+    config.lingering_subscribe: {hidden: true}
+  examples:
+    - name: Create a relay for live sport
+      options: {name: live-sport}

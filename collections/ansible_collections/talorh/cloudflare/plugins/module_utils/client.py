@@ -195,7 +195,11 @@ class CloudflareClient:
                 raise CloudflareError(
                     "Could not reach the Cloudflare API: %s" % to_native(reason), method=method, path=path
                 )
-            again = status in RETRY_ALWAYS or (status in RETRY_SAFE and method in SAFE_METHODS)
+            again = (
+                status in RETRY_ALWAYS
+                or (status in RETRY_SAFE and method in SAFE_METHODS)
+                or (status == 409 and b"retry" in content.lower())  # another change is still being saved
+            )
             if again and attempt < self.retries:
                 self._wait(attempt, received)
                 attempt += 1
@@ -304,7 +308,7 @@ def _total_pages(info):
 
 def _items(reply):
     """Find the list in a reply. A few endpoints nest it one level down."""
-    result = reply.get("result", reply) if isinstance(reply, dict) else reply
+    result = reply.get("result", reply.get("data", reply)) if isinstance(reply, dict) else reply
     if isinstance(result, list):
         return result
     if isinstance(result, dict):

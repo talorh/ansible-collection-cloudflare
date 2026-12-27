@@ -77,7 +77,7 @@ options:
         required: true
       vnet_id:
         description:
-          - The ID of the virtual network the address belongs to.
+          - The ID or name of the virtual network the address belongs to.
         type: str
         required: true
   match_on:
@@ -254,7 +254,7 @@ DEFINITION = {
         "host": {},
         "name": {},
         "port": {},
-        "tunnel": {"fields": {"private_ip": {}, "vnet_id": {}}},
+        "tunnel": {"fields": {"private_ip": {}, "vnet_id": {"ref": "virtual_network"}}},
     },
     "create": ["POST", "/zones/{zone_id}/keyless_certificates"],
     "read": ["GET", "/zones/{zone_id}/keyless_certificates/{id}"],
@@ -265,6 +265,16 @@ DEFINITION = {
     "required": ["certificate", "host"],
     "immutable": ["bundle_method", "certificate"],
     "defaults": {"bundle_method": "ubiquitous", "port": 24008},
+    "targets": {
+        "virtual_network": {
+            "label": "virtual network",
+            "list": "/accounts/{account_id}/teamnet/virtual_networks",
+            "name": "name",
+            "id": "id",
+            "list_query": {"is_deleted": False},
+            "dead": {"deleted_at": ["*"]},
+        }
+    },
 }
 
 ARGUMENT_SPEC = {

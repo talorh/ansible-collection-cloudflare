@@ -185,6 +185,7 @@ options:
   virtual_network_id:
     description:
       - Optional UUID of a virtual network for routing origin traffic through tunnel virtual networks.
+      - You can use a name in place of an ID.
     type: str
   match_on:
     description:
@@ -449,7 +450,7 @@ DEFINITION = {
         "proxy_protocol": {"nocase": True},
         "tls": {"nocase": True},
         "traffic_type": {"nocase": True},
-        "virtual_network_id": {},
+        "virtual_network_id": {"ref": "virtual_network"},
     },
     "create": ["POST", "/zones/{zone_id}/spectrum/apps"],
     "read": ["GET", "/zones/{zone_id}/spectrum/apps/{id}"],
@@ -459,6 +460,16 @@ DEFINITION = {
     "match": ["protocol", "dns"],
     "required": ["dns", "protocol"],
     "defaults": {"argo_smart_routing": False, "ip_firewall": False, "tls": "off", "traffic_type": "direct"},
+    "targets": {
+        "virtual_network": {
+            "label": "virtual network",
+            "list": "/accounts/{account_id}/teamnet/virtual_networks",
+            "name": "name",
+            "id": "id",
+            "list_query": {"is_deleted": False},
+            "dead": {"deleted_at": ["*"]},
+        }
+    },
 }
 
 ARGUMENT_SPEC = {

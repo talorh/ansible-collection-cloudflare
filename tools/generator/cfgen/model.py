@@ -54,6 +54,7 @@ class Field:
     quiet: bool = False
     replace: bool = False
     by: str | None = None
+    ref: str | None = None
     fields: dict[str, Field] | None = None
 
     @property

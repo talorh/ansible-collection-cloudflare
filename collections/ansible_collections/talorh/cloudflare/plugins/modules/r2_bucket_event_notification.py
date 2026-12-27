@@ -31,7 +31,7 @@ options:
     required: true
   queue_id:
     description:
-      - The ID of the queue.
+      - The ID or name of the queue.
     type: str
     required: true
   rules:
@@ -177,6 +177,10 @@ DEFINITION = {
     "delete": ["DELETE", "/accounts/{account_id}/event_notifications/r2/{bucket_name}/configuration/queues/{queue_id}"],
     "required": ["rules"],
     "option_headers": {"jurisdiction": "cf-r2-jurisdiction"},
+    "path_refs": {"queue_id": "queue"},
+    "targets": {
+        "queue": {"label": "queue", "list": "/accounts/{account_id}/queues", "name": "queue_name", "id": "queue_id"}
+    },
 }
 
 ARGUMENT_SPEC = {

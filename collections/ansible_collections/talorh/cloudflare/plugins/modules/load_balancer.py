@@ -54,10 +54,11 @@ options:
   country_pools:
     description:
       - 'The pools to use for each country, such as V({"AU": ["<pool ID>"]}).'
+      - You can use a name in place of an ID.
     type: dict
   default_pools:
     description:
-      - The IDs of the pools to use, with the preferred one first.
+      - The IDs or names of the pools to use, with the preferred one first.
       - Required when the object doesn't exist yet.
     type: list
     elements: str
@@ -72,7 +73,7 @@ options:
     type: bool
   fallback_pool:
     description:
-      - The ID of the pool to use when all the others are unhealthy.
+      - The ID or name of the pool to use when all the others are unhealthy.
       - Required when the object doesn't exist yet.
     type: str
   location_strategy:
@@ -257,6 +258,7 @@ options:
   pop_pools:
     description:
       - The pools to use for each Cloudflare data centre. Enterprise only.
+      - You can use a name in place of an ID.
     type: dict
   proxied:
     description:
@@ -285,6 +287,7 @@ options:
   region_pools:
     description:
       - The pools to use for each region.
+      - You can use a name in place of an ID.
     type: dict
   rules:
     description:
@@ -358,16 +361,19 @@ options:
               - A mapping of country codes to a list of pool IDs (ordered by their failover priority) for the
                 given country. Any country not explicitly defined will fall back to using the corresponding
                 region_pool mapping if it exists else to default_pools.
+              - You can use a name in place of an ID.
             type: dict
           default_pools:
             description:
               - A list of pool IDs ordered by their failover priority. Pools defined here are used by default,
                 or when region_pools are not configured for a given region.
+              - You can use a name in place of an ID.
             type: list
             elements: str
           fallback_pool:
             description:
               - The pool ID to use when all other pools are detected as unhealthy.
+              - You can use a name in place of an ID.
             type: str
           location_strategy:
             description:
@@ -406,6 +412,7 @@ options:
                 their failover priority) for the PoP (datacenter). Any PoPs not explicitly defined will fall
                 back to using the corresponding country_pool, then region_pool mapping if it exists else to
                 default_pools.'
+              - You can use a name in place of an ID.
             type: dict
           random_steering:
             description:
@@ -434,6 +441,7 @@ options:
             description:
               - A mapping of region codes to a list of pool IDs (ordered by their failover priority) for the
                 given region. Any regions not explicitly defined will fall back to using default_pools.
+              - You can use a name in place of an ID.
             type: dict
           session_affinity:
             description:
@@ -1436,11 +1444,11 @@ DEFINITION = {
     "name": "load_balancer",
     "fields": {
         "adaptive_routing": {"fields": {"failover_across_pools": {}}},
-        "country_pools": {"map": True},
-        "default_pools": {},
+        "country_pools": {"map": True, "ref": "pool"},
+        "default_pools": {"ref": "pool"},
         "description": {},
         "enabled": {},
-        "fallback_pool": {},
+        "fallback_pool": {"ref": "pool"},
         "location_strategy": {"fields": {"mode": {"nocase": True}, "prefer_ecs": {"nocase": True}}},
         "name": {"nocase": True},
         "networks": {"unordered": True},
@@ -1470,10 +1478,10 @@ DEFINITION = {
                 },
             }
         },
-        "pop_pools": {"map": True},
+        "pop_pools": {"map": True, "ref": "pool"},
         "proxied": {},
         "random_steering": {"fields": {"default_weight": {}, "pool_weights": {"map": True}}},
-        "region_pools": {"map": True},
+        "region_pools": {"map": True, "ref": "pool"},
         "rules": {
             "fields": {
                 "condition": {},
@@ -1486,9 +1494,9 @@ DEFINITION = {
                     "kept": True,
                     "fields": {
                         "adaptive_routing": {"kept": True, "fields": {"failover_across_pools": {"kept": True}}},
-                        "country_pools": {"map": True, "kept": True},
-                        "default_pools": {},
-                        "fallback_pool": {},
+                        "country_pools": {"map": True, "ref": "pool", "kept": True},
+                        "default_pools": {"ref": "pool"},
+                        "fallback_pool": {"ref": "pool"},
                         "location_strategy": {
                             "kept": True,
                             "fields": {
@@ -1496,12 +1504,12 @@ DEFINITION = {
                                 "prefer_ecs": {"nocase": True, "kept": True},
                             },
                         },
-                        "pop_pools": {"map": True, "kept": True},
+                        "pop_pools": {"map": True, "ref": "pool", "kept": True},
                         "random_steering": {
                             "kept": True,
                             "fields": {"default_weight": {"kept": True}, "pool_weights": {"map": True}},
                         },
-                        "region_pools": {"map": True, "kept": True},
+                        "region_pools": {"map": True, "ref": "pool", "kept": True},
                         "session_affinity": {"nocase": True, "kept": True},
                         "session_affinity_attributes": {
                             "kept": True,
@@ -1546,6 +1554,14 @@ DEFINITION = {
     "match": ["name"],
     "required": ["default_pools", "fallback_pool", "name"],
     "defaults": {"enabled": True, "proxied": False, "session_affinity": "none"},
+    "targets": {
+        "pool": {
+            "label": "load balancing pool",
+            "list": "/accounts/{account_id}/load_balancers/pools",
+            "name": "name",
+            "id": "id",
+        }
+    },
 }
 
 ARGUMENT_SPEC = {
