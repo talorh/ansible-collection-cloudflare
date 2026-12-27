@@ -1,0 +1,439 @@
+_area:
+  title: Account
+  about: Accounts, members, groups, API tokens, single sign-on, notifications, shared configuration and secrets.
+  scope: account
+
+account:
+  title: accounts
+  permissions: [Account Settings Write]
+  singular: account
+  about: >-
+    Creates and changes Cloudflare accounts.
+    Only partners and Enterprise customers with the Tenant API can create or delete accounts.
+    Everyone else can use it to change the settings of an account they already have.
+  docs: fundamentals/concepts/accounts-and-zones/
+  handler: accounts.Account
+  plans: []
+  drop: [managed_by]
+  options:
+    name: {description: "The name of the account."}
+    unit: {description: "The tenant unit to create the account in."}
+    unit.id: {description: "The ID of the tenant unit."}
+    standalone: {description: "Set to `true` to create an account that isn't part of an organization or tenant."}
+    settings.enforce_twofactor: {description: "Whether every member must use two-factor authentication."}
+  examples:
+    - name: Require two-factor authentication for every member
+      options: {name: Example Bank, settings: {enforce_twofactor: true, abuse_contact_email: abuse@example.com}}
+    - name: Create an account for a new business unit
+      options: {name: Example Bank - Payments, type: enterprise, unit: {id: 1f8ab4c2d3e5f60718293a4b5c6d7e8f}}
+
+account_member:
+  title: account members
+  singular: account member
+  plural: members
+  about: >-
+    Invites people to an account and sets what they can do.
+    Give each person either O(roles) or O(policies).
+    Large companies usually manage members with SCIM instead, and use this module for service users.
+  docs: fundamentals/manage-members/
+  handler: accounts.Member
+  plans: []
+  options:
+    email: {nocase: true, description: "The person's email address."}
+    roles: {pick: id, unordered: true, description: "The roles to give the person, as names or IDs. For example `DNS` or `Administrator Read Only`."}
+    status: {hidden: true, description: "Whether to add the person straight away with `accepted`, or send an invitation with `pending`. Only used when the member is created."}
+    policies: {unordered: true, description: "Access rules that are limited to part of the account."}
+    policies.access: {description: "Whether the policy allows or denies access."}
+    policies.permission_groups: {unordered: true, description: "What the policy covers."}
+    policies.permission_groups.id: {required: false, optional: true, description: "The ID of the permission group. Set this or `name`."}
+    policies.permission_groups.name: {where: local, optional: true, description: "The name of the permission group, such as `Zone Versioning`. Set this or `id`."}
+    policies.resource_groups: {unordered: true, description: "Which accounts and zones the policy applies to."}
+    policies.resource_groups.id: {required: false, optional: true, description: "The ID of the resource group. Set this or `name`."}
+    policies.resource_groups.name: {where: local, optional: true, description: "The name of the resource group. Set this or `id`."}
+  examples:
+    - name: Give an auditor read-only access
+      options: {email: auditor@example.com, roles: [Administrator Read Only]}
+    - name: Give the network team access to DNS and the firewall
+      options: {email: netops@example.com, roles: [DNS, Firewall]}
+    - name: Remove someone who has left
+      state: absent
+      options: {email: former.employee@example.com}
+
+account_token:
+  title: account API tokens
+  singular: account API token
+  plural: api_tokens
+  about: >-
+    Creates API tokens that belong to the account rather than a person, so they keep working when someone leaves.
+    The token's value is only returned when it is created, so save it to a secret store in the same play.
+  docs: fundamentals/api/get-started/account-owned-tokens/
+  handler: accounts.AccountToken
+  plans: []
+  notes:
+    - Set C(no_log=true) on the task that creates a token, because the result holds its value.
+  options: &token_options
+    name: {description: "The name of the token."}
+    status: {description: "Whether the token works."}
+    expires_on: {description: "When the token stops working, such as `2027-06-30T00:00:00Z`."}
+    not_before: {description: "When the token starts working, such as `2027-01-01T00:00:00Z`."}
+    condition: {description: "Limits on where the token can be used from."}
+    condition.request_ip: {description: "Limits by client address."}
+    condition.request_ip.in: {unordered: true, description: "The token only works from these addresses or CIDR ranges."}
+    condition.request_ip.not_in: {unordered: true, description: "The token never works from these addresses or CIDR ranges."}
+    policies: {unordered: true, description: "What the token can do."}
+    policies.effect: {description: "Whether the policy allows or denies the permissions."}
+    policies.permission_groups: {unordered: true, description: "The permissions the policy covers."}
+    policies.permission_groups.id: {required: false, optional: true, description: "The ID of the permission group. Set this or `name`."}
+    policies.permission_groups.name: {where: local, optional: true, description: "The name of the permission group, such as `DNS Write`. Set this or `id`."}
+    policies.resources:
+      type: dict
+      is_map: true
+      description: >-
+        What the permissions apply to. Each key is a resource, such as `com.cloudflare.api.account.zone.<zone ID>`,
+        and each value is usually `*`.
+    value: {description: "The token itself. Cloudflare only returns it when the token is created."}
+  examples:
+    - name: Create a token that can only change DNS in one zone
+      options:
+        name: ansible-dns
+        expires_on: "2027-06-30T00:00:00Z"
+        condition: {request_ip: {in: [192.0.2.0/24]}}
+        policies:
+          - effect: allow
+            permission_groups: [{name: DNS Write}, {name: Zone Read}]
+            resources: {com.cloudflare.api.account.zone.0b1c2d3e4f5061728394a5b6c7d8e9f0: "*"}
+      task: {no_log: true, register: dns_token}
+    - name: Turn off a token without deleting it
+      existing: true
+      options: {name: ansible-dns, status: disabled}
+
+api_token:
+  title: user API tokens
+  singular: user API token
+  about: >-
+    Creates API tokens that belong to the user who runs the module.
+    Use M(talorh.cloudflare.account_token) for automation, because its tokens don't depend on one person.
+    The token's value is only returned when it is created, so save it to a secret store in the same play.
+  docs: fundamentals/api/get-started/create-token/
+  handler: accounts.UserToken
+  plans: []
+  notes:
+    - Set C(no_log=true) on the task that creates a token, because the result holds its value.
+  options: *token_options
+  examples:
+    - name: Create a read-only token for every zone in an account
+      options:
+        name: read-zones
+        policies:
+          - effect: allow
+            permission_groups: [{name: Zone Read}]
+            resources: {com.cloudflare.api.account.9a7806061c88ada191ed06f989cc3dac: {com.cloudflare.api.account.zone.*: "*"}}
+      task: {no_log: true, register: read_token}
+
+user:
+  title: user profiles
+  singular: user profile
+  about: Changes the profile of the user whose credentials the module uses.
+  docs: fundamentals/user-profiles/
+  plans: []
+  options:
+    country: {description: "The country in which the user lives."}
+    zipcode: {description: "The user's postcode or ZIP code."}
+  examples:
+    - name: Set the name on the automation user
+      options: {first_name: Ansible, last_name: Automation, country: AU}
+
+user_group:
+  title: user groups
+  singular: user group
+  about: Creates groups of account members that share the same access.
+  docs: fundamentals/manage-members/user-groups/
+  handler: accounts.UserGroup
+  plans: []
+  options:
+    policies: {unordered: true, description: "What members of the group can do."}
+    policies.access: {description: "Whether the policy allows or denies access."}
+    policies.permission_groups: {unordered: true, description: "What the policy covers."}
+    policies.permission_groups.id: {required: false, optional: true, description: "The ID of the permission group. Set this or `name`."}
+    policies.permission_groups.name: {where: local, optional: true, description: "The name of the permission group. Set this or `id`."}
+    policies.resource_groups: {unordered: true, description: "Which accounts and zones the policy applies to."}
+    policies.resource_groups.id: {required: false, optional: true, description: "The ID of the resource group. Set this or `name`."}
+    policies.resource_groups.name: {where: local, optional: true, description: "The name of the resource group. Set this or `id`."}
+  examples:
+    - name: Create a group for the network team
+      options:
+        name: Network team
+        policies:
+          - access: allow
+            permission_groups: [{id: c8fed203ed3043cba015a93ad1616f1f}]
+            resource_groups: [{id: 6d7f2f5f5b1d4a0e9081fdc98d432fd1}]
+
+user_group_members:
+  title: user group members
+  singular: list of group members
+  about: Sets the complete list of members in a user group. Anyone who isn't in the list is removed from the group.
+  docs: fundamentals/manage-members/user-groups/
+  plans: []
+  drop: [direction, fuzzy_email, page, per_page]
+  whole: members
+  gone: {members: [[]]}
+  endpoints:
+    create: [PUT, "/accounts/{account_id}/iam/user_groups/{user_group_id}/members"]
+    delete: [PUT, "/accounts/{account_id}/iam/user_groups/{user_group_id}/members", []]
+  options:
+    user_group_id: {description: "The ID of the user group."}
+    members: {unordered: true, description: "Every member the group should have."}
+    members.id: {description: "The ID of the account member. This is the membership ID, not the user ID."}
+  examples:
+    - name: Set who is in the network team
+      options: {user_group_id: 023e105f4ecef8ad9ca31a8372d0c353, members: [{id: 4536bcfad5faccb111b47003c79917fa}]}
+    - name: Empty the group
+      state: absent
+      options: {user_group_id: 023e105f4ecef8ad9ca31a8372d0c353}
+
+organization:
+  title: organizations
+  singular: organization
+  about: Groups Enterprise accounts under one organization so they can be managed together.
+  docs: fundamentals/organizations/
+  plans: [enterprise]
+  drop: [parent_id]
+  options:
+    parent: {description: "The organization to create this one inside."}
+    parent.id: {description: "The ID of the parent organization."}
+    profile: {description: "Contact details for the business."}
+  examples:
+    - name: Create an organization for the group's accounts
+      options:
+        name: Example Bank Group
+        profile: {business_name: Example Bank, business_email: cloud@example.com, business_phone: "+61255500100", business_address: 1 Example St Sydney, external_metadata: ""}
+
+organization_profile:
+  title: organization profiles
+  singular: organization profile
+  about: Changes the contact details of an organization.
+  docs: fundamentals/organizations/
+  plans: [enterprise]
+  examples:
+    - name: Update the contact email
+      options:
+        organization_id: a7b9c3d2e8f4e2f1a1b2c3d4e5f60718
+        business_name: Example Bank
+        business_email: cloud@example.com
+        business_phone: "+61255500100"
+        business_address: 1 Example St Sydney
+        external_metadata: ""
+
+sso_connector:
+  title: dashboard single sign-on connectors
+  singular: single sign-on connector
+  about: >-
+    Makes everyone with an email address in your domain sign in to the Cloudflare dashboard through your identity provider.
+    Set up the identity provider in Zero Trust first.
+    Cloudflare checks a DNS record to prove that you own the domain, and the result includes that record.
+  docs: fundamentals/manage-members/dashboard-sso/
+  options:
+    begin_verification: {hidden: true}
+    email_domain: {nocase: true}
+  notes:
+    - Test sign-in with one person before you set O(enabled=true), because everyone in the domain is affected at once.
+  examples:
+    - name: Prepare single sign-on without turning it on
+      options: {email_domain: example.com, enabled: false}
+
+account_subscription:
+  title: account subscriptions
+  singular: account subscription
+  about: >-
+    Adds, changes and cancels paid subscriptions on an account.
+    These changes affect your bill straight away, so check them with C(--check) first.
+    Enterprise subscriptions are set up by your Cloudflare account team instead.
+  docs: billing/
+  plans: []
+  endpoints:
+    create: [POST, "/accounts/{account_id}/subscriptions"]
+    read: null
+  list_path: /accounts/{account_id}/subscriptions
+  match: [rate_plan]
+  required: [rate_plan]
+  options:
+    rate_plan: {description: "The plan to subscribe to."}
+    rate_plan.id: {description: "The ID of the rate plan, such as `teams_standard`."}
+    rate_plan.scope: {description: "Whether the plan applies to an account or a zone."}
+  examples:
+    - name: Pay for a subscription monthly
+      options: {rate_plan: {id: teams_standard}, frequency: monthly}
+
+share:
+  title: resource shares
+  singular: resource share
+  about: Shares configuration, such as Gateway policies and WAF rulesets, with other accounts in your organization.
+  docs: fundamentals/organizations/
+  plans: [enterprise]
+  drop: [include_recipient_counts, include_resources, include_tags_from]
+  options:
+    recipients: {hidden: true, unordered: true}
+    resources: {hidden: true, unordered: true}
+    resources.meta: {type: dict, description: "Settings for the shared resource. Use an empty dictionary if there are none."}
+    excluded_recipients: {hidden: true, unordered: true}
+  examples:
+    - name: Share a Gateway policy with the payments account
+      options:
+        name: baseline-dns-policy
+        recipients: [{recipient_account_id: 023e105f4ecef8ad9ca31a8372d0c353}]
+        resources:
+          - resource_type: gateway-policy
+            resource_account_id: 9a7806061c88ada191ed06f989cc3dac
+            resource_id: f174e90a-fafe-4643-bbbc-4a0ed4fc8415
+            meta: {}
+
+share_recipient:
+  title: share recipients
+  singular: share recipient
+  about: Adds another account to an existing share.
+  docs: fundamentals/organizations/
+  plans: [enterprise]
+  drop: [include_resources]
+  match: [recipient_account_id]
+  required: [recipient_account_id]
+  options:
+    recipient_account_id: {wire: account_id, description: "The ID of the account that receives the share."}
+    share_id: {description: "The ID of the share."}
+  examples:
+    - name: Also share with the insurance account
+      options: {share_id: 3fd85f74b32742f1bff64a85009dda07, recipient_account_id: 023e105f4ecef8ad9ca31a8372d0c353}
+
+share_resource:
+  title: shared resources
+  singular: shared resource
+  about: Adds another resource to an existing share.
+  docs: fundamentals/organizations/
+  plans: [enterprise]
+  match: [resource_id, resource_type]
+  options:
+    share_id: {description: "The ID of the share."}
+    meta: {type: dict, description: "Settings for the shared resource. Use an empty dictionary if there are none."}
+  examples:
+    - name: Add a ruleset to the share
+      options:
+        share_id: 3fd85f74b32742f1bff64a85009dda07
+        resource_type: custom-ruleset
+        resource_account_id: 9a7806061c88ada191ed06f989cc3dac
+        resource_id: 2f2feab2026849078ba485f918791bdc
+        meta: {}
+
+oauth_client:
+  title: OAuth clients
+  singular: OAuth client
+  about: >-
+    Registers applications that people can sign in to with their Cloudflare account.
+    The client secret is only returned when the client is created.
+  docs: fundamentals/oauth/
+  plans: []
+  id_field: client_id
+  notes:
+    - Set C(no_log=true) on the task that creates a client, because the result holds its secret.
+  options:
+    redirect_uris: {unordered: true}
+    scopes: {unordered: true}
+    grant_types: {unordered: true}
+    response_types: {unordered: true}
+    client_name: {description: "The name people see when they sign in."}
+  examples:
+    - name: Register the internal developer portal
+      options:
+        client_name: Developer portal
+        grant_types: [authorization_code, refresh_token]
+        response_types: [code]
+        redirect_uris: [https://portal.example.com/oauth/callback]
+        scopes: [account:read]
+        token_endpoint_auth_method: client_secret_basic
+      task: {no_log: true, register: portal_client}
+
+notification_policy:
+  title: notification policies
+  permissions: [Notifications Write]
+  singular: notification policy
+  plural: notifications
+  about: Sends an alert by email, PagerDuty or webhook when something happens in your account.
+  docs: notifications/
+  options:
+    alert_type: {description: "The event to be told about. Each type accepts different `filters`."}
+    enabled: {description: "Whether the policy sends alerts."}
+    filters: {description: "Limits which events send an alert. The filters you can use depend on `alert_type`."}
+    mechanisms: {description: "Where to send the alert. Set at least one."}
+    mechanisms.email: {unordered: true, description: "Email addresses to tell."}
+    mechanisms.email.id: {description: "The email address."}
+    mechanisms.webhooks: {unordered: true, description: "Webhook destinations to call."}
+    mechanisms.webhooks.id: {description: "The ID of the webhook destination."}
+    mechanisms.pagerduty: {unordered: true, description: "PagerDuty services to alert."}
+    mechanisms.pagerduty.id: {description: "The ID of the PagerDuty integration."}
+  examples:
+    - name: Email the network team when a tunnel changes health
+      options:
+        name: Tunnel health
+        alert_type: tunnel_health_event
+        enabled: true
+        mechanisms: {email: [{id: netops@example.com}]}
+    - name: Alert the on-call team about large HTTP DDoS attacks
+      options:
+        name: HTTP DDoS attack
+        alert_type: advanced_ddos_attack_l7_alert
+        enabled: true
+        mechanisms: {webhooks: [{id: b115d5ec15c641ee8b7692c449b5227b}]}
+
+notification_policy_webhooks:
+  title: notification webhooks
+  permissions: [Notifications Write]
+  singular: notification webhook
+  about: Adds a webhook, such as a Slack or Microsoft Teams channel, that notification policies can send alerts to.
+  docs: notifications/get-started/configure-webhooks/
+  options:
+    secret: {description: "Sent in the `cf-webhook-auth` header so the receiver can check that a call came from Cloudflare."}
+  examples:
+    - name: Send alerts to the operations channel
+      options: {name: Operations channel, url: https://hooks.example.com/cloudflare, secret: "{{ vault_webhook_secret }}"}
+
+secrets_store:
+  title: secrets stores
+  singular: secrets store
+  about: Creates a store that holds secrets for Workers, AI Gateway and other services in the account.
+  docs: secrets-store/
+  plans: []
+  drop: [force]
+  examples:
+    - name: Create the account's secrets store
+      options: {name: default_secrets_store}
+
+secrets_store_secret:
+  title: secrets store secrets
+  singular: secret
+  plural: secrets_store_secrets
+  about: >-
+    Adds secrets to a secrets store.
+    Cloudflare never shows a secret's value again, so changing O(value) alone isn't noticed unless O(update_secrets=always).
+  docs: secrets-store/manage-secrets/
+  plans: []
+  body: list
+  options:
+    scopes: {unordered: true, description: "The services that can read the secret."}
+    store_id: {description: "The ID of the secrets store."}
+  examples:
+    - name: Store a database password for Workers
+      options:
+        store_id: 0123456789abcdef0123456789abcdef
+        name: payments_db_password
+        value: "{{ vault_payments_db_password }}"
+        scopes: [workers]
+        comment: Managed by Ansible
+
+security_insights_configuration:
+  title: Security Insights scans
+  singular: Security Insights configuration
+  plural: security_insights
+  about: Turns on scans that look for misconfiguration and risks across the account's zones.
+  docs: security/security-insights/
+  plans: []
+  examples:
+    - name: Turn on Security Insights scans
+      options: {scans_enabled: true}

@@ -52,8 +52,7 @@ options:
       - absent
     default: present
 notes:
-  - The API token needs at least one of these permissions, depending on what you manage - C(DNS Write), C(Zone
-    Settings Write), C(Zone Write).
+  - The API token needs the C(DNS Write) permission.
   - Available on these zone plans - Enterprise.
 seealso:
   - name: Cloudflare documentation for incoming zone transfers

@@ -1,0 +1,133 @@
+_area:
+  title: Zones
+  about: Zones, their settings, plans and holds, and custom error pages.
+  scope: zone
+
+zone:
+  title: zones
+  permissions: [Zone Write]
+  singular: zone
+  about: >-
+    Adds domains to an account and changes how they are set up.
+    A new zone stays pending until you point the domain's nameservers at the ones in the result.
+  docs: fundamentals/manage-domains/add-site/
+  handler: accounts.Zone
+  scopes: [account_id]
+  drop: [account]
+  match: [name]
+  query: {name: name, account_id: account.id}
+  options:
+    name: {nocase: true, description: "The domain name, such as `example.com`."}
+    type:
+      description: >-
+        How the zone is set up. With `full` Cloudflare hosts the DNS. With `partial` you keep your DNS provider and
+        send some hostnames to Cloudflare with CNAME records. With `secondary` Cloudflare copies the zone from your
+        primary nameservers. An `internal` zone only answers private queries.
+    paused: {description: "Whether to stop Cloudflare from handling the zone's traffic. DNS keeps working."}
+    vanity_name_servers: {unordered: true, description: "Your own names for the zone's nameservers. Needs a Business or Enterprise plan."}
+  notes:
+    - Deleting a zone also deletes everything in it, including DNS records and rules.
+  examples:
+    - name: Add a domain
+      options: {name: example.com, type: full}
+      task: {register: new_zone}
+    - name: Show the nameservers to set at the registrar
+      raw: {ansible.builtin.debug: {var: new_zone.resource.name_servers}}
+    - name: Pause Cloudflare on a zone
+      options: {name: example.com, paused: true}
+
+zone_setting:
+  title: zone settings
+  permissions: [Zone Settings Write]
+  singular: zone setting
+  about: >-
+    Changes one setting of a zone, such as the SSL mode, minimum TLS version or HTTP/3.
+    The value's type depends on the setting.
+  docs: fundamentals/reference/
+  plans: []
+  options:
+    setting_id: {description: "The name of the setting, such as `ssl`, `min_tls_version`, `always_use_https` or `security_header`."}
+    value: {description: "The setting's value. Quote `on` and `off`, because YAML reads them as true and false."}
+    enabled: {hidden: true, description: "Only used by `ssl_recommender`, which takes this instead of `value`."}
+  required: []
+  notes:
+    - Settings that a zone's plan doesn't include can be read but not changed.
+  examples:
+    - name: Encrypt traffic to the origin and check its certificate
+      options: {setting_id: ssl, value: strict}
+    - name: Refuse old TLS versions
+      options: {setting_id: min_tls_version, value: "1.2"}
+    - name: Send HTTP visitors to HTTPS
+      options: {setting_id: always_use_https, value: "on"}
+    - name: Turn on HSTS for a year
+      options:
+        setting_id: security_header
+        value: {strict_transport_security: {enabled: true, max_age: 31536000, include_subdomains: true, preload: false, nosniff: true}}
+
+zone_hold:
+  title: zone holds
+  permissions: [Zone Write]
+  singular: zone hold
+  about: Stops anyone else from adding your domain to another Cloudflare account.
+  docs: fundamentals/account/account-security/zone-holds/
+  plans: [enterprise]
+  handler: accounts.ZoneHold
+  gone: {hold: [false]}
+  options:
+    hold_after: {description: "Pause the hold until this time, such as `2027-01-31T15:56:36Z`."}
+    include_subdomains: {description: "Whether the hold also covers subdomains and domains that belong to SSL for SaaS."}
+  examples:
+    - name: Hold the domain and its subdomains
+      options: {include_subdomains: true}
+
+zone_subscription:
+  title: zone plans
+  singular: zone plan
+  about: >-
+    Changes the plan of a zone.
+    This affects your bill straight away, so check it with C(--check) first.
+    Enterprise plans are set up by your Cloudflare account team instead.
+  docs: billing/
+  plans: []
+  options:
+    rate_plan: {description: "The plan to put the zone on."}
+    rate_plan.id: {description: "The name of the plan."}
+    rate_plan.scope: {description: "What the plan applies to."}
+  examples:
+    - name: Move the zone to the Pro plan
+      options: {rate_plan: {id: pro}, frequency: monthly}
+
+custom_pages:
+  title: custom error and challenge pages
+  permissions: [Account Custom Pages Write, Custom Pages Write]
+  singular: custom page
+  about: Replaces Cloudflare's own error and challenge pages with ones you host.
+  docs: rules/custom-errors/
+  plans: [pro, business, enterprise]
+  options:
+    identifier: {description: "The page to replace."}
+    state: {description: "`customized` uses the page at `url`. `default` goes back to Cloudflare's page."}
+    url: {description: "Where Cloudflare fetches your page from."}
+  rename: {state: page_state}
+  examples:
+    - name: Use our own page when the WAF blocks a request
+      options: {zone_id: example.com, identifier: waf_block, page_state: customized, url: https://static.example.com/errors/blocked.html}
+    - name: Go back to Cloudflare's page for every zone in the account
+      options: {account_id: Example Bank, identifier: waf_block, page_state: default}
+
+custom_page_asset:
+  title: custom error assets
+  permissions: [Account Custom Pages Write, Custom Pages Write]
+  singular: custom error asset
+  about: Stores a page on Cloudflare so custom error rules can serve it when your origin is down.
+  docs: rules/custom-errors/
+  plans: [pro, business, enterprise]
+  options:
+    name: {description: "The name of the asset. Rules refer to it by this name."}
+    description: {description: "What the asset is for."}
+    url: {description: "Where Cloudflare fetches the page from."}
+  notes:
+    - Cloudflare only fetches the page when the asset is created or changed. Change O(url) or O(description) to fetch it again.
+  examples:
+    - name: Store the maintenance page
+      options: {zone_id: example.com, name: maintenance, description: Shown during planned work, url: https://static.example.com/errors/maintenance.html}

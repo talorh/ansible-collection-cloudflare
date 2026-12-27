@@ -97,6 +97,13 @@ def test_options_left_out_are_not_sent():
         ({"accepts": {"active": ["pending"]}}, "active", "pending", True),
         ({"accepts": {"active": ["pending"]}}, "disabled", "pending", False),
         ({}, "-----BEGIN X-----\nab\n-----END X-----", "-----BEGIN X-----\nab\n-----END X-----\n", True),
+        ({}, "2001:db8::77", "2001:0db8:0000:0000:0000:0000:0000:0077", True),
+        ({}, "192.0.2.1/32", "192.0.2.1", True),
+        ({}, "192.0.2.1", "192.0.2.2", False),
+        ({}, "1.2", "1.20", False),
+        ({"pick": "id"}, ["a", "b"], [{"id": "a", "name": "A"}, {"id": "b"}], True),
+        ({"pick": "id"}, ["a"], [{"id": "b"}], False),
+        ({"pick": "id"}, "a", {"id": "a"}, True),
         ({"hidden": True}, "s", None, True),
         ({"hidden": True}, "s", "other", False),
     ],
@@ -135,3 +142,25 @@ def test_merging_keeps_nested_settings_the_user_left_out():
 
 def test_merging_replaces_a_map_whole_so_keys_can_be_removed():
     assert merge(TREE, {"envs": {"a": {}, "b": {}}}, {"envs": {"a": {}}}) == {"envs": {"a": {}}}
+
+
+RULE = {"fields": {"action": {}, "enabled": {"default": True}, "ref": {"kept": True}, "ratelimit": {"fields": {"period": {}}}}}
+
+
+@pytest.mark.parametrize(
+    "current, expected",
+    [
+        ({"action": "block", "enabled": True, "ref": "abc", "version": "3"}, True),
+        ({"action": "block", "enabled": True, "ratelimit": {}}, True),
+        ({"action": "block", "enabled": True, "ratelimit": {"period": 60}}, False),
+        ({"action": "block", "enabled": False}, False),
+    ],
+)
+def test_an_option_removed_from_a_list_item_is_a_change(current, expected):
+    desired = to_wire({"rules": RULE}, {"rules": [{"action": "block"}]})
+    assert desired == {"rules": [{"action": "block", "enabled": True}]}
+    assert (differences({"rules": RULE}, desired, {"rules": [current]}) == []) is expected
+
+
+def test_an_option_left_out_of_a_dictionary_is_left_alone():
+    assert differences({"rule": RULE}, {"rule": {"action": "block"}}, {"rule": {"action": "block", "enabled": False}}) == []

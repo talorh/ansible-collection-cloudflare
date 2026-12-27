@@ -31,7 +31,7 @@ class Field:
     wire: str
     description: str = ""
     elements: str | None = None
-    where: str = "body"
+    where: str = "body"  # body, path, query, none, or local for an option only the module reads
     required: bool = False
     optional: bool = False
     computed: bool = False
@@ -47,6 +47,9 @@ class Field:
     limits: dict = field(default_factory=dict)
     accepts: dict | None = None
     txt: bool = False
+    pick: str | None = None
+    quiet: bool = False
+    replace: bool = False
     fields: dict[str, Field] | None = None
 
     @property

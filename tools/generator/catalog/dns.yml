@@ -53,6 +53,7 @@ zone_dnssec:
 
 zone_dns_settings:
   title: zone DNS settings
+  permissions: [Zone DNS Settings Write]
   about: Sets how Cloudflare answers DNS queries for a zone, including its nameservers, SOA record and CNAME flattening.
   docs: dns/nameservers/
   examples:
@@ -74,7 +75,7 @@ account_dns_settings_internal_view:
   about: Groups internal DNS zones into a view that Gateway resolver policies can use to answer private queries.
   docs: dns/internal-dns/dns-views/
   options:
-    zones: {unordered: true, description: The IDs of the internal zones in this view.}
+    zones: {unordered: true, description: "The IDs of the internal zones in this view."}
   examples:
     - name: Create a view for the Sydney office
       options: {name: sydney-office, zones: [372e67954025e0ba6aaa6d586b9e0b59]}
@@ -104,6 +105,7 @@ dns_zone_transfers_acl:
 
 dns_zone_transfers_incoming:
   title: incoming zone transfers
+  permissions: [DNS Write]
   singular: incoming zone transfer
   plural: transfer_incoming
   plans: [enterprise]
@@ -117,6 +119,7 @@ dns_zone_transfers_incoming:
 
 dns_zone_transfers_outgoing:
   title: outgoing zone transfers
+  permissions: [DNS Write]
   singular: outgoing zone transfer
   plural: transfer_outgoing
   plans: [enterprise]

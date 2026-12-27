@@ -121,9 +121,6 @@ options:
     type: list
     elements: str
     choices:
-      - deprecate_any_requests
-      - dns_firewall_ip_count
-      - ecs_fallback
       - maximum_cache_ttl
       - minimum_cache_ttl
       - name
@@ -141,7 +138,7 @@ options:
   update_secrets:
     description:
       - When to send values that Cloudflare doesn't show again, such as passwords and keys.
-      - With V(on_create) they are sent when the object is created, or when another option changes.
+      - With V(on_create) they are sent when the object is created, and may be sent along with other changes.
       - With V(always) they are sent on every run, which always reports a change.
     type: str
     choices:
@@ -360,17 +357,7 @@ ARGUMENT_SPEC = {
     "match_on": dict(
         type="list",
         elements="str",
-        choices=[
-            "deprecate_any_requests",
-            "dns_firewall_ip_count",
-            "ecs_fallback",
-            "maximum_cache_ttl",
-            "minimum_cache_ttl",
-            "name",
-            "negative_cache_ttl",
-            "ratelimit",
-            "retries",
-        ],
+        choices=["maximum_cache_ttl", "minimum_cache_ttl", "name", "negative_cache_ttl", "ratelimit", "retries"],
         default=["name"],
     ),
     "recreate": dict(type="bool", default=False),

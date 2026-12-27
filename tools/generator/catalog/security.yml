@@ -1,0 +1,755 @@
+_area:
+  title: Security
+  about: WAF and other rulesets, custom lists, IP access rules, bots, API Shield, Turnstile, client-side security and threat intelligence.
+  scope: zone
+
+ruleset:
+  title: rulesets
+  singular: ruleset
+  permissions: [Account WAF Write, Zone WAF Write, Dynamic URL Redirects Write, Cache Settings Write, Config Settings Write, Origin Write, Transform Rules Write, HTTP DDoS Managed Ruleset Write]
+  about: >-
+    Manages every kind of rule that runs on the Ruleset Engine. This includes WAF custom rules, rate limiting,
+    managed rules, DDoS overrides, redirects, transforms, cache rules, origin rules and configuration rules.
+    O(phase) chooses the kind of rule.
+    Each zone and account has one main ruleset for each phase, and the module finds it by phase alone.
+  docs: ruleset-engine/
+  handler: rulesets.Ruleset
+  plans: []
+  match: [name]
+  query: {}
+  identity: You only need it when two custom rulesets have the same name.
+  required: [phase]
+  notes:
+    - O(rules) is the complete list, in order. A rule that isn't in it is removed, unless you set O(keep_other_rules=true).
+    - A changed rule keeps its ID when its C(ref), description, or expression and action stay the same.
+  options:
+    name: {description: "The name of the ruleset. Only needed for a custom ruleset, because Cloudflare names the others."}
+    description: {description: "What the ruleset is for."}
+    kind: {required: false, optional: true, description: "`zone` is the main ruleset of a zone and `root` is the main ruleset of an account. These are the defaults. `custom` is a ruleset that a rule in the `root` ruleset has to run."}
+    phase: {description: "When the rules run, which also decides what they can do. For example `http_request_firewall_custom` holds WAF custom rules, and `http_ratelimit` holds rate limiting rules."}
+    rules: {description: "Every rule in the ruleset, in the order they run."}
+    rules.action: {description: "What to do when the expression matches. The phase limits the actions you can use."}
+    rules.expression: {description: "Which requests the rule applies to, in the Rules language."}
+    rules.ref: {description: "Your own name for the rule, which must be unique in the ruleset. It lets the rule keep its ID when you change everything else."}
+    rules.enabled: {description: "Whether the rule runs."}
+    keep_other_rules: {type: bool, where: local, optional: true, default: false, description: "Whether to keep rules that aren't in `rules`. Rules with the same `ref` are replaced, and new ones are added at the end. With `state=absent` only the rules you list are removed. Use it when several teams share a ruleset."}
+    validate_rules: {type: bool, where: local, optional: true, default: false, description: "Whether check mode also asks Cloudflare to validate the rules, so a wrong expression fails before you apply it. Cloudflare doesn't save anything."}
+  examples:
+    - name: Block sign-in attempts from outside Australia and New Zealand
+      options:
+        zone_id: example.com
+        phase: http_request_firewall_custom
+        rules:
+          - ref: sign_in_geo
+            description: Sign in from Australia and New Zealand only
+            expression: (http.request.uri.path eq "/login" and not ip.src.country in {"AU" "NZ"})
+            action: block
+    - name: Limit how often one address can call the API
+      options:
+        zone_id: example.com
+        phase: http_ratelimit
+        rules:
+          - ref: api_limit
+            description: 100 requests a minute
+            expression: starts_with(http.request.uri.path, "/api/")
+            action: block
+            ratelimit: {characteristics: [cf.colo.id, ip.src], period: 60, requests_per_period: 100, mitigation_timeout: 60}
+    - name: Turn on the Cloudflare Managed Ruleset for every Enterprise zone in the account
+      options:
+        account_id: Example Bank
+        phase: http_request_firewall_managed
+        rules:
+          - ref: managed_rules
+            description: Cloudflare Managed Ruleset
+            expression: (cf.zone.plan eq "ENT")
+            action: execute
+            action_parameters: {id: efb7b8c949ac4650a09736fc376e9aee}
+    - name: Redirect the old site
+      options:
+        zone_id: example.com
+        phase: http_request_dynamic_redirect
+        rules:
+          - ref: old_site
+            description: Send old.example.com to the new site
+            expression: (http.host eq "old.example.com")
+            action: redirect
+            action_parameters:
+              from_value:
+                status_code: 301
+                preserve_query_string: true
+                target_url: {expression: 'concat("https://www.example.com", http.request.uri.path)'}
+    - name: Add one rule and leave the other teams' rules alone
+      options:
+        zone_id: example.com
+        phase: http_request_firewall_custom
+        keep_other_rules: true
+        rules:
+          - {ref: block_wp_admin, description: No WordPress here, expression: 'starts_with(http.request.uri.path, "/wp-admin")', action: block}
+
+list:
+  title: custom lists
+  singular: custom list
+  about: >-
+    Creates lists of IP addresses, hostnames, ASNs or redirects that rules can refer to by name.
+    When you set O(items) they replace everything in the list.
+    Use M(talorh.cloudflare.list_item) to add single items to a list that others also change.
+  docs: waf/tools/lists/custom-lists/
+  handler: lists.List
+  plans: []
+  options:
+    name: {description: "The name of the list. Rules refer to it as `$name`."}
+    kind: {description: "What the list holds."}
+    description: {description: "What the list is for."}
+    items: {unordered: true, description: "Every item in the list. Leave it out to leave the items alone, or use an empty list to remove them all."}
+    items.ip: {description: "An IPv4 or IPv6 address, or a CIDR range."}
+    items.asn: {description: "An autonomous system number."}
+    items.comment: {description: "A note about the item."}
+    items.hostname: {description: "A hostname."}
+    items.redirect: {description: "A redirect from one URL to another."}
+  examples:
+    - name: Keep a list of office addresses
+      options:
+        name: offices
+        kind: ip
+        description: Office internet addresses
+        items: [{ip: 192.0.2.0/24, comment: Sydney}, {ip: 198.51.100.0/24, comment: Melbourne}]
+    - name: Keep a list of redirects
+      options:
+        name: campaign_redirects
+        kind: redirect
+        items:
+          - redirect: {source_url: example.com/summer, target_url: https://www.example.com/campaigns/summer, status_code: 302}
+
+list_item:
+  title: custom list items
+  singular: list item
+  about: >-
+    Adds, changes or removes one item in a custom list and leaves the others alone.
+    Set exactly one of O(ip), O(asn), O(hostname) and O(redirect).
+    To load many items at once use M(talorh.cloudflare.list), which is much faster.
+  docs: waf/tools/lists/custom-lists/
+  handler: lists.ListItem
+  plans: []
+  match: [ip]
+  query: {}
+  identity: The module ignores it, and finds the item by its value.
+  mutable: [asn, comment, hostname, ip, redirect, hostname.exclude_exact_hostname, hostname.url_hostname, redirect.include_subdomains, redirect.preserve_path_suffix, redirect.preserve_query_string, redirect.source_url, redirect.status_code, redirect.subpath_matching, redirect.target_url]
+  endpoints: {update: [POST, "/accounts/{account_id}/rules/lists/{list_id}/items"]}
+  options:
+    list_id: {description: "The ID of the list."}
+    ip: {description: "An IPv4 or IPv6 address, or a CIDR range."}
+    asn: {description: "An autonomous system number."}
+    comment: {description: "A note about the item."}
+    hostname: {description: "A hostname."}
+    redirect: {description: "A redirect from one URL to another."}
+  examples:
+    - name: Block an address during an incident
+      options: {list_id: 2c0fc9fa937b11eaa1b71c4d701ab86e, ip: 203.0.113.7, comment: INC-1042}
+    - name: Unblock it again
+      state: absent
+      options: {list_id: 2c0fc9fa937b11eaa1b71c4d701ab86e, ip: 203.0.113.7}
+
+access_rule:
+  title: IP Access rules
+  singular: IP Access rule
+  permissions: [Firewall Services Write, Account Firewall Access Rules Write]
+  about: >-
+    Allows, blocks or challenges an address, range, network or country.
+    Cloudflare recommends WAF custom rules with M(talorh.cloudflare.ruleset) for new rules.
+  docs: waf/tools/ip-access-rules/
+  handler: security.AccessRule
+  plans: []
+  match: [configuration]
+  query: {configuration.value: configuration.value, configuration.target: configuration.target}
+  options:
+    configuration: {immutable: true, description: "What the rule applies to."}
+    configuration.target: {description: "The kind of value. Use `ip6` for an IPv6 address."}
+    configuration.value: {nocase: true, description: "The address, CIDR range, ASN such as `AS64496`, or two-letter country code."}
+    mode: {description: "What to do. `whitelist` lets the traffic through without further checks."}
+    notes: {description: "Why the rule exists."}
+  examples:
+    - name: Always allow the monitoring service
+      options: {zone_id: example.com, configuration: {target: ip, value: 192.0.2.25}, mode: whitelist, notes: Uptime monitoring}
+    - name: Challenge a network in every zone of the account
+      options: {account_id: Example Bank, configuration: {target: asn, value: AS64496}, mode: managed_challenge, notes: Scraping}
+
+zone_lockdown:
+  title: zone lockdown rules
+  singular: zone lockdown rule
+  permissions: [Firewall Services Write]
+  about: >-
+    Limits URLs to a set of addresses.
+    Cloudflare recommends WAF custom rules with M(talorh.cloudflare.ruleset) for new rules.
+  docs: waf/tools/zone-lockdown/
+  plans: [pro, business, enterprise]
+  match: [urls]
+  query: {}
+  mutable: [description, paused, priority]
+  options:
+    urls: {unordered: true, description: "The URLs to protect. You can use wildcards."}
+    configurations: {unordered: true, description: "Who can still reach the URLs."}
+    configurations.target: {description: "The kind of value."}
+    configurations.value: {description: "The address or CIDR range."}
+    description: {description: "What the rule is for."}
+    paused: {description: "Whether the rule is turned off."}
+    priority: {type: int, description: "The order the rules run in. Rules with a lower number run first."}
+  examples:
+    - name: Only the office can reach the admin pages
+      options:
+        description: Admin pages
+        urls: ["example.com/admin*"]
+        configurations: [{target: ip_range, value: 192.0.2.0/24}]
+
+user_agent_blocking_rule:
+  title: User Agent Blocking rules
+  singular: User Agent Blocking rule
+  permissions: [Firewall Services Write]
+  about: >-
+    Blocks or challenges requests by their User-Agent header.
+    Cloudflare recommends WAF custom rules with M(talorh.cloudflare.ruleset) for new rules.
+  docs: waf/tools/user-agent-blocking/
+  plans: []
+  match: [configuration]
+  query: {}
+  options:
+    configuration: {description: "What the rule applies to."}
+    configuration.target: {required: true, description: "Always `ua`."}
+    configuration.value: {required: true, description: "The exact User-Agent header to match."}
+    description: {description: "What the rule is for."}
+    mode: {description: "What to do with matching requests."}
+    paused: {description: "Whether the rule is turned off."}
+  examples:
+    - name: Block an old scraper
+      options: {description: Old scraper, mode: block, configuration: {target: ua, value: BadBot/1.0}}
+
+page_rule:
+  title: Page Rules
+  singular: Page Rule
+  permissions: [Page Rules Write]
+  about: >-
+    Changes how Cloudflare handles URLs that match a pattern.
+    Page Rules are an older product. Use M(talorh.cloudflare.ruleset) for new cache, redirect and configuration rules.
+  docs: rules/page-rules/
+  handler: security.PageRule
+  missing: [1002]
+  plans: []
+  match: [target]
+  query: {}
+  options:
+    target: {description: "The URL pattern to match, such as `example.com/images/*`."}
+    actions: {description: "What to do with matching requests."}
+    priority: {description: "Rules with a higher number run first."}
+    status: {description: "Whether the rule runs."}
+  examples:
+    - name: Cache everything under images
+      options:
+        target: example.com/images/*
+        status: active
+        priority: 1
+        actions: {cache_level: cache_everything, edge_cache_ttl: 86400}
+
+filter:
+  title: filters
+  exclude: Cloudflare turned this API off on 15 June 2025. Use `ruleset` with the phase `http_request_firewall_custom`.
+
+firewall_rule:
+  title: firewall rules
+  exclude: Cloudflare turned this API off on 15 June 2025. Use `ruleset` with the phase `http_request_firewall_custom`.
+
+rate_limit:
+  title: rate limits
+  exclude: Cloudflare turned this API off on 15 June 2025. Use `ruleset` with the phase `http_ratelimit`.
+
+bot_management:
+  title: bot settings
+  singular: bot setting
+  permissions: [Bot Management Write]
+  about: >-
+    Sets how Cloudflare finds and handles bots, including AI crawlers.
+    The options you can use depend on the plan. Free zones have Bot Fight Mode, Pro and Business zones have
+    Super Bot Fight Mode, and Enterprise zones can add Bot Management.
+  docs: bots/
+  plans: []
+  partial: true
+  options:
+    ai_agents: {description: "What to do with AI agents that act for a person."}
+  examples:
+    - name: Turn on Bot Fight Mode on a Free zone
+      options: {fight_mode: true, enable_js: true}
+    - name: Challenge likely bots on a Business zone
+      options: {sbfm_definitely_automated: block, sbfm_likely_automated: managed_challenge, sbfm_verified_bots: allow, enable_js: true}
+    - name: Block AI crawlers
+      options: {ai_bots_protection: block}
+
+leaked_credential_check:
+  title: leaked credentials detection
+  singular: leaked credentials setting
+  permissions: [Zone WAF Write]
+  about: Checks sign-in requests for usernames and passwords that are known to have leaked.
+  docs: waf/detections/leaked-credentials/
+  plans: []
+  examples:
+    - name: Turn on leaked credentials detection
+      options: {enabled: true}
+
+leaked_credential_check_rule:
+  title: leaked credentials detection locations
+  singular: detection location
+  permissions: [Zone WAF Write]
+  about: Tells Cloudflare where your sign-in requests hold the username and password, when it can't find them by itself.
+  docs: waf/detections/leaked-credentials/
+  plans: [enterprise]
+  match: [username, password]
+  query: {}
+  required: [username, password]
+  options:
+    username: {description: "The expression that finds the username."}
+    password: {description: "The expression that finds the password."}
+  examples:
+    - name: Check the fields of our JSON sign-in request
+      options:
+        username: lookup_json_string(http.request.body.raw, "user")
+        password: lookup_json_string(http.request.body.raw, "secret")
+
+content_scanning:
+  title: malicious upload scanning
+  singular: malicious upload scanning setting
+  permissions: [Zone WAF Write]
+  about: Scans files that people upload to your site, so WAF rules can act on the malicious ones.
+  docs: waf/detections/malicious-uploads/
+  plans: [enterprise]
+  examples:
+    - name: Scan uploaded files
+      options: {value: enabled}
+
+content_scanning_expression:
+  title: malicious upload scanning locations
+  singular: scanning location
+  permissions: [Zone WAF Write]
+  about: Tells Cloudflare where your requests hold uploaded files, when it can't find them by itself.
+  docs: waf/detections/malicious-uploads/
+  plans: [enterprise]
+  drop: [body]
+  body: list
+  match: [payload]
+  query: {}
+  required: [payload]
+  endpoints: {read: null, update: null}
+  list_path: /zones/{zone_id}/content-upload-scan/payloads
+  options:
+    payload: {immutable: true, description: "The expression that finds the file."}
+  examples:
+    - name: Scan a file inside a JSON request
+      options: {payload: 'lookup_json_string(http.request.body.raw, "file")'}
+
+waf_payload_logging_key:
+  title: WAF payload logging keys
+  singular: payload logging key
+  permissions: [Zone WAF Write, Account WAF Write]
+  about: Sets the public key that encrypts the part of a request that a managed rule matched, so only you can read it.
+  docs: waf/managed-rules/
+  plans: [enterprise]
+  options:
+    public_key: {description: "The public key."}
+  examples:
+    - name: Encrypt matched payloads
+      options: {zone_id: example.com, public_key: Ycig/Zr/pZmklmFUN99nr+taURlYItL91g+NcHGYpB8=}
+
+security_txt:
+  title: security.txt files
+  singular: security.txt file
+  permissions: [Zone Settings Write]
+  about: Publishes a security.txt file, which tells researchers how to report a vulnerability.
+  docs: security/security-insights/
+  plans: []
+  options:
+    contact: {unordered: true, description: "How to report a problem, as URLs such as `mailto:security@example.com`."}
+    expires: {description: "When the file goes out of date, such as `2027-12-31T00:00:00Z`."}
+    enabled: {description: "Whether to publish the file."}
+    canonical: {unordered: true}
+    acknowledgments: {unordered: true}
+    encryption: {unordered: true}
+    hiring: {unordered: true}
+    policy: {unordered: true}
+  examples:
+    - name: Publish how to report a vulnerability
+      options:
+        enabled: true
+        contact: [mailto:security@example.com]
+        expires: "2027-12-31T00:00:00Z"
+        policy: [https://www.example.com/security-policy]
+        preferred_languages: en
+
+page_shield_policy:
+  title: client-side security rules
+  singular: client-side security rule
+  permissions: [Page Shield Write]
+  about: Limits the scripts and connections that browsers can load on your pages, by adding a Content Security Policy header.
+  docs: client-side-security/rules/
+  plans: [enterprise]
+  match: [description]
+  query: {}
+  options:
+    action: {description: "`log` only reports a violation. `allow` blocks everything that `value` doesn't list."}
+    description: {description: "What the rule is for. The module uses it to find the rule again."}
+    expression: {description: "Which requests the rule applies to, in the Rules language."}
+    value: {description: "The Content Security Policy to apply."}
+    enabled: {description: "Whether the rule runs."}
+  examples:
+    - name: Report scripts on the payment page that we don't expect
+      options:
+        description: Payment page scripts
+        action: log
+        enabled: true
+        expression: (http.request.uri.path eq "/payment")
+        value: "script-src 'self' js.payments.example.com"
+
+turnstile_widget:
+  title: Turnstile widgets
+  singular: Turnstile widget
+  permissions: [Turnstile Sites Write]
+  about: >-
+    Creates widgets that check visitors are human without a puzzle.
+    The result includes the site key for your pages and the secret for your server.
+  docs: turnstile/
+  plans: []
+  id_field: sitekey
+  options:
+    domains: {unordered: true, description: "The domains that can show the widget."}
+    name: {description: "A name for the widget."}
+  notes:
+    - The result holds the widget's secret. Set C(no_log=true) on the task if you don't want it in the job output.
+  examples:
+    - name: Protect the sign-up form
+      options: {name: Sign-up form, mode: managed, domains: [example.com]}
+      task: {no_log: true, register: signup_widget}
+
+api_shield:
+  title: API Shield session identifiers
+  singular: API Shield configuration
+  plural: api_shield_configuration
+  about: Tells API Shield which header, cookie or token claim identifies a session, so it can group requests by user.
+  docs: api-shield/management-and-monitoring/session-identifiers/
+  plans: [enterprise]
+  drop: [normalize]
+  options:
+    auth_id_characteristics: {unordered: true, description: "What identifies a session."}
+  examples:
+    - name: Identify sessions by the Authorization header
+      options: {auth_id_characteristics: [{type: header, name: authorization}]}
+
+api_shield_operation:
+  title: API Shield endpoints
+  singular: API endpoint
+  about: Adds the endpoints of your API to API Shield, so it can protect and measure them.
+  docs: api-shield/management-and-monitoring/endpoint-management/
+  plans: [enterprise]
+  match: [method, host, endpoint]
+  query: {}
+  options:
+    host: {nocase: true, description: "The hostname of the API."}
+    endpoint: {description: "The path. Put variables in braces, such as `/accounts/{account_number}/balance`."}
+    method: {description: "The HTTP method."}
+  examples:
+    - name: Add the account balance endpoint
+      options: {method: GET, host: api.example.com, endpoint: "/accounts/{var1}/balance"}
+
+api_shield_discovery_operation:
+  title: discovered API endpoints
+  singular: discovered API endpoint
+  about: Marks an endpoint that API Discovery found as ignored, or puts it back up for review.
+  docs: api-shield/security/api-discovery/
+  plans: [enterprise]
+  endpoints: {read: [GET, "/zones/{zone_id}/api_gateway/discovery/operations/{discovery_id}"]}
+  required: [review_state]
+  rename: {state: review_state}
+  options:
+    discovery_id: {description: "The ID of the discovered endpoint."}
+    state: {description: "Whether to review or ignore the endpoint."}
+  examples:
+    - name: Ignore an endpoint that isn't part of the API
+      options: {discovery_id: f174e90a-fafe-4643-bbbc-4a0ed4fc8415, review_state: ignored}
+
+api_shield_schema:
+  title: API Shield schemas
+  exclude: Cloudflare replaced this API. Use `schema_validation_schemas`.
+
+api_shield_schema_validation_settings:
+  title: API Shield schema validation settings
+  exclude: Cloudflare replaced this API. Use `schema_validation_settings`.
+
+api_shield_operation_schema_validation_settings:
+  title: API Shield endpoint schema validation settings
+  exclude: Cloudflare replaced this API. Use `schema_validation_operation_settings`.
+
+schema_validation_schemas:
+  title: API schemas
+  singular: API schema
+  about: Uploads an OpenAPI schema, so Cloudflare can check that requests to your API match it.
+  docs: api-shield/security/schema-validation/
+  plans: []
+  drop: [omit_source]
+  options:
+    name: {description: "The name of the schema."}
+    kind: {description: "The kind of schema."}
+    source: {description: "The schema itself as text."}
+    validation_enabled: {description: "Whether requests are checked against this schema."}
+  examples:
+    - name: Upload the payments API schema
+      options:
+        name: payments-api
+        kind: openapi_v3
+        source: "{{ lookup('ansible.builtin.file', 'files/payments-openapi.yaml') }}"
+        validation_enabled: true
+
+schema_validation_settings:
+  title: API schema validation settings
+  singular: schema validation setting
+  about: Sets what happens to requests that don't match an API schema.
+  docs: api-shield/security/schema-validation/
+  plans: []
+  examples:
+    - name: Log requests that don't match
+      options: {validation_default_mitigation_action: log}
+
+schema_validation_operation_settings:
+  title: schema validation settings of an API endpoint
+  singular: endpoint schema validation setting
+  about: Overrides what happens to requests that don't match the schema, for one endpoint.
+  docs: api-shield/security/schema-validation/
+  plans: []
+  options:
+    operation_id: {description: "The ID of the endpoint from `api_shield_operation`."}
+  examples:
+    - name: Block bad requests to one endpoint
+      options: {operation_id: f174e90a-fafe-4643-bbbc-4a0ed4fc8415, mitigation_action: block}
+
+token_validation_config:
+  title: JWT validation configurations
+  singular: JWT validation configuration
+  about: Uploads the public keys that Cloudflare uses to check the JSON Web Tokens sent to your API.
+  docs: api-shield/security/jwt-validation/
+  plans: [enterprise]
+  options:
+    title: {description: "The name of the configuration."}
+    description: {description: "What the configuration is for."}
+    token_sources: {unordered: true, description: "Where to find the token, as Rules language fields."}
+    credentials: {description: "The keys that sign your tokens."}
+    credentials.keys: {unordered: true, description: "The public keys in JWK format."}
+  examples:
+    - name: Check tokens from our identity provider
+      options:
+        title: Customer identity
+        description: Keys of the customer sign-in service
+        token_type: JWT
+        token_sources: ['http.request.headers["authorization"][0]']
+        credentials: {keys: [{alg: ES256, kty: EC, crv: P-256, kid: 2027-01, x: KVLzmVkAxiyUuvCxyUyHEOBdWMSQ0SCnjZqrmSzvPnM, y: SjYJ60SrjuakBnaBUuUJzNIbZ2oUHD8PQVGA9KRPD5U}]}
+
+token_validation_rules:
+  title: JWT validation rules
+  singular: JWT validation rule
+  about: Sets which API endpoints need a valid token, and what happens when it is missing or wrong.
+  docs: api-shield/security/jwt-validation/
+  plans: [enterprise]
+  options:
+    title: {description: "The name of the rule."}
+    description: {description: "What the rule is for."}
+    enabled: {description: "Whether the rule runs."}
+    expression: {description: "The tokens to require, such as `is_jwt_valid(\"<configuration ID>\")`."}
+    position: {hidden: true, description: "Where to put the rule among the others."}
+    selector: {description: "Which endpoints the rule covers."}
+  examples:
+    - name: Log API calls without a valid token
+      options:
+        title: Require a customer token
+        description: Every call to the public API
+        action: log
+        enabled: true
+        expression: is_jwt_valid("52973293-cb04-4a97-8f55-e7d2ad1107dd")
+        selector: {include: [{host: [api.example.com]}]}
+
+ai_security:
+  title: AI Security for Apps
+  singular: AI Security setting
+  plural: ai_security
+  permissions: [Zone WAF Write]
+  about: Turns on the detection of personal data, unsafe topics and prompt injection in requests to your AI applications.
+  docs: waf/detections/ai-security-for-apps/
+  plans: [enterprise]
+  examples:
+    - name: Turn on AI Security for Apps
+      options: {enabled: true}
+
+ai_security_custom_topics:
+  title: AI Security custom topics
+  singular: list of custom topics
+  permissions: [Zone WAF Write]
+  about: Sets the topics of your own that AI Security for Apps looks for in prompts.
+  docs: waf/detections/ai-security-for-apps/
+  plans: [enterprise]
+  options:
+    topics: {unordered: true, description: "Every custom topic. A topic that isn't in the list is removed."}
+  examples:
+    - name: Look for prompts about unreleased products
+      options: {topics: [{label: unreleased, topic: Products that haven't been announced}]}
+
+precursor:
+  title: Precursor
+  singular: Precursor configuration
+  permissions: [Precursor Write]
+  headers: {Cloudflare-Version: "1.0"}
+  about: Sets how Precursor, which looks for bots in a visitor's behaviour over a session, runs in a zone.
+  docs: cloudflare-challenges/precursor/
+  plans: []
+  examples:
+    - name: Watch for automated sessions without acting on them
+      options: {mode: monitor}
+
+monetization_rules:
+  title: AI crawler payment rules
+  singular: list of payment rules
+  permissions: [Zone Settings Write]
+  about: Sets what AI crawlers pay to use your content.
+  docs: ai-crawl-control/features/pay-per-crawl/what-is-pay-per-crawl/
+  plans: []
+  options:
+    rules: {description: "Every payment rule. A rule that isn't in the list is removed."}
+    rules.id: {hidden: true}
+  examples:
+    - name: Charge crawlers for articles
+      options:
+        rules:
+          - description: Articles
+            expression: starts_with(http.request.uri.path, "/articles/")
+            scheme: exact
+            price: "0.01"
+            address: "0x0000000000000000000000000000000000000000"
+
+field_extractor:
+  title: field extractors
+  singular: field extractor
+  permissions: [Account Rulesets Write]
+  about: Defines custom fields that Cloudflare takes from requests, so your rules can use them by name.
+  docs: ruleset-engine/rules-language/fields/
+  plans: [enterprise]
+  options:
+    extractor: {description: "The name of the extractor."}
+  examples:
+    - name: Take the tenant name from a header
+      options:
+        extractor: http_request
+        rules:
+          - ref: tenant
+            description: Tenant header
+            fields: [{name: tenant, expression: 'http.request.headers["x-tenant"][0]'}]
+
+vulnerability_scanner_credential_set:
+  title: vulnerability scanner credential sets
+  singular: credential set
+  about: Groups the credentials that the API vulnerability scanner uses to sign in as one user.
+  docs: api-shield/security/vulnerability-scanner/
+  plans: [enterprise]
+  examples:
+    - name: Create a set for the first test user
+      options: {name: Test user A}
+
+vulnerability_scanner_credential:
+  title: vulnerability scanner credentials
+  singular: scanner credential
+  about: Stores a header or cookie that the API vulnerability scanner sends to sign in.
+  docs: api-shield/security/vulnerability-scanner/
+  plans: [enterprise]
+  options:
+    credential_set_id: {description: "The ID of the credential set."}
+    value: {description: "The value to send."}
+  examples:
+    - name: Sign the scanner in as the first test user
+      options:
+        credential_set_id: f174e90a-fafe-4643-bbbc-4a0ed4fc8415
+        name: Test user A token
+        location: header
+        location_name: Authorization
+        value: "{{ vault_scanner_token }}"
+
+vulnerability_scanner_target_environment:
+  title: vulnerability scanner targets
+  singular: scanner target
+  about: Sets which zone the API vulnerability scanner tests.
+  docs: api-shield/security/vulnerability-scanner/
+  plans: [enterprise]
+  options:
+    target: {description: "What to scan."}
+    target.zone_tag: {description: "The ID of the zone."}
+  examples:
+    - name: Scan the staging zone
+      options: {name: Staging, target: {type: zone, zone_tag: 023e105f4ecef8ad9ca31a8372d0c353}}
+
+cloudforce_one_request:
+  title: Cloudforce One requests
+  singular: request for information
+  permissions: [Cloudforce One Write]
+  about: Asks Cloudflare's threat research team a question. Needs a Cloudforce One subscription.
+  docs: security-center/cloudforce-one/
+  plans: [enterprise]
+  handler: security.ListedByPost
+  list_path: /accounts/{account_id}/cloudforce-one/requests
+  match: [summary]
+  query: {}
+  required: [summary, content, request_type]
+  options:
+    summary: {description: "A short title. The module uses it to find the request again."}
+    content: {description: "The question in full."}
+    priority: {hidden: true, description: "How urgent the request is, such as `routine`, `high` or `urgent`."}
+    request_type: {hidden: true, description: "The kind of request, such as `Victomology`. The API lists the kinds you can use."}
+    tlp: {description: "Who the answer can be shared with."}
+  examples:
+    - name: Ask about a phishing campaign
+      options:
+        summary: Phishing campaign against our customers
+        content: What do you know about the group behind login-example.com?
+        request_type: Threat Detection and Prevention
+        priority: routine
+        tlp: amber
+
+cloudforce_one_request_message:
+  title: Cloudforce One request messages
+  singular: request message
+  permissions: [Cloudforce One Write]
+  about: Adds a message to a Cloudforce One request.
+  docs: security-center/cloudforce-one/
+  plans: [enterprise]
+  handler: security.ListedByPost
+  match: [content]
+  list_path: /accounts/{account_id}/cloudforce-one/requests/{request_id}/message
+  required: [content]
+  endpoints: {read: null}
+  options:
+    request_id: {description: "The ID of the request."}
+    content: {description: "The text of the message."}
+  examples:
+    - name: Add more detail to a request
+      options: {request_id: f174e90a-fafe-4643-bbbc-4a0ed4fc8415, content: We have seen three more domains this morning.}
+
+cloudforce_one_request_asset:
+  title: Cloudforce One request files
+  exclude: The API takes a file upload that only makes sense during an investigation. Use the dashboard.
+
+cloudforce_one_request_priority:
+  title: Cloudforce One priority intelligence requirements
+  singular: priority intelligence requirement
+  permissions: [Cloudforce One Write]
+  about: Tells Cloudflare's threat research team what matters most to you. Needs a Cloudforce One subscription.
+  docs: security-center/cloudforce-one/
+  plans: [enterprise]
+  handler: security.ListedByPost
+  match: [requirement]
+  list_path: /accounts/{account_id}/cloudforce-one/requests/priority
+  query: {}
+  options:
+    labels: {unordered: true, description: "Words that describe the requirement."}
+    priority: {description: "How important it is, where 1 is the most important."}
+    requirement: {description: "What you want to know about. The module uses it to find the requirement again."}
+    tlp: {description: "Who the answer can be shared with."}
+  examples:
+    - name: Follow attacks on Australian banks
+      options: {labels: [DoS, CVE], priority: 1, requirement: DoS attacks carried out against Australian banks, tlp: amber}

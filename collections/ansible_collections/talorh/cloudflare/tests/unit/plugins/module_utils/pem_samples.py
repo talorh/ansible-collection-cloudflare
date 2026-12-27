@@ -1,0 +1,47 @@
+# -*- coding: utf-8 -*-
+# Copyright: (c) 2026, Talor Holloway (@talorh)
+# GNU General Public License v3.0+ (see LICENSE or https://www.gnu.org/licenses/gpl-3.0.txt)
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Self-signed certificates for the tests. None of them protects anything, and the keys were thrown away."""
+
+from __future__ import annotations
+
+# www.example.com and Example.com, until 2036-11-04
+OLD = """-----BEGIN CERTIFICATE-----
+MIIBiTCCAS+gAwIBAgIUYqpxA0RE5Yae82rkFF7adBZzCMAwCgYIKoZIzj0EAwIw
+FjEUMBIGA1UEAwwLZXhhbXBsZS5jb20wHhcNMjYxMjI3MDMxOTA2WhcNMzYxMTA0
+MDMxOTA2WjAWMRQwEgYDVQQDDAtleGFtcGxlLmNvbTBZMBMGByqGSM49AgEGCCqG
+SM49AwEHA0IABK5PI/Yik2mEqEM94Mw0eU9DivsuKGqCcWquqNfPmVBjoXk9qcW2
+cp/U8Hft4neqnpbahOY5TZsPsrZko5HWtoWjWzBZMB0GA1UdDgQWBBR7UKuL2lun
+MMWhnAl25O05r9mAsDAPBgNVHRMBAf8EBTADAQH/MCcGA1UdEQQgMB6CD3d3dy5l
+eGFtcGxlLmNvbYILRXhhbXBsZS5jb20wCgYIKoZIzj0EAwIDSAAwRQIhAOhU8X7J
+VYRRIAwso3WV1yJip9OZPlo3lEjbTRXnqmGeAiAzD1UlQNgMrWWK+gOvNDNmNg80
+gCZHLuPF+VFuwjKR0w==
+-----END CERTIFICATE-----
+"""
+# The same names, until 2046-09-13
+RENEWED = """-----BEGIN CERTIFICATE-----
+MIIBiTCCAS+gAwIBAgIUUHsGlqzeIDtMII3aURtwo+AFEeUwCgYIKoZIzj0EAwIw
+FjEUMBIGA1UEAwwLZXhhbXBsZS5jb20wHhcNMjYxMjI3MDMxOTA2WhcNNDYwOTEz
+MDMxOTA2WjAWMRQwEgYDVQQDDAtleGFtcGxlLmNvbTBZMBMGByqGSM49AgEGCCqG
+SM49AwEHA0IABJIhY4VlhrWE9Zv1uwIpqz2rkpg7vHxZPV+V4KiOi3NOsfaibL6X
+rbtwlNxop0fIqYB4lniLl3Lwf7HZ2sIFFLqjWzBZMB0GA1UdDgQWBBQdyoVlajd5
+VhcKEqEckQerO35pZDAPBgNVHRMBAf8EBTADAQH/MCcGA1UdEQQgMB6CD3d3dy5l
+eGFtcGxlLmNvbYILRXhhbXBsZS5jb20wCgYIKoZIzj0EAwIDSAAwRQIhAKqxaGQb
+xhivicvjiweT/ieZ0+vebxXU4Oq7BiB2PMCdAiBpkDtMwj4c9bEgK000BMsdFNMR
+iDFNobym4OvTirnQjg==
+-----END CERTIFICATE-----
+"""
+# No alternative names, only the common name old.example.com, until 2126-12-03
+NAME_ONLY = """-----BEGIN CERTIFICATE-----
+MIIBjjCCATSgAwIBAgIUGvotAfl13sKXq51bvE2PNjZ+u5kwCgYIKoZIzj0EAwIw
+LDEQMA4GA1UECgwHRXhhbXBsZTEYMBYGA1UEAwwPb2xkLmV4YW1wbGUuY29tMCAX
+DTI2MTIyNzAzMTkwNloYDzIxMjYxMjAzMDMxOTA2WjAsMRAwDgYDVQQKDAdFeGFt
+cGxlMRgwFgYDVQQDDA9vbGQuZXhhbXBsZS5jb20wWTATBgcqhkjOPQIBBggqhkjO
+PQMBBwNCAASY7wOR7oiL1HqQSp+SxeJLMv4qFxsJ8sRVhr4gD5RVMGAVTfaiUzUe
+VkP7US26nbd5ty54czNph1Kq1Zhzh3D5ozIwMDAdBgNVHQ4EFgQU60w+Ub1FryI9
+A9dqv3T4mmt5KJowDwYDVR0TAQH/BAUwAwEB/zAKBggqhkjOPQQDAgNIADBFAiEA
+u+U403xE2UfKZTRhuDDZVeIUquE6pOsuncQil+3tD+wCICu89/fv+RJU81H3w6GC
+48WVs+p19zzBxVNKeEKRRapX
+-----END CERTIFICATE-----
+"""

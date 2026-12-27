@@ -1,0 +1,21 @@
+---
+tls.settings:
+  - {module: zone_setting, setting: true, options: {setting_id: min_tls_version, value: "1.1"}}
+  - {module: zone_setting, setting: true, options: {setting_id: always_use_https, value: "off"}}
+  - module: zone_setting
+    setting: true
+    options:
+      setting_id: security_header
+      value: {strict_transport_security: {enabled: false, max_age: 0, include_subdomains: false, preload: false, nosniff: true}}
+  - {module: universal_ssl_setting, setting: true, options: {enabled: true}}
+  - {module: authenticated_origin_pulls_settings, setting: true, options: {enabled: true}}
+  - {module: ct_alerting, setting: true, options: {enabled: true}}
+  - {module: zone_auto_origin_tls_kex, setting: true, options: {enabled: true}}
+
+tls.client_certificate:
+  - module: client_certificate
+    options: {csr: "{{ env.csr }}", validity_days: 3650}
+
+tls.origin_ca:
+  - module: origin_ca_certificate
+    options: {csr: "{{ env.csr }}", hostnames: ["ansible-test.{{ env.zone }}"], request_type: origin-rsa, requested_validity: 7}

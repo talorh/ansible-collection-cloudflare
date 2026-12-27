@@ -21,6 +21,7 @@ RESERVED = {
     "state", "id", "match_on", "recreate", "update_secrets", "api_token", "api_key", "api_email", "api_base_url",
     "api_timeout", "api_retries", "ca_path", "validate_certs",
 }  # fmt: skip
+SETTINGS = ("description", "comment", "notes", "expires_on", "not_before", "status")  # never identify an object
 SCOPED = ("account_id", "zone_id")
 DOCS_SITE = "https://developers.cloudflare.com/"
 
@@ -132,7 +133,7 @@ class Module:
         return found
 
     def _is_option(self, name: str, field: Field) -> bool:
-        if name in SCOPED and field.where != "body":
+        if name in SCOPED and (field.where != "body" or name in (self.entry.get("scopes") or [])):
             return False
         return field.is_option or name in self.placeholders
 
@@ -149,9 +150,15 @@ class Module:
         return {n: f for n, f in self.options.items() if f.where == "query"}
 
     @property
+    def local_options(self) -> dict[str, Field]:
+        return {n: f for n, f in self.options.items() if f.where == "local"}
+
+    @property
     def scopes(self) -> list[str]:
         """Return which of account_id and zone_id the module takes."""
-        return list(SCOPED) if self.scoped else [n for n in SCOPED if n in self.placeholders]
+        if self.scoped:
+            return list(SCOPED)
+        return [n for n in SCOPED if n in self.placeholders or n in (self.entry.get("scopes") or [])]
 
     @property
     def has_id_option(self) -> bool:
@@ -212,7 +219,7 @@ class Module:
             out["defaults"] = defaults
         if self.query_options:
             out["path_query"] = {n: f.wire for n, f in self.query_options.items()}
-        for key in ("headers", "option_headers", "body", "gone"):
+        for key in ("headers", "option_headers", "body", "gone", "whole", "dead", "list_query", "read_query", "partial", "missing"):
             if self.entry.get(key):
                 out[key] = self.entry[key]
         return out
@@ -231,13 +238,17 @@ class Module:
             spec["id"] = {"type": "str"}
         for name, field in self.path_options.items():
             spec[name] = {**option_spec(name, field), "required": True}
-        for name, field in {**self.body_options, **self.query_options}.items():
+        for name, field in {**self.body_options, **self.query_options, **self.local_options}.items():
             spec[name] = option_spec(name, field)
             spec[name].pop("required", None)
         if self.own_id:
             spec["id"]["required"] = True
-        if self.has_match:
-            names = [n for n, f in self.body_options.items() if f.type in ("str", "int", "float", "bool")]
+        if self.has_match and not self.entry.get("identity"):
+            names = [
+                n
+                for n, f in self.body_options.items()
+                if f.type in ("str", "int", "float") and not f.secret and not f.hidden and n not in SETTINGS
+            ]
             names += [n for n in self.made.match if n not in names]
             spec["match_on"] = {"type": "list", "elements": "str", "choices": sorted(names), "default": self.made.match}
         if self.can_recreate:
@@ -285,6 +296,7 @@ class Module:
                 if name in self.immutable:
                     docs[name]["description"].append("Can't be changed on an existing object. See O(recreate)."
                                                      if self.can_recreate else "Can't be changed once it is set.")
+        link_options(docs, set(spec))
         return docs
 
     def scope_doc(self, name: str) -> dict:
@@ -301,6 +313,8 @@ class Module:
     def common_doc(self, name: str) -> list[str]:
         singular = self.entry.get("singular") or words(self.name)
         if name == "id":
+            if self.entry.get("identity"):
+                return [f"The ID of an existing {singular}.", self.entry["identity"]]
             if self.has_match:
                 matched = " and ".join(f"O({m})" for m in self.made.match)
                 return [
@@ -319,7 +333,7 @@ class Module:
             ],
             "update_secrets": [
                 "When to send values that Cloudflare doesn't show again, such as passwords and keys.",
-                "With V(on_create) they are sent when the object is created, or when another option changes.",
+                "With V(on_create) they are sent when the object is created, and may be sent along with other changes.",
                 "With V(always) they are sent on every run, which always reports a change.",
             ],
             "state": [
@@ -335,7 +349,7 @@ class Module:
 
     def permission_names(self) -> list[str]:
         """Return the token permissions, shortest useful list first."""
-        found = self.made.scopes or permissions(self.operation)
+        found = self.entry.get("permissions") or self.made.scopes or permissions(self.operation)
         writes = [p for p in found if re.search(r"write|edit", p, re.IGNORECASE)]
         return sorted(set(writes or found))
 
@@ -373,6 +387,9 @@ class Module:
     def examples(self) -> list[dict]:
         out = []
         for example in self.entry.get("examples") or []:
+            if "raw" in example:
+                out.append({"name": example["name"], **example["raw"]})
+                continue
             options = self.example_options(example)
             if self.made.delete:
                 options["state"] = example.get("state", "present")
@@ -416,14 +433,14 @@ class Module:
     def check_examples(self) -> list[str]:
         problems = []
         spec = self.argument_spec()
-        given = self.entry.get("examples") or []
+        given = [e for e in self.entry.get("examples") or [] if "raw" not in e]
         if not given:
             problems.append(f"{self.name}: no examples")
         for example in given:
             where = f"{self.name}: example {example['name']!r}"
             problems += [f"{where}: {p}" for p in check_options(spec, self.example_options(example))]
             present = example.get("state", "present") == "present"
-            if present and "id" not in example["options"]:
+            if present and "id" not in example["options"] and not example.get("existing"):
                 problems += [f"{where}: missing {n}" for n in self.required if n not in example["options"]]
             if self.scoped and len({"account_id", "zone_id"} & set(example["options"])) != 1:
                 problems.append(f"{where}: needs exactly one of account_id and zone_id")
@@ -477,22 +494,32 @@ def _has_secret(field: Field) -> bool:
     return field.secret or field.hidden or any(_has_secret(f) for f in (field.fields or {}).values() if f.is_option)
 
 
-def tree(fields: dict[str, Field]) -> dict:
-    """Return the runtime field tree, leaving out everything that has its default value."""
+def tree(fields: dict[str, Field], item: bool = False) -> dict:
+    """Return the runtime field tree, leaving out everything that has its default value.
+
+    Fields inside a list also say what happens when the user leaves them out, because lists are replaced as a whole.
+    """
     out = {}
     for name, field in fields.items():
-        item: dict = {}
+        settings: dict = {}
         if field.wire != name:
-            item["wire"] = field.wire
+            settings["wire"] = field.wire
         for key, attr in (("map", "is_map"), ("unordered", "unordered"), ("secret", "secret"), ("hidden", "hidden"),
-                          ("nocase", "nocase"), ("txt", "txt")):  # fmt: skip
+                          ("nocase", "nocase"), ("txt", "txt"), ("quiet", "quiet"), ("replace", "replace")):  # fmt: skip
             if getattr(field, attr) and not (key == "hidden" and field.secret):
-                item[key] = True
+                settings[key] = True
         if field.accepts:
-            item["accepts"] = field.accepts
+            settings["accepts"] = field.accepts
+        if field.pick:
+            settings["pick"] = field.pick
+        if item and field.default not in (None, ""):
+            settings["default"] = field.default
+        elif item and field.computed:
+            settings["kept"] = True
         if field.fields is not None:
-            item["fields"] = tree({n: f for n, f in field.fields.items() if f.is_option})
-        out[name] = item
+            inner = {n: f for n, f in field.fields.items() if f.is_option and f.where != "local"}
+            settings["fields"] = tree(inner, item or field.type == "list" or field.is_map or field.replace)
+        out[name] = settings
     return out
 
 
@@ -504,6 +531,8 @@ def option_spec(name: str, field: Field) -> dict:
         spec["choices"] = field.choices
     if field.required:
         spec["required"] = True
+    if field.where == "local" and field.default is not None:
+        spec["default"] = field.default
     if field.fields is not None and not field.is_map:
         spec["options"] = {n: option_spec(n, f) for n, f in field.fields.items() if f.is_option}
     if field.secret:
@@ -532,6 +561,24 @@ def option_doc(name: str, field: Field, rules: dict) -> dict:
             n: option_doc(n, field.fields[n], inner) for n, inner in rules["options"].items()
         }
     return doc
+
+
+def link_options(docs: dict, top: set[str], path: str = "") -> None:
+    """Turn V(name) into O(name) where the text names another option."""
+    for name, doc in docs.items():
+        choices = {str(c) for c in doc.get("choices") or []}
+
+        def link(match, choices=choices):
+            word = match.group(1)
+            if word in choices:
+                return match.group(0)
+            if path and word in docs:
+                return f"O({path}{word})"
+            return f"O({word})" if word in top else match.group(0)
+
+        doc["description"] = [re.sub(r"\bV\((\w+)\)", link, line) for line in doc["description"]]
+        if doc.get("suboptions"):
+            link_options(doc["suboptions"], top, f"{path}{name}.")
 
 
 def return_doc(name: str, field: Field) -> dict:

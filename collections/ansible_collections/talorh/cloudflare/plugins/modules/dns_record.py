@@ -40,7 +40,7 @@ options:
   content:
     description:
       - The record's value, such as an IP address or a hostname. For types made of several parts, such as
-        V(SRV) or V(CAA), set V(data) instead.
+        V(SRV) or V(CAA), set O(data) instead.
     type: str
   data:
     description:
@@ -328,13 +328,10 @@ options:
     type: list
     elements: str
     choices:
-      - comment
       - content
       - data
       - name
       - priority
-      - private_routing
-      - proxied
       - ttl
       - type
     default:
@@ -905,7 +902,7 @@ ARGUMENT_SPEC = {
     "match_on": dict(
         type="list",
         elements="str",
-        choices=["comment", "content", "data", "name", "priority", "private_routing", "proxied", "ttl", "type"],
+        choices=["content", "data", "name", "priority", "ttl", "type"],
         default=["name", "type", "content", "data"],
     ),
     "recreate": dict(type="bool", default=False),

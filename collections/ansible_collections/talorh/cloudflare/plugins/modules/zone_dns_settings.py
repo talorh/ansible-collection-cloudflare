@@ -133,8 +133,7 @@ options:
       - cdn_only
       - dns_only
 notes:
-  - The API token needs at least one of these permissions, depending on what you manage - C(DNS Write), C(Zone
-    DNS Settings Write).
+  - The API token needs the C(Zone DNS Settings Write) permission.
   - Cloudflare has no way to delete this setting, so the module has no O(ignore:state) option.
 seealso:
   - name: Cloudflare documentation for zone DNS settings

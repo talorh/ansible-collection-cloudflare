@@ -53,13 +53,12 @@ options:
     choices:
       - algo
       - name
-      - secret
     default:
       - name
   update_secrets:
     description:
       - When to send values that Cloudflare doesn't show again, such as passwords and keys.
-      - With V(on_create) they are sent when the object is created, or when another option changes.
+      - With V(on_create) they are sent when the object is created, and may be sent along with other changes.
       - With V(always) they are sent on every run, which always reports a change.
     type: str
     choices:
@@ -158,7 +157,7 @@ ARGUMENT_SPEC = {
     "algo": dict(type="str"),
     "name": dict(type="str"),
     "secret": dict(type="str", no_log=True),
-    "match_on": dict(type="list", elements="str", choices=["algo", "name", "secret"], default=["name"]),
+    "match_on": dict(type="list", elements="str", choices=["algo", "name"], default=["name"]),
     "update_secrets": dict(type="str", choices=["on_create", "always"], default="on_create"),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }

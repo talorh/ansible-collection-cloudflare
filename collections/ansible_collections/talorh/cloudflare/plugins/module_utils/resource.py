@@ -24,6 +24,12 @@ headers    headers sent with every request
 option_headers  options sent as headers, as {option: header}
 gone       values that mean a setting is already off, as {API field: [value, ...]}
 body       "list" when the create call takes a list with one object in it
+whole      the API name of the one option that is the entire request and reply, such as a list of rules
+dead       values that mean an object no longer exists, as {API field: [value, ...]}
+list_query query parameters to send with every list request
+read_query options sent as query parameters when reading, as {option: query parameter}
+missing    API error codes that mean the object doesn't exist, for endpoints that don't answer 404
+partial    true when a PUT keeps the fields left out of it
 
 A path can also hold {scope}, which becomes accounts/<id> or zones/<id>.
 """
@@ -77,6 +83,7 @@ class Resource:
         self.check_mode = check_mode
         self.fields = definition.get("fields") or {}
         self.id_field = definition.get("id") or "id"
+        self.warnings = []
 
     def resolve_scopes(self):
         """Turn an account or zone name into its ID."""
@@ -91,6 +98,13 @@ class Resource:
                     % (option, "no " + kind if not found else "%d %s" % (len(found), kind), value)
                 )
             self.params[option] = found[0]["id"]
+
+    def prepare(self):
+        """Adjust the options before anything is looked up. Subclasses use this."""
+
+    def tidy(self, body):
+        """Return an object from the API in the shape its options have. Subclasses use this."""
+        return body
 
     def path(self, template, object_id=None):
         def fill(match):
@@ -108,8 +122,10 @@ class Resource:
     def label(self):
         return self.definition["name"].replace("_", " ")
 
-    def query(self):
-        given = self.definition.get("path_query") or {}
+    def query(self, reading=False):
+        given = dict(self.definition.get("path_query") or {})
+        if reading:
+            given.update(self.definition.get("read_query") or {})
         return dict((wire, self.params[name]) for name, wire in given.items() if self.params.get(name) is not None)
 
     def headers(self):
@@ -123,6 +139,8 @@ class Resource:
         method, template = self.definition[action][:2]
         if len(self.definition[action]) > 2:
             body = self.definition[action][2]
+        elif isinstance(body, dict) and self.whole:
+            body = body.get(self.whole)
         if action == "create" and self.definition.get("body") == "list":
             body = [body]
         path = self.path(template, object_id)
@@ -131,6 +149,23 @@ class Resource:
     def identify(self, body):
         """Return an API object's ID."""
         return body.get(self.id_field) if isinstance(body, dict) else None
+
+    @property
+    def whole(self):
+        return self.definition.get("whole")
+
+    def usable(self, found):
+        """Return an object from a reply in its usual shape, or None when there isn't one."""
+        if self.whole and not isinstance(found, dict):
+            found = {self.whole: found if isinstance(found, list) else []}
+        if isinstance(found, list):
+            found = found[0] if found else None
+        if not isinstance(found, dict) or not found or self.is_dead(found):
+            return None
+        return self.tidy(found)
+
+    def is_dead(self, found):
+        return any(found.get(name) in values for name, values in (self.definition.get("dead") or {}).items())
 
     def find(self):
         """Return the existing object, or None."""
@@ -160,14 +195,21 @@ class Resource:
             wanted = [i for i in self.all() if str(self.identify(i)) == str(object_id)]
             return wanted[0] if wanted else None
         path = self.path(self.definition["read"][1], object_id)
-        found = self.client.get_or_none(path, query=self.query(), headers=self.headers())
-        if isinstance(found, list):
-            return found[0] if found else None
-        return found or None
+        try:
+            found = self.client.get_or_none(path, query=self.query(reading=True), headers=self.headers())
+        except CloudflareError as error:
+            if not self.is_missing(error):
+                raise
+            found = None
+        return self.usable(found)
+
+    def is_missing(self, error):
+        return error.status == 404 or bool(set(error.codes) & set(self.definition.get("missing") or []))
 
     def all(self, query=None):
-        query = dict(self.query(), **(query or {}))
-        return self.client.paginate(self.path(self.definition["list"]), query, headers=self.headers())
+        query = dict(self.definition.get("list_query") or {}, **dict(self.query(reading=True), **(query or {})))
+        found = self.client.paginate(self.path(self.definition["list"]), query, headers=self.headers())
+        return [item for item in map(self.usable, found) if item is not None]
 
     def match_options(self):
         return self.params.get("match_on") or self.definition.get("match") or []
@@ -185,7 +227,7 @@ class Resource:
         return [
             item
             for item in self.all(query)
-            if isinstance(item, dict) and all(same(by_wire[w], v, item.get(w)) for w, v in wanted.items())
+            if all(same(by_wire[w], v, item.get(w)) for w, v in wanted.items())
         ]
 
     def option(self, path):
@@ -198,11 +240,15 @@ class Resource:
     def describe_match(self):
         return ", ".join("%s=%s" % (n, self.params[n]) for n in self.match_options() if self.params.get(n) is not None)
 
+    def wanted(self, current):
+        """Return the user's options as the API names them. Subclasses can look at the existing object, or None."""
+        return to_wire(self.fields, self.params)
+
     def present(self):
         """Create or update the object, and return (changed, before, after)."""
         current = self.find()
-        desired = to_wire(self.fields, self.params)
-        if current is None:
+        desired = self.wanted(current)
+        if current is None or (self.is_off(current) and self.definition["create"] != self.definition.get("update")):
             return self.create(desired)
 
         object_id = self.identify(current)
@@ -238,6 +284,7 @@ class Resource:
         body = dict((k, v) for k, v in (self.definition.get("defaults") or {}).items() if k not in desired)
         body.update(desired)
         if self.check_mode:
+            self.preview("create", None, body)
             return True, None, body
         return True, None, self.settle(self.call("create", body=body), body)
 
@@ -245,12 +292,16 @@ class Resource:
         keep = writable(self.fields, current)
         full = merge(self.fields, keep, desired)
         body = full
-        if self.definition["update"][0] == "PATCH":
+        if self.definition["update"][0] == "PATCH" or self.definition.get("partial"):
             hidden = unknown_secrets(self.fields, desired, current)
             body = dict((k, v) for k, v in full.items() if k in changed or k in hidden)
         if self.check_mode:
+            self.preview("update", object_id, body)
             return True, current, merge(self.fields, current, desired)
         return True, current, self.settle(self.call("update", object_id, body), dict(current, **body), object_id)
+
+    def preview(self, action, object_id, body):
+        """Check a write in check mode without making it. Subclasses use this."""
 
     def recreate(self, current, object_id, desired, fixed):
         if not self.params.get("recreate"):
@@ -266,8 +317,8 @@ class Resource:
 
     def settle(self, reply, sent, object_id=None):
         """Return the object after a write, reading it back when the reply doesn't include it."""
-        if isinstance(reply, list) and len(reply) == 1:
-            reply = reply[0]
+        if self.whole or not isinstance(reply, list) or len(reply) == 1:
+            reply = self.usable(reply)
         if isinstance(reply, dict) and (self.identify(reply) is not None or set(sent) & set(reply)):
             return reply
         read = self.definition.get("read")
@@ -285,8 +336,9 @@ class Resource:
         try:
             self.call("delete", self.identify(current))
         except CloudflareError as error:
-            if error.status != 404:
+            if not self.is_missing(error):
                 raise
+            return False, None, None
         if self.is_setting:
             # Deleting a setting returns it to its default, which it may already have had.
             return self.get(None) != current, current, None
@@ -331,12 +383,15 @@ def run_module(definition, argument_spec, resource_class=Resource, **kwargs):
         client = CloudflareClient.from_params(module.params)
         resource = resource_class(client, definition, module.params, module.check_mode)
         resource.resolve_scopes()
+        resource.prepare()
         wanted = module.params.get("state") or "present"
         changed, before, after = resource.absent() if wanted == "absent" else resource.present()
     except ResourceError as error:
         module.fail_json(msg=str(error))
     except CloudflareError as error:
         module.fail_json(msg=error.message, **error.as_result())
+    for warning in resource.warnings:
+        module.warn(warning)
     module.exit_json(**present_result(resource, changed, before, after))
 
 

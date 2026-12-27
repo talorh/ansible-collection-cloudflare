@@ -63,6 +63,12 @@ def look_up(path: str, saved: dict):
     return saved
 
 
+def signing_request() -> str:
+    """Return a new certificate signing request, whose key is thrown away."""
+    command = "openssl req -new -newkey rsa:2048 -nodes -keyout /dev/null -subj /CN=ansible-test"
+    return subprocess.run(command.split(), capture_output=True, text=True, check=True).stdout
+
+
 def expect(result: dict, changed: bool, what: str) -> dict:
     if result.get("failed"):
         raise Failed(f"{what}: {result.get('msg')}")
@@ -134,6 +140,8 @@ def documented(module: str) -> str:
 
 def run_case(name: str, steps: list[dict]) -> list[str]:
     saved = {"env": {"zone": os.environ["CLOUDFLARE_ZONE_ID"], "account": os.environ["CLOUDFLARE_ACCOUNT_ID"]}}
+    if "env.csr" in str(steps):
+        saved["env"]["csr"] = signing_request()
     cleanup: list = []
     problems = []
     for step in steps:

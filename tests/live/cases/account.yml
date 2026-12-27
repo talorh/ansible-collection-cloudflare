@@ -1,0 +1,13 @@
+---
+account.notification:
+  - module: notification_policy
+    options:
+      name: ansible-test
+      alert_type: universal_ssl_event_type
+      enabled: false
+      description: ansible-test
+      mechanisms: {email: [{id: ansible-test@example.com}]}
+    change: {description: changed}
+
+account.security_insights:
+  - {module: security_insights_configuration, setting: true, options: {scans_enabled: true}}

@@ -14,11 +14,17 @@ secret     true when the API may hide or leave out the value
 hidden     true when the API may leave out the value
 nocase     true when case means nothing
 txt        true for DNS record content, which Cloudflare may return in quotes
+pick       key to compare when the API returns objects where the option takes their IDs
+quiet      true when the value must only be sent if it changed
+replace    true for a dict that is replaced as a whole, the way lists are
+kept       true when Cloudflare fills in a value the user leaves out. Only used inside lists
+default    value to use when the user leaves the option out. Only used inside lists
 accepts    values that also satisfy a desired one, as {desired: [current, ...]}
 """
 
 from __future__ import annotations
 
+import ipaddress
 import re
 from datetime import datetime, timezone
 
@@ -30,25 +36,32 @@ TIME = re.compile(r"^(\d{4}-\d\d-\d\d)[Tt ](\d\d:\d\d:\d\d)(?:\.\d+)?([Zz]|[+-]\
 EMPTY = (None, False, "", [], {})
 
 
-def to_wire(tree, values):
-    """Build an API body from options, leaving out the ones the user didn't set."""
+def to_wire(tree, values, item=False):
+    """Build an API body from options, leaving out the ones the user didn't set.
+
+    Items of a list replace what is there, so they also get the defaults of the options left out.
+    """
     out = {}
     for name, value in (values or {}).items():
         if value is None or name not in tree:
             continue
-        out[tree[name].get("wire", name)] = _value_to_wire(tree[name], value)
+        out[tree[name].get("wire", name)] = _value_to_wire(tree[name], value, item)
+    if item:
+        for name, field in tree.items():
+            if field.get("default") is not None:
+                out.setdefault(field.get("wire", name), field["default"])
     return out
 
 
-def _value_to_wire(field, value):
+def _value_to_wire(field, value, item):
     nested = field.get("fields")
     if nested is None:
         return _whole(value)
     if field.get("map") and isinstance(value, dict):
-        return dict((k, to_wire(nested, v)) for k, v in value.items())
+        return dict((k, to_wire(nested, v, True)) for k, v in value.items())
     if isinstance(value, list):
-        return [to_wire(nested, v) if isinstance(v, dict) else v for v in value]
-    return to_wire(nested, value) if isinstance(value, dict) else value
+        return [to_wire(nested, v, True) if isinstance(v, dict) else v for v in value]
+    return to_wire(nested, value, item or bool(field.get("replace"))) if isinstance(value, dict) else value
 
 
 def _whole(value):
@@ -74,7 +87,18 @@ def from_wire(tree, body):
     return out
 
 
+def _picked(field, value):
+    """Swap the objects the API returns for the IDs the option takes."""
+    key = field.get("pick")
+    if key and isinstance(value, dict):
+        return value.get(key)
+    if key and isinstance(value, list):
+        return [v.get(key) if isinstance(v, dict) else v for v in value]
+    return value
+
+
 def _value_from_wire(field, value):
+    value = _picked(field, value)
     nested = field.get("fields")
     if nested is None:
         return value
@@ -90,7 +114,7 @@ def writable(tree, body):
     out = {}
     for name, field in tree.items():
         wire = field.get("wire", name)
-        value = (body or {}).get(wire)
+        value = _picked(field, (body or {}).get(wire))
         if value is None or is_masked(field, value):
             continue
         nested = field.get("fields")
@@ -112,7 +136,8 @@ def merge(tree, current, desired):
     for wire, value in desired.items():
         field = by_wire.get(wire, {})
         nested = field.get("fields")
-        if nested and not field.get("map") and isinstance(value, dict) and isinstance(out.get(wire), dict):
+        whole = field.get("map") or field.get("replace")
+        if nested and not whole and isinstance(value, dict) and isinstance(out.get(wire), dict):
             out[wire] = merge(nested, out[wire], value)
         else:
             out[wire] = value
@@ -123,11 +148,21 @@ def is_masked(field, value):
     return bool(field.get("secret") and isinstance(value, str) and MASK.search(value))
 
 
-def differences(tree, desired, current):
-    """Return the API names of top-level fields whose current value isn't what the user asked for."""
+def differences(tree, desired, current, item=False):
+    """Return the API names of the fields whose current value isn't what the user asked for.
+
+    An option the user leaves out is left alone, except in an item of a list. Lists are replaced as a whole, so there
+    it has to be empty, or be one that Cloudflare fills in.
+    """
     by_wire = dict((field.get("wire", name), field) for name, field in tree.items())
     current = current if isinstance(current, dict) else {}
-    return [w for w, value in desired.items() if not same(by_wire.get(w, {}), value, current.get(w))]
+    found = [w for w, value in desired.items() if not same(by_wire.get(w, {}), value, current.get(w), item)]
+    if item:
+        for wire, field in by_wire.items():
+            filled_in = field.get("kept") or field.get("hidden") or field.get("secret")
+            if wire not in desired and not filled_in and not is_empty(current.get(wire)):
+                found.append(wire)
+    return found
 
 
 def unknown_secrets(tree, desired, current):
@@ -137,6 +172,8 @@ def unknown_secrets(tree, desired, current):
     found = []
     for wire, value in desired.items():
         field = by_wire.get(wire, {})
+        if field.get("quiet"):
+            continue
         seen = current.get(wire)
         if _is_unknown(field, seen):
             found.append(wire)
@@ -151,47 +188,45 @@ def _is_unknown(field, current):
     return bool(may_hide and (current in (None, "") or is_masked(field, current)))
 
 
-def same(field, desired, current):
-    """Say whether the current value already satisfies the desired one.
-
-    Extra keys in the current value are ignored, because options the user leaves out are left alone.
-    """
+def same(field, desired, current, item=False):
+    """Say whether the current value already satisfies the desired one. See differences for what item means."""
     if _is_unknown(field, current):
         return True
+    current = _picked(field, current)
     if current is None:
-        return _is_empty(desired)
+        return is_empty(desired)
     nested = field.get("fields")
     if isinstance(desired, dict):
         if not isinstance(current, dict):
             return False
         if field.get("map"):
             return set(desired) == set(current) and all(
-                same({"fields": nested} if nested else {}, v, current[k]) for k, v in desired.items()
+                same({"fields": nested} if nested else {}, v, current[k], True) for k, v in desired.items()
             )
         if nested is None:
             return all(same({}, v, current.get(k)) for k, v in desired.items())
-        return not differences(nested, desired, current)
+        return not differences(nested, desired, current, item or bool(field.get("replace")))
     if isinstance(desired, list):
         if not isinstance(current, list) or len(desired) != len(current):
             return False
-        item = dict((k, v) for k, v in field.items() if k != "unordered")
+        member = dict((k, v) for k, v in field.items() if k != "unordered")
         if field.get("unordered"):
-            return _same_members(item, desired, current)
-        return all(same(item, d, c) for d, c in zip(desired, current))
+            return _same_members(member, desired, current)
+        return all(same(member, d, c, True) for d, c in zip(desired, current))
     return _same_scalar(field, desired, current)
 
 
-def _is_empty(value):
+def is_empty(value):
     if isinstance(value, dict):
-        return all(_is_empty(v) for v in value.values())
+        return all(is_empty(v) for v in value.values())
     return any(value is e or (type(value) is type(e) and value == e) for e in EMPTY)
 
 
-def _same_members(item, desired, current):
+def _same_members(member, desired, current):
     left = list(current)
     for want in desired:
         for index, have in enumerate(left):
-            if same(item, want, have):
+            if same(member, want, have, True):
                 del left[index]
                 break
         else:
@@ -208,6 +243,8 @@ def _same_scalar(field, desired, current):
     if left == right:
         return True
     if field.get("nocase") and left.lower() == right.lower():
+        return True
+    if ("." in left or ":" in left) and _as_network(left) is not None and _as_network(left) == _as_network(right):
         return True
     if field.get("txt") and _unquote(left) == _unquote(right):
         return True
@@ -227,6 +264,14 @@ def _same_scalar(field, desired, current):
 def _unquote(text):
     """Join the quoted parts of a TXT record, or return the text unchanged."""
     return "".join(QUOTED.findall(text)) if QUOTED.sub("", text) == "" else text
+
+
+def _as_network(text):
+    """Return an address or range, so 2001:db8::1 equals 2001:0db8::0001 and 192.0.2.1 equals 192.0.2.1/32."""
+    try:
+        return ipaddress.ip_network(text, strict=False)
+    except ValueError:
+        return None
 
 
 def _as_bool(value):

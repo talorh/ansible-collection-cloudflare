@@ -5,7 +5,8 @@ Each file in catalog/ is one area, which is also the role that manages it. Every
 title      what the module manages, in the plural, as in "Manage Cloudflare <title>"
 about      one or more sentences saying what it is for
 docs       path of the product page on developers.cloudflare.com
-examples   list of {name, options, state} shown in the module's documentation
+examples   list of {name, options, state, task} shown in the module's documentation. "existing" marks one that changes an
+           object that must already exist, and "raw" holds a whole task that uses another module
 match      options that identify an existing object
 notes      extra documentation notes
 plural     name of the role variable, without the role's prefix
@@ -15,6 +16,13 @@ drop       options to leave out
 options    corrections to an option, as {path.to.option: {attribute: value}}
 endpoints  corrections to a call, as {create: [METHOD, path]}
 gone       values that mean a setting is already off, as {API field: [value, ...]}
+scopes     account_id or zone_id, when the module needs one that isn't in its paths
+identity   how the handler finds an existing object, for a module without a match_on option
+permissions  token permissions, when the API schema doesn't list them
+handler    file.Class in plugins/module_utils, for a resource the shared engine can't manage alone
+
+The keys whole, dead, list_query, read_query, partial, body, query, headers and option_headers are copied to the
+module. plugins/module_utils/resource.py explains them.
 """
 
 from __future__ import annotations
@@ -28,6 +36,7 @@ KNOWN = {
     "title", "about", "docs", "examples", "match", "notes", "plural", "exclude", "rename", "drop", "options",
     "endpoints", "id_field", "query", "headers", "option_headers", "handler", "mutable", "body", "required",
     "defaults", "list_path", "returns", "singular", "tolerate", "deprecated", "plans", "gone", "label", "order",
+    "whole", "dead", "list_query", "read_query", "partial", "missing", "scopes", "permissions", "identity",
 }  # fmt: skip
 
 

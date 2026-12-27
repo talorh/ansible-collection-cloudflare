@@ -61,7 +61,7 @@ class FakeApi:
         if path in self.singletons:
             if method in ("PUT", "PATCH", "POST"):
                 old = self.singletons[path] if method == "PATCH" else {}
-                self.singletons[path] = dict(old, **sent)
+                self.singletons[path] = sent if isinstance(sent, list) else dict(old, **sent)
             return self.reply(self.singletons[path])
         parent, _slash, last = path.rpartition("/")
         items = self.store.get(parent, {})

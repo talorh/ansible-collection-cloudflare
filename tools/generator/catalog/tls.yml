@@ -1,0 +1,396 @@
+_area:
+  title: SSL/TLS
+  about: Edge, custom, origin and client certificates, and the TLS settings of hostnames.
+  scope: zone
+
+universal_ssl_setting:
+  title: Universal SSL
+  singular: Universal SSL setting
+  plural: universal_ssl
+  about: Turns the free certificate for a zone on or off.
+  docs: ssl/edge-certificates/universal-ssl/
+  plans: []
+  notes:
+    - Upload or order another certificate before you turn Universal SSL off, or HTTPS stops working.
+  examples:
+    - name: Keep Universal SSL on
+      options: {enabled: true}
+
+total_tls:
+  title: Total TLS
+  singular: Total TLS setting
+  about: Orders a certificate for every proxied hostname in a zone. Needs Advanced Certificate Manager.
+  docs: ssl/edge-certificates/additional-options/total-tls/
+  plans: []
+  examples:
+    - name: Cover every proxied hostname
+      options: {enabled: true, certificate_authority: google}
+
+certificate_pack:
+  title: advanced certificates
+  singular: advanced certificate
+  about: >-
+    Orders certificates that Cloudflare issues and renews.
+    Needs Advanced Certificate Manager.
+  docs: ssl/edge-certificates/advanced-certificate-manager/
+  plans: []
+  match: [type, hosts, certificate_authority]
+  query: {}
+  list_query: {status: all}
+  dead: {status: [deleted, pending_deletion, deletion_timed_out]}
+  required: [type, hosts, certificate_authority, validation_method, validity_days]
+  options:
+    hosts: {unordered: true, description: "The hostnames to cover. Include the zone itself, such as `example.com`. A wildcard covers one level."}
+    cloudflare_branding: {hidden: true}
+  examples:
+    - name: Order a certificate for a second level of subdomains
+      options:
+        type: advanced
+        hosts: [example.com, "*.example.com", "*.api.example.com"]
+        certificate_authority: google
+        validation_method: txt
+        validity_days: 90
+
+custom_ssl:
+  title: custom certificates
+  singular: custom certificate
+  about: >-
+    Uploads your own certificate and private key to a zone.
+    Cloudflare doesn't return the certificate, so the module compares its hostnames and expiry date with the ones Cloudflare has.
+    Upload a renewed certificate the same way, and it replaces the one with the same hostnames.
+  docs: ssl/edge-certificates/custom-certificates/
+  plans: [business, enterprise]
+  handler: certificates.UploadedCertificate
+  identity: You only need it to change the certificate's hostnames, or when two certificates have the same ones.
+  permissions: [SSL and Certificates Write]
+  match: [certificate]
+  query: {}
+  dead: {status: [deleted]}
+  options:
+    certificate: {description: "The certificate in PEM format, followed by any intermediates."}
+    private_key: {description: "The private key in PEM format. Leave it out if you set `custom_csr_id`."}
+    type: {description: "Use `sni_custom` for clients that send the hostname, which is almost all of them. `legacy_custom` also needs a dedicated address."}
+    deploy: {description: "Whether to deploy to production or to the staging network."}
+  examples:
+    - name: Upload the certificate from the vault
+      options:
+        certificate: "{{ lookup('ansible.builtin.file', 'files/www.example.com.pem') }}"
+        private_key: "{{ vault_www_example_com_key }}"
+        bundle_method: ubiquitous
+        type: sni_custom
+    - name: Keep the private key in the European Union
+      options:
+        certificate: "{{ lookup('ansible.builtin.file', 'files/www.example.com.pem') }}"
+        private_key: "{{ vault_www_example_com_key }}"
+        type: sni_custom
+        geo_restrictions: {label: eu}
+
+custom_csr:
+  title: certificate signing requests
+  singular: certificate signing request
+  plural: custom_csrs
+  about: Creates a private key on Cloudflare and a signing request for your certificate authority, so the key never leaves Cloudflare.
+  docs: ssl/edge-certificates/additional-options/certificate-signing-requests/
+  plans: [enterprise]
+  rename: {state: province}
+  options:
+    sans: {unordered: true}
+    state: {description: "The state or province of the organization."}
+    description: {hidden: true}
+  examples:
+    - name: Create a signing request for the public website
+      options:
+        zone_id: example.com
+        name: www-2027
+        common_name: www.example.com
+        sans: [www.example.com, example.com]
+        organization: Example Bank
+        locality: Sydney
+        province: New South Wales
+        country: AU
+
+keyless_certificate:
+  title: Keyless SSL certificates
+  permissions: [SSL and Certificates Write]
+  singular: Keyless SSL certificate
+  about: Uses a certificate whose private key stays on a key server in your own network.
+  docs: ssl/keyless-ssl/
+  plans: [enterprise]
+  options:
+    host: {description: "The hostname of your key server."}
+    port: {type: int, description: "The port of your key server."}
+    enabled: {description: "Whether to use the key server."}
+    name: {description: "A name for the key server."}
+    certificate: {description: "The certificate in PEM format."}
+    tunnel: {description: "Reach the key server through Cloudflare Tunnel instead of the internet."}
+    tunnel.private_ip: {description: "The private address of the key server."}
+    tunnel.vnet_id: {description: "The ID of the virtual network the address belongs to."}
+  notes:
+    - Cloudflare doesn't return the certificate, so the module can't tell when O(certificate) has changed. Delete the old one to replace it.
+  examples:
+    - name: Use the key server in the data centre
+      options:
+        name: datacentre-keys
+        host: keyserver.example.com
+        port: 2407
+        enabled: true
+        certificate: "{{ lookup('ansible.builtin.file', 'files/www.example.com.pem') }}"
+
+custom_hostname:
+  title: custom hostnames
+  singular: custom hostname
+  about: >-
+    Lets your customers use their own domain with your service (Cloudflare for SaaS).
+    The result includes the records your customer needs to add.
+  docs: cloudflare-for-platforms/cloudflare-for-saas/domain-support/create-custom-hostnames/
+  plans: []
+  options:
+    hostname: {nocase: true, description: "The customer's hostname that points at your service."}
+    ssl: {quiet: true, description: "The certificate to issue or upload for the hostname."}
+    ssl.settings.ciphers: {unordered: true}
+    ssl.type: {hidden: true}
+    ssl.bundle_method: {hidden: true}
+    ssl.cloudflare_branding: {hidden: true}
+    ssl.custom_certificate: {hidden: true}
+    ssl.custom_csr_id: {hidden: true}
+    custom_metadata: {is_map: false}
+  examples:
+    - name: Add a customer's domain
+      options:
+        hostname: shop.customer.example
+        ssl: {method: txt, type: dv, settings: {min_tls_version: "1.2"}}
+      task: {register: customer}
+    - name: Send one customer to a separate origin
+      options: {hostname: big.customer.example, custom_origin_server: dedicated.example.com, ssl: {method: http, type: dv}}
+
+custom_hostname_fallback_origin:
+  title: fallback origins for custom hostnames
+  singular: fallback origin
+  plural: fallback_origin
+  about: Sets the origin that receives traffic for every custom hostname without its own origin.
+  docs: cloudflare-for-platforms/cloudflare-for-saas/start/getting-started/
+  plans: []
+  dead: {status: [deleted, pending_deletion]}
+  options:
+    origin: {nocase: true, description: "A proxied hostname in this zone."}
+  examples:
+    - name: Send customer traffic to the application
+      options: {origin: proxy-fallback.example.com}
+
+mtls_certificate:
+  title: mTLS certificates
+  singular: mTLS certificate
+  about: >-
+    Uploads a certificate authority, or a certificate with its key, for mutual TLS across the account.
+    Use a CA to check client certificates, and a certificate with a key for Workers and Gateway to present.
+  docs: ssl/client-certificates/byo-ca/
+  plans: []
+  match: [name]
+  required: [ca, certificates, name]
+  options:
+    ca: {description: "Whether this is a certificate authority."}
+    certificates: {description: "The certificate in PEM format, followed by any intermediates."}
+    private_key: {description: "The private key in PEM format. Leave it out for a certificate authority."}
+    name: {description: "A name for the certificate. The module uses it to find the certificate again."}
+  examples:
+    - name: Upload the CA that signs our device certificates
+      options: {name: device-ca, ca: true, certificates: "{{ lookup('ansible.builtin.file', 'files/device-ca.pem') }}"}
+
+certificate_authorities_hostname_associations:
+  title: hostnames that ask for client certificates
+  singular: hostname association
+  plural: mtls_hostnames
+  about: >-
+    Sets which hostnames ask visitors for a client certificate.
+    Leave O(mtls_certificate_id) out to use Cloudflare's own certificate authority.
+  docs: ssl/client-certificates/enable-mtls/
+  plans: []
+  read_query: {mtls_certificate_id: mtls_certificate_id}
+  required: [hostnames]
+  options:
+    hostnames: {unordered: true, description: "Every hostname that should ask for a certificate from this authority."}
+    mtls_certificate_id: {description: "The ID of a certificate authority you uploaded."}
+  examples:
+    - name: Ask for a client certificate on the API
+      options: {hostnames: [api.example.com], mtls_certificate_id: b2134436-2555-4acf-be5b-26c48136575e}
+
+client_certificate:
+  title: client certificates
+  singular: client certificate
+  about: Issues client certificates from Cloudflare's certificate authority for a zone, for use with mutual TLS.
+  docs: ssl/client-certificates/create-a-client-certificate/
+  plans: []
+  match: [csr]
+  drop: [reactivate]
+  dead: {status: [revoked, pending_revocation]}
+  options:
+    csr: {description: "The certificate signing request in PEM format."}
+    validity_days: {description: "How many days the certificate is valid."}
+  examples:
+    - name: Issue a certificate for the mobile application
+      options: {csr: "{{ lookup('ansible.builtin.file', 'files/mobile-app.csr') }}", validity_days: 3650}
+
+custom_origin_trust_store:
+  title: custom origin trust stores
+  singular: origin trust store certificate
+  about: Adds a private certificate authority that Cloudflare trusts when it connects to your origin. Needs Advanced Certificate Manager.
+  docs: ssl/origin-configuration/custom-origin-trust-store/
+  plans: []
+  match: [certificate]
+  query: {}
+  dead: {status: [deleted, pending_deletion]}
+  options:
+    certificate: {description: "The certificate authority in PEM format."}
+  examples:
+    - name: Trust the internal certificate authority
+      options: {certificate: "{{ lookup('ansible.builtin.file', 'files/internal-ca.pem') }}"}
+
+origin_ca_certificate:
+  title: origin CA certificates
+  permissions: [SSL and Certificates Write]
+  singular: origin CA certificate
+  about: Issues free certificates to install on your origin server. Only Cloudflare trusts them.
+  docs: ssl/origin-configuration/origin-ca/
+  plans: []
+  handler: certificates.OriginCertificate
+  scopes: [zone_id]
+  match: [csr]
+  query: {}
+  missing: [1014]
+  identity: You only need it when you no longer have the signing request.
+  notes:
+    - Cloudflare keeps listing a revoked certificate, so use a new signing request after you revoke one.
+    - A certificate that has expired is issued again.
+  options:
+    csr: {description: "The certificate signing request in PEM format."}
+    hostnames: {unordered: true, description: "The hostnames to cover. A wildcard covers one level."}
+    requested_validity: {type: int, hidden: true, description: "How many days the certificate is valid."}
+  examples:
+    - name: Issue a certificate for the web servers
+      options:
+        csr: "{{ lookup('ansible.builtin.file', 'files/origin.csr') }}"
+        hostnames: [example.com, "*.example.com"]
+        request_type: origin-rsa
+        requested_validity: 365
+      task: {register: origin_certificate}
+
+authenticated_origin_pulls_settings:
+  title: zone-level Authenticated Origin Pulls
+  singular: Authenticated Origin Pulls setting
+  plural: origin_pulls
+  about: Makes Cloudflare present a client certificate to your origin for the whole zone, so the origin can refuse everyone else.
+  docs: ssl/origin-configuration/authenticated-origin-pull/set-up/zone-level/
+  plans: []
+  examples:
+    - name: Turn on Authenticated Origin Pulls
+      options: {enabled: true}
+
+authenticated_origin_pulls_certificate:
+  title: zone certificates for Authenticated Origin Pulls
+  singular: zone-level client certificate
+  plural: origin_pull_certificates
+  about: Uploads the client certificate that Cloudflare presents to your origin for the whole zone.
+  docs: ssl/origin-configuration/authenticated-origin-pull/set-up/zone-level/
+  plans: []
+  match: [certificate]
+  query: {}
+  dead: {status: [deleted, pending_deletion]}
+  options: &aop_options
+    certificate: {description: "The certificate in PEM format."}
+    private_key: {description: "The private key in PEM format."}
+  examples:
+    - name: Upload our own client certificate
+      options: {certificate: "{{ lookup('ansible.builtin.file', 'files/origin-pull.pem') }}", private_key: "{{ vault_origin_pull_key }}"}
+
+authenticated_origin_pulls_hostname_certificate:
+  title: hostname certificates for Authenticated Origin Pulls
+  singular: hostname-level client certificate
+  plural: origin_pull_hostname_certificates
+  about: Uploads a client certificate that you can then assign to single hostnames.
+  docs: ssl/origin-configuration/authenticated-origin-pull/set-up/per-hostname/
+  plans: []
+  match: [certificate]
+  query: {}
+  dead: {status: [deleted, pending_deletion]}
+  options: *aop_options
+  examples:
+    - name: Upload a client certificate for the API
+      options: {certificate: "{{ lookup('ansible.builtin.file', 'files/api-pull.pem') }}", private_key: "{{ vault_api_pull_key }}"}
+      task: {register: api_pull_certificate}
+
+authenticated_origin_pulls:
+  title: hostname-level Authenticated Origin Pulls
+  singular: hostname-level setting
+  plural: origin_pull_hostnames
+  about: Chooses which client certificate Cloudflare presents to the origin of one hostname.
+  docs: ssl/origin-configuration/authenticated-origin-pull/set-up/per-hostname/
+  plans: []
+  handler: certificates.OriginPullHostname
+  drop: [config]
+  dead: {status: [deleted, pending_deletion]}
+  gone: {enabled: [null]}
+  endpoints:
+    read: [GET, "/zones/{zone_id}/origin_tls_client_auth/hostnames/{hostname}"]
+    delete: [PUT, "/zones/{zone_id}/origin_tls_client_auth/hostnames"]
+  options:
+    hostname: {required: true, description: "The hostname to protect."}
+    cert_id: {required: true, description: "The ID of a certificate from `authenticated_origin_pulls_hostname_certificate`."}
+    enabled: {type: bool, required: true, description: "Whether Cloudflare presents the certificate."}
+  examples:
+    - name: Present the API certificate to the API's origin
+      options: {hostname: api.example.com, cert_id: "{{ api_pull_certificate.id }}", enabled: true}
+
+hostname_tls_setting:
+  title: TLS settings of a hostname
+  singular: hostname TLS setting
+  about: Sets the minimum TLS version, ciphers or HTTP/2 for one hostname. Needs Advanced Certificate Manager.
+  docs: ssl/edge-certificates/additional-options/minimum-tls/
+  plans: []
+  options:
+    setting_id: {description: "The setting to change."}
+    hostname: {description: "The hostname to change it for."}
+    value: {description: "The setting's value. `min_tls_version` takes a version such as `1.2`, `ciphers` takes a list, and `http2` takes `on` or `off`."}
+  examples:
+    - name: Require TLS 1.3 on the payments hostname
+      options: {setting_id: min_tls_version, hostname: payments.example.com, value: "1.3"}
+    - name: Limit the ciphers of a legacy hostname
+      options: {setting_id: ciphers, hostname: legacy.example.com, value: [ECDHE-RSA-AES128-GCM-SHA256, ECDHE-RSA-AES256-GCM-SHA384]}
+
+origin_tls_compliance_modes:
+  title: origin TLS compliance modes
+  permissions: [Zone Settings Write]
+  singular: origin TLS compliance setting
+  plural: origin_tls_compliance
+  about: Limits the key exchanges Cloudflare uses with your origin to ones that meet a standard, such as FIPS or post-quantum.
+  docs: ssl/post-quantum-cryptography/pqc-to-origin/
+  plans: []
+  gone: {value: [[]]}
+  options:
+    value: {unordered: true, description: "The standards to follow. An empty list has no limits."}
+  examples:
+    - name: Only use FIPS-approved key exchanges to the origin
+      options: {value: [fips]}
+
+zone_auto_origin_tls_kex:
+  title: automatic origin key exchange
+  permissions: [Zone Settings Write]
+  singular: automatic origin key exchange setting
+  plural: auto_origin_tls_kex
+  about: Lets Cloudflare pick the best key exchange for your origin, including post-quantum ones.
+  docs: ssl/post-quantum-cryptography/pqc-to-origin/
+  plans: []
+  examples:
+    - name: Let Cloudflare choose the key exchange
+      options: {enabled: true}
+
+ct_alerting:
+  title: Certificate Transparency alerts
+  singular: Certificate Transparency alert setting
+  about: Emails you when a certificate authority issues a certificate for your domain.
+  docs: ssl/edge-certificates/additional-options/certificate-transparency-monitoring/
+  plans: []
+  options:
+    emails: {unordered: true, description: "Who to email. Needs a Business or Enterprise plan. Other plans email the account owner."}
+  examples:
+    - name: Tell the security team about new certificates
+      options: {enabled: true, emails: [security@example.com]}

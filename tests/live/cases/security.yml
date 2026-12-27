@@ -1,0 +1,109 @@
+---
+security.redirect_rules:
+  - module: ruleset
+    options:
+      zone_id: "{{ env.zone }}"
+      phase: http_request_dynamic_redirect
+      rules:
+        - ref: ansible_test_one
+          description: ansible-test one
+          expression: (http.host eq "ansible-test.example.com")
+          action: redirect
+          action_parameters:
+            from_value:
+              status_code: 301
+              preserve_query_string: true
+              target_url: {expression: 'concat("https://www.example.com", http.request.uri.path)'}
+    change:
+      validate_rules: true
+      rules:
+        - ref: ansible_test_two
+          description: ansible-test two
+          expression: (http.host eq "ansible-test-2.example.com")
+          action: redirect
+          action_parameters: {from_value: {status_code: 302, target_url: {value: https://www.example.com/}}}
+        - ref: ansible_test_one
+          description: ansible-test one
+          enabled: false
+          expression: (http.host eq "ansible-test.example.com")
+          action: redirect
+          action_parameters:
+            from_value:
+              status_code: 301
+              target_url: {expression: 'concat("https://www.example.com", http.request.uri.path)'}
+
+security.waf_rules:
+  - module: ruleset
+    options:
+      zone_id: "{{ env.zone }}"
+      phase: http_request_firewall_custom
+      rules:
+        - {ref: ansible_test_block, description: ansible-test, expression: '(http.request.uri.path eq "/ansible-test-never")', action: block, enabled: false}
+    change:
+      keep_other_rules: true
+      rules:
+        - {ref: ansible_test_more, description: ansible-test 2, expression: '(http.request.uri.path eq "/ansible-test-never-2")', action: managed_challenge, enabled: false}
+
+security.cache_rules:
+  - module: ruleset
+    options:
+      zone_id: "{{ env.zone }}"
+      phase: http_request_cache_settings
+      rules:
+        - ref: ansible_test_cache
+          description: ansible-test
+          expression: (http.host eq "ansible-test.example.com")
+          action: set_cache_settings
+          action_parameters:
+            cache: true
+            edge_ttl: {mode: override_origin, default: 7200}
+            browser_ttl: {mode: respect_origin}
+            cache_key: {ignore_query_strings_order: true}
+
+security.list_of_addresses:
+  - module: list
+    options:
+      name: ansible_test
+      kind: ip
+      description: ansible-test
+      items: [{ip: 192.0.2.0/24, comment: Sydney}, {ip: 198.51.100.7}]
+    save: addresses
+    change:
+      items: [{ip: 192.0.2.0/24, comment: Perth}, {ip: "2001:db8::/32"}]
+  - module: list_item
+    options: {list_id: "{{ addresses.id }}", ip: 203.0.113.7, comment: ansible-test}
+    change: {comment: ansible-test changed}
+
+security.access_rule:
+  - module: access_rule
+    options: {zone_id: "{{ env.zone }}", configuration: {target: ip, value: 192.0.2.77}, mode: block, notes: ansible-test}
+    change: {mode: managed_challenge}
+
+security.access_rule_v6:
+  - module: access_rule
+    options: {zone_id: "{{ env.zone }}", configuration: {target: ip6, value: "2001:db8::77"}, mode: block, notes: ansible-test}
+
+security.user_agent:
+  - module: user_agent_blocking_rule
+    options: {description: ansible-test, mode: block, configuration: {target: ua, value: ansible-test/1.0}}
+    change: {paused: true}
+
+security.page_rule:
+  - module: page_rule
+    options: {target: "ansible-test.{{ env.zone }}/*", status: disabled, priority: 1, actions: {cache_level: bypass, browser_cache_ttl: 14400}}
+    change: {actions: {cache_level: basic}}
+
+security.turnstile:
+  - module: turnstile_widget
+    options: {name: ansible-test, mode: managed, domains: [z.example.com, a.example.com]}
+    change: {mode: non-interactive}
+
+security.security_txt:
+  - module: security_txt
+    options: {enabled: false, contact: [mailto:security@example.com], expires: "2027-12-31T00:00:00Z"}
+    change: {preferred_languages: en}
+
+security.settings:
+  - {module: leaked_credential_check, setting: true, options: {enabled: false}}
+  - {module: bot_management, setting: true, options: {enable_js: false}}
+  - {module: precursor, setting: true, options: {mode: "off"}}

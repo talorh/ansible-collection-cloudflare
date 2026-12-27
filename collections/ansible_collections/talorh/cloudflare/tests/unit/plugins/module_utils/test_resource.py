@@ -261,3 +261,64 @@ def test_a_create_that_takes_a_list_is_wrapped(api, make):
     _changed, _before, after = make(definition, expression="true").present()
     assert api.writes()[0][3] == [{"expression": "true"}]
     assert after["id"] == "1"
+
+
+def test_a_list_that_is_the_whole_body_is_compared_and_sent_as_one(api, make):
+    path = "/accounts/%s/iam/user_groups/g/members" % ACCOUNT
+    definition = {
+        "name": "user_group_members",
+        "fields": {"members": {"unordered": True, "fields": {"id": {}}}},
+        "whole": "members",
+        "create": ["PUT", "/accounts/{account_id}/iam/user_groups/{user_group_id}/members"],
+        "read": ["GET", "/accounts/{account_id}/iam/user_groups/{user_group_id}/members"],
+        "update": ["PUT", "/accounts/{account_id}/iam/user_groups/{user_group_id}/members"],
+        "delete": ["PUT", "/accounts/{account_id}/iam/user_groups/{user_group_id}/members", []],
+        "gone": {"members": [[]]},
+    }
+    api.singletons[path] = []
+    two = [{"id": "a"}, {"id": "b"}]
+    assert make(definition, user_group_id="g", members=two).present()[0] is True
+    assert api.writes()[-1][3] == two
+    api.singletons[path] = [{"id": "b", "email": "b@example.com"}, {"id": "a"}]
+    assert make(definition, user_group_id="g", members=two).present()[0] is False
+    assert make(definition, user_group_id="g").absent()[0] is True
+    assert api.writes()[-1][3] == []
+    api.singletons[path] = []
+    assert make(definition, user_group_id="g").absent()[0] is False
+
+
+def test_an_object_the_api_marks_as_deleted_does_not_exist(api, make):
+    definition = dict(LIST, dead={"status": ["revoked"]})
+    api.add("/accounts/%s/gateway/lists" % ACCOUNT, name="blocked", status="revoked")
+    assert make(definition, name="blocked").absent()[0] is False
+
+
+def test_a_setting_that_is_off_is_created_again(api, make):
+    path = "/zones/%s/hold" % ZONE
+    definition = {
+        "name": "zone_hold",
+        "fields": {"include_subdomains": {}},
+        "create": ["POST", "/zones/{zone_id}/hold"],
+        "read": ["GET", "/zones/{zone_id}/hold"],
+        "update": ["PATCH", "/zones/{zone_id}/hold"],
+        "gone": {"hold": [False]},
+    }
+    api.singletons[path] = {"hold": False, "include_subdomains": False}
+    assert make(definition, zone_id=ZONE, include_subdomains=False).present()[0] is True
+    assert api.writes()[0][0] == "POST"
+
+
+def test_a_partial_put_only_sends_what_changed(api, make):
+    path = "/zones/%s/bot_management" % ZONE
+    call = "/zones/{zone_id}/bot_management"
+    definition = {
+        "name": "bot_management",
+        "fields": {"fight_mode": {}, "ai_training": {}},
+        "create": ["PUT", call],
+        "read": ["GET", call],
+        "update": ["PUT", call],
+        "partial": True,
+    }
+    api.singletons[path] = {"fight_mode": False, "ai_training": "disabled"}
+    make(definition, zone_id=ZONE, fight_mode=True).present()
+    assert api.writes()[0][3] == {"fight_mode": True}

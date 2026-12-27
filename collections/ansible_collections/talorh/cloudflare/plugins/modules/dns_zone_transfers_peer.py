@@ -61,7 +61,6 @@ options:
     elements: str
     choices:
       - ip
-      - ixfr_enable
       - name
       - port
       - tsig_id
@@ -178,9 +177,7 @@ ARGUMENT_SPEC = {
     "name": dict(type="str"),
     "port": dict(type="float"),
     "tsig_id": dict(type="str"),
-    "match_on": dict(
-        type="list", elements="str", choices=["ip", "ixfr_enable", "name", "port", "tsig_id"], default=["name"]
-    ),
+    "match_on": dict(type="list", elements="str", choices=["ip", "name", "port", "tsig_id"], default=["name"]),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }
 
