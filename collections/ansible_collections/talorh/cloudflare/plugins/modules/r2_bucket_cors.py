@@ -85,6 +85,10 @@ options:
           - Specifies the amount of time (in seconds) browsers are allowed to cache CORS preflight responses.
             Browsers may limit this to 2 hours or less, even if the maximum value (86400) is specified.
         type: int
+  jurisdiction:
+    description:
+      - The jurisdiction the bucket is in.
+    type: str
   state:
     description:
       - Whether the CORS policy should exist.
@@ -213,7 +217,8 @@ DEFINITION = {
                 "id": {},
                 "max_age_seconds": {"wire": "maxAgeSeconds"},
             }
-        }
+        },
+        "jurisdiction": {},
     },
     "create": ["PUT", "/accounts/{account_id}/r2/buckets/{bucket_name}/cors"],
     "read": ["GET", "/accounts/{account_id}/r2/buckets/{bucket_name}/cors"],
@@ -246,6 +251,7 @@ ARGUMENT_SPEC = {
             "max_age_seconds": dict(type="int"),
         },
     ),
+    "jurisdiction": dict(type="str"),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }
 

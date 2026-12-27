@@ -338,3 +338,34 @@ def test_the_id_is_returned_even_when_the_reply_to_an_update_leaves_it_out(api, 
     api.reply = without_id
     changed, _before, after = make(LIST, name="blocked", type="IP", description="new").present()
     assert (changed, after["id"], after["description"]) == (True, made["id"], "new")
+
+
+def slow(api, answers):
+    """Make the list show these objects, one answer for each request, and then the last one for good."""
+    page = api.page
+
+    def late(items, query):
+        return page(answers.pop(0) if len(answers) > 1 else answers[0], query)
+
+    api.page = late
+
+
+def test_a_deleted_object_that_is_still_listed_does_not_exist(api, make):
+    ghost = {"id": "f" * 32, "name": "blocked", "type": "IP"}
+    slow(api, [[ghost]])
+    assert make(LIST, name="blocked", type="IP").absent() == (False, None, None)
+    assert make(LIST, name="blocked", type="IP").present()[0] is True
+
+
+def test_a_new_object_is_waited_for_when_the_list_is_slow(api, make):
+    slow(api, [[], [], [{"id": "%032x" % 1, "name": "blocked"}]])
+    made = make(dict(LIST, slow_list=True), name="blocked", type="IP")
+    assert made.present()[0] is True
+    assert made.warnings == []
+
+
+def test_giving_up_on_a_slow_list_warns(api, make):
+    slow(api, [[]])
+    made = make(dict(LIST, slow_list=True), name="blocked", type="IP")
+    assert made.present()[0] is True
+    assert "Wait a minute" in made.warnings[0]

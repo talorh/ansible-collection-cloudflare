@@ -216,7 +216,7 @@ class CloudflareClient:
         raise self._failure(method, path, status, headers, reply, text)
 
     def download(self, path, query=None, headers=None):
-        """Return a file's content type and bytes, or None when there is no such file."""
+        """Return a file's headers and bytes, or None when there is no such file."""
         status, received, content = self.send(
             "GET", path, query=query, headers=dict({"Accept": "*/*"}, **headers or {})
         )
@@ -229,7 +229,7 @@ class CloudflareClient:
             except ValueError:
                 reply = None
             raise self._failure("GET", path, status, received, reply, text)
-        return received.get("content-type") or "", content
+        return received, content
 
     def _failure(self, method, path, status, headers, reply, text):
         """Return an error that says what went wrong and what to check."""

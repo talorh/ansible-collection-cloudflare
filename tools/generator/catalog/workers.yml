@@ -1,0 +1,407 @@
+_area:
+  title: Workers and Pages
+  about: Workers scripts, versions, routes, cron triggers, Workflows, Pages, Workers VPC, Flagship and Web3 gateways.
+  scope: account
+
+workers_script:
+  title: Workers
+  singular: Worker
+  plural: worker_scripts
+  permissions: [Workers Scripts Write]
+  about: >-
+    Uploads a Worker with its code, settings, bindings and static files, and sends all traffic to the new version.
+    To move traffic over in steps, use M(talorh.cloudflare.worker_version) and M(talorh.cloudflare.workers_deployment).
+  docs: workers/
+  plans: []
+  handler: workers.WorkerScript
+  embedded: true
+  id_field: script_name
+  required: [files]
+  drop: [bindings_inherit, body_part, keep_assets, keep_bindings, annotations, assets.jwt, package_dependencies, exports]
+  notes:
+    - Options you leave out keep the value they have now, even though Cloudflare replaces every setting when it gets a new version.
+    - Files are read on the host that runs the module. That is the control node or execution environment when you use C(connection=local).
+    - Cloudflare never says which static files a Worker has. The module saves a fingerprint of them in the version tag, so a version deployed with another tool is replaced.
+  options:
+    script_name: {description: "The name of the Worker. Use lowercase letters, numbers and hyphens."}
+    files: {type: list, elements: dict, required: true, unordered: true, fields: {}, description: "The files of the Worker. The first one runs unless you set `main_module`."}
+    files.name: {type: str, required: true, description: "The name of the file, as other files import it."}
+    files.content: {type: str, description: "The code. Set this or `files.src`."}
+    files.src: {type: path, where: local, description: "The path of the file. Use this for WebAssembly and other files that aren't text."}
+    files.content_type: {type: str, where: local, description: "The type of the file. The module works it out from the name when you leave this out."}
+    main_module: {description: "The name of the file that runs first."}
+    message: {type: str, where: local, description: "A note to save with the new version."}
+    force: {where: local, description: "Whether to delete the Worker even when other Workers depend on it. Only used with `state=absent`."}
+    assets: {description: "Static files to serve with the Worker."}
+    assets.directory: {type: path, description: "The folder that holds the static files."}
+    assets.config.headers: {description: "The content of a `_headers` file."}
+    assets.config.redirects: {description: "The content of a `_redirects` file."}
+    bindings: {unordered: true, description: "Every binding, which gives the Worker access to other services, variables and secrets. A binding that isn't in the list is removed."}
+    bindings.name: {description: "The name of the binding in the code."}
+    bindings.type: {description: "The kind of binding, which decides the other options you need."}
+    bindings.text: {secret: false, hidden: true, description: "The value of a variable, when the type is `plain_text`. Use `secret` for a secret."}
+    bindings.secret: {type: str, where: local, secret: true, description: "The value, when the type is `secret_text`. Cloudflare never returns it. Leave it out to keep the value the secret has now."}
+    bindings.json: {type: raw, description: "The value, when the type is `json`. This can be any kind of data."}
+    bindings.key_jwk: {type: raw, secret: true, description: "The key as a JSON Web Key, when `format` is `jwk`."}
+    bindings.key_base64: {description: "The key in Base64, when `format` is `raw`, `pkcs8` or `spki`."}
+    migrations: {description: "Changes to Durable Object classes. The module skips them when `migrations.new_tag` has already been applied."}
+    compatibility_date: {description: "The date that decides which runtime changes the Worker gets, such as `2026-12-01`."}
+    compatibility_flags: {unordered: true, description: "Features of the runtime to turn on or off."}
+    code_update_strategy: {hidden: true}
+    cache_options: {hidden: true}
+    tail_consumers: {unordered: true}
+    limits: {hidden: true}
+  examples:
+    - name: Upload a Worker with a variable, a secret and a KV namespace
+      options:
+        script_name: orders-api
+        files: [{name: index.js, src: "{{ playbook_dir }}/files/orders-api/index.js"}]
+        compatibility_date: "2026-12-01"
+        observability: {enabled: true, logs: {enabled: true, invocation_logs: true}}
+        bindings:
+          - {type: plain_text, name: ENVIRONMENT, text: production}
+          - {type: secret_text, name: PAYMENT_KEY, secret: "{{ vault_payment_key }}"}
+          - {type: kv_namespace, name: SETTINGS, namespace_id: "{{ settings_namespace.id }}"}
+        message: "Deployed by Ansible"
+    - name: Upload a static website
+      options:
+        script_name: docs-site
+        files: [{name: index.js, content: "export default { fetch: (request, env) => env.ASSETS.fetch(request) };\n"}]
+        compatibility_date: "2026-12-01"
+        bindings: [{type: assets, name: ASSETS}]
+        assets: {directory: "{{ playbook_dir }}/files/docs-site", config: {not_found_handling: 404-page}}
+
+workers_script_subdomain:
+  title: the workers.dev address of a Worker
+  singular: workers.dev setting
+  plural: worker_subdomains
+  permissions: [Workers Scripts Write]
+  about: Turns a Worker's `workers.dev` address and preview addresses on or off.
+  docs: workers/configuration/routing/workers-dev/
+  plans: []
+  gone: {enabled: [false]}
+  options:
+    script_name: {description: "The name of the Worker."}
+  examples:
+    - name: Only serve the Worker from our own hostnames
+      options: {script_name: orders-api, enabled: false, previews_enabled: false}
+
+workers_cron_trigger:
+  title: Workers cron triggers
+  singular: list of cron triggers
+  permissions: [Workers Scripts Write]
+  about: Runs a Worker on a schedule. This is the complete list of schedules.
+  docs: workers/configuration/cron-triggers/
+  plans: []
+  whole: schedules
+  gone: {schedules: [[]]}
+  endpoints: {delete: [PUT, "/accounts/{account_id}/workers/scripts/{script_name}/schedules", []]}
+  options:
+    script_name: {description: "The name of the Worker."}
+    schedules: {unordered: true, description: "Every schedule. A schedule that isn't in the list is removed."}
+    schedules.cron: {description: "A cron expression in UTC, such as `0 3 * * *`."}
+  examples:
+    - name: Run the clean-up every night at 03:00 UTC
+      options: {script_name: orders-cleanup, schedules: [{cron: "0 3 * * *"}]}
+
+workers_custom_domain:
+  title: Workers custom domains
+  singular: Workers custom domain
+  permissions: [Workers Scripts Write, Workers Routes Write]
+  about: Serves a Worker from a hostname, without an origin server. Cloudflare creates the DNS record and certificate.
+  docs: workers/configuration/routing/custom-domains/
+  plans: []
+  match: [hostname]
+  drop: [environment]
+  mutable: [service, enabled, previews_enabled]
+  endpoints: {update: [PUT, "/accounts/{account_id}/workers/domains"]}
+  options:
+    hostname: {nocase: true, description: "The hostname."}
+    service: {description: "The name of the Worker."}
+    zone_name: {hidden: true, immutable: false, description: "The name of the zone the hostname is in. Set this or `zone_id`."}
+    zone_id: {hidden: true, immutable: false, required: false, description: "The ID of the zone the hostname is in. Set this or `zone_name`."}
+  examples:
+    - name: Serve the orders API from its own hostname
+      options: {hostname: orders.example.com, service: orders-api, zone_name: example.com}
+
+workers_route:
+  title: Workers routes
+  singular: Workers route
+  permissions: [Workers Routes Write]
+  about: Runs a Worker for requests that match a pattern, in front of your origin server.
+  docs: workers/configuration/routing/routes/
+  plans: []
+  match: [pattern]
+  query: {}
+  options:
+    pattern: {description: "The addresses to match, such as `www.example.com/api/*`."}
+    script: {description: "The name of the Worker. Leave it out to stop other routes from running a Worker here."}
+  examples:
+    - name: Run the Worker for the API
+      options: {zone_id: example.com, pattern: www.example.com/api/*, script: orders-api}
+
+worker:
+  title: Workers without code
+  singular: Worker
+  plural: workers
+  permissions: [Workers Scripts Write]
+  about: >-
+    Creates a Worker and its settings, without code. Add code with M(talorh.cloudflare.worker_version) and send it traffic
+    with M(talorh.cloudflare.workers_deployment). Most people should use M(talorh.cloudflare.workers_script), which does all three.
+  docs: workers/
+  plans: []
+  match: [name]
+  query: {}
+  drop: [force]
+  options:
+    name: {description: "The name of the Worker."}
+    tags: {unordered: true}
+    tail_consumers: {unordered: true}
+    observability.traces.propagation_policy: {hidden: true}
+    previews_base_config: {hidden: true}
+  examples:
+    - name: Create the Worker
+      options: {name: orders-api, observability: {enabled: true}, tags: [orders]}
+      task: {register: orders_worker}
+
+worker_version:
+  title: Workers versions
+  singular: Worker version
+  permissions: [Workers Scripts Write]
+  about: Uploads a new version of a Worker without sending it any traffic. Nothing happens when the newest version already matches.
+  docs: workers/versions-and-deployments/
+  plans: []
+  handler: workers.WorkerVersion
+  list_path: /accounts/{account_id}/workers/workers/{worker_id}/versions
+  match: []
+  required: [modules]
+  drop: [annotations, include, deploy, exports, package_dependencies, containers, assets, modules.content_file, modules.content_base64]
+  notes:
+    - Versions can't be changed or deleted, so this module has no O(state).
+  options:
+    worker_id: {description: "The ID of the Worker."}
+    modules: {required: true, unordered: true, description: "The files of the Worker."}
+    modules.name: {description: "The name of the file."}
+    modules.content: {type: str, where: local, description: "The code. Set this or `modules.src`."}
+    modules.src: {type: path, where: local, description: "The path of the file."}
+    modules.content_type: {required: false, description: "The type of the file. The module works it out from the name when you leave this out."}
+    main_module: {description: "The name of the file that runs first. The default is the first file."}
+    bindings: {unordered: true, description: "Every binding, which gives the Worker access to other services, variables and secrets."}
+    bindings.text: {secret: false, hidden: true, description: "The value of a variable, when the type is `plain_text`. Use `secret` for a secret."}
+    bindings.secret: {type: str, where: local, secret: true, description: "The value, when the type is `secret_text`. Cloudflare never returns it. Leave it out to keep the value the secret has now."}
+    bindings.json: {type: raw, description: "The value, when the type is `json`. This can be any kind of data."}
+    bindings.key_jwk: {type: raw, secret: true, description: "The key as a JSON Web Key, when `format` is `jwk`."}
+    compatibility_flags: {unordered: true}
+  examples:
+    - name: Upload a new version
+      options:
+        worker_id: "{{ orders_worker.id }}"
+        modules: [{name: index.js, src: "{{ playbook_dir }}/files/orders-api/index.js"}]
+        compatibility_date: "2026-12-01"
+      task: {register: orders_version}
+
+workers_deployment:
+  title: Workers deployments
+  singular: deployment
+  permissions: [Workers Scripts Write]
+  about: Chooses which versions of a Worker get traffic, and how much. Nothing happens when the current deployment already matches.
+  docs: workers/versions-and-deployments/
+  plans: []
+  handler: workers.WorkerDeployment
+  list_path: /accounts/{account_id}/workers/scripts/{script_name}/deployments
+  match: []
+  required: [strategy, versions]
+  drop: [annotations]
+  options:
+    script_name: {description: "The name of the Worker."}
+    strategy: {description: "How to split traffic."}
+    versions: {unordered: true, description: "The versions that get traffic. The percentages must add up to 100."}
+    code_update_strategy: {hidden: true}
+    force: {description: "Whether to deploy even if the newest version is different from the one that was uploaded last."}
+    message: {type: str, where: local, description: "A note to save with the deployment."}
+  examples:
+    - name: Send a tenth of the traffic to the new version
+      options:
+        script_name: orders-api
+        strategy: percentage
+        versions:
+          - {version_id: "{{ orders_version.id }}", percentage: 10}
+          - {version_id: bcf48806-b317-4351-9ee7-36e7d557d4de, percentage: 90}
+
+workers_for_platforms_dispatch_namespace:
+  title: Workers for Platforms namespaces
+  singular: dispatch namespace
+  permissions: [Workers Scripts Write]
+  about: Creates namespaces that hold the Workers of your own customers.
+  docs: cloudflare-for-platforms/workers-for-platforms/
+  plans: [enterprise]
+  handler: workers.DispatchNamespace
+  id_field: namespace_id
+  match: [name]
+  query: {}
+  endpoints:
+    read: [GET, "/accounts/{account_id}/workers/dispatch/namespaces/{name}"]
+    update: [PATCH, "/accounts/{account_id}/workers/dispatch/namespaces/{name}"]
+    delete: [DELETE, "/accounts/{account_id}/workers/dispatch/namespaces/{name}"]
+  required: [name]
+  options:
+    name: {required: true, description: "The name of the namespace."}
+    trusted_workers: {description: "Whether the Workers in the namespace can share a cache and see request details they normally can't."}
+  examples:
+    - name: Create a namespace for customer Workers
+      options: {name: customers-production}
+
+workflow:
+  title: Workflows
+  singular: Workflow
+  permissions: [Workers Scripts Write]
+  about: Registers a class in a Worker as a Workflow, which runs jobs of many steps and retries the ones that fail.
+  docs: workflows/
+  plans: []
+  options:
+    workflow_name: {description: "The name of the Workflow."}
+    class_name: {description: "The name of the class in the Worker."}
+    script_name: {description: "The name of the Worker."}
+    schedules: {unordered: true}
+    default_retention: {hidden: true}
+    jurisdiction: {hidden: true}
+  examples:
+    - name: Register the order workflow
+      options: {workflow_name: process-order, class_name: ProcessOrder, script_name: orders-api}
+
+pages_project:
+  title: Pages projects
+  singular: Pages project
+  permissions: [Pages Write]
+  about: Creates Pages projects, connects them to a Git repository and sets their build settings, variables and bindings.
+  docs: pages/
+  plans: []
+  handler: workers.PagesProject
+  id_field: name
+  endpoints:
+    read: [GET, "/accounts/{account_id}/pages/projects/{name}"]
+    update: [PATCH, "/accounts/{account_id}/pages/projects/{name}"]
+    delete: [DELETE, "/accounts/{account_id}/pages/projects/{name}"]
+  options:
+    name: {description: "The name of the project."}
+    production_branch: {description: "The branch that is deployed to production."}
+    build_config.web_analytics_token: {hidden: true}
+    deployment_configs.production.env_vars.value: {secret: false, hidden: true, required: false, optional: true, description: "The value of a variable, when the type is `plain_text`. Use `secret` for a secret."}
+    deployment_configs.production.env_vars.secret: {type: str, where: local, secret: true, description: "The value, when the type is `secret_text`. Cloudflare never returns it. Leave it out to keep the value the secret has now."}
+    deployment_configs.preview.env_vars.value: {secret: false, hidden: true, required: false, optional: true, description: "The value of a variable, when the type is `plain_text`. Use `secret` for a secret."}
+    deployment_configs.preview.env_vars.secret: {type: str, where: local, secret: true, description: "The value, when the type is `secret_text`. Cloudflare never returns it. Leave it out to keep the value the secret has now."}
+    deployment_configs.production.compatibility_flags: {unordered: true}
+    deployment_configs.preview.compatibility_flags: {unordered: true}
+    deployment_configs.production.wrangler_config_hash: {hidden: true}
+    deployment_configs.preview.wrangler_config_hash: {hidden: true}
+  examples:
+    - name: Create a project that builds from GitHub
+      options:
+        name: example-docs
+        production_branch: main
+        source: {type: github, config: {owner: example-bank, repo_name: docs, production_branch: main, pr_comments_enabled: true}}
+        build_config: {build_command: npm run build, destination_dir: dist}
+        deployment_configs:
+          production:
+            compatibility_date: "2026-12-01"
+            env_vars: {API_KEY: {type: secret_text, secret: "{{ vault_docs_api_key }}"}}
+
+pages_domain:
+  title: Pages custom domains
+  singular: Pages custom domain
+  permissions: [Pages Write]
+  about: Serves a Pages project from your own hostname. Create the DNS record as well.
+  docs: pages/configuration/custom-domains/
+  plans: []
+  id_field: name
+  endpoints:
+    read: [GET, "/accounts/{account_id}/pages/projects/{project_name}/domains/{name}"]
+    delete: [DELETE, "/accounts/{account_id}/pages/projects/{project_name}/domains/{name}"]
+  options:
+    project_name: {description: "The name of the project."}
+    name: {nocase: true, description: "The hostname."}
+  examples:
+    - name: Serve the documentation from our own hostname
+      options: {project_name: example-docs, name: docs.example.com}
+
+connectivity_directory_service:
+  title: Workers VPC services
+  singular: Workers VPC service
+  permissions: [Connectivity Directory Admin]
+  about: Lets Workers reach a private service through a Cloudflare Tunnel, without making it public.
+  docs: workers-vpc/
+  plans: []
+  match: [name]
+  query: {}
+  id_field: service_id
+  options:
+    name: {description: "The name of the service."}
+    host: {description: "The private address or hostname of the service."}
+    host.hostname: {nocase: true}
+  examples:
+    - name: Let Workers reach the internal orders service
+      options:
+        name: orders-internal
+        type: http
+        http_port: 8080
+        host: {ipv4: 10.20.0.5, network: {tunnel_id: f70ff985-a4ef-4643-bbbc-4a0ed4fc8415}}
+
+flagship_app:
+  title: Flagship apps
+  singular: Flagship app
+  permissions: [Flagship Write]
+  about: Groups the feature flags of one application.
+  slow_list: true
+  docs: flagship/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {description: "The name of the app."}
+  examples:
+    - name: Create an app for the shop
+      options: {name: shop}
+      task: {register: shop_app}
+
+flagship_flag:
+  title: Flagship feature flags
+  singular: feature flag
+  permissions: [Flagship Write]
+  about: Turns features on or off, or gives people different variations, without a new deployment.
+  docs: flagship/
+  plans: []
+  id_field: key
+  endpoints:
+    read: [GET, "/accounts/{account_id}/flagship/apps/{app_id}/flags/{key}"]
+    update: [PUT, "/accounts/{account_id}/flagship/apps/{app_id}/flags/{key}"]
+    delete: [DELETE, "/accounts/{account_id}/flagship/apps/{app_id}/flags/{key}"]
+  options:
+    app_id: {description: "The ID of the app."}
+    key: {description: "The name of the flag in the code."}
+    variations: {type: dict, is_map: true, description: "The values the flag can have, by name."}
+    metadata: {type: dict, is_map: true}
+    rules: {description: "Who gets which variation. Use an empty list to give everybody the default."}
+  examples:
+    - name: Try the new checkout with a tenth of the visitors
+      options:
+        app_id: "{{ shop_app.id }}"
+        key: new-checkout
+        enabled: true
+        variations: {"on": true, "off": false}
+        default_variation: "off"
+        rules: [{priority: 1, conditions: [], serve_variation: "on", rollout: {percentage: 10}}]
+
+web3_hostname:
+  title: Web3 gateways
+  singular: Web3 gateway
+  permissions: [Web3 Hostnames Write]
+  about: Serves IPFS content or the Ethereum network from your own hostname.
+  docs: web3/
+  plans: []
+  match: [name]
+  query: {}
+  options:
+    name: {nocase: true, description: "The hostname."}
+  examples:
+    - name: Serve IPFS content
+      options: {zone_id: example.com, name: ipfs.example.com, target: ipfs, dnslink: /ipns/onboarding.ipfs.cloudflare.com}

@@ -122,6 +122,10 @@ options:
           - 'For V(r2_bucket_sippy_provider: aws) or V(r2_bucket_sippy_provider: s3): Secret Access Key of an
             IAM credential (ideally scoped to a single S3 bucket).'
         type: str
+  jurisdiction:
+    description:
+      - The jurisdiction the bucket is in.
+    type: str
   update_secrets:
     description:
       - When to send values that Cloudflare doesn't show again, such as passwords and keys.
@@ -322,6 +326,7 @@ DEFINITION = {
                 "secret_access_key": {"wire": "secretAccessKey", "secret": True},
             }
         },
+        "jurisdiction": {},
     },
     "create": ["PUT", "/accounts/{account_id}/r2/buckets/{bucket_name}/sippy"],
     "read": ["GET", "/accounts/{account_id}/r2/buckets/{bucket_name}/sippy"],
@@ -360,6 +365,7 @@ ARGUMENT_SPEC = {
             "secret_access_key": dict(type="str", no_log=True),
         },
     ),
+    "jurisdiction": dict(type="str"),
     "update_secrets": dict(type="str", choices=["on_create", "always"], default="on_create"),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }

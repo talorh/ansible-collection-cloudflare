@@ -142,6 +142,10 @@ options:
             choices:
               - InfrequentAccess
             required: true
+  jurisdiction:
+    description:
+      - The jurisdiction the bucket is in.
+    type: str
   state:
     description:
       - Whether the set of lifecycle rules should exist.
@@ -340,7 +344,8 @@ DEFINITION = {
                     },
                 },
             },
-        }
+        },
+        "jurisdiction": {},
     },
     "create": ["PUT", "/accounts/{account_id}/r2/buckets/{bucket_name}/lifecycle"],
     "read": ["GET", "/accounts/{account_id}/r2/buckets/{bucket_name}/lifecycle"],
@@ -410,6 +415,7 @@ ARGUMENT_SPEC = {
             ),
         },
     ),
+    "jurisdiction": dict(type="str"),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }
 

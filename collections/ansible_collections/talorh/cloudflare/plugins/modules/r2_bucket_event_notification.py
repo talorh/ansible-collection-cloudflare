@@ -65,6 +65,10 @@ options:
         description:
           - Notifications will be sent only for objects with this suffix.
         type: str
+  jurisdiction:
+    description:
+      - The jurisdiction the bucket is in.
+    type: str
   state:
     description:
       - Whether the event notification should exist.
@@ -164,7 +168,8 @@ DEFINITION = {
         "rules": {
             "unordered": True,
             "fields": {"actions": {"unordered": True, "nocase": True}, "description": {}, "prefix": {}, "suffix": {}},
-        }
+        },
+        "jurisdiction": {},
     },
     "create": ["PUT", "/accounts/{account_id}/event_notifications/r2/{bucket_name}/configuration/queues/{queue_id}"],
     "read": ["GET", "/accounts/{account_id}/event_notifications/r2/{bucket_name}/configuration/queues/{queue_id}"],
@@ -193,6 +198,7 @@ ARGUMENT_SPEC = {
             "suffix": dict(type="str"),
         },
     ),
+    "jurisdiction": dict(type="str"),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }
 

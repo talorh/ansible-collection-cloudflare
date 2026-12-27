@@ -27,8 +27,8 @@ class Snippet(Resource):
         found = super().get(object_id)
         if found is None:
             return None
-        content_type, content = self.client.download(self.path(self.CONTENT)) or ("", b"")
-        files = multipart.decode(content, content_type)
+        headers, content = self.client.download(self.path(self.CONTENT)) or ({}, b"")
+        files = multipart.decode(content, headers.get("content-type"))
         if not files and content:
             files = {self.params.get("main_module"): content}
         return dict(found, files=[{"name": n, "content": to_text(c)} for n, c in files.items()])

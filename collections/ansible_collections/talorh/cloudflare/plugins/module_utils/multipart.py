@@ -41,15 +41,21 @@ def encode(parts):
     return b"".join(out), "multipart/form-data; boundary=%s" % boundary
 
 
+def split(content, content_type):
+    """Return the parts of a body, each as part() describes them."""
+    head = to_bytes("MIME-Version: 1.0\r\nContent-Type: %s\r\n\r\n" % (content_type or "application/octet-stream"))
+    message = BytesParser(policy=policy.HTTP).parsebytes(head + content)
+    found = []
+    for item in message.iter_parts() if message.is_multipart() else []:
+        name = item.get_param("name", header="content-disposition")
+        kind = item.get("content-type", "application/octet-stream")
+        found.append(part(name, item.get_payload(decode=True), item.get_filename(), str(kind)))
+    return found
+
+
 def decode(content, content_type):
     """Return the parts of a body as {file or part name: bytes}."""
-    head = to_bytes("MIME-Version: 1.0\r\nContent-Type: %s\r\n\r\n" % content_type)
-    message = BytesParser(policy=policy.HTTP).parsebytes(head + content)
-    found = {}
-    for item in message.iter_parts() if message.is_multipart() else []:
-        name = item.get_filename() or item.get_param("name", header="content-disposition")
-        found[name] = item.get_payload(decode=True)
-    return found
+    return dict((item["filename"] or item["name"], item["content"]) for item in split(content, content_type))
 
 
 def _quoted(text):

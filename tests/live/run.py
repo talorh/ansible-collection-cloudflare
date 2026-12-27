@@ -97,7 +97,8 @@ def run_object(module: str, step: dict, saved: dict, cleanup: list) -> None:
     no_plan = step.get("not_entitled", ())
     expect(run(module, options, check=True), True, "preview of the create", no_plan)
     made = run(module, options)
-    if made.get("id") or not made.get("failed"):
+    keeps_history = "state" not in argument_spec(module)  # versions and deployments go away with their Worker
+    if not keeps_history and (made.get("id") or not made.get("failed")):
         cleanup.append((module, {**options, "state": "absent"}, made.get("id")))
     expect(made, True, "create", no_plan)
     saved[step.get("save", module)] = made["resource"]
@@ -109,10 +110,16 @@ def run_object(module: str, step: dict, saved: dict, cleanup: list) -> None:
             changed["id"] = made["id"]
         expect(run(module, changed, check=True), True, "preview of the change")
         after = expect(run(module, changed), True, "change")
-        if made.get("id") and not changed.get("recreate") and str(after.get("id")) != str(made["id"]):
+        if (
+            made.get("id")
+            and not keeps_history
+            and not changed.get("recreate")
+            and str(after.get("id")) != str(made["id"])
+        ):
             raise Failed(f"the change made a new object: {made['id']} became {after.get('id')}")
         expect(run(module, changed), False, "second run of the change")
-        cleanup[-1] = (module, {**changed, "state": "absent"}, after.get("id"))
+        if not keeps_history:
+            cleanup[-1] = (module, {**changed, "state": "absent"}, after.get("id"))
 
 
 def run_setting(module: str, step: dict, saved: dict, cleanup: list) -> None:
@@ -176,6 +183,7 @@ def accepted(spec: dict, value: dict) -> dict:
 def run_case(name: str, steps: list[dict]) -> tuple[str, list[str]]:
     """Run one case and return its outcome, with anything that went wrong."""
     saved = {"env": {"zone": os.environ["CLOUDFLARE_ZONE_ID"], "account": os.environ["CLOUDFLARE_ACCOUNT_ID"]}}
+    saved["env"]["files"] = str(HERE / "files")
     if "env.csr" in str(steps):
         saved["env"]["csr"] = signing_request()
     cleanup: list = []

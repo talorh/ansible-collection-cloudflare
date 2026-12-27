@@ -60,6 +60,10 @@ options:
       - Required when the object doesn't exist yet.
       - Can't be changed on an existing object. See O(recreate).
     type: str
+  jurisdiction:
+    description:
+      - The jurisdiction the bucket is in.
+    type: str
   recreate:
     description:
       - Whether to delete the object and create it again when an option that can't be changed is different.
@@ -178,6 +182,7 @@ DEFINITION = {
         "enabled": {},
         "min_tls": {"wire": "minTLS", "nocase": True},
         "zone_id": {"wire": "zoneId"},
+        "jurisdiction": {},
         "domain": {"nocase": True},
     },
     "create": ["POST", "/accounts/{account_id}/r2/buckets/{bucket_name}/domains/custom"],
@@ -198,6 +203,7 @@ ARGUMENT_SPEC = {
     "enabled": dict(type="bool"),
     "min_tls": dict(type="str", choices=["1.0", "1.1", "1.2", "1.3"]),
     "zone_id": dict(type="str"),
+    "jurisdiction": dict(type="str"),
     "recreate": dict(type="bool", default=False),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }

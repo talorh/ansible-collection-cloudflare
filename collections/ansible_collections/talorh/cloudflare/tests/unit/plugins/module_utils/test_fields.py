@@ -133,6 +133,29 @@ def test_secrets_the_api_hides_are_listed():
     assert differences(TREE, desired, current) == []
 
 
+def test_secrets_inside_lists_and_maps_are_found_but_quiet_ones_are_not():
+    tree = {
+        "bindings": {"unordered": True, "fields": {"name": {}, "text": {"hidden": True}}},
+        "variables": {"map": True, "fields": {"value": {"secret": True}}},
+        "ssl": {"quiet": True, "fields": {"key": {"secret": True}}},
+    }
+    desired = {
+        "bindings": [{"name": "A", "text": "x"}],
+        "variables": {"B": {"value": "y"}},
+        "ssl": {"key": "z"},
+    }
+    hidden = {"bindings": [{"name": "A"}], "variables": {"B": {"value": ""}}, "ssl": {}}
+    assert unknown_secrets(tree, desired, hidden) == ["bindings", "variables"]
+    shown = {"bindings": [{"name": "A", "text": "x"}], "variables": {"B": {"value": "y"}}}
+    assert unknown_secrets(tree, desired, shown) == []
+
+
+def test_an_empty_value_the_api_returns_is_a_real_value():
+    assert same({"hidden": True}, "x", "") is False
+    assert same({"hidden": True}, "x", None) is True
+    assert same({"secret": True}, "x", "") is True
+
+
 def test_only_fields_that_can_be_sent_back_are_kept():
     current = {"id": "1", "created_on": "x", "name": "a", "token": "****", "settings": {"minTLS": "1.2", "x": 1}}
     assert writable(TREE, current) == {"name": "a", "settings": {"minTLS": "1.2"}}

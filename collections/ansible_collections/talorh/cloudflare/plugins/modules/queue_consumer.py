@@ -41,7 +41,7 @@ options:
     type: str
   script_name:
     description:
-      - The Worker that reads the messages, when O (type=worker).
+      - The Worker that reads the messages, when O(type=worker).
     type: str
   settings:
     description:
@@ -196,7 +196,7 @@ resource:
       type: str
     script_name:
       description:
-        - The Worker that reads the messages, when O (type=worker).
+        - The Worker that reads the messages, when O(type=worker).
       returned: when Cloudflare returns it
       type: str
     settings:

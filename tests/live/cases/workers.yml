@@ -1,0 +1,134 @@
+---
+workers.script:
+  - module: workers_script
+    options:
+      account_id: "{{ env.account }}"
+      script_name: ansible-test-worker
+      files: [{name: index.js, src: "{{ env.files }}/worker.js"}]
+      compatibility_date: "2026-12-01"
+      compatibility_flags: [nodejs_compat]
+      observability: {enabled: true}
+      bindings:
+        - {type: plain_text, name: GREETING, text: hi}
+        - {type: secret_text, name: KEY, secret: not-a-real-secret}
+        - {type: json, name: CONFIG, json: {retries: 1, hosts: [a, b]}}
+      message: First upload
+    change:
+      bindings:
+        - {type: secret_text, name: KEY}
+        - {type: plain_text, name: GREETING, text: bye}
+  - module: workers_script_subdomain
+    options: {account_id: "{{ env.account }}", script_name: ansible-test-worker, enabled: true, previews_enabled: false}
+    change: {previews_enabled: true}
+  - module: workers_cron_trigger
+    options: {account_id: "{{ env.account }}", script_name: ansible-test-worker, schedules: [{cron: "0 3 * * *"}]}
+    change: {schedules: [{cron: "0 4 * * *"}, {cron: "30 5 * * 1"}]}
+  - module: workers_route
+    options: {zone_id: "{{ env.zone }}", pattern: ansible-test.example.com/api/*, script: ansible-test-worker}
+    change_by_id: true
+    change: {pattern: ansible-test.example.com/v2/*}
+  - module: workers_custom_domain
+    options: {account_id: "{{ env.account }}", hostname: ansible-test-worker.example.com, service: ansible-test-worker, zone_id: "{{ env.zone }}"}
+
+workers.static_files:
+  - module: workers_script
+    options:
+      account_id: "{{ env.account }}"
+      script_name: ansible-test-site
+      files: [{name: index.js, content: "export default { fetch: (request, env) => env.ASSETS.fetch(request) };\n"}]
+      compatibility_date: "2026-12-01"
+      bindings: [{type: assets, name: ASSETS}]
+      assets: {directory: "{{ env.files }}/site", config: {not_found_handling: 404-page}}
+    change:
+      files: [{name: index.js, content: "export default { fetch: (request, env) => env.ASSETS.fetch(request.url) };\n"}]
+
+workers.durable_object:
+  - module: workers_script
+    options:
+      account_id: "{{ env.account }}"
+      script_name: ansible-test-durable
+      files: [{name: index.js, content: "export class Cart { constructor(state) {} }\nexport default { fetch: () => new Response() };\n"}]
+      compatibility_date: "2026-12-01"
+      bindings: [{type: durable_object_namespace, name: CART, class_name: Cart}]
+      migrations: {new_tag: v1, new_sqlite_classes: [Cart]}
+    change:
+      files: [{name: index.js, content: "export class Cart { constructor(state) {} }\nexport default { fetch: () => new Response('ok') };\n"}]
+
+workers.versions:
+  - module: worker
+    save: worker
+    options: {account_id: "{{ env.account }}", name: ansible-test-versions, observability: {enabled: true}, tags: [one]}
+    change: {tags: [one, two]}
+  - module: worker_version
+    save: version
+    options:
+      account_id: "{{ env.account }}"
+      worker_id: "{{ worker.id }}"
+      modules: [{name: index.js, src: "{{ env.files }}/worker.js"}]
+      compatibility_date: "2026-12-01"
+      bindings: [{type: plain_text, name: GREETING, text: hi}, {type: secret_text, name: KEY, secret: not-a-real-secret}]
+  - module: workers_deployment
+    options:
+      account_id: "{{ env.account }}"
+      script_name: ansible-test-versions
+      strategy: percentage
+      versions: [{version_id: "{{ version.id }}", percentage: 100}]
+
+workers.workflow:
+  - module: workers_script
+    options:
+      account_id: "{{ env.account }}"
+      script_name: ansible-test-flow
+      files: [{name: index.js, content: "import { WorkflowEntrypoint } from 'cloudflare:workers';\nexport class Flow extends WorkflowEntrypoint { async run() {} }\nexport default { fetch: () => new Response() };\n"}]
+      compatibility_date: "2026-12-01"
+  - module: workflow
+    options: {account_id: "{{ env.account }}", workflow_name: ansible-test-flow, class_name: Flow, script_name: ansible-test-flow}
+
+workers.pages:
+  - module: pages_project
+    options:
+      account_id: "{{ env.account }}"
+      name: ansible-test-pages
+      production_branch: main
+      build_config: {build_command: npm run build, destination_dir: dist}
+      deployment_configs:
+        production:
+          compatibility_date: "2026-12-01"
+          env_vars: {STAGE: {type: plain_text, value: production}, KEY: {type: secret_text, secret: not-a-real-secret}}
+    change:
+      deployment_configs:
+        production:
+          compatibility_date: "2026-12-01"
+          env_vars: {STAGE: {type: plain_text, value: live}}
+  - module: pages_domain
+    options: {account_id: "{{ env.account }}", project_name: ansible-test-pages, name: ansible-test-pages.example.com}
+
+workers.flagship:
+  - module: flagship_app
+    save: app
+    options: {account_id: "{{ env.account }}", name: ansible-test-app}
+    change_by_id: true
+    change: {name: ansible-test-app-2}
+  - module: flagship_flag
+    options:
+      account_id: "{{ env.account }}"
+      app_id: "{{ app.id }}"
+      key: new-checkout
+      enabled: true
+      variations: {"on": true, "off": false}
+      default_variation: "off"
+      rules: [{priority: 1, conditions: [], serve_variation: "on", rollout: {percentage: 10}}]
+    change: {enabled: false, rules: []}
+
+workers.vpc:
+  - module: connectivity_directory_service
+    options: {account_id: "{{ env.account }}", name: ansible-test-service, type: http, http_port: 8080, host: {ipv4: 10.20.0.5, network: {tunnel_id: 00000000-0000-0000-0000-000000000000}}}
+
+workers.namespace:
+  - module: workers_for_platforms_dispatch_namespace
+    options: {account_id: "{{ env.account }}", name: ansible-test-namespace}
+    change: {trusted_workers: true}
+
+workers.web3:
+  - module: web3_hostname
+    options: {zone_id: "{{ env.zone }}", name: ansible-test-ipfs.example.com, target: ipfs, dnslink: /ipns/onboarding.ipfs.cloudflare.com}

@@ -14,11 +14,13 @@ dns_record:
   handler: dns.DnsRecord
   match: [name, type, content, data]
   query: {name: name, type: type}
+  required: [name, type]
+  defaults: {proxied: false, ttl: 1}
   options:
     name:
       description: The name of the record, in Punycode. Use the full name, such as `www.example.com`. A short name such as `www`, or `@` for the zone itself, also works.
       nocase: true
-    ttl: {description: "How long resolvers may cache the record, in seconds. Use `1` for automatic. Otherwise use 60 to 86400, or 30 or more on an Enterprise zone."}
+    ttl: {description: "How long resolvers may cache the record, in seconds. Use `1` for automatic, which new records get when you leave this out. Otherwise use 60 to 86400, or 30 or more on an Enterprise zone."}
     content: {description: "The record's value, such as an IP address or a hostname. For types made of several parts, such as `SRV` or `CAA`, set `data` instead.", txt: true}
   drop: [include_shadow_metadata]
   examples:

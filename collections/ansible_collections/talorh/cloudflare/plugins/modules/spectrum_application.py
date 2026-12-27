@@ -104,7 +104,7 @@ options:
     elements: str
   origin_dns:
     description:
-      - The hostname of your server. Use O (origin_port) with it.
+      - The hostname of your server. Use O(origin_port) with it.
     type: dict
     suboptions:
       name:
@@ -336,7 +336,7 @@ resource:
       elements: str
     origin_dns:
       description:
-        - The hostname of your server. Use O (origin_port) with it.
+        - The hostname of your server. Use O(origin_port) with it.
       returned: when Cloudflare returns it
       type: dict
       contains:

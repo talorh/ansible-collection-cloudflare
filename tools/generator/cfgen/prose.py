@@ -21,6 +21,7 @@ AVAILABLE = re.compile(r"\s*Available values:.*?(?:\.(?=\s|$)|$)", re.DOTALL)
 MARKDOWN_LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+|/[^)\s]*)\)")
 BARE_URL = re.compile(r"(?<![(\w,\"'])(https?://[^\s)<>\"'`]+[^\s)<>\"'`.,;:])")
 PLAIN_QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
+MARKUP = re.compile(r"\b(?:[OVCE]\([\w.=\[\]-]{2,}\)|M\(\w+\.\w+\.\w+\))")
 CODE = re.compile(r"``?([^`\n]+)``?")
 
 
@@ -48,6 +49,7 @@ def _markup(text: str) -> str:
         url = "https://developers.cloudflare.com" + url if url.startswith("/") else url
         return hold(f"L({label.replace(',', '')}, {url})")
 
+    text = MARKUP.sub(lambda m: hold(m.group(0)), text)
     text = MARKDOWN_LINK.sub(link, text)
     text = CODE.sub(code, text)
     text = BARE_URL.sub(lambda m: hold(f"U({m.group(1)})"), text)

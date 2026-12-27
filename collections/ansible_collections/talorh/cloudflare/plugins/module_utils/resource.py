@@ -29,6 +29,7 @@ dead       values that mean an object no longer exists, as {API field: [value, .
 list_query query parameters to send with every list request
 read_query options sent as query parameters when reading, as {option: query parameter}
 missing    API error codes that mean the object doesn't exist, for endpoints that don't answer 404
+slow_list  true when a new object takes a few seconds to appear in the list
 partial    true when a PUT keeps the fields left out of it
 
 A path can also hold {scope}, which becomes accounts/<id> or zones/<id>.
@@ -58,6 +59,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.fields import (
 
 HOLE = re.compile(r"\{(\w+)\}")
 CLOUDFLARE_ID = re.compile(r"^[0-9a-f]{32}$")
+LIST_WAITS, LIST_PAUSE = 15, 2  # up to 30 seconds
 SCOPES = {"account_id": "accounts", "zone_id": "zones"}
 
 
@@ -179,6 +181,9 @@ class Resource:
         if not self.definition.get("list"):
             return None
         found = self.matches()
+        if read:
+            # A list can still show an object that has just been deleted, so read each one.
+            found = [i for i in (self.get(self.identify(i)) if self.identify(i) else i for i in found) if i is not None]
         if not found:
             return None
         if len(found) > 1:
@@ -187,9 +192,6 @@ class Resource:
                 "%d %s objects match %s (%s). Set id, or add options to match_on so only one matches."
                 % (len(found), self.label, self.describe_match(), ids)
             )
-        object_id = self.identify(found[0])
-        if read and object_id is not None:
-            return self.get(object_id) or found[0]
         return found[0]
 
     def get(self, object_id):
@@ -252,9 +254,7 @@ class Resource:
             return self.create(desired)
 
         object_id = self.identify(current)
-        changed = differences(self.fields, desired, current)
-        if self.params.get("update_secrets") == "always":
-            changed += [w for w in unknown_secrets(self.fields, desired, current) if w not in changed]
+        changed = self.changes(desired, current)
         if not changed:
             return False, current, current
         fixed = self.immutable(changed)
@@ -266,6 +266,13 @@ class Resource:
                 % (self.label, ", ".join(self.option_names(changed)))
             )
         return self.update(current, object_id, desired, changed)
+
+    def changes(self, desired, current):
+        """Return the API names of the settings that are different, or that the user always wants to send."""
+        changed = differences(self.fields, desired, current)
+        if self.params.get("update_secrets") == "always":
+            changed += [w for w in unknown_secrets(self.fields, desired, current) if w not in changed]
+        return changed
 
     def option_names(self, wires):
         names = dict((field.get("wire", name), name) for name, field in self.fields.items())
@@ -286,7 +293,20 @@ class Resource:
         if self.check_mode:
             self.preview("create", None, body)
             return True, None, body
-        return True, None, self.settle(self.call("create", body=body), body)
+        after = self.settle(self.call("create", body=body), body)
+        if self.definition.get("slow_list"):
+            self.wait_until_listed(self.identify(after))
+        return True, None, after
+
+    def wait_until_listed(self, object_id):
+        """Wait for a list that shows new objects late, or running the module again would create a second one."""
+        for _attempt in range(LIST_WAITS):
+            if any(self.identify(item) == object_id for item in self.all()):
+                return
+            self.client.sleep(LIST_PAUSE)
+        self.warnings.append(
+            "Cloudflare doesn't list the new %s yet. Wait a minute before you run this again." % self.label
+        )
 
     def update(self, current, object_id, desired, changed):
         keep = writable(self.fields, current)
@@ -369,7 +389,7 @@ def secret_free(tree, body):
     for name, value in body.items():
         field = tree.get(name, {})
         nested = field.get("fields")
-        if (field.get("secret") or field.get("hidden")) and value not in (None, ""):
+        if field.get("secret") and value not in (None, ""):
             value = "VALUE_HIDDEN"
         elif nested and field.get("map") and isinstance(value, dict):
             value = dict((k, secret_free(nested, v)) for k, v in value.items())

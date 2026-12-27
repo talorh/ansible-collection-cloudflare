@@ -354,3 +354,20 @@ spectrum_application:
         origin_direct: ["tcp://192.0.2.1:22"]
         ip_firewall: true
         proxy_protocol: "off"
+
+dls_prefix_binding:
+  title: Regional Services prefix bindings
+  singular: prefix binding
+  permissions: ["DLS: Write"]
+  about: Makes sure that traffic to a range of your own addresses is only decrypted in one region.
+  docs: data-localization/regional-services/ip-bindings/
+  plans: [enterprise]
+  match: [cidr]
+  query: {}
+  options:
+    cidr: {description: "The addresses, which must be inside the prefix."}
+    prefix_id: {description: "The ID of the prefix."}
+    region_key: {description: "The region, such as `eu` or `au`."}
+  examples:
+    - name: Only decrypt payment traffic in the European Union
+      options: {cidr: 192.0.2.0/27, prefix_id: 2af39739cc4e3b5910c918468bb89828, region_key: eu}

@@ -289,9 +289,8 @@ options:
     elements: str
   ttl:
     description:
-      - How long resolvers may cache the record, in seconds. Use V(1) for automatic. Otherwise use 60 to
-        86400, or 30 or more on an Enterprise zone.
-      - Required when the object doesn't exist yet.
+      - How long resolvers may cache the record, in seconds. Use V(1) for automatic, which new records get
+        when you leave this out. Otherwise use 60 to 86400, or 30 or more on an Enterprise zone.
     type: float
   type:
     description:
@@ -721,8 +720,8 @@ resource:
       sample: '2025-01-01T05:20:00.12345Z'
     ttl:
       description:
-        - How long resolvers may cache the record, in seconds. Use V(1) for automatic. Otherwise use 60 to
-          86400, or 30 or more on an Enterprise zone.
+        - How long resolvers may cache the record, in seconds. Use V(1) for automatic, which new records get
+          when you leave this out. Otherwise use 60 to 86400, or 30 or more on an Enterprise zone.
       returned: when Cloudflare returns it
       type: float
     type:
@@ -808,9 +807,9 @@ DEFINITION = {
     "list": "/zones/{zone_id}/dns_records",
     "match": ["name", "type", "content", "data"],
     "query": {"name": "name", "type": "type"},
-    "required": ["name", "ttl", "type"],
+    "required": ["name", "type"],
     "immutable": ["type"],
-    "defaults": {"proxied": False},
+    "defaults": {"proxied": False, "ttl": 1},
 }
 
 ARGUMENT_SPEC = {

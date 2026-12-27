@@ -36,7 +36,8 @@ KNOWN = {
     "title", "about", "docs", "examples", "match", "notes", "plural", "exclude", "rename", "drop", "options",
     "endpoints", "id_field", "query", "headers", "option_headers", "handler", "mutable", "body", "required",
     "defaults", "list_path", "returns", "singular", "tolerate", "deprecated", "plans", "gone", "label", "order",
-    "whole", "dead", "list_query", "read_query", "partial", "missing", "scopes", "permissions", "identity",
+    "whole", "dead", "list_query", "read_query", "partial", "missing", "scopes", "permissions", "identity", "embedded",
+    "slow_list",
 }  # fmt: skip
 
 

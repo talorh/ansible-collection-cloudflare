@@ -178,26 +178,49 @@ def differences(tree, desired, current, item=False):
 
 
 def unknown_secrets(tree, desired, current):
-    """Return the API names of fields the user set but the API won't show."""
-    by_wire = dict((field.get("wire", name), field) for name, field in tree.items())
-    current = current if isinstance(current, dict) else {}
+    """Return the names of the secrets the API won't show, so nobody can tell whether they are up to date."""
     found = []
-    for wire, value in desired.items():
-        field = by_wire.get(wire, {})
-        if field.get("quiet"):
-            continue
-        seen = current.get(wire)
-        if _is_unknown(field, seen):
+    for name, field in tree.items():
+        wire = field.get("wire", name)
+        if (
+            wire in desired
+            and not field.get("quiet")
+            and _holds_unknown(field, desired[wire], (current or {}).get(wire))
+        ):
             found.append(wire)
-        elif field.get("fields") and not field.get("map") and isinstance(value, dict):
-            if unknown_secrets(field["fields"], value, seen):
-                found.append(wire)
     return found
 
 
+def _holds_unknown(field, desired, current):
+    if desired is None:
+        return False
+    if _is_unknown(field, current):
+        return True
+    nested = field.get("fields")
+    if not nested:
+        return False
+    if isinstance(desired, list):
+        # The items are the same ones, or the list would already count as a change.
+        current = current if isinstance(current, list) else []
+        return any(
+            unknown_secrets(nested, want, have)
+            for want in desired
+            if isinstance(want, dict)
+            for have in current
+            if isinstance(have, dict) and same({"fields": nested}, want, have, True)
+        )
+    if not isinstance(desired, dict):
+        return False
+    current = current if isinstance(current, dict) else {}
+    if field.get("map"):
+        return any(unknown_secrets(nested, v, current.get(k)) for k, v in desired.items() if isinstance(v, dict))
+    return bool(unknown_secrets(nested, desired, current))
+
+
 def _is_unknown(field, current):
-    may_hide = field.get("secret") or field.get("hidden")
-    return bool(may_hide and (current in (None, "") or is_masked(field, current)))
+    if field.get("secret"):
+        return current in (None, "") or is_masked(field, current)
+    return bool(field.get("hidden") and current is None)
 
 
 def same(field, desired, current, item=False):

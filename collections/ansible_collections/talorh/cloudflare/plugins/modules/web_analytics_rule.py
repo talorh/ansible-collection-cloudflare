@@ -31,7 +31,7 @@ options:
     type: str
   ruleset_id:
     description:
-      - The ID of the site's ruleset, from the C (ruleset) value that M (talorh.cloudflare.web_analytics_site)
+      - The ID of the site's ruleset, from the C(ruleset) value that M(talorh.cloudflare.web_analytics_site)
         returns.
     type: str
     required: true

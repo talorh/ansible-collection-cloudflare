@@ -35,6 +35,10 @@ options:
       - Whether anybody can read the bucket at its public address.
       - Required.
     type: bool
+  jurisdiction:
+    description:
+      - The jurisdiction the bucket is in.
+    type: str
 notes:
   - The API token needs the C(Workers R2 Storage Write) permission.
   - Cloudflare has no way to delete this setting, so the module has no O(ignore:state) option.
@@ -92,7 +96,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "r2_managed_domain",
-    "fields": {"enabled": {}},
+    "fields": {"enabled": {}, "jurisdiction": {}},
     "create": ["PUT", "/accounts/{account_id}/r2/buckets/{bucket_name}/domains/managed"],
     "read": ["GET", "/accounts/{account_id}/r2/buckets/{bucket_name}/domains/managed"],
     "update": ["PUT", "/accounts/{account_id}/r2/buckets/{bucket_name}/domains/managed"],
@@ -104,6 +108,7 @@ ARGUMENT_SPEC = {
     **scope_argument_spec("account_id"),
     "bucket_name": dict(type="str", required=True),
     "enabled": dict(type="bool"),
+    "jurisdiction": dict(type="str"),
 }
 
 

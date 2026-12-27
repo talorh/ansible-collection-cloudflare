@@ -73,6 +73,10 @@ options:
         description:
           - Which objects to lock, by the start of their name. Leave it out for all of them.
         type: str
+  jurisdiction:
+    description:
+      - The jurisdiction the bucket is in.
+    type: str
   state:
     description:
       - Whether the set of bucket locks should exist.
@@ -185,7 +189,8 @@ DEFINITION = {
                 "id": {},
                 "prefix": {},
             },
-        }
+        },
+        "jurisdiction": {},
     },
     "create": ["PUT", "/accounts/{account_id}/r2/buckets/{bucket_name}/lock"],
     "read": ["GET", "/accounts/{account_id}/r2/buckets/{bucket_name}/lock"],
@@ -217,6 +222,7 @@ ARGUMENT_SPEC = {
             "prefix": dict(type="str"),
         },
     ),
+    "jurisdiction": dict(type="str"),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }
 

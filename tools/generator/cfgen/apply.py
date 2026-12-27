@@ -24,18 +24,30 @@ def drop(fields: dict[str, Field], path: str) -> None:
         del fields[head]
 
 
+def to_body(field: Field) -> None:
+    """Mark a field the provider keeps in an embedded struct, so it looks as if it is never sent."""
+    field.where = "body"
+    for inner in (field.fields or {}).values():
+        to_body(inner)
+
+
 def apply(made: Resource, entry: dict, api: OpenAPI) -> Resource:
     """Return the resource with the catalogue's corrections made."""
     for name, field in list(made.fields.items()):
         if field.wire == "-":
             del made.fields[name]
+        elif entry.get("embedded") and field.where == "none" and field.is_option:
+            to_body(field)
     for path in entry.get("drop") or []:
         drop(made.fields, path)
     for path, changes in (entry.get("options") or {}).items():
         head, _dot, last = path.rpartition(".")
         parent = find_field(made.fields, head).fields if head else made.fields
         if last not in parent:
-            parent[last] = Field(name=last, type=changes.get("type", "str"), wire=changes.get("wire", last))
+            is_option = not (changes.get("required") or changes.get("computed"))
+            parent[last] = Field(
+                name=last, type=changes.get("type", "str"), wire=changes.get("wire", last), optional=is_option
+            )
         for key, value in changes.items():
             if not hasattr(parent[last], key):
                 raise KeyError(f"{made.name}.{path}: {key}")

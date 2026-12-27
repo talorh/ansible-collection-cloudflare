@@ -230,6 +230,7 @@ class Module:
             "read_query",
             "partial",
             "missing",
+            "slow_list",
         ):
             if self.entry.get(key):
                 out[key] = self.entry[key]
