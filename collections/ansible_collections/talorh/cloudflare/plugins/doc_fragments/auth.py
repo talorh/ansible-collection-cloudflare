@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 
@@ -54,7 +53,8 @@ options:
     type: bool
     default: true
 requirements:
-  - An API token from U(https://dash.cloudflare.com/profile/api-tokens) with the permissions the module needs.
+  - An API token with the permissions the module needs. See
+    U(https://developers.cloudflare.com/fundamentals/api/get-started/create-token/).
 notes:
   - Modules run on the control node or in an execution environment, so use C(connection=local) or C(delegate_to=localhost).
   - The module uses the standard proxy environment variables, such as E(HTTPS_PROXY).

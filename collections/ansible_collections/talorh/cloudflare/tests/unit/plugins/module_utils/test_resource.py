@@ -8,7 +8,9 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.client import Cl
 from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import (
     Resource,
     ResourceError,
+    masked_values,
     present_result,
+    secret_free,
 )
 from ansible_collections.talorh.cloudflare.tests.unit.plugins.module_utils.fake_api import BASE, FakeApi, error
 
@@ -134,7 +136,7 @@ def test_an_id_allows_a_rename(api, make):
 
 
 def test_nothing_to_match_on_is_explained(make):
-    with pytest.raises(ResourceError, match="Set id or all of name"):
+    with pytest.raises(ResourceError, match="Set id or name so"):
         make(LIST, type="IP").present()
 
 
@@ -151,10 +153,47 @@ def test_absent_in_check_mode_deletes_nothing(api, make):
     assert api.writes() == []
 
 
-def test_an_object_deleted_by_someone_else_is_not_an_error(api, make):
+def test_an_object_that_goes_while_it_is_deleted_is_not_an_error(api, make):
+    # It was there when the module looked, so a retry of the delete or someone else removed it. Either way it changed.
     api.add(LISTS, name="blocked", type="IP")
     api.failures = [None, None, error(404, 1000, "gone")]
-    assert make(LIST, name="blocked").absent()[0] is False
+    assert make(LIST, name="blocked").absent()[0] is True
+
+
+def test_an_empty_name_identifies_nothing(api, make):
+    api.add(LISTS, type="IP")  # one object without a name
+    with pytest.raises(ResourceError, match="name is empty"):
+        make(LIST, name="", state="absent").absent()
+    assert len(api.store[LISTS]) == 1
+
+
+def test_an_id_that_is_gone_does_not_create_a_new_object_each_run(api, make):
+    with pytest.raises(ResourceError, match="There is no zero trust list with the id gone"):
+        make(LIST, id="gone", name="blocked", type="IP").present()
+    assert api.writes() == []
+
+
+def test_recreating_checks_what_creating_needs_before_it_deletes(api, make):
+    definition = dict(LIST, fields=dict(LIST["fields"], token={"secret": True, "needed": True}))
+    api.hide = ("token",)
+    api.add(LISTS, id="l1", name="blocked", type="IP")
+    with pytest.raises(ResourceError, match="set token too"):
+        make(definition, name="blocked", type="DOMAIN", recreate=True).present()
+    assert "l1" in api.store[LISTS]
+
+
+def test_two_objects_with_the_name_of_a_parent_stop_the_module(api, make):
+    definition = dict(
+        LIST,
+        fields=dict(LIST["fields"], group_id={"ref": "group"}),
+        targets={"group": {"list": "/accounts/{account_id}/groups", "id": "id", "name": "name", "label": "group"}},
+    )
+    api.add("/accounts/%s/groups" % ACCOUNT, name="Staff")
+    api.add("/accounts/%s/groups" % ACCOUNT, name="Staff")
+    for check_mode, state in ((True, "present"), (False, "absent")):
+        resource = make(definition, check_mode=check_mode, name="blocked", type="IP", group_id="Staff", state=state)
+        with pytest.raises(ResourceError, match="2 of your groups are called 'Staff'"):
+            resource.resolve_references()
 
 
 def test_a_hidden_secret_is_only_resent_when_asked(api, make):
@@ -400,3 +439,55 @@ def test_a_needed_secret_is_only_asked_for_when_something_is_sent(api, make):
         make(DATABASE, name="orders", origin={"host": "two"}).present()
     assert make(DATABASE, name="orders", origin={"host": "two", "password": "p"}).present()[0] is True
     assert [r[0] for r in api.writes()] == ["PUT"]
+
+
+# Secrets that Cloudflare makes, and secrets under names the user chooses
+
+
+def test_a_secret_that_cloudflare_makes_never_reaches_the_diff(api, make):
+    api.computed = {"client_secret": "made-by-cloudflare", "rtmps": {"streamKey": "live-key", "url": "rtmps://x"}}
+    definition = dict(LIST, sensitive=["client_secret", "rtmps.stream_key"])
+    resource = make(definition, name="blocked", type="IP")
+    changed, before, after = resource.present()
+    result = present_result(resource, changed, before, after)
+    assert "made-by-cloudflare" not in str(result["diff"]) and "live-key" not in str(result["diff"])
+    assert result["diff"]["after"]["rtmps"] == {"streamKey": "VALUE_HIDDEN", "url": "rtmps://x"}
+    assert result["resource"]["client_secret"] == "made-by-cloudflare"  # a caller needs it once
+
+
+def test_sensitive_paths_reach_into_lists_and_wrappers():
+    body = {"tunnel": {"bgp": {"md5_key": "k"}}, "keys": [{"pem": "p", "id": 1}], "pem": ""}
+    hidden = secret_free({}, body, ["tunnel.bgp.md5_key", "keys.pem", "pem"])
+    assert hidden == {
+        "tunnel": {"bgp": {"md5_key": "VALUE_HIDDEN"}},
+        "keys": [{"pem": "VALUE_HIDDEN", "id": 1}],
+        "pem": "",
+    }
+
+
+def test_a_private_option_is_hidden_in_the_diff():
+    tree = {"url": {"private": True}, "headers": {"private": True}, "name": {}}
+    shown = secret_free(tree, {"url": "https://hooks.example.com/T0/B0/x", "headers": {"a": "b"}, "name": "n"})
+    assert shown == {"url": "VALUE_HIDDEN", "headers": "VALUE_HIDDEN", "name": "n"}
+
+
+def test_secrets_under_names_the_user_chooses_are_found():
+    params = {
+        "deployment_configs": {
+            "production": {
+                "env_vars": {"API_KEY": {"type": "secret_text", "secret": "s3cret"}, "MODE": {"value": "x"}}
+            },
+            "preview": None,
+        }
+    }
+    paths = ["deployment_configs.production.env_vars.*.secret", "deployment_configs.preview.env_vars.*.secret"]
+    assert masked_values(paths, params) == {"s3cret"}
+    assert masked_values(None, params) == set()
+
+
+def test_a_value_that_cloudflare_leaves_out_identifies_nothing(api, make):
+    # The list doesn't return the name, so the only object there must not be taken for ours.
+    definition = dict(LIST, fields=dict(LIST["fields"], name={"hidden": True}))
+    api.add(LISTS, id="theirs", type="IP")
+    assert make(definition, name="mine", type="IP", state="absent").absent()[0] is False
+    assert "theirs" in api.store[LISTS]

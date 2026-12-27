@@ -5,13 +5,13 @@ email.routing_rule:
       zone_id: "{{ env.zone }}"
       name: ansible-test-rule
       enabled: false
-      matchers: [{type: literal, field: to, value: ansible-test@example.com}]
+      matchers: [{type: literal, field: to, value: "ansible-test@{{ env.zone }}"}]
       actions: [{type: drop}]
     change: {priority: 5}
 
 # Cloudflare leaves the subdomain's _dmarc record behind, so this case removes it with the DNS module.
 email.sending_subdomain:
   - module: dns_record
-    options: {zone_id: "{{ env.zone }}", name: _dmarc.ansible-test.example.com, type: TXT, content: "v=DMARC1; p=reject;"}
+    options: {zone_id: "{{ env.zone }}", name: "_dmarc.ansible-test.{{ env.zone }}", type: TXT, content: "v=DMARC1; p=reject;"}
   - module: email_sending_subdomain
-    options: {zone_id: "{{ env.zone }}", name: ansible-test.example.com}
+    options: {zone_id: "{{ env.zone }}", name: "ansible-test.{{ env.zone }}"}

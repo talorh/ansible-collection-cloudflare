@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ email_api_token | default(omit, true) }}"
+      api_key: "{{ email_api_key | default(omit, true) }}"
+      api_email: "{{ email_api_email | default(omit, true) }}"
       api_base_url: "{{ email_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ email_api_timeout }}"
+      api_retries: "{{ email_api_retries }}"
       ca_path: "{{ email_ca_path | default(omit, true) }}"
+      validate_certs: "{{ email_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __email_part }}.yml"
@@ -26,7 +31,19 @@
       when: lookup('ansible.builtin.vars', 'email_' ~ __email_part) | length > 0
       vars:
         __email_state: present
-      tags: [always]
+      tags:
+        - email
+        - email_routing
+        - email_routing_settings
+        - email_routing_addresses
+        - email_routing_rules
+        - email_routing_catch_all
+        - email_sending_domains
+        - email_security_domains
+        - email_security_allow_policies
+        - email_security_blocked_senders
+        - email_security_trusted_domains
+        - email_security_impersonation_registry
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __email_part }}.yml"
@@ -47,4 +64,14 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __email_state: absent
-      tags: [always]
+      tags:
+        - email
+        - email_security_impersonation_registry
+        - email_security_trusted_domains
+        - email_security_blocked_senders
+        - email_security_allow_policies
+        - email_security_domains
+        - email_sending_domains
+        - email_routing_rules
+        - email_routing_addresses
+        - email_routing

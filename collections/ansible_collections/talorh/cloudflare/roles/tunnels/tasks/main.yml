@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ tunnels_api_token | default(omit, true) }}"
+      api_key: "{{ tunnels_api_key | default(omit, true) }}"
+      api_email: "{{ tunnels_api_email | default(omit, true) }}"
       api_base_url: "{{ tunnels_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ tunnels_api_timeout }}"
+      api_retries: "{{ tunnels_api_retries }}"
       ca_path: "{{ tunnels_ca_path | default(omit, true) }}"
+      validate_certs: "{{ tunnels_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __tunnels_part }}.yml"
@@ -24,7 +29,17 @@
       when: lookup('ansible.builtin.vars', 'tunnels_' ~ __tunnels_part) | length > 0
       vars:
         __tunnels_state: present
-      tags: [always]
+      tags:
+        - tunnels
+        - tunnels_connectivity_settings
+        - tunnels_virtual_networks
+        - tunnels_cloudflared
+        - tunnels_cloudflared_configurations
+        - tunnels_warp_connectors
+        - tunnels_warp_connector_configurations
+        - tunnels_routes
+        - tunnels_hostname_routes
+        - tunnels_device_subnets
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __tunnels_part }}.yml"
@@ -42,4 +57,11 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __tunnels_state: absent
-      tags: [always]
+      tags:
+        - tunnels
+        - tunnels_device_subnets
+        - tunnels_hostname_routes
+        - tunnels_routes
+        - tunnels_warp_connectors
+        - tunnels_cloudflared
+        - tunnels_virtual_networks

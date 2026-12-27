@@ -298,6 +298,7 @@ zero_trust_casb_integration:
   notes:
     - Set one service with one way to sign in. Services that need somebody to approve access in a browser, such as Microsoft 365, have to be added in the dashboard.
   options:
+    aws.aws_iam_role.external_id: {private: true}
     name: {description: "The name of the integration."}
     paused: {required: false, description: "Whether the integration is paused."}
     dlp_profiles: {unordered: true, description: "The IDs of the DLP profiles to scan files with."}
@@ -386,7 +387,7 @@ zero_trust_casb_webhook:
     - Cloudflare keeps the label of a deleted webhook, so a new webhook needs a different one.
   options:
     label: {description: "The name of the webhook."}
-    destination_url: {description: "The HTTPS address to call."}
+    destination_url: {private: true, description: "The HTTPS address to call."}
     headers: {unordered: true, description: "The headers to send, when `authentication_type` needs them."}
   examples:
     - name: Send findings to the SIEM

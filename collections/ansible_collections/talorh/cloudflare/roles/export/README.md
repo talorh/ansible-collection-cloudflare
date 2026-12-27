@@ -39,7 +39,7 @@ The last task lists two things:
 - **Secrets to add:** Cloudflare never returns some secrets, such as the client secret of an identity provider. The vars file has a comment for each one. Add them from a vault. Existing objects keep their secrets until you do.
 - **Not readable:** things that the plan or the token doesn't cover. Give the token more read permissions if you expected them.
 
-Read the files before you commit them. Settings such as the text of a Worker's variables can hold values you'd rather keep in a vault.
+Read the files before you commit them. Worker scripts, the text of a Worker's variables and similar settings are written as they are, and can hold values you'd rather keep in a vault. Only you can read the files (mode `0600`).
 
 Objects that Cloudflare makes itself, such as its managed lists, are left out.
 
@@ -49,6 +49,7 @@ Objects that Cloudflare makes itself, such as its managed lists, are left out.
 | --- | --- | --- | --- |
 | `export_directory` | path | `host_vars/<host>` beside the playbook | The folder to write to. Files with the same names are replaced |
 | `export_roles` | list | all of them | The roles to write files for, such as `dns` |
+| `export_kv_values` | bool | `false` | Whether to also write every value in Workers KV. They are data, and often hold secrets |
 | `export_hide_secrets` | bool | `true` | Set it to `false` for a moment to see full results while you look into a problem |
 
 These say where to connect. Each falls back to a variable that all roles share:
@@ -67,6 +68,6 @@ These say where to connect. Each falls back to a variable that all roles share:
 - It writes files on the machine that runs Ansible. In AAP the files disappear with the job, so run it from the command line or Navigator.
 - To read one kind of object without writing files, use the `resource_info` module.
 
-## License
+## Licence
 
 GPL-3.0-or-later

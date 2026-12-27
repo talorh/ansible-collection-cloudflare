@@ -1,7 +1,7 @@
 ---
 # Locked values. Role vars outrank group_vars, so nothing tunable lives here.
 
-__cloudflared_tunnel_name_pattern: '^[a-z0-9][a-z0-9._-]{0,62}$'
+__cloudflared_tunnel_name_pattern: '^[a-z0-9][a-z0-9._-]{0,62}\Z'
 
 __cloudflared_service_prefix: cloudflared-
 

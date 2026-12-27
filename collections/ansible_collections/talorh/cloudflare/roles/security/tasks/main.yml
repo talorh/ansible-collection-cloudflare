@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ security_api_token | default(omit, true) }}"
+      api_key: "{{ security_api_key | default(omit, true) }}"
+      api_email: "{{ security_api_email | default(omit, true) }}"
       api_base_url: "{{ security_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ security_api_timeout }}"
+      api_retries: "{{ security_api_retries }}"
       ca_path: "{{ security_ca_path | default(omit, true) }}"
+      validate_certs: "{{ security_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __security_part }}.yml"
@@ -50,7 +55,43 @@
       when: lookup('ansible.builtin.vars', 'security_' ~ __security_part) | length > 0
       vars:
         __security_state: present
-      tags: [always]
+      tags:
+        - security
+        - security_lists
+        - security_list_items
+        - security_field_extractors
+        - security_leaked_credentials
+        - security_leaked_credentials_locations
+        - security_upload_scanning
+        - security_upload_scanning_locations
+        - security_ai
+        - security_ai_topics
+        - security_bots
+        - security_precursor
+        - security_payload_logging_key
+        - security_rulesets
+        - security_monetization_rules
+        - security_ip_access_rules
+        - security_zone_lockdowns
+        - security_user_agent_rules
+        - security_page_rules
+        - security_client_side_rules
+        - security_turnstile_widgets
+        - security_security_txt
+        - security_api_session_identifiers
+        - security_api_endpoints
+        - security_api_discovered_endpoints
+        - security_api_schemas
+        - security_api_schema_settings
+        - security_api_endpoint_settings
+        - security_jwt_configurations
+        - security_jwt_rules
+        - security_scanner_credential_sets
+        - security_scanner_credentials
+        - security_scanner_targets
+        - security_cloudforce_one_requests
+        - security_cloudforce_one_messages
+        - security_cloudforce_one_priorities
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __security_part }}.yml"
@@ -88,4 +129,31 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __security_state: absent
-      tags: [always]
+      tags:
+        - security
+        - security_cloudforce_one_priorities
+        - security_cloudforce_one_messages
+        - security_cloudforce_one_requests
+        - security_scanner_targets
+        - security_scanner_credentials
+        - security_scanner_credential_sets
+        - security_jwt_rules
+        - security_jwt_configurations
+        - security_api_endpoint_settings
+        - security_api_schemas
+        - security_api_endpoints
+        - security_security_txt
+        - security_turnstile_widgets
+        - security_client_side_rules
+        - security_page_rules
+        - security_user_agent_rules
+        - security_zone_lockdowns
+        - security_ip_access_rules
+        - security_monetization_rules
+        - security_rulesets
+        - security_payload_logging_key
+        - security_upload_scanning_locations
+        - security_leaked_credentials_locations
+        - security_field_extractors
+        - security_list_items
+        - security_lists

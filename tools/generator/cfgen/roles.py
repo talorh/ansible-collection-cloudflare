@@ -21,11 +21,18 @@ LABEL_TYPES = ("str", "int")
 # Options that hold a whole file, so they are no use for telling objects apart on the screen.
 WHOLE_FILES = ("content", "certificate", "certificates", "csr", "custom_html")
 LOOKS_LIKE_ID = re.compile(r"^([0-9a-f]{32}|[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12})$")
+# Each option of the connection: what it is, its type, and its value when nobody sets it (None leaves it to the module).
 CONNECTION = {
-    "api_token": ("A Cloudflare API token.", "cloudflare_api_token"),
-    "api_base_url": ("The address of the Cloudflare API, when it isn't the usual one.", "cloudflare_api_base_url"),
-    "ca_path": ("Path to a file of CA certificates to trust.", "cloudflare_ca_path"),
+    "api_token": ("A Cloudflare API token.", "str", None),
+    "api_key": ("A Global API Key, for the few endpoints that don't take a token.", "str", None),
+    "api_email": ("The email address of the user who owns the Global API Key.", "str", None),
+    "api_base_url": ("The address of the Cloudflare API, when it isn't the usual one.", "str", None),
+    "api_timeout": ("How many seconds to wait for a reply.", "int", 60),
+    "api_retries": ("How many times to retry a request that was rate limited or failed for a moment.", "int", 5),
+    "ca_path": ("Path to a file of CA certificates to trust.", "str", None),
+    "validate_certs": ("Whether to check the TLS certificate of the API.", "bool", True),
 }
+SECRET_CONNECTION = ("api_token", "api_key")
 SCOPES = {"account_id": "The ID or name of the account.", "zone_id": "The ID or name of the zone."}
 
 
@@ -58,7 +65,8 @@ EXPORT_WANTED = """
 __export_scope: "{{ 'zone_id' if export_zone_id | length > 0 else 'account_id' }}"
 __export_wanted: >-
   {{ __export_resources | selectattr('scopes', 'contains', __export_scope)
-     | selectattr('role', 'in', export_roles or __export_resources | map(attribute='role') | unique) }}
+     | selectattr('role', 'in', export_roles or __export_resources | map(attribute='role') | unique)
+     | rejectattr('resource', 'in', [] if export_kv_values else ['workers_kv']) }}
 # What was read, and what a plan or a token doesn't cover.
 __export_read: >-
   {{ __export_found['results'] | selectattr('resources_options', 'defined')
@@ -146,8 +154,24 @@ class Part:
 
     @property
     def secret(self) -> bool:
+        """Say whether the task's result holds a secret, so its output has to be hidden.
+
+        A secret that the user gives is an option with no_log, which Ansible keeps out of the output by itself.
+        """
         examples = self.module.entry.get("examples") or []
-        return self.module.holds_secrets or any((e.get("task") or {}).get("no_log") for e in examples)
+        return bool(self.module.sensitive()) or any((e.get("task") or {}).get("no_log") for e in examples)
+
+    @property
+    def indexed(self) -> bool:
+        """Say whether to loop over positions in the list, so the loop item never holds a secret option."""
+        return self.module.holds_secrets and not self.single and not self.keyed
+
+    @property
+    def source(self) -> str:
+        """Return the expression for the object a task is working on."""
+        if self.single:
+            return self.variable
+        return f"{self.variable}[item]" if self.indexed else "item"
 
     @property
     def options(self) -> list[str]:
@@ -171,15 +195,16 @@ class Part:
     @property
     def label(self) -> str:
         """Return what to show for each object while the role runs."""
+        source = self.source
         if self.label_options in ([], ["id"]):
-            return f"{{{{ item['id'] | default('{self.module.entry.get('singular', 'new')}') }}}}"
-        return " ".join(f"{{{{ item['{n}'] | default('') }}}}" for n in self.label_options)
+            return f"{{{{ {source}['id'] | default('{self.module.entry.get('singular', 'new')}') }}}}"
+        return " ".join(f"{{{{ {source}['{n}'] | default('') }}}}" for n in self.label_options)
 
     def value(self, option: str) -> str:
         """Return the template that reads one option."""
         if self.keyed:
             return {"setting_id": "{{ item.key }}", "value": "{{ item.value }}"}[option]
-        source = self.variable if self.single else "item"
+        source = self.source
         if option in DICT_METHODS:
             return f"{{{{ {source}.get('{option}', omit) }}}}"
         return f"{{{{ {source}['{option}'] | default(omit) }}}}"
@@ -187,7 +212,7 @@ class Part:
     def scope_lines(self) -> list[str]:
         """Return the account and zone. An object can name its own, to use one list for several zones."""
         given = [s for s in SCOPES if s in self.spec]
-        source = self.variable if self.single else "item"
+        source = self.source
         role = self.role
         if self.keyed:
             return [f'zone_id: "{{{{ {role}_zone_id | default(omit, true) }}}}"']
@@ -247,7 +272,7 @@ class Part:
         for option in options:
             if option != "state":
                 lines.append(f'    {option}: "{self.value(option)}"')
-        source = self.variable if self.single else "item"
+        source = self.source
         if self.deletes:
             lines.append(f"    state: \"{{{{ {source}['state'] | default('present') }}}}\"")
         when = []
@@ -255,6 +280,8 @@ class Part:
             when.append(f"{self.variable} | length > 0")
         else:
             loop = f"{self.variable} | dict2items" if self.keyed else self.variable
+            if self.indexed:
+                loop = f"range({self.variable} | length) | list"
             lines += [f'  loop: "{{{{ {loop} }}}}"', "  loop_control:"]
             label = "{{ item.key }}" if self.keyed else self.label
             lines.append(f'    label: "{label}"')
@@ -342,7 +369,7 @@ class Role:
 
     @property
     def scopes(self) -> list[str]:
-        return [s for s in SCOPES if any(s in p.spec for p in self.parts)]
+        return [s for s in SCOPES if any(f"{self.name}_{s}" in line for p in self.parts for line in p.scope_lines())]
 
     @property
     def has_secrets(self) -> bool:
@@ -408,7 +435,10 @@ class Role:
 
     def main(self) -> str:
         lines = ["---", f"- name: Manage {self.area.title}", "  module_defaults:", f"    group/{NAMESPACE}.all:"]
-        lines += [f'      {o}: "{{{{ {self.name}_{o} | default(omit, true) }}}}"' for o in CONNECTION]
+        lines += [
+            f'      {o}: "{{{{ {self.name}_{o}{" | default(omit, true)" if usual is None else ""} }}}}"'
+            for o, (_about, _kind, usual) in CONNECTION.items()
+        ]
         lines += ["  block:", *self.include("Create and update objects", self.parts, "present")]
         removable = [p for p in reversed(self.parts) if p.deletes]
         if removable:
@@ -435,7 +465,10 @@ class Role:
             *when,
             "      vars:",
             f"        __{self.name}_state: {state}",
-            "      tags: [always]",
+            # The tags of every part, so a tag picks its task file and --tags for another role skips this one.
+            "      tags:",
+            f"        - {self.name}",
+            *(f"        - {p.variable}" for p in parts),
         ]
 
     def defaults(self) -> str:
@@ -443,8 +476,9 @@ class Role:
             "---",
             "# Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.",
         ]
-        for option, (about, shared) in CONNECTION.items():
-            lines += [f"# {about}", f"{self.name}_{option}: \"{{{{ {shared} | default('') }}}}\""]
+        for option, (about, _kind, usual) in CONNECTION.items():
+            fallback = "''" if usual is None else str(usual).lower()
+            lines += [f"# {about}", f'{self.name}_{option}: "{{{{ cloudflare_{option} | default({fallback}) }}}}"']
         for scope in self.scopes:
             lines += [f"# {SCOPES[scope]}", f"{self.name}_{scope}: \"{{{{ cloudflare_{scope} | default('') }}}}\""]
         if self.has_secrets:
@@ -461,12 +495,13 @@ class Role:
 
     def argument_specs(self) -> str:
         options = {}
-        for option, (about, shared) in CONNECTION.items():
+        for option, (about, kind, _usual) in CONNECTION.items():
             options[f"{self.name}_{option}"] = {
-                "type": "str",
-                "description": [about, f"Falls back to C({shared})."],
+                "type": kind,
+                "description": [about, f"Falls back to C(cloudflare_{option})."],
             }
-        options[f"{self.name}_api_token"]["no_log"] = True
+        for option in SECRET_CONNECTION:
+            options[f"{self.name}_{option}"]["no_log"] = True
         for scope in self.scopes:
             options[f"{self.name}_{scope}"] = {
                 "type": "str",
@@ -489,7 +524,7 @@ class Role:
 
     def meta(self) -> str:
         info = {
-            "author": AUTHOR,
+            "author": AUTHOR.split(" (")[0],
             "description": self.area.about,
             "license": "GPL-3.0-or-later",
             "min_ansible_version": "2.16",
@@ -510,6 +545,8 @@ class Role:
             )
         permissions = sorted({p for part in self.parts for p in part.module.permission_names()})
         lines = [
+            "<!-- Generated by tools/generator. Change that, not this file. -->",
+            "",
             f"# {name}",
             "",
             area.about,
@@ -541,14 +578,14 @@ class Role:
             "| Variable | Falls back to | What it is |",
             "| --- | --- | --- |",
         ]
-        for option, (about, shared) in CONNECTION.items():
-            lines.append(f"| `{name}_{option}` | `{shared}` | {about} |")
+        for option, (about, _kind, _usual) in CONNECTION.items():
+            lines.append(f"| `{name}_{option}` | `cloudflare_{option}` | {about} |")
         for scope in self.scopes:
             lines.append(f"| `{name}_{scope}` | `cloudflare_{scope}` | {SCOPES[scope]} |")
         lines += [
             "",
             *self.notes(),
-            "## License",
+            "## Licence",
             "",
             "GPL-3.0-or-later",
             "",
@@ -630,6 +667,7 @@ class Role:
     def example_file(self) -> str:
         """Return a vars file with every example, for examples/ in the project."""
         lines = [
+            NOTICE.rstrip(),
             f"# {self.area.title}",
             f"# {self.area.about}",
             f"# Copy the parts you need into group_vars or host_vars. The {NAMESPACE}.{self.name} role applies them.",
@@ -693,6 +731,8 @@ def export_vars(roles: list[Role], rules: dict) -> str:
                     "variable": part.variable,
                     "kind": kind,
                     "scopes": scopes,
+                    # Something in a zone that its role would otherwise look for in the account.
+                    "own_zone": bool(part.module.scoped and role.area.scope == "account"),
                 }
             )
     return EXPORT + dump({"__export_resources": found}) + EXPORT_WANTED

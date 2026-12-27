@@ -8,7 +8,9 @@ Ansible signs in to Cloudflare with an API token. This page covers how to make o
 | --- | --- | --- |
 | Account API token | `cfat_` | Automation. It belongs to the account, so it keeps working when the person who made it leaves |
 | User API token | `cfut_` | Trying things out as yourself |
-| Global API Key | (none) | Nothing here. It has all of your access and can't be scoped. A few old endpoints need it, and the modules take it as `api_key` for those |
+| Global API Key | `cfk_` | Nothing here. It has all of your access and can't be scoped. A few old endpoints need it, and the modules take it as `api_key` for those |
+
+Tokens and keys made before 2026 have no prefix and still work.
 
 Use an account API token for anything that runs unattended. A few services don't accept them yet. Cloudflare keeps a [compatibility list](https://developers.cloudflare.com/fundamentals/api/get-started/account-owned-tokens/#compatibility-matrix).
 
@@ -97,6 +99,8 @@ Use this when the token has to travel with the repository.
    ```bash
    ansible-playbook site.yml --ask-vault-pass
    ```
+
+In the multi-account layout, turn `group_vars/production.yml` into a folder the same way first.
 
 Other secrets go in the same file with the same `vault_` prefix: tunnel tokens, Logpush destinations that hold credentials, identity provider client secrets. Give production and staging different vault passwords with vault IDs:
 

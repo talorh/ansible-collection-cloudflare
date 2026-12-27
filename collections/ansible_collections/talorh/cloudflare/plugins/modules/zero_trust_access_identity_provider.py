@@ -813,6 +813,7 @@ DEFINITION = {
     "match": ["name"],
     "required": ["config", "name", "type"],
     "immutable": ["type"],
+    "sensitive": ["scim_config.secret"],
 }
 
 ARGUMENT_SPEC = {

@@ -16,7 +16,7 @@ The settings are in `ansible-navigator.yml` at the top of the project:
 | Setting | Value | Why |
 | --- | --- | --- |
 | `execution-environment.image` | `ghcr.io/ansible-community/community-ee-minimal:2.22.1-1` | A public image with ansible-core and nothing else. Replace it with your platform's `ee-minimal` or `ee-supported` |
-| `environment-variables.pass` | `CLOUDFLARE_API_TOKEN` | Hands the token to the container without writing it down |
+| `execution-environment.environment-variables.pass` | `CLOUDFLARE_API_TOKEN` | Hands the token to the container without writing it down |
 | `mode` | `stdout` | Prints like `ansible-playbook`. Use `interactive` to browse results |
 | `playbook-artifact.enable` | `false` | Artifacts record task results. Turn them on only where that is acceptable |
 

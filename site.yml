@@ -51,12 +51,13 @@
     - role: talorh.cloudflare.logs
       tags: [logs]
 
-# Add -e cloudflare_batch=1 to change one zone at a time. A failure stops the zones that haven't started.
+# Zones run side by side, and one that fails doesn't stop the others.
+# Add -e cloudflare_batch=1 to change one zone at a time and stop at the first one that fails.
 - name: Manage Cloudflare zones
   hosts: cloudflare_zones
   gather_facts: false
   serial: "{{ cloudflare_batch | default('100%') }}"
-  max_fail_percentage: 0
+  max_fail_percentage: "{{ 0 if cloudflare_batch is defined else 100 }}"
   roles:
     - role: talorh.cloudflare.zone
       tags: [zone]

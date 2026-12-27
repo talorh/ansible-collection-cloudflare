@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import traceback
 
 from ansible.module_utils.basic import AnsibleModule
 
@@ -16,6 +17,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
     CLOUDFLARE_ID,
     Resource,
     ResourceError,
+    unexpected,
 )
 
 RECORDS = "/zones/%s/dns_records"
@@ -40,7 +42,7 @@ class DnsRecord(Resource):
         if found is not None or self.params.get("id") or not self.params.get("name"):
             return found
         try:
-            zone = self.client.result("GET", self.path("/zones/{zone_id}")).get("name")
+            zone = (self.client.result("GET", self.path("/zones/{zone_id}")) or {}).get("name")
         except CloudflareError as error:
             if error.status != 403:
                 raise
@@ -112,7 +114,7 @@ def zone_name(client, zone_id, given):
     if not CLOUDFLARE_ID.match(given):
         return given
     try:
-        return client.result("GET", "/zones/%s" % zone_id).get("name")
+        return (client.result("GET", "/zones/%s" % zone_id) or {}).get("name")
     except CloudflareError as error:
         if error.status != 403:
             raise
@@ -147,14 +149,20 @@ def plan_records(client, definition, params):
     zone_id = scope.params["zone_id"]
     zone = zone_name(client, zone_id, params["zone_id"])
     wanted = []
-    for record in params["records"]:
+    for index, record in enumerate(params["records"]):
         record = dict(record, zone_id=zone_id)
         if zone and record.get("name"):
             record["name"] = full_name(record["name"], zone)
+        elif record.get("name") and (record["name"] == "@" or "." not in record["name"]):
+            # Without the zone's name a short one is never found again, and would be created on every run.
+            raise ResourceError(
+                "records[%d] (%s): the token can't read the zone's name. Use the record's full name, "
+                "or give zone_id as the zone's name." % (index, describe(record))
+            )
         wanted.append(record)
     refuse_repeats(definition, wanted)
     book = Book(client.paginate(RECORDS % zone_id, {"per_page": PAGE}))
-    outcomes = []
+    outcomes, claimed = [], {}
     for index, record in enumerate(wanted):
         before = dict((kind, book.count(kind)) for kind in ("deletes", "puts", "posts"))
         one = PlannedRecord(client, definition, record, book)
@@ -162,6 +170,15 @@ def plan_records(client, definition, params):
             _changed, old, new = one.absent() if record.get("state") == "absent" else one.present()
         except ResourceError as error:
             raise ResourceError("records[%d] (%s): %s" % (index, describe(record), error))
+        existing = (old or {}).get("id")
+        if existing is not None and existing in claimed:
+            # Two items for one record would undo each other, or leave a different result on every run.
+            raise ResourceError(
+                "records[%d] and records[%d] are the same record in Cloudflare (%s, id %s)."
+                % (claimed[existing], index, describe(record), existing)
+            )
+        if existing is not None:
+            claimed[existing] = index
         made = dict((kind, book.count(kind) - before[kind]) for kind in before)
         change = "none"
         if made["deletes"] and made["posts"]:
@@ -178,9 +195,23 @@ def plan_records(client, definition, params):
 
 def send_records(client, zone_id, book, outcomes):
     """Send the planned changes, and give each new record the ID that Cloudflare made for it."""
-    created = []
+    created, done = [], 0
     for body in book.chunks():
-        reply = client.result("POST", (RECORDS % zone_id) + "/batch", body=body) or {}
+        try:
+            reply = client.result("POST", (RECORDS % zone_id) + "/batch", body=body) or {}
+        except CloudflareError as error:
+            if done:
+                # Each request is all or nothing, but an earlier one has already been applied.
+                error.message = (
+                    "%d of %d changes were applied before this failed. Run again to see what is left. %s"
+                    % (
+                        done,
+                        len(book.changes),
+                        error.message,
+                    )
+                )
+            raise
+        done += sum(len(changes) for changes in body.values())
         created += reply.get("posts") or []
     new = [outcome for outcome in outcomes if outcome["change"] in ("created", "recreated")]
     if len(created) == len(new):
@@ -222,4 +253,6 @@ def run_records(definition, argument_spec):
         module.fail_json(msg=str(error))
     except CloudflareError as error:
         module.fail_json(msg=error.message, **error.as_result())
+    except Exception as error:  # a reply in a shape nobody expected
+        module.fail_json(msg=unexpected(error), exception=traceback.format_exc())
     module.exit_json(**records_result(definition, outcomes))

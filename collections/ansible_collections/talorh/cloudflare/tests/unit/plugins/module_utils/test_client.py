@@ -179,3 +179,26 @@ def test_a_feature_that_is_off_is_not_blamed_on_the_token():
     with pytest.raises(CloudflareError, match="plan may not include") as caught:
         client.result("GET", "/x")
     assert "correct, active" not in caught.value.message
+
+
+@pytest.mark.parametrize("segment", ["", ".", ".."])
+def test_a_segment_that_would_change_the_path_is_refused(segment):
+    with pytest.raises(CloudflareError, match="can't be used as part of an API path"):
+        quote_segment(segment)
+
+
+def test_a_slash_in_a_segment_is_escaped():
+    assert quote_segment("a/../b?x=1") == "a%2F..%2Fb%3Fx%3D1"
+
+
+@pytest.mark.parametrize("address", ["http://api.example.com/client/v4", "ftp://api.example.com", "api.example.com"])
+def test_the_token_only_goes_over_https(address):
+    with pytest.raises(CloudflareError, match="must start with https://"):
+        CloudflareClient(api_token="test", base_url=address)
+
+
+@pytest.mark.parametrize(
+    "address", ["http://127.0.0.1:8787/client/v4", "http://localhost:8787", "https://proxy.example.com/cf"]
+)
+def test_localhost_and_https_addresses_are_accepted(address):
+    assert CloudflareClient(api_token="test", base_url=address).base_url == address

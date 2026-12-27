@@ -18,7 +18,7 @@ Find the message, then the fix. Run again with `-vvv` to see the request that fa
 | Message | Cause | Fix |
 | --- | --- | --- |
 | `2 ... objects match name=...` | Two objects have the same name | Set `id` on yours, or add options to `match_on` |
-| `Set id or all of name so the module can tell which ... you mean` | Nothing identifies the object | Give the options it names |
+| `Set id or ... so the module can tell which ... you mean` | Nothing identifies the object | Give the options it names |
 | `This ... doesn't exist yet, and creating it needs: ...` | An option that is only needed for a new object is missing | Add it |
 | A new object on every run | Cloudflare can't list this kind of object | Keep the returned `id` and pass it next time. The module's notes say when this applies |
 | A warning that a name wasn't found, in `--check` | An earlier task in the same run creates it | Nothing. A real run creates it first |
@@ -31,15 +31,17 @@ Find the message, then the fix. Run again with `-vvv` to see the request that fa
 | `To change this ..., set ... too` | Cloudflare wants a secret again that it never returns | Add the secret from your vault |
 | `Cloudflare API error 400` with a message from Cloudflare | Cloudflare refused the values | Read the message. The plan may not include the feature: each example file labels what needs a paid plan |
 | `records[3] and records[7] are the same record` | A DNS record is listed twice | Remove one |
+| `Cloudflare can't change a ... once it exists` | Cloudflare has no way to update this kind of object | Delete it with `state: absent`, then create it again |
+| `There is no ... with the id ...` | The `id` in your vars points at something that was deleted | Remove `id` to create a new one |
 | `changed` on every run | A value that Cloudflare stores in another form, or `update_secrets: always` | Compare `--diff` with what you wrote. If the two mean the same thing, please [open an issue](https://github.com/talorh/ansible-cloudflare/issues) |
-| A rule or list item disappeared | A list inside an object is the whole list | Put every rule in the variable. The role's README says which variables work this way |
+| A rule or list item disappeared | A list inside an object is the whole list | Put every rule in the variable. The option's description in `ansible-doc` says when a list works this way |
 
 ## Rate limits and timeouts
 
 | Message | Cause | Fix |
 | --- | --- | --- |
 | Tasks pause for a minute or more | Cloudflare's limit of 1,200 requests in five minutes was reached, and the module is waiting | Nothing. To avoid it, see [how many requests a run makes](how-it-works.md#how-many-requests-a-run-makes) |
-| `Cloudflare API error 429` | The limit was still in force after every retry | Raise `api_retries`, or split the run with `--limit` or `--tags` |
+| `Cloudflare API error 429` | The limit was still in force after every retry | Raise `cloudflare_api_retries`, or split the run with `--limit` or `--tags` |
 | `Could not reach the Cloudflare API` | No route, a proxy or TLS inspection | Set `HTTPS_PROXY`. If a proxy re-signs TLS, point `cloudflare_ca_path` at its CA certificate |
 
 ## Inventory and variables
@@ -51,9 +53,18 @@ Find the message, then the fix. Run again with `-vvv` to see the request that fa
 | A baseline setting is missing on one zone | A host or group set the same variable, which replaces it | Use the `_extra` pattern in [multiple-accounts.md](multiple-accounts.md#a-baseline-with-exceptions) |
 | An exported file is ignored | A file named `host_vars/example.com.yml` exists beside the folder | Keep one or the other |
 
+## Noise that isn't a problem
+
+| Symptom | Cause |
+| --- | --- |
+| `Using a mapping for 'action' is deprecated` on ansible-core 2.18 | ansible-core's own check of role variables prints it. Other versions don't |
+| A mistake in one item prints the whole list of options | ansible-core prints the role's argument spec. The message is in `argument_errors`, near the top and again near the end |
+| `--tags dns` still shows "Validating arguments" for other roles | ansible-core checks every role's variables before it filters by tag |
+| `--tags` on the whole inventory also connects to tunnel servers | The `cloudflared` role gathers facts under any tag. Add `--limit cloudflare` |
+
 ## Secrets in output
 
-Tasks that handle secrets print `censored` in place of their result. To see why one fails, set the role's `<role>_hide_secrets: false` for one run on a terminal you trust, then set it back.
+A task whose result holds a secret prints `censored` in its place. To see why one fails, set the role's `<role>_hide_secrets: false` for one run on a terminal you trust, then set it back.
 
 ## Connectors
 

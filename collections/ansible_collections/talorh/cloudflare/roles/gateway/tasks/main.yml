@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ gateway_api_token | default(omit, true) }}"
+      api_key: "{{ gateway_api_key | default(omit, true) }}"
+      api_email: "{{ gateway_api_email | default(omit, true) }}"
       api_base_url: "{{ gateway_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ gateway_api_timeout }}"
+      api_retries: "{{ gateway_api_retries }}"
       ca_path: "{{ gateway_ca_path | default(omit, true) }}"
+      validate_certs: "{{ gateway_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __gateway_part }}.yml"
@@ -22,7 +27,15 @@
       when: lookup('ansible.builtin.vars', 'gateway_' ~ __gateway_part) | length > 0
       vars:
         __gateway_state: present
-      tags: [always]
+      tags:
+        - gateway
+        - gateway_settings
+        - gateway_logging
+        - gateway_lists
+        - gateway_dns_locations
+        - gateway_proxy_endpoints
+        - gateway_pac_files
+        - gateway_policies
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __gateway_part }}.yml"
@@ -39,4 +52,10 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __gateway_state: absent
-      tags: [always]
+      tags:
+        - gateway
+        - gateway_policies
+        - gateway_pac_files
+        - gateway_proxy_endpoints
+        - gateway_dns_locations
+        - gateway_lists

@@ -66,8 +66,8 @@ network.address_map:
   - module: address_map
     not_entitled: [1002]
     options: {account_id: "{{ env.account }}", description: ansible-test, enabled: false}
-    change: {default_sni: ansible-test.example.com}
+    change: {default_sni: "ansible-test.{{ env.zone }}"}
 
 network.spectrum:
   - module: spectrum_application
-    options: {zone_id: "{{ env.zone }}", protocol: tcp/22, dns: {type: CNAME, name: ansible-test-ssh.example.com}, origin_direct: ["tcp://192.0.2.1:22"]}
+    options: {zone_id: "{{ env.zone }}", protocol: tcp/22, dns: {type: CNAME, name: "ansible-test-ssh.{{ env.zone }}"}, origin_direct: ["tcp://192.0.2.1:22"]}

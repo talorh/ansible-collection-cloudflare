@@ -11,6 +11,7 @@ Use an account and zone you can afford to break. See the folder's README before 
 
 from __future__ import annotations
 
+import base64
 import importlib
 import json
 import os
@@ -239,21 +240,33 @@ def run_case(name: str, steps: list[dict]) -> tuple[str, list[str]]:
     saved["env"]["files"] = str(HERE / "files")
     if "env.csr" in str(steps):
         saved["env"]["csr"] = signing_request()
+    if "env.tsig" in str(steps):
+        saved["env"]["tsig"] = base64.b64encode(os.urandom(64)).decode()
+    if "env.video" in str(steps):
+        if not os.environ.get("LIVE_TEST_VIDEO_URL"):
+            return "SKIP", ["set LIVE_TEST_VIDEO_URL to the address of a short public video file"]
+        saved["env"]["video"] = os.environ["LIVE_TEST_VIDEO_URL"]
     cleanup: list = []
     problems = []
     kinds = {"check_only": run_check_only, "unchanged": run_unchanged, "setting": run_setting}
-    for step in steps:
-        module = step["module"]
-        try:
-            kind = next((kinds[key] for key in kinds if step.get(key)), run_object)
-            kind(module, step, saved, cleanup)
-        except NotAllowed as failure:
-            left = clean(cleanup)
-            return ("FAIL", left) if left else ("SKIP", [f"{module}: {failure}"])
-        except Failed as failure:
-            problems.append(f"{module}: {failure}")
-            break
-    problems += clean(cleanup)
+    skipped = None
+    try:
+        for step in steps:
+            module = step["module"]
+            try:
+                kind = next((kinds[key] for key in kinds if step.get(key)), run_object)
+                kind(module, step, saved, cleanup)
+            except NotAllowed as failure:
+                skipped = f"{module}: {failure}"
+                break
+            except Failed as failure:
+                problems.append(f"{module}: {failure}")
+                break
+    finally:
+        # Also after Ctrl-C or a crash, or the account keeps what the case made and the settings it changed.
+        problems += clean(cleanup)
+    if skipped and not problems:
+        return "SKIP", [skipped]
     return "FAIL" if problems else "ok  ", problems
 
 

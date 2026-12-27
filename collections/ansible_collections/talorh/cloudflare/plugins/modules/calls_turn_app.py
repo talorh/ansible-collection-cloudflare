@@ -134,6 +134,7 @@ DEFINITION = {
     "id": "uid",
     "match": ["name"],
     "required": ["name"],
+    "sensitive": ["key", "secret"],
 }
 
 ARGUMENT_SPEC = {

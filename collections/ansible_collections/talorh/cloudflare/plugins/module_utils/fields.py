@@ -31,7 +31,7 @@ from datetime import datetime, timezone
 from ansible.module_utils.common.text.converters import to_text
 
 QUOTED = re.compile(r'"((?:[^"\\]|\\.)*)"\s*')
-MASK = re.compile(r"\*{3,}|^\[?redacted\]?$", re.IGNORECASE)
+MASK = re.compile(r"^\*{3,}$|^[^*]{0,6}\*{4,}[^*]{0,6}$|^\[?redacted\]?$", re.IGNORECASE)
 TIME = re.compile(r"^(\d{4}-\d\d-\d\d)[Tt ](\d\d:\d\d:\d\d)(?:\.\d+)?([Zz]|[+-]\d\d:\d\d)$")
 UNITS = {"d": 86400, "h": 3600, "m": 60, "s": 1, "ms": 0.001}
 STEP = re.compile(r"(\d+(?:\.\d+)?)(ms|[dhms])")
@@ -61,7 +61,7 @@ def _value_to_wire(field, value, item):
     if nested is None:
         return _whole(value)
     if field.get("map") and isinstance(value, dict):
-        return dict((k, to_wire(nested, v, True)) for k, v in value.items())
+        return dict((k, to_wire(nested, v, True) if isinstance(v, dict) else v) for k, v in value.items())
     if isinstance(value, list):
         return [to_wire(nested, v, True) if isinstance(v, dict) else v for v in value]
     return to_wire(nested, value, item or bool(field.get("replace"))) if isinstance(value, dict) else value
@@ -334,4 +334,7 @@ def _as_time(text):
         return None
     day, clock, zone = match.groups()
     zone = "+0000" if zone in "Zz" else zone.replace(":", "")
-    return datetime.strptime("%sT%s%s" % (day, clock, zone), "%Y-%m-%dT%H:%M:%S%z").astimezone(timezone.utc)
+    try:
+        return datetime.strptime("%sT%s%s" % (day, clock, zone), "%Y-%m-%dT%H:%M:%S%z").astimezone(timezone.utc)
+    except ValueError:  # it looks like a time and isn't one, such as 30 February
+        return None

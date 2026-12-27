@@ -404,7 +404,7 @@ DEFINITION = {
         "default_creator": {"wire": "defaultCreator", "hidden": True},
         "delete_recording_after_days": {"wire": "deleteRecordingAfterDays"},
         "enabled": {},
-        "meta": {},
+        "meta": {"replace": True},
         "prefer_low_latency": {"wire": "preferLowLatency"},
         "recording": {
             "fields": {
@@ -425,6 +425,21 @@ DEFINITION = {
     "match": ["name"],
     "required": ["name"],
     "defaults": {"enabled": True, "preferLowLatency": False},
+    "sensitive": [
+        "rtmps.streamKey",
+        "rtmps.stream_key",
+        "rtmps.url",
+        "rtmpsPlayback.streamKey",
+        "rtmpsPlayback.url",
+        "rtmps_playback.stream_key",
+        "srt.passphrase",
+        "srt.url",
+        "srtPlayback.passphrase",
+        "srtPlayback.url",
+        "srt_playback.passphrase",
+        "webRTC.url",
+        "webRTCPlayback.url",
+    ],
 }
 
 ARGUMENT_SPEC = {

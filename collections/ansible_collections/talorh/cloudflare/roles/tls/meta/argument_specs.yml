@@ -13,16 +13,42 @@ argument_specs:
           - A Cloudflare API token.
           - Falls back to C(cloudflare_api_token).
         no_log: true
+      tls_api_key:
+        type: str
+        description:
+          - A Global API Key, for the few endpoints that don't take a token.
+          - Falls back to C(cloudflare_api_key).
+        no_log: true
+      tls_api_email:
+        type: str
+        description:
+          - The email address of the user who owns the Global API Key.
+          - Falls back to C(cloudflare_api_email).
       tls_api_base_url:
         type: str
         description:
           - The address of the Cloudflare API, when it isn't the usual one.
           - Falls back to C(cloudflare_api_base_url).
+      tls_api_timeout:
+        type: int
+        description:
+          - How many seconds to wait for a reply.
+          - Falls back to C(cloudflare_api_timeout).
+      tls_api_retries:
+        type: int
+        description:
+          - How many times to retry a request that was rate limited or failed for a moment.
+          - Falls back to C(cloudflare_api_retries).
       tls_ca_path:
         type: str
         description:
           - Path to a file of CA certificates to trust.
           - Falls back to C(cloudflare_ca_path).
+      tls_validate_certs:
+        type: bool
+        description:
+          - Whether to check the TLS certificate of the API.
+          - Falls back to C(cloudflare_validate_certs).
       tls_account_id:
         type: str
         description:
@@ -834,7 +860,8 @@ argument_specs:
             description: The ID or name of the zone.
           value:
             type: list
-            description: The standards to follow. An empty list has no limits.
+            description: 'The standards to follow: V(pqh) for post-quantum hybrid key exchange, V(fips), or
+              both. An empty list has no limits.'
             elements: str
           state:
             type: str
@@ -845,7 +872,8 @@ argument_specs:
       tls_origin_key_exchange:
         type: dict
         description:
-          - Lets Cloudflare pick the best key exchange for your origin, including post-quantum ones.
+          - Lets Cloudflare test what your origins support and send the best key share first, which is the
+            post-quantum hybrid one where they take it.
           - See M(talorh.cloudflare.zone_auto_origin_tls_kex) for details.
         default: {}
         options:

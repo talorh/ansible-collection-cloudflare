@@ -15,9 +15,15 @@ from __future__ import annotations
 
 import re
 
+from ansible_collections.talorh.cloudflare.plugins.module_utils.client import quote_segment
+
 HOLE = re.compile(r"\{(\w+)\}")
 LOOKS_LIKE_ID = re.compile(r"^([0-9a-f]{32}|[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12})$", re.IGNORECASE)
 SHOWN = 10
+
+
+class AmbiguousReference(Exception):
+    """More than one object has that name, which is a mistake to stop for and never a missing object."""
 
 
 class MissingReference(Exception):
@@ -84,7 +90,7 @@ class References:
         if len(set(ids)) == 1:
             return ids[0]
         if len(ids) > 1:
-            raise MissingReference(
+            raise AmbiguousReference(
                 "%d of your %ss are called %r. Use an ID: %s."
                 % (len(ids), target["label"], name, ", ".join(ids[:SHOWN]))
             )
@@ -118,7 +124,7 @@ class References:
             template = template.replace("{account_id}", zone["account"]["id"])
         for name in HOLE.findall(template):
             if params.get(name) is None and beside.get(name) is not None:
-                template = template.replace("{%s}" % name, beside[name])
+                template = template.replace("{%s}" % name, quote_segment(beside[name]))
         return self.resource.path(template)
 
 

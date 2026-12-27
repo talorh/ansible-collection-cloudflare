@@ -1664,6 +1664,13 @@ DEFINITION = {
     "delete": ["DELETE", "/accounts/{account_id}/pages/projects/{name}"],
     "id": "name",
     "required": ["production_branch"],
+    "sensitive": [
+        "canonical_deployment.build_config.web_analytics_token",
+        "canonical_deployment.env_vars.value",
+        "latest_deployment.build_config.web_analytics_token",
+        "latest_deployment.env_vars.value",
+    ],
+    "masked": ["deployment_configs.preview.env_vars.*.secret", "deployment_configs.production.env_vars.*.secret"],
 }
 
 ARGUMENT_SPEC = {

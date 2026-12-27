@@ -11,8 +11,10 @@ logs_logpush_jobs:
         - ClientRequestHost
         - ClientRequestMethod
         - ClientRequestURI
+        - ClientTLSKeyExchangeGroup
         - EdgeResponseStatus
         - EdgeStartTimestamp
+        - OriginTLSKeyExchangeGroup
         - RayID
         - SecurityAction
       timestamp_format: rfc3339

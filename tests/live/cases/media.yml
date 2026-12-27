@@ -24,7 +24,7 @@ media.video:
     options:
       account_id: "{{ env.account }}"
       name: ansible-test-video
-      url: https://pub-0123456789abcdef0123456789abcdef.r2.dev/aus-mobile.mp4
+      url: "{{ env.video }}"
       allowed_origins: [www.example.com]
     change: {allowed_origins: [www.example.com, shop.example.com], require_signed_urls: true}
   - module: stream_caption_language

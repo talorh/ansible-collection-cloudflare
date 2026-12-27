@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ logs_api_token | default(omit, true) }}"
+      api_key: "{{ logs_api_key | default(omit, true) }}"
+      api_email: "{{ logs_api_email | default(omit, true) }}"
       api_base_url: "{{ logs_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ logs_api_timeout }}"
+      api_retries: "{{ logs_api_retries }}"
       ca_path: "{{ logs_ca_path | default(omit, true) }}"
+      validate_certs: "{{ logs_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __logs_part }}.yml"
@@ -18,7 +23,11 @@
       when: lookup('ansible.builtin.vars', 'logs_' ~ __logs_part) | length > 0
       vars:
         __logs_state: present
-      tags: [always]
+      tags:
+        - logs
+        - logs_retention
+        - logs_logpush_jobs
+        - logs_explorer_datasets
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __logs_part }}.yml"
@@ -32,4 +41,7 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __logs_state: absent
-      tags: [always]
+      tags:
+        - logs
+        - logs_explorer_datasets
+        - logs_logpush_jobs

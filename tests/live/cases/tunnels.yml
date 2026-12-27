@@ -12,13 +12,13 @@ tunnels.cloudflared:
       tunnel_id: "{{ tunnel.id }}"
       config:
         ingress:
-          - {hostname: ansible-test-tunnel.example.com, service: "https://10.99.0.5:8443", origin_request: {origin_server_name: test.internal, connect_timeout: 10}}
+          - {hostname: "ansible-test-tunnel.{{ env.zone }}", service: "https://10.99.0.5:8443", origin_request: {origin_server_name: test.internal, connect_timeout: 10}}
           - {service: "http_status:404"}
     change:
       config:
         origin_request: {no_tls_verify: true}
         ingress:
-          - {hostname: ansible-test-tunnel.example.com, path: /admin, service: "https://10.99.0.5:8443"}
+          - {hostname: "ansible-test-tunnel.{{ env.zone }}", path: /admin, service: "https://10.99.0.5:8443"}
           - {service: "http_status:503"}
   - module: zero_trust_tunnel_cloudflared_virtual_network
     save: network

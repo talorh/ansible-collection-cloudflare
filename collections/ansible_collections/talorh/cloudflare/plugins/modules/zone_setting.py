@@ -63,11 +63,11 @@ EXAMPLES = r"""
     zone_id: example.com
     setting_id: ssl
     value: strict
-- name: Refuse old TLS versions
+- name: Only accept TLS 1.3, the version that carries post-quantum key agreement
   talorh.cloudflare.zone_setting:
     zone_id: example.com
     setting_id: min_tls_version
-    value: '1.2'
+    value: '1.3'
 - name: Send HTTP visitors to HTTPS
   talorh.cloudflare.zone_setting:
     zone_id: example.com

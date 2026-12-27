@@ -5,8 +5,9 @@ from __future__ import annotations
 import json
 import random
 import time
+from http.client import HTTPException
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urlencode
+from urllib.parse import quote, urlencode, urlsplit
 
 from ansible.module_utils.basic import env_fallback
 from ansible.module_utils.common.text.converters import to_bytes, to_native, to_text
@@ -19,6 +20,8 @@ PAGE_SIZE = 50
 RETRY_ALWAYS = (429,)
 RETRY_SAFE = (500, 502, 503, 504, 520, 521, 522, 523, 524)
 SAFE_METHODS = ("GET", "PUT", "DELETE")
+UNREACHABLE_RETRIES = 2
+LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1")
 
 
 def auth_argument_spec():
@@ -114,6 +117,10 @@ class CloudflareClient:
                 "No Cloudflare credentials. Set api_token or the CLOUDFLARE_API_TOKEN environment variable."
             )
         self.base_url = (base_url or DEFAULT_BASE_URL).rstrip("/")
+        address = urlsplit(self.base_url)
+        if address.scheme != "https" and address.hostname not in LOCAL_HOSTS:
+            # Anything else would send the token where it can be read on the way.
+            raise CloudflareError("api_base_url must start with https://. Plain http only works for localhost.")
         self.timeout = timeout
         self.retries = retries
         self.validate_certs = validate_certs
@@ -182,8 +189,9 @@ class CloudflareClient:
         while True:
             try:
                 status, received, content = self.opener(method, url, sent, body)
-            except (URLError, OSError) as error:
-                if method in SAFE_METHODS and attempt < self.retries:
+            except (URLError, OSError, HTTPException) as error:
+                # Nothing answered at all. Twice more is enough to get past a blip without a long wait for a typo.
+                if method in SAFE_METHODS and attempt < min(self.retries, UNREACHABLE_RETRIES):
                     self._wait(attempt, None)
                     attempt += 1
                     continue
@@ -211,6 +219,15 @@ class CloudflareClient:
         except ValueError:
             reply = None
         envelope = isinstance(reply, dict) and "success" in reply
+        if reply is None and "<html" in text[:2000].lower():
+            # A proxy or a sign-in page answered, not Cloudflare's API.
+            raise CloudflareError(
+                "%s answered with a web page, not the Cloudflare API. Check api_base_url and any proxy."
+                % self.base_url,
+                status=status,
+                method=method,
+                path=path,
+            )
         if 200 <= status < 300 and (not envelope or reply["success"]):
             return reply if reply is not None else {"result": text}
         raise self._failure(method, path, status, headers, reply, text)
@@ -264,22 +281,30 @@ class CloudflareClient:
         query.setdefault("per_page", PAGE_SIZE)
         seen_cursors = set()
         page = 1
+        previous = None
         while True:
             reply = self._list_page(path, query, **kwargs)
             items = _items(reply)
+            if page > 1 and items == previous:
+                return  # the list ignores the page number and sent everything again
+            previous = items
             yield from items
             info = reply.get("result_info") if isinstance(reply, dict) else None
             info = info if isinstance(info, dict) else {}
-            cursor = info.get("cursor") or (info.get("cursors") or {}).get("after")
+            token = info.get("next_page_token")
+            cursor = info.get("cursor") or (info.get("cursors") or {}).get("after") or token
             if cursor:
                 if cursor in seen_cursors or not items:
                     return
                 seen_cursors.add(cursor)
-                query["cursor"] = cursor
+                query["page_token" if token else "cursor"] = cursor
                 continue
             page += 1
-            if not items or page > _total_pages(info):
+            total = _total_pages(info)
+            if not items or (total is not None and page > total):
                 return
+            if total is None and len(items) < int(query.get("per_page") or PAGE_SIZE):
+                return  # no totals, and the page wasn't full
             query["page"] = page
 
     def _list_page(self, path, query, **kwargs):
@@ -299,7 +324,7 @@ def _total_pages(info):
     size, total = info.get("per_page"), info.get("total_count")
     if size and total is not None:
         return -(-total // size)
-    return 1
+    return None  # the reply doesn't say
 
 
 def _items(reply):
@@ -324,5 +349,8 @@ def _query_value(value):
 
 
 def quote_segment(value):
-    """Escape a value for use as one URL path segment."""
-    return quote(to_text(value), safe="")
+    """Escape a value for use as one URL path segment. A segment that would move to another path is refused."""
+    text = to_text(value)
+    if text in ("", ".", ".."):
+        raise CloudflareError("%r can't be used as part of an API path." % text)
+    return quote(text, safe="")

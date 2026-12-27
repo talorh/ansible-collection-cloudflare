@@ -41,7 +41,7 @@ Start with these three.
 
 | Template | Playbook | Job type | Credential | Notes |
 | --- | --- | --- | --- | --- |
-| Cloudflare: check | `site.yml` | Check | Read-only token | Turn on **Show changes**. Schedule it daily. A host that reports changes has drifted from Git |
+| Cloudflare: check | `site.yml` | Check | Read-only token | Turn on **Show changes**. Schedule it daily. A host that reports changes has drifted from Git. AAP keeps the output, so limit who can read the job |
 | Cloudflare: apply | `site.yml` | Run | Token that can edit | Turn on **Prompt on launch** for the limit and tags |
 | Cloudflare: export | `export.yml` | Run | Read-only token | Writes into the job's working copy. Use it to read the output, and run the export on a workstation to keep the files |
 
@@ -77,7 +77,17 @@ If the repository holds vault files, add a Vault credential to the job template.
 ## A change from pull request to production
 
 1. Someone changes a vars file and opens a pull request.
-2. The pipeline runs `ansible-playbook site.yml --check --diff` with a read-only token and posts the output.
+2. The pipeline runs `ansible-playbook site.yml --check --diff` with a read-only token and posts which tasks would change.
 3. A reviewer approves and merges.
 4. A webhook from the Git service starts the apply template, or someone launches it.
 5. The daily check template confirms that nothing has drifted since.
+
+Three rules for step 2, because the pull request decides what the run does:
+
+- Run it only for branches of your own repository, never for forks. A change to `cloudflare_api_base_url` or a lookup in a vars file could send the token somewhere else. Reject such changes in review.
+- Give the pipeline its own read-only token, scoped to the accounts and zones in the repository.
+- Post the names of the tasks that would change, not the whole diff. A diff can hold data such as Workers KV values.
+
+## Extra variables
+
+Each role with tasks that return secrets has a `<role>_hide_secrets` variable that shows the full output of tasks that handle secrets. Anyone who can launch a job template with extra variables can set it. Turn off **Prompt on launch** for variables on templates that others run.

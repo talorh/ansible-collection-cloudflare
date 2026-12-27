@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ data_protection_api_token | default(omit, true) }}"
+      api_key: "{{ data_protection_api_key | default(omit, true) }}"
+      api_email: "{{ data_protection_api_email | default(omit, true) }}"
       api_base_url: "{{ data_protection_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ data_protection_api_timeout }}"
+      api_retries: "{{ data_protection_api_retries }}"
       ca_path: "{{ data_protection_ca_path | default(omit, true) }}"
+      validate_certs: "{{ data_protection_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __data_protection_part }}.yml"
@@ -36,7 +41,29 @@
       when: lookup('ansible.builtin.vars', 'data_protection_' ~ __data_protection_part) | length > 0
       vars:
         __data_protection_state: present
-      tags: [always]
+      tags:
+        - data_protection
+        - data_protection_dlp_settings
+        - data_protection_dlp_datasets
+        - data_protection_dlp_word_checks
+        - data_protection_dlp_detections
+        - data_protection_dlp_predefined_detections
+        - data_protection_dlp_integration_detections
+        - data_protection_dlp_tag_groups
+        - data_protection_dlp_tags
+        - data_protection_dlp_sensitivity_schemas
+        - data_protection_dlp_sensitivity_levels
+        - data_protection_dlp_sensitivity_orders
+        - data_protection_dlp_data_classes
+        - data_protection_dlp_profiles
+        - data_protection_dlp_predefined_profiles
+        - data_protection_casb_integrations
+        - data_protection_casb_finding_types
+        - data_protection_casb_webhooks
+        - data_protection_casb_policies
+        - data_protection_risk_behaviours
+        - data_protection_risk_score_integrations
+        - data_protection_applications
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __data_protection_part }}.yml"
@@ -63,4 +90,20 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __data_protection_state: absent
-      tags: [always]
+      tags:
+        - data_protection
+        - data_protection_applications
+        - data_protection_risk_score_integrations
+        - data_protection_casb_policies
+        - data_protection_casb_webhooks
+        - data_protection_casb_finding_types
+        - data_protection_casb_integrations
+        - data_protection_dlp_profiles
+        - data_protection_dlp_data_classes
+        - data_protection_dlp_sensitivity_levels
+        - data_protection_dlp_sensitivity_schemas
+        - data_protection_dlp_tags
+        - data_protection_dlp_tag_groups
+        - data_protection_dlp_detections
+        - data_protection_dlp_word_checks
+        - data_protection_dlp_datasets

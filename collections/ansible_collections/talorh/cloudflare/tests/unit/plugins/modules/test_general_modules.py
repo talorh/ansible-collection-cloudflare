@@ -72,3 +72,12 @@ def test_the_environment_only_counts_when_neither_scope_is_set(monkeypatch):
     assert resource_info.scopes(dict(account_id=None, zone_id=None)) == {"account_id": ACCOUNT, "zone_id": ZONE}
     monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID")
     assert resource_info.scopes(dict(account_id=None, zone_id=None)) == {"zone_id": ZONE}
+
+
+@pytest.mark.parametrize(
+    "path", ["/zones/../user/tokens", "/zones/./x", "/zones?per_page=1", "/zones#x", "/zones/a b", "/zones\n"]
+)
+def test_a_path_that_could_reach_another_endpoint_is_refused(api, path):
+    with pytest.raises(ResourceError, match="path can't contain"):
+        send(api, path=path)
+    assert api.requests == []

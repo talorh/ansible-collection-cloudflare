@@ -43,7 +43,6 @@ options:
   include_token:
     description:
       - Whether to return the token that the connector starts with. Set V(no_log=true) on the task.
-      - Cloudflare uses V(false) if you never set it.
     type: bool
     default: false
   match_on:
@@ -270,6 +269,7 @@ DEFINITION = {
     "immutable": ["ha"],
     "dead": {"deleted_at": ["*"]},
     "list_query": {"is_deleted": False},
+    "sensitive": ["token"],
 }
 
 ARGUMENT_SPEC = {

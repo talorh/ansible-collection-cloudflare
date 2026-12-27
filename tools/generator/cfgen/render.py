@@ -184,6 +184,37 @@ class Module:
         """Say whether an option is a secret, and not only something that Cloudflare never returns."""
         return any(_is_secret(f) for f in {**self.body_options, **self.local_options}.values())
 
+    def sensitive(self) -> list[str]:
+        """Return the API paths of secrets that Cloudflare makes and returns, so results can hide them."""
+        found = set(self.entry.get("sensitive") or [])
+
+        def walk(fields: dict[str, Field], prefix: str) -> None:
+            for field in fields.values():
+                if field.secret and not field.is_option:
+                    found.add(prefix + field.wire)
+                if field.fields:
+                    walk(field.fields, prefix + field.wire + ".")
+
+        walk(self.made.fields, "")
+        return sorted(found)
+
+    def masked(self) -> list[str]:
+        """Return the options that are secret but sit under names the user chooses, where no_log can't reach."""
+        found = []
+
+        def walk(fields: dict[str, Field], prefix: str, under_map: bool) -> None:
+            for name, field in fields.items():
+                if not field.is_option:
+                    continue
+                if under_map and (field.secret or field.private):
+                    found.append(prefix + name)
+                if field.fields:
+                    inside = under_map or field.is_map
+                    walk(field.fields, prefix + name + (".*." if field.is_map else "."), inside)
+
+        walk({**self.body_options, **self.local_options}, "", False)
+        return sorted(found)
+
     @property
     def required(self) -> list[str]:
         given = self.entry.get("required")
@@ -238,6 +269,9 @@ class Module:
         ):
             if self.entry.get(key):
                 out[key] = self.entry[key]
+        for key, found in (("sensitive", self.sensitive()), ("masked", self.masked())):
+            if found:
+                out[key] = found
         in_path = {n: f.ref for n, f in self.path_options.items() if f.ref and f.where != "body"}
         if in_path:
             out["path_refs"] = in_path
@@ -295,7 +329,7 @@ class Module:
         lines = about or paragraphs((self.operation or {}).get("description") or "") or [f"{action} {self.title}."]
         doc: dict = {
             "module": self.name,
-            "short_description": f"{action} Cloudflare {self.title}",
+            "short_description": f"{action} Cloudflare {self.title.removeprefix('Cloudflare ')}",
             "version_added": FIRST_VERSION,
             "author": AUTHOR,
             "description": lines,
@@ -550,7 +584,7 @@ def _has_secret(field: Field) -> bool:
 
 
 def _is_secret(field: Field) -> bool:
-    return field.secret or any(_is_secret(f) for f in (field.fields or {}).values() if f.is_option)
+    return field.secret or field.private or any(_is_secret(f) for f in (field.fields or {}).values() if f.is_option)
 
 
 def tree(fields: dict[str, Field], item: bool = False) -> dict:
@@ -563,10 +597,13 @@ def tree(fields: dict[str, Field], item: bool = False) -> dict:
         settings: dict = {}
         if field.wire != name:
             settings["wire"] = field.wire
-        for key, attr in (("map", "is_map"), ("unordered", "unordered"), ("secret", "secret"), ("hidden", "hidden"),
+        for key, attr in (("map", "is_map"), ("unordered", "unordered"), ("secret", "secret"), ("private", "private"), ("hidden", "hidden"),
                           ("nocase", "nocase"), ("lower", "lower"), ("duration", "duration"), ("txt", "txt"), ("quiet", "quiet"), ("replace", "replace")):  # fmt: skip
             if getattr(field, attr) and not (key == "hidden" and field.secret):
                 settings[key] = True
+        if field.type == "dict" and field.fields is None and not field.is_map and not field.shared:
+            # Cloudflare stores a dict of the user's own keys as given, so a key the user drops has to count.
+            settings["replace"] = True
         if field.secret and field.required:
             settings["needed"] = True
         if field.accepts:
@@ -600,7 +637,7 @@ def option_spec(name: str, field: Field) -> dict:
         spec["default"] = field.default
     if field.fields is not None and not field.is_map:
         spec["options"] = {n: option_spec(n, f) for n, f in field.fields.items() if f.is_option}
-    if field.secret:
+    if field.secret or field.private:
         spec["no_log"] = True
     elif LOOKS_SECRET.search(name) and field.type not in ("bool",) and not field.choices:
         spec["no_log"] = False
@@ -624,7 +661,8 @@ def option_doc(name: str, field: Field, rules: dict) -> dict:
     lines = describe(name, field.description, field.limits, field.elements)
     if field.deprecated:
         lines += [f"Deprecated by Cloudflare. {p}" for p in paragraphs(field.deprecated)[:1]]
-    if field.default not in (None, "") and str(field.default).lower() not in " ".join(lines).lower():
+    known = str(field.default).lower() in " ".join(lines).lower()
+    if field.default not in (None, "") and not known and field.where != "local":
         lines.append(
             f"Cloudflare uses V({str(field.default).lower() if isinstance(field.default, bool) else field.default}) if you never set it."
         )

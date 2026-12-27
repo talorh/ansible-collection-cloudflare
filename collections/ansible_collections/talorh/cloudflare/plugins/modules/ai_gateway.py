@@ -1206,7 +1206,7 @@ DEFINITION = {
             "fields": {
                 "authorization": {"secret": True},
                 "content_type": {"nocase": True, "default": "json"},
-                "headers": {"map": True},
+                "headers": {"map": True, "private": True},
                 "url": {},
             }
         },
@@ -1349,7 +1349,7 @@ ARGUMENT_SPEC = {
         options={
             "authorization": dict(type="str", no_log=True),
             "content_type": dict(type="str", choices=["json", "protobuf"]),
-            "headers": dict(type="dict", required=True),
+            "headers": dict(type="dict", required=True, no_log=True),
             "url": dict(type="str", required=True),
         },
     ),

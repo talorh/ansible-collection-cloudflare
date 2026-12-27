@@ -24,6 +24,7 @@ ai_gateway:
     rate_limiting_interval: 0
     rate_limiting_limit: 0
   options:
+    otel.headers: {private: true}
     id: {description: "The name of the gateway, which is part of its address. Use lowercase letters, numbers and hyphens."}
     cache_invalidate_on_update: {required: false, optional: true, description: "Whether to empty the cache when you change the gateway."}
     cache_ttl: {required: false, optional: true, description: "How long to cache replies, in seconds. Use `0` to turn off the cache."}
@@ -116,6 +117,7 @@ ai_search_instance:
   notes:
     - Cloudflare can undo a change made while a new instance starts its first index. If that happens, the next run makes the change again.
   options:
+    source_params.web_crawler.parse_options.include_headers: {private: true}
     namespace: {type: str, where: path, required: true, description: "The name of the namespace. Every account has one called `default`."}
     id: {description: "The name of the instance."}
   examples:

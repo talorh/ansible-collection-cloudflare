@@ -1333,7 +1333,7 @@ DEFINITION = {
                             "fields": {
                                 "browser_rendering_wait_until": {"nocase": True},
                                 "content_selector": {"fields": {"path": {}, "selector": {}}},
-                                "include_headers": {"map": True},
+                                "include_headers": {"map": True, "private": True},
                                 "include_images": {},
                                 "specific_sitemaps": {},
                                 "use_browser_rendering": {},
@@ -1535,7 +1535,7 @@ ARGUMENT_SPEC = {
                                     "selector": dict(type="str", required=True),
                                 },
                             ),
-                            "include_headers": dict(type="dict"),
+                            "include_headers": dict(type="dict", no_log=True),
                             "include_images": dict(type="bool"),
                             "specific_sitemaps": dict(type="list", elements="str"),
                             "use_browser_rendering": dict(type="bool"),

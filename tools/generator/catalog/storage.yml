@@ -189,7 +189,7 @@ r2_custom_domain:
         domain: images.example.com
         zone_id: 023e105f4ecef8ad9ca31a8372d0c353
         enabled: true
-        min_tls: "1.2"
+        min_tls: "1.3"
 
 r2_managed_domain:
   title: the public r2.dev address of a bucket
@@ -355,6 +355,7 @@ workers_kv:
   examples:
     - name: Turn on maintenance mode
       options: {namespace_id: app-settings, key_name: maintenance, value: "on", metadata: {changed_by: ansible}}
+      task: {no_log: true}
 
 pipeline_stream:
   title: Pipelines streams

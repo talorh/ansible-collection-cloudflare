@@ -2,18 +2,18 @@
 ---
 - name: Manage Pages projects
   talorh.cloudflare.pages_project:
-    account_id: "{{ item['account_id'] | default(workers_account_id, true) | default(omit, true) }}"
-    name: "{{ item['name'] | default(omit) }}"
-    build_config: "{{ item['build_config'] | default(omit) }}"
-    deployment_configs: "{{ item['deployment_configs'] | default(omit) }}"
-    production_branch: "{{ item['production_branch'] | default(omit) }}"
-    source: "{{ item['source'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ workers_pages_projects }}"
+    account_id: "{{ workers_pages_projects[item]['account_id'] | default(workers_account_id, true) | default(omit, true) }}"
+    name: "{{ workers_pages_projects[item]['name'] | default(omit) }}"
+    build_config: "{{ workers_pages_projects[item]['build_config'] | default(omit) }}"
+    deployment_configs: "{{ workers_pages_projects[item]['deployment_configs'] | default(omit) }}"
+    production_branch: "{{ workers_pages_projects[item]['production_branch'] | default(omit) }}"
+    source: "{{ workers_pages_projects[item]['source'] | default(omit) }}"
+    update_secrets: "{{ workers_pages_projects[item]['update_secrets'] | default(omit) }}"
+    state: "{{ workers_pages_projects[item]['state'] | default('present') }}"
+  loop: "{{ range(workers_pages_projects | length) | list }}"
   loop_control:
-    label: "{{ item['name'] | default('') }} {{ item['production_branch'] | default('') }}"
-  when: item['state'] | default('present') == __workers_state
+    label: "{{ workers_pages_projects[item]['name'] | default('') }} {{ workers_pages_projects[item]['production_branch'] | default('') }}"
+  when: workers_pages_projects[item]['state'] | default('present') == __workers_state
   register: workers_pages_projects_result
   no_log: "{{ workers_hide_secrets }}"
   tags:

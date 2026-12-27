@@ -36,8 +36,10 @@ A path can also hold {scope}, which becomes accounts/<id> or zones/<id>.
 from __future__ import annotations
 
 import re
+import traceback
 
 from ansible.module_utils.basic import AnsibleModule, env_fallback
+from ansible.module_utils.common.text.converters import to_native
 
 from ansible_collections.talorh.cloudflare.plugins.module_utils.client import (
     CloudflareClient,
@@ -48,17 +50,19 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.client import (
 from ansible_collections.talorh.cloudflare.plugins.module_utils.fields import (
     differences,
     from_wire,
+    is_empty,
     merge,
     same,
     to_wire,
     unknown_secrets,
     writable,
 )
-from ansible_collections.talorh.cloudflare.plugins.module_utils.references import References
+from ansible_collections.talorh.cloudflare.plugins.module_utils.references import AmbiguousReference, References
 
 HOLE = re.compile(r"\{(\w+)\}")
 CLOUDFLARE_ID = re.compile(r"^[0-9a-f]{32}$")
 LIST_WAITS, LIST_PAUSE = 15, 2  # up to 30 seconds
+HIDDEN = "VALUE_HIDDEN"
 SCOPES = {"account_id": "accounts", "zone_id": "zones"}
 
 
@@ -91,7 +95,10 @@ class Resource:
         """Turn an account or zone name into its ID."""
         for option, kind in SCOPES.items():
             value = self.params.get(option)
-            if not value or CLOUDFLARE_ID.match(value):
+            if value and CLOUDFLARE_ID.match(value.lower()):
+                self.params[option] = value.lower()
+                continue
+            if not value:
                 continue
             found = [i for i in self.client.paginate("/" + kind, {"name": value}) if i.get("name") == value]
             if len(found) != 1:
@@ -118,7 +125,10 @@ class Resource:
                 return
             raise ResourceError(message)
 
-        References(self).resolve(on_missing)
+        try:
+            References(self).resolve(on_missing)
+        except AmbiguousReference as error:
+            raise ResourceError(str(error))
 
     def prepare(self):
         """Adjust the options before anything is looked up. Subclasses use this."""
@@ -248,15 +258,27 @@ class Resource:
         """Return every existing object whose identifying options equal the user's."""
         options = [n for n in self.match_options() if self.params.get(n) is not None]
         if not options:
-            needed = " or ".join(
-                ["id", "all of " + ", ".join(self.match_options())] if self.match_options() else ["id"]
-            )
+            names = self.match_options()
+            some = ("one or more of " if len(names) > 1 else "") + ", ".join(names)
+            needed = " or ".join(["id", some] if names else ["id"])
             raise ResourceError("Set %s so the module can tell which %s you mean." % (needed, self.label))
+        empty = [n for n in options if self.params[n] in ("", [], {})]
+        if empty:
+            # An empty value would match every object that has nothing there.
+            raise ResourceError(
+                "%s is empty, so it can't say which %s you mean. Give it a value or leave it out."
+                % (", ".join(empty), self.label)
+            )
         known = self.definition.get("query") or {}
         query = dict((parameter, self.option(path)) for path, parameter in known.items())
         wanted = to_wire(self.fields, dict((n, self.params[n]) for n in options))
         by_wire = dict((self.fields[n].get("wire", n), self.fields[n]) for n in options if n in self.fields)
-        found = [item for item in self.all(query) if all(same(by_wire[w], v, item.get(w)) for w, v in wanted.items())]
+        # A value that Cloudflare leaves out identifies nothing, or the module would take the first object it sees.
+        found = [
+            item
+            for item in self.all(query)
+            if all(item.get(w) is not None and same(by_wire[w], v, item.get(w)) for w, v in wanted.items())
+        ]
         # A few lists repeat an object on every page.
         return list(dict((self.identify(item) or index, item) for index, item in enumerate(found)).values())
 
@@ -277,6 +299,11 @@ class Resource:
     def present(self):
         """Create or update the object, and return (changed, before, after)."""
         current = self.existing()
+        if current is None and self.params.get("id") and "id" not in self.fields and not self.orphan:
+            # Creating one instead would make another object on every run.
+            raise ResourceError(
+                "There is no %s with the id %s. Remove id to create one." % (self.label, self.params["id"])
+            )
         desired = self.wanted(current)
         if current is None or (self.is_off(current) and self.definition["create"] != self.definition.get("update")):
             return self.create(desired)
@@ -378,10 +405,13 @@ class Resource:
                 "which gives it a new ID." % (", ".join(fixed), self.label)
             )
         body = merge(self.fields, writable(self.fields, current), desired)
+        # Check everything that creating needs before the old object goes, or nothing would be left.
+        self.check_secrets(self.fields, body, "create")
         if self.check_mode:
+            self.preview("create", None, body)
             return True, current, body
         self.call("delete", object_id)
-        return True, current, self.settle(self.call("create", body=body), body)
+        return True, current, self.create(body)[2]
 
     def settle(self, reply, sent, object_id=None):
         """Return the object after a write, reading it back when the reply doesn't include it."""
@@ -406,7 +436,7 @@ class Resource:
         except CloudflareError as error:
             if not self.is_missing(error):
                 raise
-            return False, None, None
+            # It was there a moment ago, so it is gone because of this run or a retry of its request.
         if self.is_setting:
             # Deleting a setting returns it to its default, which it may already have had.
             return self.get(None) != current, current, None
@@ -426,24 +456,79 @@ class Resource:
         return bool(gone) and all(current.get(name) in values for name, values in gone.items())
 
 
-def secret_free(tree, body):
-    """Replace secret values so they never reach --diff output."""
+def _plain(name):
+    return name.replace("_", "").replace("-", "").lower()
+
+
+def _hide(value, parts):
+    """Replace what is at a path. A path goes through every item of a list, and ignores how a name is cased."""
+    if isinstance(value, list):
+        return [_hide(item, parts) for item in value]
+    if not isinstance(value, dict):
+        return value
+    out = {}
+    for key, inner in value.items():
+        if _plain(key) != parts[0]:
+            out[key] = inner
+        elif len(parts) > 1:
+            out[key] = _hide(inner, parts[1:])
+        else:
+            out[key] = inner if inner in (None, "") else HIDDEN
+    return out
+
+
+def secret_free(tree, body, sensitive=()):
+    """Replace secret values so they never reach --diff output.
+
+    sensitive lists the paths of secrets that Cloudflare makes itself, which aren't options and so aren't in the tree.
+    """
+    for path in sensitive or ():
+        body = _hide(body, [_plain(part) for part in path.split(".")])
+    return _options_secret_free(tree, body)
+
+
+def masked_values(paths, params):
+    """Return the secret values at option paths that argument specs can't mark, where * stands for any name."""
+    found = set()
+
+    def walk(value, parts):
+        if isinstance(value, list):
+            for item in value:
+                walk(item, parts)
+        elif not parts:
+            if isinstance(value, (str, bytes)) and value:
+                found.add(to_native(value))
+        elif isinstance(value, dict):
+            for inner in value.values() if parts[0] == "*" else [value.get(parts[0])]:
+                walk(inner, parts[1:])
+
+    for path in paths or ():
+        walk(params, path.split("."))
+    return found
+
+
+def _options_secret_free(tree, body):
     if not isinstance(body, dict):
         return body
     out = {}
     for name, value in body.items():
         field = tree.get(name, {})
         nested = field.get("fields")
-        if field.get("secret") and value not in (None, ""):
-            value = "VALUE_HIDDEN"
+        if (field.get("secret") or field.get("private")) and value not in (None, "", [], {}):
+            value = HIDDEN
         elif nested and field.get("map") and isinstance(value, dict):
-            value = dict((k, secret_free(nested, v)) for k, v in value.items())
+            value = dict((k, _options_secret_free(nested, v)) for k, v in value.items())
         elif nested and isinstance(value, list):
-            value = [secret_free(nested, v) for v in value]
+            value = [_options_secret_free(nested, v) for v in value]
         elif nested:
-            value = secret_free(nested, value)
+            value = _options_secret_free(nested, value)
         out[name] = value
     return out
+
+
+def unexpected(error):
+    """Say that a failure is a bug in the module, so it gets reported and not worked around."""
+    return "The module failed in a way it should handle (%s: %s). Please report it." % (type(error).__name__, error)
 
 
 def run_module(definition, argument_spec, resource_class=Resource, **kwargs):
@@ -451,6 +536,7 @@ def run_module(definition, argument_spec, resource_class=Resource, **kwargs):
     spec = auth_argument_spec()
     spec.update(argument_spec)
     module = AnsibleModule(argument_spec=spec, supports_check_mode=True, **kwargs)
+    module.no_log_values.update(masked_values(definition.get("masked"), module.params))
     try:
         client = CloudflareClient.from_params(module.params)
         resource = resource_class(client, definition, module.params, module.check_mode)
@@ -463,6 +549,8 @@ def run_module(definition, argument_spec, resource_class=Resource, **kwargs):
         module.fail_json(msg=str(error))
     except CloudflareError as error:
         module.fail_json(msg=error.message, **error.as_result())
+    except Exception as error:  # a reply in a shape nobody expected
+        module.fail_json(msg=unexpected(error), exception=traceback.format_exc())
     for warning in resource.warnings:
         module.warn(warning)
     module.exit_json(**present_result(resource, changed, before, after))
@@ -475,5 +563,8 @@ def present_result(resource, changed, before, after):
     result = dict(changed=changed, resource=new if new is not None else {})
     result["id"] = resource.identify(after if after is not None else before)
     if changed:
-        result["diff"] = dict(before=secret_free(tree, old) or {}, after=secret_free(tree, new) or {})
+        sensitive = resource.definition.get("sensitive")
+        result["diff"] = dict(
+            before=secret_free(tree, old, sensitive) or {}, after=secret_free(tree, new, sensitive) or {}
+        )
     return result

@@ -113,5 +113,36 @@ def test_the_multi_account_example_applies_and_settles(project, environment):
     assert set(project.changed("site.yml", "--check", *args).values()) == {0}
 
 
+def test_the_multi_account_example_can_be_checked_before_anything_exists(project):
+    # A DNS record there looks up the ID of a tunnel that the same run creates.
+    for name in ("inventory", "group_vars", "host_vars"):
+        shutil.rmtree(project.folder / name)
+        shutil.copytree(ROOT / "examples/multi-account" / name, project.folder / name)
+    first = project.changed("site.yml", "--check", "-i", "inventory/production.yml", *EXTRA_VARS)
+    assert all(first.values()), first
+
+
+def test_a_tag_applies_one_part_and_leaves_the_rest(project):
+    assert project.changed("site.yml", "--tags", "zone_settings")["example.com"] > 0
+    assert project.changed("site.yml", "--check", "--tags", "zone")["example.com"] == 0
+    assert project.changed("site.yml", "--check", "--tags", "dns_records")["example.com"] > 0
+    assert project.changed("site.yml", "--skip-tags", "zone")["example.com"] > 0
+    assert set(project.changed("site.yml", "--check").values()) == {0}
+
+
+def test_a_zone_that_fails_does_not_stop_the_others(project):
+    (project.folder / "inventory/hosts.yml").write_text(
+        (project.folder / "inventory/hosts.yml")
+        .read_text(encoding="utf-8")
+        .replace("        example.com:\n", "        example.com:\n        missing.example:\n"),
+        encoding="utf-8",
+    )
+    folder = project.folder / "host_vars/missing.example"
+    shutil.copytree(project.folder / "host_vars/example.com", folder)
+    recap = project.run("site.yml", ok=False).rpartition("PLAY RECAP")[2]
+    assert re.search(r"^missing.example\s*:.*failed=1", recap, re.M), recap
+    assert re.search(r"^example.com\s*:.*changed=[1-9].*failed=0", recap, re.M), recap
+
+
 def test_a_mistyped_inventory_stops_the_run(project):
     project.run("site.yml", "-i", "inventory/prodution.yml", ok=False)

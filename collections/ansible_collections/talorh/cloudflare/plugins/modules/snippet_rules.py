@@ -48,16 +48,6 @@ options:
           - The snippet to run.
         type: str
         required: true
-  update_secrets:
-    description:
-      - When to send values that Cloudflare doesn't show again, such as passwords and keys.
-      - With V(on_create) they are sent when the object is created, and may be sent along with other changes.
-      - With V(always) they are sent on every run, which always reports a change.
-    type: str
-    choices:
-      - on_create
-      - always
-    default: on_create
   state:
     description:
       - Whether the list of Snippet rules should exist.
@@ -79,14 +69,14 @@ seealso:
 """
 
 EXAMPLES = r"""
-- name: Run the snippet on the shop
+- name: Run the snippet on the docs
   talorh.cloudflare.snippet_rules:
     zone_id: example.com
     rules:
       - snippet_name: add_header
-        description: Shop pages
+        description: Docs pages
         enabled: true
-        expression: starts_with(http.request.uri.path, "/shop/")
+        expression: starts_with(http.request.uri.path, "/docs/")
     state: present
 """
 
@@ -142,19 +132,22 @@ resource:
       type: str
 """
 
-from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import run_module, scope_argument_spec
+from ansible_collections.talorh.cloudflare.plugins.module_utils.delivery import SnippetRules
+from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import (
+    run_module,
+    scope_argument_spec,
+)
 
 DEFINITION = {
     "name": "snippet_rules",
     "fields": {
         "rules": {
-            "hidden": True,
             "fields": {
                 "description": {"kept": True},
                 "enabled": {"default": False},
                 "expression": {},
                 "snippet_name": {},
-            },
+            }
         }
     },
     "create": ["PUT", "/zones/{zone_id}/snippets/snippet_rules"],
@@ -162,6 +155,7 @@ DEFINITION = {
     "update": ["PUT", "/zones/{zone_id}/snippets/snippet_rules"],
     "delete": ["DELETE", "/zones/{zone_id}/snippets/snippet_rules"],
     "required": ["rules"],
+    "gone": {"rules": [[]]},
     "missing": [10003],
 }
 
@@ -177,13 +171,12 @@ ARGUMENT_SPEC = {
             "snippet_name": dict(type="str", required=True),
         },
     ),
-    "update_secrets": dict(type="str", choices=["on_create", "always"], default="on_create"),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }
 
 
 def main():
-    run_module(DEFINITION, ARGUMENT_SPEC)
+    run_module(DEFINITION, ARGUMENT_SPEC, resource_class=SnippetRules)
 
 
 if __name__ == "__main__":

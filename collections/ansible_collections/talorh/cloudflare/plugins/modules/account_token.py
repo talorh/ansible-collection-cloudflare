@@ -361,6 +361,7 @@ DEFINITION = {
     "list": "/accounts/{account_id}/tokens",
     "match": ["name"],
     "required": ["name", "policies"],
+    "sensitive": ["value"],
 }
 
 ARGUMENT_SPEC = {

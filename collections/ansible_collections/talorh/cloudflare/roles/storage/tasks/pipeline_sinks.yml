@@ -2,23 +2,22 @@
 ---
 - name: Manage Pipelines sinks
   talorh.cloudflare.pipeline_sink:
-    account_id: "{{ item['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
-    id: "{{ item['id'] | default(omit) }}"
-    config: "{{ item['config'] | default(omit) }}"
-    format: "{{ item['format'] | default(omit) }}"
-    name: "{{ item['name'] | default(omit) }}"
-    schema: "{{ item['schema'] | default(omit) }}"
-    type: "{{ item['type'] | default(omit) }}"
-    match_on: "{{ item['match_on'] | default(omit) }}"
-    recreate: "{{ item['recreate'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ storage_pipeline_sinks }}"
+    account_id: "{{ storage_pipeline_sinks[item]['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
+    id: "{{ storage_pipeline_sinks[item]['id'] | default(omit) }}"
+    config: "{{ storage_pipeline_sinks[item]['config'] | default(omit) }}"
+    format: "{{ storage_pipeline_sinks[item]['format'] | default(omit) }}"
+    name: "{{ storage_pipeline_sinks[item]['name'] | default(omit) }}"
+    schema: "{{ storage_pipeline_sinks[item]['schema'] | default(omit) }}"
+    type: "{{ storage_pipeline_sinks[item]['type'] | default(omit) }}"
+    match_on: "{{ storage_pipeline_sinks[item]['match_on'] | default(omit) }}"
+    recreate: "{{ storage_pipeline_sinks[item]['recreate'] | default(omit) }}"
+    update_secrets: "{{ storage_pipeline_sinks[item]['update_secrets'] | default(omit) }}"
+    state: "{{ storage_pipeline_sinks[item]['state'] | default('present') }}"
+  loop: "{{ range(storage_pipeline_sinks | length) | list }}"
   loop_control:
-    label: "{{ item['name'] | default('') }} {{ item['type'] | default('') }}"
-  when: item['state'] | default('present') == __storage_state
+    label: "{{ storage_pipeline_sinks[item]['name'] | default('') }} {{ storage_pipeline_sinks[item]['type'] | default('') }}"
+  when: storage_pipeline_sinks[item]['state'] | default('present') == __storage_state
   register: storage_pipeline_sinks_result
-  no_log: "{{ storage_hide_secrets }}"
   tags:
     - storage
     - storage_pipeline_sinks

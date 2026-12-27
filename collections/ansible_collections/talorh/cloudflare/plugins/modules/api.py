@@ -62,6 +62,8 @@ attributes:
   idempotent:
     description: Every request except a V(GET) is sent each time, and reported as a change.
     support: none
+notes:
+  - The module can't know which values are secret. Set C(no_log=true) on a task that sends or reads one.
 seealso:
   - module: talorh.cloudflare.resource_info
 """
@@ -129,6 +131,9 @@ messages:
   elements: raw
 """
 
+import re
+import traceback
+
 from ansible.module_utils.basic import AnsibleModule
 
 from ansible_collections.talorh.cloudflare.plugins.module_utils.client import (
@@ -142,7 +147,10 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
     Resource,
     ResourceError,
     scope_argument_spec,
+    unexpected,
 )
+
+UNSAFE_PATH = re.compile(r"(^|/)\.\.?(/|$)|[?#\x00-\x20\x7f]")
 
 ARGUMENT_SPEC = dict(
     dict(
@@ -160,6 +168,8 @@ def send(params, check_mode, client=None):
     """Send the request and return the module's result."""
     client = client or CloudflareClient.from_params(params)
     template = "/" + params["path"].lstrip("/")
+    if UNSAFE_PATH.search(template):
+        raise ResourceError("path can't contain .., ?, # or control characters. Put query parameters in query.")
     needed = HOLE.findall(template)
     unknown = [n for n in needed if n not in SCOPES]
     if unknown:
@@ -189,6 +199,8 @@ def main():
         module.fail_json(msg=str(error))
     except CloudflareError as error:
         module.fail_json(msg=error.message, **error.as_result())
+    except Exception as error:  # a reply in a shape nobody expected
+        module.fail_json(msg=unexpected(error), exception=traceback.format_exc())
     module.exit_json(**result)
 
 

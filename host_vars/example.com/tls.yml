@@ -1,0 +1,5 @@
+---
+# Every kind of TLS object: examples/tls.yml
+# Cloudflare tests what your origin supports and uses post-quantum hybrid key exchange where it can.
+tls_origin_key_exchange:
+  enabled: true

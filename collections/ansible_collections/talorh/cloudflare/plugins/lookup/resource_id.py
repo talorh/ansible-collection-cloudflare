@@ -83,6 +83,8 @@ options:
       - name: cloudflare_ca_path
 notes:
   - Ansible runs a lookup before the task, so the object has to exist by then.
+  - In check mode an object that an earlier task would create isn't there yet. The lookup then warns and returns the
+    name, so the run can go on.
 seealso:
   - module: talorh.cloudflare.resource_info
 """
@@ -111,24 +113,35 @@ _raw:
 
 from ansible.errors import AnsibleLookupError
 from ansible.plugins.lookup import LookupBase
+from ansible.utils.display import Display
 
 from ansible_collections.talorh.cloudflare.plugins.module_utils.client import CloudflareClient, CloudflareError
 from ansible_collections.talorh.cloudflare.plugins.module_utils.info import Reader
 from ansible_collections.talorh.cloudflare.plugins.module_utils.registry import REGISTRY
 from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import SCOPES, ResourceError
 
+display = Display()
+
 CONNECTION = ("api_token", "api_key", "api_email", "api_base_url", "ca_path")
 
 
-def find_ids(client, names, resource, name_option=None, inside=None, account_id=None, zone_id=None):
-    """Return the ID of the one object with each name."""
+def find_ids(client, names, resource, name_option=None, inside=None, account_id=None, zone_id=None, missing=None):
+    """Return the ID of the one object with each name.
+
+    missing is called with the name of each one that isn't there, and the name stands in for its ID.
+    """
     scope = dict((k, v) for k, v in dict(account_id=account_id, zone_id=zone_id).items() if v)
     reader = Reader(client, resource, inside=inside, **needed(resource, scope))
     option = name_option or (reader.definition.get("match") or ["name"])[0]
-    everything = [(owner.identify(body), reader.as_result(owner, body).get(option)) for owner, body in reader.read()]
+    everything = [
+        (owner.identify(body), reader.as_result(owner, body, True).get(option)) for owner, body in reader.read()
+    ]
     found = []
     for name in names:
         ids = [object_id for object_id, known in everything if known == name]
+        if not ids and missing is not None:
+            missing(name)
+            ids = [name]
         if len(ids) != 1:
             raise ResourceError("%s: found %d with %s=%s, and need exactly one." % (resource, len(ids), option, name))
         found.append(ids[0])
@@ -149,6 +162,14 @@ class LookupModule(LookupBase):
     def run(self, terms, variables=None, **kwargs):
         self.set_options(var_options=variables, direct=kwargs)
         given = dict((name, self.get_option(name)) for name in CONNECTION)
+        resource = self.get_option("resource")
+
+        def not_yet(name):
+            display.warning(
+                "resource_id: there is no %s called %s yet, so check mode uses the name in place of its ID. "
+                "This is fine if an earlier task creates it." % (resource, name)
+            )
+
         try:
             return find_ids(
                 CloudflareClient.from_params(given),
@@ -158,6 +179,7 @@ class LookupModule(LookupBase):
                 self.get_option("inside"),
                 self.get_option("account_id"),
                 self.get_option("zone_id"),
+                not_yet if (variables or {}).get("ansible_check_mode") else None,
             )
         except (CloudflareError, ResourceError) as error:
             raise AnsibleLookupError("resource_id: %s" % error) from error

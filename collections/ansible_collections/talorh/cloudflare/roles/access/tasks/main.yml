@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ access_api_token | default(omit, true) }}"
+      api_key: "{{ access_api_key | default(omit, true) }}"
+      api_email: "{{ access_api_email | default(omit, true) }}"
       api_base_url: "{{ access_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ access_api_timeout }}"
+      api_retries: "{{ access_api_retries }}"
       ca_path: "{{ access_ca_path | default(omit, true) }}"
+      validate_certs: "{{ access_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __access_part }}.yml"
@@ -31,7 +36,24 @@
       when: lookup('ansible.builtin.vars', 'access_' ~ __access_part) | length > 0
       vars:
         __access_state: present
-      tags: [always]
+      tags:
+        - access
+        - access_organization
+        - access_trusted_accounts
+        - access_key_rotation
+        - access_identity_providers
+        - access_custom_pages
+        - access_tags
+        - access_service_tokens
+        - access_mtls_certificates
+        - access_mtls_hostnames
+        - access_groups
+        - access_policies
+        - access_targets
+        - access_applications
+        - access_ssh_certificates
+        - access_mcp_servers
+        - access_mcp_portals
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __access_part }}.yml"
@@ -56,4 +78,18 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __access_state: absent
-      tags: [always]
+      tags:
+        - access
+        - access_mcp_portals
+        - access_mcp_servers
+        - access_ssh_certificates
+        - access_applications
+        - access_targets
+        - access_policies
+        - access_groups
+        - access_mtls_certificates
+        - access_service_tokens
+        - access_tags
+        - access_custom_pages
+        - access_identity_providers
+        - access_trusted_accounts

@@ -360,11 +360,11 @@ seealso:
 """
 
 EXAMPLES = r"""
-- name: Try the new checkout with a tenth of the visitors
+- name: Try the new search with a tenth of the visitors
   talorh.cloudflare.flagship_flag:
     account_id: Example Company
-    app_id: shop
-    key: new-checkout
+    app_id: website
+    key: new-search
     enabled: true
     variations:
       "on": true

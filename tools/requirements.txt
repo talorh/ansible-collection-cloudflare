@@ -1,7 +1,9 @@
-# What `make` needs. CI installs the same versions.
+# What `make` needs, on Python 3.13 or later. CI also runs lint and sanity on the older ansible-core versions that
+# Red Hat's certification checks use.
 ansible-core==2.22.1
 ansible-lint==26.4.0
 molecule==26.12.0
+molecule-plugins[podman]==26.11.0
 pytest==9.2.0
 pyyaml==6.0.5
 ruff==0.17.8

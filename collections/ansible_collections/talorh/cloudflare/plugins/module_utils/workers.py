@@ -11,6 +11,7 @@ import os
 from ansible.module_utils.common.text.converters import to_bytes, to_text
 
 from ansible_collections.talorh.cloudflare.plugins.module_utils import multipart
+from ansible_collections.talorh.cloudflare.plugins.module_utils.client import quote_segment
 from ansible_collections.talorh.cloudflare.plugins.module_utils.fields import merge, writable
 from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import Resource, ResourceError
 
@@ -114,7 +115,7 @@ class Assets:
 
     def upload(self, client, account, script):
         """Upload the files Cloudflare doesn't have yet, and return the token that stands for all of them."""
-        path = "/accounts/%s/workers/scripts/%s/assets-upload-session" % (account, script)
+        path = "/accounts/%s/workers/scripts/%s/assets-upload-session" % (quote_segment(account), quote_segment(script))
         session = client.result("POST", path, body={"manifest": self.manifest})
         done = session["jwt"]
         by_hash = dict((entry["hash"], key) for key, entry in self.manifest.items())
@@ -342,6 +343,14 @@ class PagesProject(Resource):
                 for name, field in self.fields["deployment_configs"]["fields"][stage]["fields"].items():
                     wire = field.get("wire", name)
                     if field.get("map") and isinstance(wanted.get(wire), dict):
-                        removed = set(before.get(wire) or {}) - set(wanted[wire])
-                        wanted[wire] = dict(wanted[wire], **dict.fromkeys(removed))
+                        there = before.get(wire) or {}
+                        removed = set(there) - set(wanted[wire])
+                        # An update adds to what is there, so what hasn't changed stays out. That matters for a
+                        # secret, which Cloudflare never returns: sending it back without its value would blank it.
+                        changed = dict(
+                            (key, value)
+                            for key, value in wanted[wire].items()
+                            if value != there.get(key) and value != {"type": "secret_text"}
+                        )
+                        wanted[wire] = dict(changed, **dict.fromkeys(removed))
         return super().call(action, object_id, body)

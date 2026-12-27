@@ -173,6 +173,7 @@ DEFINITION = {
     "required": ["cert_id", "enabled"],
     "gone": {"enabled": [None]},
     "dead": {"status": ["deleted", "pending_deletion"]},
+    "sensitive": ["private_key"],
 }
 
 ARGUMENT_SPEC = {

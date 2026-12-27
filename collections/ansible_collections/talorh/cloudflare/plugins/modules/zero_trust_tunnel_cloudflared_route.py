@@ -43,7 +43,8 @@ options:
     type: str
   virtual_network_id:
     description:
-      - The ID or name of the virtual network. The default is your default virtual network.
+      - The ID or name of the virtual network. The default is your default virtual network, and the module
+        only looks for the route there.
     type: str
   match_on:
     description:
@@ -138,7 +139,8 @@ resource:
       sample: f70ff985-a4ef-4643-bbbc-4a0ed4fc8415
     virtual_network_id:
       description:
-        - The ID of the virtual network. The default is your default virtual network.
+        - The ID of the virtual network. The default is your default virtual network, and the module only
+          looks for the route there.
       returned: when Cloudflare returns it
       type: str
       sample: f70ff985-a4ef-4643-bbbc-4a0ed4fc8415
@@ -148,7 +150,11 @@ id:
   type: str
 """
 
-from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import run_module, scope_argument_spec
+from ansible_collections.talorh.cloudflare.plugins.module_utils.zero_trust import TunnelRoute
+from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import (
+    run_module,
+    scope_argument_spec,
+)
 
 DEFINITION = {
     "name": "zero_trust_tunnel_cloudflared_route",
@@ -205,7 +211,7 @@ ARGUMENT_SPEC = {
 
 
 def main():
-    run_module(DEFINITION, ARGUMENT_SPEC)
+    run_module(DEFINITION, ARGUMENT_SPEC, resource_class=TunnelRoute)
 
 
 if __name__ == "__main__":

@@ -83,7 +83,7 @@ seealso:
 """
 
 EXAMPLES = r"""
-- name: Also share with the insurance account
+- name: Also share with another account
   talorh.cloudflare.share_recipient:
     account_id: Example Company
     share_id: 3fd85f74b32742f1bff64a85009dda07

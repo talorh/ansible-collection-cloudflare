@@ -4,6 +4,7 @@ _area:
   scope: account
 
 magic_wan_gre_tunnel:
+  sensitive: [gre_tunnel.bgp.md5_key, modified_gre_tunnel.bgp.md5_key]
   title: GRE tunnels
   singular: GRE tunnel
   permissions: [Magic Transit Write, Magic WAN Write]
@@ -32,6 +33,7 @@ magic_wan_gre_tunnel:
         health_check: {enabled: true, rate: mid, type: request}
 
 magic_wan_ipsec_tunnel:
+  sensitive: [ipsec_tunnel.bgp.md5_key, modified_ipsec_tunnel.bgp.md5_key, ipsec_tunnel.psk, modified_ipsec_tunnel.psk]
   title: IPsec tunnels
   singular: IPsec tunnel
   permissions: [Magic Transit Write, Magic WAN Write]
@@ -182,6 +184,7 @@ magic_transit_site_acl:
         forward_locally: true
 
 magic_transit_connector:
+  sensitive: [license_key]
   title: Cloudflare One Appliances
   singular: appliance
   permissions: [Magic WAN Write]

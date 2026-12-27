@@ -2,25 +2,24 @@
 ---
 - name: Manage custom certificates
   talorh.cloudflare.custom_ssl:
-    zone_id: "{{ item['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
-    id: "{{ item['id'] | default(omit) }}"
-    bundle_method: "{{ item['bundle_method'] | default(omit) }}"
-    certificate: "{{ item['certificate'] | default(omit) }}"
-    custom_csr_id: "{{ item['custom_csr_id'] | default(omit) }}"
-    deploy: "{{ item['deploy'] | default(omit) }}"
-    geo_restrictions: "{{ item['geo_restrictions'] | default(omit) }}"
-    policy: "{{ item['policy'] | default(omit) }}"
-    private_key: "{{ item['private_key'] | default(omit) }}"
-    type: "{{ item['type'] | default(omit) }}"
-    recreate: "{{ item['recreate'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ tls_custom_certificates }}"
+    zone_id: "{{ tls_custom_certificates[item]['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
+    id: "{{ tls_custom_certificates[item]['id'] | default(omit) }}"
+    bundle_method: "{{ tls_custom_certificates[item]['bundle_method'] | default(omit) }}"
+    certificate: "{{ tls_custom_certificates[item]['certificate'] | default(omit) }}"
+    custom_csr_id: "{{ tls_custom_certificates[item]['custom_csr_id'] | default(omit) }}"
+    deploy: "{{ tls_custom_certificates[item]['deploy'] | default(omit) }}"
+    geo_restrictions: "{{ tls_custom_certificates[item]['geo_restrictions'] | default(omit) }}"
+    policy: "{{ tls_custom_certificates[item]['policy'] | default(omit) }}"
+    private_key: "{{ tls_custom_certificates[item]['private_key'] | default(omit) }}"
+    type: "{{ tls_custom_certificates[item]['type'] | default(omit) }}"
+    recreate: "{{ tls_custom_certificates[item]['recreate'] | default(omit) }}"
+    update_secrets: "{{ tls_custom_certificates[item]['update_secrets'] | default(omit) }}"
+    state: "{{ tls_custom_certificates[item]['state'] | default('present') }}"
+  loop: "{{ range(tls_custom_certificates | length) | list }}"
   loop_control:
-    label: "{{ item['id'] | default('custom certificate') }}"
-  when: item['state'] | default('present') == __tls_state
+    label: "{{ tls_custom_certificates[item]['id'] | default('custom certificate') }}"
+  when: tls_custom_certificates[item]['state'] | default('present') == __tls_state
   register: tls_custom_certificates_result
-  no_log: "{{ tls_hide_secrets }}"
   tags:
     - tls
     - tls_custom_certificates

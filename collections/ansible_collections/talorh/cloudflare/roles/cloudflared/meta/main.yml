@@ -1,7 +1,7 @@
 ---
 galaxy_info:
   author: Talor Holloway
-  description: Install cloudflared and run any number of hardened Cloudflare Tunnel connectors on Linux and Windows
+  description: Install cloudflared and run any number of Cloudflare Tunnel connectors as locked-down services on Linux and Windows
   license: MIT
   min_ansible_version: "2.16"
   platforms:

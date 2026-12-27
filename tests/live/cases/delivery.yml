@@ -47,7 +47,7 @@ delivery.snippet:
 
 delivery.speed_test:
   - module: observatory_scheduled_test
-    options: {zone_id: "{{ env.zone }}", url: ansible-test.example.com/, region: us-central1, frequency: WEEKLY}
+    options: {zone_id: "{{ env.zone }}", url: "ansible-test.{{ env.zone }}/", region: us-central1, frequency: WEEKLY}
 
 delivery.web_analytics:
   - module: web_analytics_site

@@ -32,7 +32,7 @@ logpush_job:
         enabled: true
         destination_conf: "{{ vault_logpush_r2_destination }}"
         output_options:
-          field_names: [ClientIP, ClientRequestHost, ClientRequestMethod, ClientRequestURI, EdgeResponseStatus, EdgeStartTimestamp, RayID]
+          field_names: [ClientIP, ClientRequestHost, ClientRequestMethod, ClientRequestURI, ClientTLSKeyExchangeGroup, EdgeResponseStatus, EdgeStartTimestamp, OriginTLSKeyExchangeGroup, RayID]
           timestamp_format: rfc3339
     - name: Send Gateway DNS logs to Splunk
       options:

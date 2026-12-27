@@ -59,6 +59,7 @@ account_member:
       options: {email: former.employee@example.com}
 
 account_token:
+  sensitive: [value]
   title: account API tokens
   singular: account API token
   about: >-
@@ -106,6 +107,7 @@ account_token:
       options: {name: ansible-dns, status: disabled}
 
 api_token:
+  sensitive: [value]
   title: user API tokens
   singular: user API token
   about: >-
@@ -298,7 +300,7 @@ share_recipient:
     recipient_account_id: {wire: account_id, description: "The ID of the account that receives the share."}
     share_id: {description: "The ID of the share."}
   examples:
-    - name: Also share with the insurance account
+    - name: Also share with another account
       options: {share_id: 3fd85f74b32742f1bff64a85009dda07, recipient_account_id: 023e105f4ecef8ad9ca31a8372d0c353}
 
 share_resource:
@@ -321,6 +323,7 @@ share_resource:
         meta: {}
 
 oauth_client:
+  sensitive: [client_secret]
   title: OAuth clients
   singular: OAuth client
   about: >-
@@ -386,6 +389,7 @@ notification_policy_webhooks:
   about: Adds a webhook, such as a Slack or Microsoft Teams channel, that notification policies can send alerts to.
   docs: notifications/get-started/configure-webhooks/
   options:
+    url: {private: true}
     secret: {description: "Sent in the `cf-webhook-auth` header so the receiver can check that a call came from Cloudflare."}
   examples:
     - name: Send alerts to the operations channel

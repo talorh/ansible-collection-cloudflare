@@ -156,8 +156,8 @@ custom_hostname:
   examples:
     - name: Add a customer's domain
       options:
-        hostname: shop.customer.example
-        ssl: {method: txt, type: dv, settings: {min_tls_version: "1.2"}}
+        hostname: app.customer.example
+        ssl: {method: txt, type: dv, settings: {min_tls_version: "1.3"}}
       task: {register: customer}
     - name: Send one customer to a separate origin
       options: {hostname: big.customer.example, custom_origin_server: dedicated.example.com, ssl: {method: http, type: dv}}
@@ -267,7 +267,7 @@ origin_ca_certificate:
       options:
         csr: "{{ lookup('ansible.builtin.file', 'files/origin.csr') }}"
         hostnames: [example.com, "*.example.com"]
-        request_type: origin-rsa
+        request_type: origin-ecc
         requested_validity: 365
       task: {register: origin_certificate}
 
@@ -358,16 +358,18 @@ origin_tls_compliance_modes:
   plans: []
   gone: {value: [[]]}
   options:
-    value: {unordered: true, description: "The standards to follow. An empty list has no limits."}
+    value: {unordered: true, description: "The standards to follow: `pqh` for post-quantum hybrid key exchange, `fips`, or both. An empty list has no limits."}
+  notes:
+    - With `pqh`, an origin that only offers classical key exchange fails with error 525. Check every origin first, including the ones Workers fetch from.
   examples:
-    - name: Only use FIPS-approved key exchanges to the origin
-      options: {value: [fips]}
+    - name: Only use post-quantum hybrid key exchange to the origin
+      options: {value: [pqh]}
 
 zone_auto_origin_tls_kex:
   title: automatic origin key exchange
   permissions: [Zone Settings Write]
   singular: automatic origin key exchange setting
-  about: Lets Cloudflare pick the best key exchange for your origin, including post-quantum ones.
+  about: Lets Cloudflare test what your origins support and send the best key share first, which is the post-quantum hybrid one where they take it.
   docs: ssl/post-quantum-cryptography/pqc-to-origin/
   plans: []
   examples:

@@ -2,23 +2,22 @@
 ---
 - name: Manage Hyperdrive configurations
   talorh.cloudflare.hyperdrive_config:
-    account_id: "{{ item['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
-    id: "{{ item['id'] | default(omit) }}"
-    caching: "{{ item['caching'] | default(omit) }}"
-    integration: "{{ item['integration'] | default(omit) }}"
-    mtls: "{{ item['mtls'] | default(omit) }}"
-    name: "{{ item['name'] | default(omit) }}"
-    origin: "{{ item['origin'] | default(omit) }}"
-    origin_connection_limit: "{{ item['origin_connection_limit'] | default(omit) }}"
-    match_on: "{{ item['match_on'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ storage_hyperdrive_configurations }}"
+    account_id: "{{ storage_hyperdrive_configurations[item]['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
+    id: "{{ storage_hyperdrive_configurations[item]['id'] | default(omit) }}"
+    caching: "{{ storage_hyperdrive_configurations[item]['caching'] | default(omit) }}"
+    integration: "{{ storage_hyperdrive_configurations[item]['integration'] | default(omit) }}"
+    mtls: "{{ storage_hyperdrive_configurations[item]['mtls'] | default(omit) }}"
+    name: "{{ storage_hyperdrive_configurations[item]['name'] | default(omit) }}"
+    origin: "{{ storage_hyperdrive_configurations[item]['origin'] | default(omit) }}"
+    origin_connection_limit: "{{ storage_hyperdrive_configurations[item]['origin_connection_limit'] | default(omit) }}"
+    match_on: "{{ storage_hyperdrive_configurations[item]['match_on'] | default(omit) }}"
+    update_secrets: "{{ storage_hyperdrive_configurations[item]['update_secrets'] | default(omit) }}"
+    state: "{{ storage_hyperdrive_configurations[item]['state'] | default('present') }}"
+  loop: "{{ range(storage_hyperdrive_configurations | length) | list }}"
   loop_control:
-    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
-  when: item['state'] | default('present') == __storage_state
+    label: "{{ storage_hyperdrive_configurations[item]['name'] | default('') }} {{ storage_hyperdrive_configurations[item]['id'] | default('') }}"
+  when: storage_hyperdrive_configurations[item]['state'] | default('present') == __storage_state
   register: storage_hyperdrive_configurations_result
-  no_log: "{{ storage_hide_secrets }}"
   tags:
     - storage
     - storage_hyperdrive_configurations

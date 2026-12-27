@@ -14,7 +14,7 @@ source ~/.venvs/ansible/bin/activate
 python3 -m pip install ansible-core
 ```
 
-On Red Hat Enterprise Linux with AAP, use `ansible-navigator` and skip the install. See [navigator.md](navigator.md).
+On RHEL with AAP, use `ansible-navigator` and skip the install. See [navigator.md](navigator.md).
 
 ## 2. Clone the project
 
@@ -43,6 +43,8 @@ Three small edits:
 | `inventory/hosts.yml` | Replace `example.com` with your zone |
 | `host_vars/example.com/` | Rename the folder to your zone |
 
+The folder holds two sample files, `dns.yml` and `zone.yml`. The export in step 5 replaces them with what your zone has. If either still shows the sample afterwards, delete it before step 6.
+
 Check that Ansible sees them:
 
 ```bash
@@ -59,10 +61,9 @@ This only reads. It writes a vars file for each area that has something in it, s
 
 ## 6. Make a change
 
-Add a record to `host_vars/your-zone.com/dns.yml`:
+Add this item to the `dns_records` list in `host_vars/your-zone.com/dns.yml`. Don't repeat the `dns_records:` line, or YAML keeps only the last list:
 
 ```yaml
-dns_records:
   - name: hello.your-zone.com
     type: TXT
     content: managed by Ansible
@@ -79,10 +80,9 @@ Run the second command again. It reports `changed=0`, because Cloudflare already
 
 ## 7. Remove it
 
-Removing the record from the file doesn't delete it. Ansible only stops managing it. To delete it, say so:
+Removing the record from the file doesn't delete it. Ansible only stops managing it. To delete it, add `state: absent` to the item:
 
 ```yaml
-dns_records:
   - name: hello.your-zone.com
     type: TXT
     content: managed by Ansible

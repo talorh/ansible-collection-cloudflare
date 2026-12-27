@@ -163,7 +163,9 @@ Start with `journalctl -u cloudflared-<name>`, or `logs\cloudflared.log` on Wind
   OS, private `/tmp` and devices, and a `@system-service` syscall filter. `systemd-analyze
   security` scores it 1.3; Molecule fails above 2.0. See `templates/cloudflared.service.j2`.
 - **Windows service:** `LocalService` with a per-service SID and only `SeChangeNotifyPrivilege`.
-  The config directory doesn't inherit ACLs. Each version installs as a new
+  The config directory doesn't inherit ACLs, belongs to Administrators, and is refused when it is a
+  link. Access that someone gave themselves on a directory that existed before the first run is
+  not removed, so check `icacls` on a host that wasn't freshly built. Each version installs as a new
   `cloudflared-<version>.exe`, so upgrades never replace a running binary.
 - **Downloads:** repository keys are checked by SHA-256, and on RPM also by fingerprint.
   Binaries are checked against a SHA-256 pinned in the role. For newer releases the role asks
@@ -263,7 +265,7 @@ Start with `journalctl -u cloudflared-<name>`, or `logs\cloudflared.log` on Wind
 
 Facts, platform checks and validation are tagged `always`.
 
-## License
+## Licence
 
 This role is MIT, unlike the rest of the collection. See [LICENSE](https://github.com/talorh/ansible-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare/roles/cloudflared/LICENSE).
 

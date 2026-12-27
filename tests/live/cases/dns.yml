@@ -59,7 +59,7 @@ dns.transfer_acl:
 
 dns.transfer_peer:
   - module: dns_zone_transfers_tsig
-    options: {name: ansible-test-tsig., algo: hmac-sha512., secret: "caf79a7804b04337c9c66ccd7bef9190a1e1679b5dd03d8aa10f7ad45e1a9dab92b417896c15d4d007c7c14194538d2a5d0feffdecc5a7f0e1c570cfa700837c"}
+    options: {name: ansible-test-tsig., algo: hmac-sha512., secret: "{{ env.tsig }}"}
     save: tsig
   - module: dns_zone_transfers_peer
     options: {name: ansible-test-peer, ip: 192.0.2.53, port: 53, tsig_id: "{{ tsig.id }}"}

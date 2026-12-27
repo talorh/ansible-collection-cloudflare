@@ -39,6 +39,12 @@ argument_specs:
         description:
           - The folder to write the vars files to, one for each role.
           - Existing files with the same names are replaced.
+      export_kv_values:
+        type: bool
+        default: false
+        description:
+          - Whether to also write every value in Workers KV.
+          - They are data, not settings, and often hold secrets.
       export_roles:
         type: list
         elements: str

@@ -55,8 +55,8 @@ zone_setting:
   examples:
     - name: Encrypt traffic to the origin and check its certificate
       options: {setting_id: ssl, value: strict}
-    - name: Refuse old TLS versions
-      options: {setting_id: min_tls_version, value: "1.2"}
+    - name: Only accept TLS 1.3, the version that carries post-quantum key agreement
+      options: {setting_id: min_tls_version, value: "1.3"}
     - name: Send HTTP visitors to HTTPS
       options: {setting_id: always_use_https, value: "on"}
     - name: Turn on HSTS for a year

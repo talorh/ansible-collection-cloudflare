@@ -38,6 +38,7 @@ class Field:
     optional: bool = False
     computed: bool = False
     secret: bool = False
+    private: bool = False  # kept out of output, though Cloudflare returns it
     hidden: bool = False
     unordered: bool = False
     nocase: bool = False
@@ -54,6 +55,7 @@ class Field:
     pick: str | None = None
     quiet: bool = False
     replace: bool = False
+    shared: bool = False  # a dict that Cloudflare adds its own keys to, so only the user's keys are compared
     by: str | None = None
     ref: str | None = None
     fields: dict[str, Field] | None = None

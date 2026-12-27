@@ -414,10 +414,10 @@ seealso:
 """
 
 EXAMPLES = r"""
-- name: Queue visitors to the ticket shop
+- name: Queue visitors to the booking site
   talorh.cloudflare.waiting_room:
     zone_id: example.com
-    name: ticket_shop
+    name: booking_site
     host: tickets.example.com
     path: /buy
     total_active_users: 2000

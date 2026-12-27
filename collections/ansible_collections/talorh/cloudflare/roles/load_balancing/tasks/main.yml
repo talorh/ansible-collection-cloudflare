@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ load_balancing_api_token | default(omit, true) }}"
+      api_key: "{{ load_balancing_api_key | default(omit, true) }}"
+      api_email: "{{ load_balancing_api_email | default(omit, true) }}"
       api_base_url: "{{ load_balancing_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ load_balancing_api_timeout }}"
+      api_retries: "{{ load_balancing_api_retries }}"
       ca_path: "{{ load_balancing_ca_path | default(omit, true) }}"
+      validate_certs: "{{ load_balancing_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __load_balancing_part }}.yml"
@@ -24,7 +29,17 @@
       when: lookup('ansible.builtin.vars', 'load_balancing_' ~ __load_balancing_part) | length > 0
       vars:
         __load_balancing_state: present
-      tags: [always]
+      tags:
+        - load_balancing
+        - load_balancing_monitors
+        - load_balancing_monitor_groups
+        - load_balancing_pools
+        - load_balancing_load_balancers
+        - load_balancing_health_checks
+        - load_balancing_waiting_room_settings
+        - load_balancing_waiting_rooms
+        - load_balancing_waiting_room_events
+        - load_balancing_waiting_room_rules
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __load_balancing_part }}.yml"
@@ -44,4 +59,13 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __load_balancing_state: absent
-      tags: [always]
+      tags:
+        - load_balancing
+        - load_balancing_waiting_room_rules
+        - load_balancing_waiting_room_events
+        - load_balancing_waiting_rooms
+        - load_balancing_health_checks
+        - load_balancing_load_balancers
+        - load_balancing_pools
+        - load_balancing_monitor_groups
+        - load_balancing_monitors

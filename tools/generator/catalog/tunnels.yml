@@ -4,6 +4,7 @@ _area:
   scope: account
 
 zero_trust_tunnel_cloudflared:
+  sensitive: [token]
   title: Cloudflare Tunnels
   singular: tunnel
   permissions: [Cloudflare Tunnel Write]
@@ -61,6 +62,7 @@ zero_trust_tunnel_cloudflared_route:
   about: Sends traffic for a private network through a tunnel, for people who use the Cloudflare One Client.
   docs: cloudflare-one/networks/routes/add-routes/
   plans: []
+  handler: zero_trust.TunnelRoute
   match: [network, virtual_network_id]
   query: {}
   list_query: {is_deleted: false}
@@ -68,7 +70,7 @@ zero_trust_tunnel_cloudflared_route:
   options:
     network: {description: "The private network, such as `10.20.0.0/16`."}
     tunnel_id: {description: "The ID of the tunnel."}
-    virtual_network_id: {description: "The ID of the virtual network. The default is your default virtual network."}
+    virtual_network_id: {description: "The ID of the virtual network. The default is your default virtual network, and the module only looks for the route there."}
   examples:
     - name: Reach the data centre through the tunnel
       options: {network: 10.20.0.0/16, tunnel_id: sydney-dc1, comment: Sydney data centre}
@@ -93,6 +95,7 @@ zero_trust_tunnel_cloudflared_virtual_network:
       options: {name: staging, comment: Same addresses as production}
 
 zero_trust_tunnel_warp_connector:
+  sensitive: [token]
   title: WARP Connector tunnels
   singular: WARP Connector tunnel
   permissions: ["Cloudflare One Connector: WARP Write"]

@@ -2,21 +2,20 @@
 ---
 - name: Manage AI Search tokens
   talorh.cloudflare.ai_search_token:
-    account_id: "{{ item['account_id'] | default(ai_account_id, true) | default(omit, true) }}"
-    id: "{{ item['id'] | default(omit) }}"
-    cf_api_id: "{{ item['cf_api_id'] | default(omit) }}"
-    cf_api_key: "{{ item['cf_api_key'] | default(omit) }}"
-    legacy: "{{ item['legacy'] | default(omit) }}"
-    name: "{{ item['name'] | default(omit) }}"
-    match_on: "{{ item['match_on'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ ai_search_tokens }}"
+    account_id: "{{ ai_search_tokens[item]['account_id'] | default(ai_account_id, true) | default(omit, true) }}"
+    id: "{{ ai_search_tokens[item]['id'] | default(omit) }}"
+    cf_api_id: "{{ ai_search_tokens[item]['cf_api_id'] | default(omit) }}"
+    cf_api_key: "{{ ai_search_tokens[item]['cf_api_key'] | default(omit) }}"
+    legacy: "{{ ai_search_tokens[item]['legacy'] | default(omit) }}"
+    name: "{{ ai_search_tokens[item]['name'] | default(omit) }}"
+    match_on: "{{ ai_search_tokens[item]['match_on'] | default(omit) }}"
+    update_secrets: "{{ ai_search_tokens[item]['update_secrets'] | default(omit) }}"
+    state: "{{ ai_search_tokens[item]['state'] | default('present') }}"
+  loop: "{{ range(ai_search_tokens | length) | list }}"
   loop_control:
-    label: "{{ item['name'] | default('') }} {{ item['cf_api_id'] | default('') }}"
-  when: item['state'] | default('present') == __ai_state
+    label: "{{ ai_search_tokens[item]['name'] | default('') }} {{ ai_search_tokens[item]['cf_api_id'] | default('') }}"
+  when: ai_search_tokens[item]['state'] | default('present') == __ai_state
   register: ai_search_tokens_result
-  no_log: "{{ ai_hide_secrets }}"
   tags:
     - ai
     - ai_search_tokens

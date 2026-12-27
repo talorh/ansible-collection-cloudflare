@@ -36,6 +36,7 @@ from pathlib import Path
 import yaml
 
 KNOWN = {
+    "sensitive",
     "title", "about", "docs", "examples", "match", "notes", "exclude", "rename", "drop", "options",
     "endpoints", "id_field", "query", "headers", "option_headers", "handler", "mutable", "body", "required",
     "defaults", "list_path", "returns", "singular", "tolerate", "deprecated", "plans", "gone", "label", "order",

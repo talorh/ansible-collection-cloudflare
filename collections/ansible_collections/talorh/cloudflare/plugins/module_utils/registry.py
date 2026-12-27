@@ -200,6 +200,7 @@ REGISTRY = {
             "list": "/accounts/{account_id}/tokens",
             "match": ["name"],
             "required": ["name", "policies"],
+            "sensitive": ["value"],
         },
         "handler": accounts.AccountToken,
     },
@@ -301,7 +302,7 @@ REGISTRY = {
                     "fields": {
                         "authorization": {"secret": True},
                         "content_type": {"nocase": True, "default": "json"},
-                        "headers": {"map": True},
+                        "headers": {"map": True, "private": True},
                         "url": {},
                     }
                 },
@@ -484,7 +485,7 @@ REGISTRY = {
                                     "fields": {
                                         "browser_rendering_wait_until": {"nocase": True},
                                         "content_selector": {"fields": {"path": {}, "selector": {}}},
-                                        "include_headers": {"map": True},
+                                        "include_headers": {"map": True, "private": True},
                                         "include_images": {},
                                         "specific_sitemaps": {},
                                         "use_browser_rendering": {},
@@ -658,6 +659,7 @@ REGISTRY = {
             "list": "/user/tokens",
             "match": ["name"],
             "required": ["name", "policies"],
+            "sensitive": ["value"],
         },
         "handler": accounts.UserToken,
     },
@@ -694,6 +696,7 @@ REGISTRY = {
             "required": ["cert_id", "enabled"],
             "gone": {"enabled": [None]},
             "dead": {"status": ["deleted", "pending_deletion"]},
+            "sensitive": ["private_key"],
         },
         "handler": certificates.OriginPullHostname,
     },
@@ -810,6 +813,7 @@ REGISTRY = {
             "id": "uid",
             "match": ["name"],
             "required": ["name"],
+            "sensitive": ["secret"],
         }
     },
     "calls_turn_app": {
@@ -824,6 +828,7 @@ REGISTRY = {
             "id": "uid",
             "match": ["name"],
             "required": ["name"],
+            "sensitive": ["key", "secret"],
         }
     },
     "certificate_authorities_hostname_associations": {
@@ -1085,7 +1090,7 @@ REGISTRY = {
         "definition": {
             "name": "custom_hostname",
             "fields": {
-                "custom_metadata": {},
+                "custom_metadata": {"replace": True},
                 "custom_origin_server": {},
                 "custom_origin_sni": {},
                 "hostname": {"nocase": True},
@@ -1860,7 +1865,12 @@ REGISTRY = {
     "image": {
         "definition": {
             "name": "image",
-            "fields": {"creator": {}, "id": {}, "metadata": {}, "require_signed_urls": {"wire": "requireSignedURLs"}},
+            "fields": {
+                "creator": {},
+                "id": {},
+                "metadata": {"replace": True},
+                "require_signed_urls": {"wire": "requireSignedURLs"},
+            },
             "create": ["POST", "/accounts/{account_id}/images/v1"],
             "read": ["GET", "/accounts/{account_id}/images/v1/{id}"],
             "update": ["PATCH", "/accounts/{account_id}/images/v1/{id}"],
@@ -2463,6 +2473,7 @@ REGISTRY = {
             "match": ["device"],
             "required": ["device"],
             "immutable": ["device"],
+            "sensitive": ["license_key"],
         },
         "handler": network.Appliance,
     },
@@ -2675,6 +2686,7 @@ REGISTRY = {
             "immutable": ["bgp"],
             "defaults": {"automatic_return_routing": False, "mtu": 1476, "ttl": 64},
             "headers": {"x-magic-new-hc-target": "true"},
+            "sensitive": ["gre_tunnel.bgp.md5_key", "modified_gre_tunnel.bgp.md5_key"],
             "targets": {
                 "bgp_filter": {
                     "label": "BGP filter profile",
@@ -2730,6 +2742,12 @@ REGISTRY = {
             "required": ["cloudflare_endpoint", "interface_address", "name"],
             "defaults": {"automatic_return_routing": False, "replay_protection": False},
             "headers": {"x-magic-new-hc-target": "true"},
+            "sensitive": [
+                "ipsec_tunnel.bgp.md5_key",
+                "ipsec_tunnel.psk",
+                "modified_ipsec_tunnel.bgp.md5_key",
+                "modified_ipsec_tunnel.psk",
+            ],
             "targets": {
                 "bgp_filter": {
                     "label": "BGP filter profile",
@@ -2818,6 +2836,7 @@ REGISTRY = {
             "id": "uid",
             "match": ["name"],
             "required": ["name"],
+            "sensitive": ["token_publish_subscribe", "token_subscribe"],
         },
         "handler": media.Relay,
     },
@@ -2953,7 +2972,7 @@ REGISTRY = {
     "notification_policy_webhooks": {
         "definition": {
             "name": "notification_policy_webhooks",
-            "fields": {"name": {}, "secret": {"secret": True}, "url": {}},
+            "fields": {"name": {}, "secret": {"secret": True}, "url": {"private": True}},
             "create": ["POST", "/accounts/{account_id}/alerting/v3/destinations/webhooks"],
             "read": ["GET", "/accounts/{account_id}/alerting/v3/destinations/webhooks/{id}"],
             "update": ["PUT", "/accounts/{account_id}/alerting/v3/destinations/webhooks/{id}"],
@@ -2998,6 +3017,7 @@ REGISTRY = {
                 "scopes",
                 "token_endpoint_auth_method",
             ],
+            "sensitive": ["client_secret"],
         }
     },
     "observatory_scheduled_test": {
@@ -3312,6 +3332,16 @@ REGISTRY = {
             "delete": ["DELETE", "/accounts/{account_id}/pages/projects/{name}"],
             "id": "name",
             "required": ["production_branch"],
+            "sensitive": [
+                "canonical_deployment.build_config.web_analytics_token",
+                "canonical_deployment.env_vars.value",
+                "latest_deployment.build_config.web_analytics_token",
+                "latest_deployment.env_vars.value",
+            ],
+            "masked": [
+                "deployment_configs.preview.env_vars.*.secret",
+                "deployment_configs.production.env_vars.*.secret",
+            ],
         },
         "handler": workers.PagesProject,
         "every": {"name": {"label": "Pages project", "list": "/accounts/{account_id}/pages/projects", "id": "name"}},
@@ -4236,7 +4266,7 @@ REGISTRY = {
                     "unordered": True,
                     "hidden": True,
                     "fields": {
-                        "meta": {},
+                        "meta": {"replace": True},
                         "resource_account_id": {},
                         "resource_id": {},
                         "resource_type": {"nocase": True},
@@ -4279,7 +4309,12 @@ REGISTRY = {
     "share_resource": {
         "definition": {
             "name": "share_resource",
-            "fields": {"meta": {}, "resource_account_id": {}, "resource_id": {}, "resource_type": {"nocase": True}},
+            "fields": {
+                "meta": {"replace": True},
+                "resource_account_id": {},
+                "resource_id": {},
+                "resource_type": {"nocase": True},
+            },
             "create": ["POST", "/accounts/{account_id}/shares/{share_id}/resources"],
             "read": ["GET", "/accounts/{account_id}/shares/{share_id}/resources/{id}"],
             "update": ["PUT", "/accounts/{account_id}/shares/{share_id}/resources/{id}"],
@@ -4321,13 +4356,12 @@ REGISTRY = {
             "name": "snippet_rules",
             "fields": {
                 "rules": {
-                    "hidden": True,
                     "fields": {
                         "description": {"kept": True},
                         "enabled": {"default": False},
                         "expression": {},
                         "snippet_name": {},
-                    },
+                    }
                 }
             },
             "create": ["PUT", "/zones/{zone_id}/snippets/snippet_rules"],
@@ -4335,8 +4369,10 @@ REGISTRY = {
             "update": ["PUT", "/zones/{zone_id}/snippets/snippet_rules"],
             "delete": ["DELETE", "/zones/{zone_id}/snippets/snippet_rules"],
             "required": ["rules"],
+            "gone": {"rules": [[]]},
             "missing": [10003],
-        }
+        },
+        "handler": delivery.SnippetRules,
     },
     "spectrum_application": {
         "definition": {
@@ -4478,6 +4514,7 @@ REGISTRY = {
             "create": ["POST", "/accounts/{account_id}/stream/keys"],
             "delete": ["DELETE", "/accounts/{account_id}/stream/keys/{id}"],
             "list": "/accounts/{account_id}/stream/keys",
+            "sensitive": ["jwk", "pem"],
         },
         "handler": media.SigningKey,
     },
@@ -4488,7 +4525,7 @@ REGISTRY = {
                 "default_creator": {"wire": "defaultCreator", "hidden": True},
                 "delete_recording_after_days": {"wire": "deleteRecordingAfterDays"},
                 "enabled": {},
-                "meta": {},
+                "meta": {"replace": True},
                 "prefer_low_latency": {"wire": "preferLowLatency"},
                 "recording": {
                     "fields": {
@@ -4509,6 +4546,21 @@ REGISTRY = {
             "match": ["name"],
             "required": ["name"],
             "defaults": {"enabled": True, "preferLowLatency": False},
+            "sensitive": [
+                "rtmps.streamKey",
+                "rtmps.stream_key",
+                "rtmps.url",
+                "rtmpsPlayback.streamKey",
+                "rtmpsPlayback.url",
+                "rtmps_playback.stream_key",
+                "srt.passphrase",
+                "srt.url",
+                "srtPlayback.passphrase",
+                "srtPlayback.url",
+                "srt_playback.passphrase",
+                "webRTC.url",
+                "webRTCPlayback.url",
+            ],
         },
         "handler": media.NamedByMeta,
     },
@@ -4531,12 +4583,13 @@ REGISTRY = {
     "stream_webhook": {
         "definition": {
             "name": "stream_webhook",
-            "fields": {"notification_url": {"wire": "notificationUrl"}},
+            "fields": {"notification_url": {"wire": "notificationUrl", "private": True}},
             "create": ["PUT", "/accounts/{account_id}/stream/webhook"],
             "read": ["GET", "/accounts/{account_id}/stream/webhook"],
             "update": ["PUT", "/accounts/{account_id}/stream/webhook"],
             "delete": ["DELETE", "/accounts/{account_id}/stream/webhook"],
             "missing": [10003],
+            "sensitive": ["secret"],
         }
     },
     "tiered_cache": {
@@ -4644,6 +4697,7 @@ REGISTRY = {
             "required": ["domains", "mode", "name"],
             "immutable": ["region"],
             "defaults": {"offlabel": False, "region": "world"},
+            "sensitive": ["secret"],
         }
     },
     "universal_ssl_setting": {
@@ -5798,7 +5852,7 @@ REGISTRY = {
                         "exclude": {
                             "unordered": True,
                             "fields": {
-                                "any_valid_service_token": {},
+                                "any_valid_service_token": {"replace": True},
                                 "auth_context": {
                                     "fields": {
                                         "ac_id": {},
@@ -5811,13 +5865,13 @@ REGISTRY = {
                                     "wire": "azureAD",
                                     "fields": {"id": {}, "identity_provider_id": {"ref": "identity_provider"}},
                                 },
-                                "certificate": {},
+                                "certificate": {"replace": True},
                                 "common_name": {"fields": {"common_name": {}}},
                                 "device_posture": {"fields": {"integration_uid": {"ref": "posture_rule"}}},
                                 "email": {"fields": {"email": {}}},
                                 "email_domain": {"fields": {"domain": {}}},
                                 "email_list": {"fields": {"id": {"ref": "gateway_list"}}},
-                                "everyone": {},
+                                "everyone": {"replace": True},
                                 "external_evaluation": {"fields": {"evaluate_url": {}, "keys_url": {}}},
                                 "geo": {"fields": {"country_code": {}}},
                                 "github_organization": {
@@ -5858,7 +5912,7 @@ REGISTRY = {
                         "include": {
                             "unordered": True,
                             "fields": {
-                                "any_valid_service_token": {},
+                                "any_valid_service_token": {"replace": True},
                                 "auth_context": {
                                     "fields": {
                                         "ac_id": {},
@@ -5871,13 +5925,13 @@ REGISTRY = {
                                     "wire": "azureAD",
                                     "fields": {"id": {}, "identity_provider_id": {"ref": "identity_provider"}},
                                 },
-                                "certificate": {},
+                                "certificate": {"replace": True},
                                 "common_name": {"fields": {"common_name": {}}},
                                 "device_posture": {"fields": {"integration_uid": {"ref": "posture_rule"}}},
                                 "email": {"fields": {"email": {}}},
                                 "email_domain": {"fields": {"domain": {}}},
                                 "email_list": {"fields": {"id": {"ref": "gateway_list"}}},
-                                "everyone": {},
+                                "everyone": {"replace": True},
                                 "external_evaluation": {"fields": {"evaluate_url": {}, "keys_url": {}}},
                                 "geo": {"fields": {"country_code": {}}},
                                 "github_organization": {
@@ -5926,7 +5980,7 @@ REGISTRY = {
                         "require": {
                             "unordered": True,
                             "fields": {
-                                "any_valid_service_token": {},
+                                "any_valid_service_token": {"replace": True},
                                 "auth_context": {
                                     "fields": {
                                         "ac_id": {},
@@ -5939,13 +5993,13 @@ REGISTRY = {
                                     "wire": "azureAD",
                                     "fields": {"id": {}, "identity_provider_id": {"ref": "identity_provider"}},
                                 },
-                                "certificate": {},
+                                "certificate": {"replace": True},
                                 "common_name": {"fields": {"common_name": {}}},
                                 "device_posture": {"fields": {"integration_uid": {"ref": "posture_rule"}}},
                                 "email": {"fields": {"email": {}}},
                                 "email_domain": {"fields": {"domain": {}}},
                                 "email_list": {"fields": {"id": {"ref": "gateway_list"}}},
-                                "everyone": {},
+                                "everyone": {"replace": True},
                                 "external_evaluation": {"fields": {"evaluate_url": {}, "keys_url": {}}},
                                 "geo": {"fields": {"country_code": {}}},
                                 "github_organization": {
@@ -6100,6 +6154,7 @@ REGISTRY = {
             "list": "/{scope}/access/apps",
             "match": ["name"],
             "required": ["type"],
+            "sensitive": ["saas_app.client_secret"],
             "targets": {
                 "access_application": {
                     "label": "Access application",
@@ -6178,7 +6233,7 @@ REGISTRY = {
                 "exclude": {
                     "unordered": True,
                     "fields": {
-                        "any_valid_service_token": {},
+                        "any_valid_service_token": {"replace": True},
                         "auth_context": {
                             "fields": {"ac_id": {}, "id": {}, "identity_provider_id": {"ref": "identity_provider"}}
                         },
@@ -6187,14 +6242,14 @@ REGISTRY = {
                             "wire": "azureAD",
                             "fields": {"id": {}, "identity_provider_id": {"ref": "identity_provider"}},
                         },
-                        "certificate": {},
+                        "certificate": {"replace": True},
                         "cloudflare_account_member": {"fields": {"account_id": {}}},
                         "common_name": {"fields": {"common_name": {}}},
                         "device_posture": {"fields": {"account_id": {}, "integration_uid": {"ref": "posture_rule"}}},
                         "email": {"fields": {"email": {}}},
                         "email_domain": {"fields": {"domain": {}}},
                         "email_list": {"fields": {"id": {"ref": "gateway_list"}}},
-                        "everyone": {},
+                        "everyone": {"replace": True},
                         "external_evaluation": {"fields": {"evaluate_url": {}, "keys_url": {}}},
                         "geo": {"fields": {"country_code": {}}},
                         "github_organization": {
@@ -6230,7 +6285,7 @@ REGISTRY = {
                 "include": {
                     "unordered": True,
                     "fields": {
-                        "any_valid_service_token": {},
+                        "any_valid_service_token": {"replace": True},
                         "auth_context": {
                             "fields": {"ac_id": {}, "id": {}, "identity_provider_id": {"ref": "identity_provider"}}
                         },
@@ -6239,14 +6294,14 @@ REGISTRY = {
                             "wire": "azureAD",
                             "fields": {"id": {}, "identity_provider_id": {"ref": "identity_provider"}},
                         },
-                        "certificate": {},
+                        "certificate": {"replace": True},
                         "cloudflare_account_member": {"fields": {"account_id": {}}},
                         "common_name": {"fields": {"common_name": {}}},
                         "device_posture": {"fields": {"account_id": {}, "integration_uid": {"ref": "posture_rule"}}},
                         "email": {"fields": {"email": {}}},
                         "email_domain": {"fields": {"domain": {}}},
                         "email_list": {"fields": {"id": {"ref": "gateway_list"}}},
-                        "everyone": {},
+                        "everyone": {"replace": True},
                         "external_evaluation": {"fields": {"evaluate_url": {}, "keys_url": {}}},
                         "geo": {"fields": {"country_code": {}}},
                         "github_organization": {
@@ -6284,7 +6339,7 @@ REGISTRY = {
                 "require": {
                     "unordered": True,
                     "fields": {
-                        "any_valid_service_token": {},
+                        "any_valid_service_token": {"replace": True},
                         "auth_context": {
                             "fields": {"ac_id": {}, "id": {}, "identity_provider_id": {"ref": "identity_provider"}}
                         },
@@ -6293,14 +6348,14 @@ REGISTRY = {
                             "wire": "azureAD",
                             "fields": {"id": {}, "identity_provider_id": {"ref": "identity_provider"}},
                         },
-                        "certificate": {},
+                        "certificate": {"replace": True},
                         "cloudflare_account_member": {"fields": {"account_id": {}}},
                         "common_name": {"fields": {"common_name": {}}},
                         "device_posture": {"fields": {"account_id": {}, "integration_uid": {"ref": "posture_rule"}}},
                         "email": {"fields": {"email": {}}},
                         "email_domain": {"fields": {"domain": {}}},
                         "email_list": {"fields": {"id": {"ref": "gateway_list"}}},
-                        "everyone": {},
+                        "everyone": {"replace": True},
                         "external_evaluation": {"fields": {"evaluate_url": {}, "keys_url": {}}},
                         "geo": {"fields": {"country_code": {}}},
                         "github_organization": {
@@ -6439,6 +6494,7 @@ REGISTRY = {
             "match": ["name"],
             "required": ["config", "name", "type"],
             "immutable": ["type"],
+            "sensitive": ["scim_config.secret"],
         }
     },
     "zero_trust_access_infrastructure_target": {
@@ -6546,7 +6602,7 @@ REGISTRY = {
                 "exclude": {
                     "unordered": True,
                     "fields": {
-                        "any_valid_service_token": {},
+                        "any_valid_service_token": {"replace": True},
                         "auth_context": {
                             "fields": {"ac_id": {}, "id": {}, "identity_provider_id": {"ref": "identity_provider"}}
                         },
@@ -6555,14 +6611,14 @@ REGISTRY = {
                             "wire": "azureAD",
                             "fields": {"id": {}, "identity_provider_id": {"ref": "identity_provider"}},
                         },
-                        "certificate": {},
+                        "certificate": {"replace": True},
                         "cloudflare_account_member": {"fields": {"account_id": {}}},
                         "common_name": {"fields": {"common_name": {}}},
                         "device_posture": {"fields": {"account_id": {}, "integration_uid": {"ref": "posture_rule"}}},
                         "email": {"fields": {"email": {}}},
                         "email_domain": {"fields": {"domain": {}}},
                         "email_list": {"fields": {"id": {"ref": "gateway_list"}}},
-                        "everyone": {},
+                        "everyone": {"replace": True},
                         "external_evaluation": {"fields": {"evaluate_url": {}, "keys_url": {}}},
                         "geo": {"fields": {"country_code": {}}},
                         "github_organization": {
@@ -6598,7 +6654,7 @@ REGISTRY = {
                 "include": {
                     "unordered": True,
                     "fields": {
-                        "any_valid_service_token": {},
+                        "any_valid_service_token": {"replace": True},
                         "auth_context": {
                             "fields": {"ac_id": {}, "id": {}, "identity_provider_id": {"ref": "identity_provider"}}
                         },
@@ -6607,14 +6663,14 @@ REGISTRY = {
                             "wire": "azureAD",
                             "fields": {"id": {}, "identity_provider_id": {"ref": "identity_provider"}},
                         },
-                        "certificate": {},
+                        "certificate": {"replace": True},
                         "cloudflare_account_member": {"fields": {"account_id": {}}},
                         "common_name": {"fields": {"common_name": {}}},
                         "device_posture": {"fields": {"account_id": {}, "integration_uid": {"ref": "posture_rule"}}},
                         "email": {"fields": {"email": {}}},
                         "email_domain": {"fields": {"domain": {}}},
                         "email_list": {"fields": {"id": {"ref": "gateway_list"}}},
-                        "everyone": {},
+                        "everyone": {"replace": True},
                         "external_evaluation": {"fields": {"evaluate_url": {}, "keys_url": {}}},
                         "geo": {"fields": {"country_code": {}}},
                         "github_organization": {
@@ -6662,7 +6718,7 @@ REGISTRY = {
                 "require": {
                     "unordered": True,
                     "fields": {
-                        "any_valid_service_token": {},
+                        "any_valid_service_token": {"replace": True},
                         "auth_context": {
                             "fields": {"ac_id": {}, "id": {}, "identity_provider_id": {"ref": "identity_provider"}}
                         },
@@ -6671,14 +6727,14 @@ REGISTRY = {
                             "wire": "azureAD",
                             "fields": {"id": {}, "identity_provider_id": {"ref": "identity_provider"}},
                         },
-                        "certificate": {},
+                        "certificate": {"replace": True},
                         "cloudflare_account_member": {"fields": {"account_id": {}}},
                         "common_name": {"fields": {"common_name": {}}},
                         "device_posture": {"fields": {"account_id": {}, "integration_uid": {"ref": "posture_rule"}}},
                         "email": {"fields": {"email": {}}},
                         "email_domain": {"fields": {"domain": {}}},
                         "email_list": {"fields": {"id": {"ref": "gateway_list"}}},
-                        "everyone": {},
+                        "everyone": {"replace": True},
                         "external_evaluation": {"fields": {"evaluate_url": {}, "keys_url": {}}},
                         "geo": {"fields": {"country_code": {}}},
                         "github_organization": {
@@ -6767,6 +6823,7 @@ REGISTRY = {
             "match": ["name"],
             "required": ["name"],
             "defaults": {"duration": "8760h"},
+            "sensitive": ["client_secret"],
         },
         "handler": access.ServiceToken,
     },
@@ -6856,7 +6913,10 @@ REGISTRY = {
                         },
                     },
                 },
-                "aws": {"hidden": True, "fields": {"aws_iam_role": {"fields": {"external_id": {}, "role_arn": {}}}}},
+                "aws": {
+                    "hidden": True,
+                    "fields": {"aws_iam_role": {"fields": {"external_id": {"private": True}, "role_arn": {}}}},
+                },
                 "box": {"hidden": True, "fields": {"box_server_authentication": {"fields": {"enterprise_id": {}}}}},
                 "dlp_profiles": {"unordered": True, "ref": "dlp_profile"},
                 "google_cloud_platform": {
@@ -6867,6 +6927,7 @@ REGISTRY = {
                                 "service_account_key_json": {
                                     "wire": "service_account_credentials",
                                     "secret": True,
+                                    "replace": True,
                                     "needed": True,
                                 }
                             }
@@ -6882,6 +6943,7 @@ REGISTRY = {
                                 "service_account_key_json": {
                                     "wire": "service_account_credentials",
                                     "secret": True,
+                                    "replace": True,
                                     "needed": True,
                                 },
                             }
@@ -6990,7 +7052,7 @@ REGISTRY = {
             "name": "zero_trust_casb_webhook",
             "fields": {
                 "authentication_type": {"nocase": True},
-                "destination_url": {},
+                "destination_url": {"private": True},
                 "headers": {"unordered": True, "fields": {"key": {}, "value": {"secret": True}}},
                 "label": {},
                 "signing_secret": {"secret": True},
@@ -7171,7 +7233,7 @@ REGISTRY = {
     "zero_trust_cws_rego_metadata": {
         "definition": {
             "name": "zero_trust_cws_rego_metadata",
-            "fields": {"data": {}, "import_path": {}, "name": {}},
+            "fields": {"data": {"replace": True}, "import_path": {}, "name": {}},
             "create": ["POST", "/accounts/{account_id}/cws/rego-metadata"],
             "read": ["GET", "/accounts/{account_id}/cws/rego-metadata/{id}"],
             "update": ["PUT", "/accounts/{account_id}/cws/rego-metadata/{id}"],
@@ -8506,6 +8568,7 @@ REGISTRY = {
             "defaults": {"config_src": "cloudflare"},
             "dead": {"deleted_at": ["*"]},
             "list_query": {"is_deleted": False},
+            "sensitive": ["token"],
         },
         "handler": zero_trust.Tunnel,
     },
@@ -8629,7 +8692,8 @@ REGISTRY = {
                     "dead": {"deleted_at": ["*"]},
                 },
             },
-        }
+        },
+        "handler": zero_trust.TunnelRoute,
     },
     "zero_trust_tunnel_cloudflared_virtual_network": {
         "definition": {
@@ -8663,6 +8727,7 @@ REGISTRY = {
             "immutable": ["ha"],
             "dead": {"deleted_at": ["*"]},
             "list_query": {"is_deleted": False},
+            "sensitive": ["token"],
         },
         "handler": zero_trust.Tunnel,
     },

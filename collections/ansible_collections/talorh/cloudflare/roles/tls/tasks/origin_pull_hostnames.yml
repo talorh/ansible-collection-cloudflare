@@ -12,6 +12,7 @@
     label: "{{ item['hostname'] | default('') }} {{ item['cert_id'] | default('') }}"
   when: item['state'] | default('present') == __tls_state
   register: tls_origin_pull_hostnames_result
+  no_log: "{{ tls_hide_secrets }}"
   tags:
     - tls
     - tls_origin_pull_hostnames

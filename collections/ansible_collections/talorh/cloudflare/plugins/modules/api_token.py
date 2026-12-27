@@ -337,6 +337,7 @@ DEFINITION = {
     "list": "/user/tokens",
     "match": ["name"],
     "required": ["name", "policies"],
+    "sensitive": ["value"],
 }
 
 ARGUMENT_SPEC = {

@@ -209,3 +209,27 @@ def test_a_refused_batch_fails_and_changes_nothing(batch):
     with pytest.raises(dns.CloudflareError, match="identical record"):
         apply(batch, [a("www", "192.0.2.1", ttl=300), a("new", "192.0.2.2")])
     assert len(batch.store[RECORDS]) == 1
+
+
+def test_two_items_that_find_the_same_record_are_refused(batch):
+    apply(batch, [a("www", "192.0.2.1")])
+    with pytest.raises(dns.ResourceError, match=r"records\[0\] and records\[1\] are the same record in Cloudflare"):
+        apply(batch, [a("www", "192.0.2.1", state="absent"), a("www", "192.0.2.9", match_on=["name", "type"])])
+    assert len(batch.writes()) == 1
+
+
+def test_a_short_name_needs_the_zone_name(batch):
+    batch.failures = [error(403, 9109, "Unauthorized to access requested resource")]
+    with pytest.raises(dns.ResourceError, match="the token can't read the zone's name"):
+        apply(batch, [a("www", "192.0.2.1")])
+    batch.failures = [error(403, 9109, "Unauthorized to access requested resource")]
+    assert apply(batch, [a("www.example.com", "192.0.2.1")])["created"] == 1
+
+
+def test_a_failure_after_the_first_200_changes_says_what_was_applied(batch):
+    wanted = [a("host%d" % n, "192.0.2.1") for n in range(250)]
+    batch.failures = [None, None, None, error(400, 9005, "Content for A record must be a valid IPv4 address.")]
+    with pytest.raises(dns.CloudflareError) as caught:
+        apply(batch, wanted)
+    assert "200 of 250 changes were applied before this failed" in caught.value.message
+    assert len(batch.store[RECORDS]) == 200

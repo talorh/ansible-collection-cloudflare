@@ -15,6 +15,7 @@
     label: "{{ item['key_name'] | default('') }} {{ item['namespace_id'] | default('') }}"
   when: item['state'] | default('present') == __storage_state
   register: storage_kv_values_result
+  no_log: "{{ storage_hide_secrets }}"
   tags:
     - storage
     - storage_kv_values

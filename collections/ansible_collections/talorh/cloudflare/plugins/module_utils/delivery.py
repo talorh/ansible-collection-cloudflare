@@ -40,6 +40,13 @@ class Snippet(Resource):
         return self.get(None)
 
 
+class SnippetRules(Resource):
+    """The rules that say when a snippet runs, which the API returns as a bare list."""
+
+    def usable(self, found):
+        return {"rules": found or []} if isinstance(found, list) or found is None else super().usable(found)
+
+
 class SpeedTest(Resource):
     """A scheduled speed test. Its settings go in the query, and replies wrap the schedule."""
 

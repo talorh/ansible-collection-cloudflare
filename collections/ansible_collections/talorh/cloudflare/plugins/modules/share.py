@@ -335,7 +335,12 @@ DEFINITION = {
         "resources": {
             "unordered": True,
             "hidden": True,
-            "fields": {"meta": {}, "resource_account_id": {}, "resource_id": {}, "resource_type": {"nocase": True}},
+            "fields": {
+                "meta": {"replace": True},
+                "resource_account_id": {},
+                "resource_id": {},
+                "resource_type": {"nocase": True},
+            },
         },
         "tags": {"map": True},
     },

@@ -233,7 +233,7 @@ options:
     type: bool
   tunnel_protocol:
     description:
-      - Determines which tunnel protocol to use.
+      - How the client connects, V(masque) or V(wireguard). Only V(masque) uses post-quantum key agreement.
     type: str
   uninstall_protection:
     description:
@@ -285,6 +285,7 @@ EXAMPLES = r"""
     switch_locked: true
     auto_connect: 15
     allowed_to_leave: false
+    tunnel_protocol: masque
     exclude:
       - address: 192.0.2.0/24
         description: Office network
@@ -605,7 +606,7 @@ resource:
       sample: true
     tunnel_protocol:
       description:
-        - Determines which tunnel protocol to use.
+        - How the client connects, V(masque) or V(wireguard). Only V(masque) uses post-quantum key agreement.
       returned: when Cloudflare returns it
       type: str
       sample: wireguard

@@ -10,7 +10,8 @@ short_description: Configure Cloudflare automatic origin key exchange
 version_added: 1.0.0
 author: Talor Holloway (@talorh)
 description:
-  - Lets Cloudflare pick the best key exchange for your origin, including post-quantum ones.
+  - Lets Cloudflare test what your origins support and send the best key share first, which is the
+    post-quantum hybrid one where they take it.
 extends_documentation_fragment:
   - talorh.cloudflare.auth
   - talorh.cloudflare.attributes

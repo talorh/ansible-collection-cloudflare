@@ -122,6 +122,7 @@ DEFINITION = {
     "create": ["POST", "/accounts/{account_id}/stream/keys"],
     "delete": ["DELETE", "/accounts/{account_id}/stream/keys/{id}"],
     "list": "/accounts/{account_id}/stream/keys",
+    "sensitive": ["jwk", "pem"],
 }
 
 ARGUMENT_SPEC = {

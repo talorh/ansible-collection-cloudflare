@@ -367,6 +367,7 @@ DEFINITION = {
         "scopes",
         "token_endpoint_auth_method",
     ],
+    "sensitive": ["client_secret"],
 }
 
 ARGUMENT_SPEC = {

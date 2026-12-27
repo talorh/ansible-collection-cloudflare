@@ -165,7 +165,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "notification_policy_webhooks",
-    "fields": {"name": {}, "secret": {"secret": True}, "url": {}},
+    "fields": {"name": {}, "secret": {"secret": True}, "url": {"private": True}},
     "create": ["POST", "/accounts/{account_id}/alerting/v3/destinations/webhooks"],
     "read": ["GET", "/accounts/{account_id}/alerting/v3/destinations/webhooks/{id}"],
     "update": ["PUT", "/accounts/{account_id}/alerting/v3/destinations/webhooks/{id}"],
@@ -181,7 +181,7 @@ ARGUMENT_SPEC = {
     "id": dict(type="str"),
     "name": dict(type="str"),
     "secret": dict(type="str", no_log=True),
-    "url": dict(type="str"),
+    "url": dict(type="str", no_log=True),
     "match_on": dict(type="list", elements="str", choices=["name", "url"], default=["name"]),
     "recreate": dict(type="bool", default=False),
     "update_secrets": dict(type="str", choices=["on_create", "always"], default="on_create"),

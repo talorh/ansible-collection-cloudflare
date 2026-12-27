@@ -14,13 +14,16 @@ SCHEMA_DIR ?= $(CACHE)/schema
 FACTS ?= $(CACHE)/facts.json
 ROLES := $(filter-out cloudflared,$(notdir $(wildcard $(C)/roles/*)))
 
-export ANSIBLE_COLLECTIONS_PATH := $(CURDIR)/collections
+export ANSIBLE_COLLECTIONS_PATH := $(CURDIR)/collections:$(CACHE)/collections
 export PYTHONDONTWRITEBYTECODE := 1
 
-.PHONY: help inputs facts generate lint units sanity roles project build test
+.PHONY: help deps inputs facts generate lint units sanity roles cloudflared project build test
 
 help: ## List the targets
 	@grep -hE '^[a-z]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "%-10s %s\n", $$1, $$2}'
+
+deps: ## Install the collections that this one uses, outside the repository's own files
+	ansible-galaxy collection install -r collections/requirements.yml -p $(CACHE)/collections
 
 inputs: ## Download the Terraform provider, the Go SDK and the API schema
 	mkdir -p $(CACHE)
@@ -36,21 +39,24 @@ generate: ## Write the modules, roles, examples and coverage page
 	cd tools/generator && python -m cfgen --facts $(FACTS) --openapi $(SCHEMA_DIR)/openapi.json \
 		--out $(CURDIR)/$(C) --examples $(CURDIR)/examples --coverage $(CURDIR)/docs/coverage.md
 
-lint: ## Run yamllint and ansible-lint
+lint: ## Run yamllint and ansible-lint. Run `make deps` once first
 	yamllint --strict .
-	ansible-lint
-	cd $(C) && ansible-lint
+	ansible-lint --offline
+	cd $(C) && ansible-lint --offline
 
 units: ## Run the unit tests
 	cd $(C) && PYTHONPATH=$(CURDIR)/collections python -m pytest -q tests/unit
 
 sanity: ## Run ansible-test sanity in a container
-	cd $(C) && ansible-test sanity --docker default --python 3.12
+	cd $(C) && ansible-test sanity --docker default --python 3.13
 
 roles: $(addprefix role-,$(ROLES)) ## Run each role's Molecule scenario against the stand-in API
 
 role-%:
 	cd $(C)/roles/$* && molecule test
+
+cloudflared: ## Run the cloudflared role in containers of every supported Linux distribution
+	cd $(C)/roles/cloudflared && molecule test && molecule test -s binary
 
 project: ## Run site.yml and export.yml end to end against the stand-in API
 	python -m pytest -q tests/project

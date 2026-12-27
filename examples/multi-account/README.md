@@ -18,9 +18,10 @@ An inventory and vars for an organisation with two production accounts and a sta
 
 ## Try it
 
-From the top of the project:
+The example replaces the starter inventory and vars. Start from a fresh clone, or commit your own files first. From the top of the project:
 
 ```bash
+git rm -r -q inventory group_vars host_vars
 cp -r examples/multi-account/inventory examples/multi-account/group_vars examples/multi-account/host_vars .
 export CLOUDFLARE_API_TOKEN_APPS='...' CLOUDFLARE_API_TOKEN_WORKFORCE='...'
 ansible-playbook site.yml -i inventory/production.yml --limit cloudflare --check --diff

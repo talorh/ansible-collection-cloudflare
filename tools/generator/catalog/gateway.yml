@@ -19,7 +19,7 @@ zero_trust_gateway_policy:
     enabled: {description: "Whether the policy is on."}
     filters: {unordered: true, description: "The kind of policy. Use one of `dns`, `http`, `l4`, `egress` or `dns_resolver`."}
     traffic: {description: "The expression for the traffic, such as `any(dns.content_category[*] in {68 178})`."}
-    identity: {description: "The expression for the person, such as `any(identity.groups.name[*] in {\"Finance\"})`."}
+    identity: {description: "The expression for the person, such as `any(identity.groups.name[*] in {\"Engineering\"})`."}
     device_posture: {description: "The expression for the device."}
     precedence: {description: "The place of the policy in the order. Lower numbers are checked first."}
     rule_settings: {description: "More settings for some of the actions."}

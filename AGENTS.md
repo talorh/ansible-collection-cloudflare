@@ -5,21 +5,23 @@ This repository manages Cloudflare with Ansible. Most agents are here to write p
 ## Hard rules
 
 1. **Never write a token or secret into a file, a command or your output.** Tokens come from `CLOUDFLARE_API_TOKEN`, Ansible Vault or an AAP credential. A token in Git has to be revoked, and Cloudflare tokens can change DNS and firewall rules for a whole company.
-2. **Run `--check --diff` before any run that changes Cloudflare, and show the person the result.** A wrong rule or record takes effect worldwide in seconds.
+2. **Run `--check --diff` before any run that changes Cloudflare, and show the person the result.** A wrong rule or record takes effect worldwide in seconds. Leave out any value that looks like a secret or customer data when you quote the output.
 3. **Never apply to production without a yes from the person.** That includes `site.yml` without `--check`, and any `api` task that isn't a GET.
 4. **Don't delete by guessing.** `state: absent` deletes the object it matches. Read the object with `resource_info` first and confirm it is the one meant.
 5. **Lists inside an object are the whole list.** The rules of a ruleset, the items of a list and the ingress of a tunnel replace what is there. Read the current value first and include what must stay.
 6. **Use the collection's modules, not `ansible.builtin.uri`.** They compare before they write, support check mode and hide secrets. Use `talorh.cloudflare.api` only where [docs/coverage.md](docs/coverage.md) shows no module.
-7. **Don't edit generated files.** Modules, role tasks, role READMEs, `examples/*.yml` and `docs/coverage.md` say "Generated" on their first line. Change `tools/generator` and regenerate.
-8. **Don't invent options.** Check every option against `ansible-doc talorh.cloudflare.<module>`. Cloudflare's API changes often, and an option from memory may not exist.
+7. **Don't edit generated files.** Everything in `plugins/modules` except `api.py` and `resource_info.py`, every role except `cloudflared` and `export`, `examples/*.yml` and `docs/coverage.md` are generated, and say so near the top. Change `tools/generator` and regenerate.
+8. **Keep post-quantum settings on.** The examples set a minimum of TLS 1.3, automatic key exchange to origins, `post_quantum: true` for tunnels and `masque` for devices. Don't lower any of them without a yes, and then only for the one zone or hostname that needs it. [docs/post-quantum.md](docs/post-quantum.md) says why.
+9. **Don't invent options.** Check every option against `ansible-doc talorh.cloudflare.<module>`. Cloudflare's API changes often, and an option from memory may not exist.
 
 ## What you may do
 
 | On your own | Only after a yes |
 | --- | --- |
 | Read any file, run `ansible-doc`, `ansible-inventory` and `ansible-lint` | Run a playbook without `--check` |
-| Run `export.yml`, which only reads from Cloudflare | Create, roll or delete an API token |
+| Run `export.yml` into an empty folder. It only reads from Cloudflare | Create, roll or delete an API token |
 | Run `site.yml --check --diff` with a read-only token | Add `state: absent` or `recreate: true` to anything |
+| | Run `export.yml` where it would replace vars files, or commit what it wrote |
 | Edit vars files, inventory and your own playbooks | Change `group_vars` that apply to every zone or account |
 | Run the unit tests and the Molecule scenarios, which use a stand-in API | Run the live tests, which change a real account |
 | Commit locally | Push, open a pull request or change CI |
@@ -72,9 +74,9 @@ The collection is in `collections/ansible_collections/talorh/cloudflare`.
 | --- | --- | --- |
 | A module's options, docs or examples | `tools/generator/catalog/<area>.yml` | `make generate` |
 | How every module behaves | `plugins/module_utils/resource.py`, `fields.py`, `client.py` | `make units` |
-| One resource's special behaviour | Its handler in `plugins/module_utils/<area>.py` | `make units` |
+| One resource's special behaviour | The class its catalogue entry names under `handler`, in `plugins/module_utils` | `make units` |
 | A role's parts or their order | `tools/generator/roles.yml` | `make generate` |
-| `cloudflared` and `export` roles | The role's own files. These two are written by hand | `make roles` |
+| `cloudflared` and `export` roles | The role's own files. These two are written by hand | `make roles` for `export`, `make cloudflared` for `cloudflared` |
 
 Rules for this work:
 

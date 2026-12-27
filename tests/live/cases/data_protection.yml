@@ -59,8 +59,8 @@ data_protection.settings:
 
 data_protection.library:
   - module: zero_trust_resource_library_application
-    options: {account_id: "{{ env.account }}", human_id: ansibleTestApp, name: ansible-test-app, category_id: 9, hostnames: [ansible-test.example.com]}
-    change: {hostnames: [ansible-test.example.com, ansible-test-2.example.com]}
+    options: {account_id: "{{ env.account }}", human_id: ansibleTestApp, name: ansible-test-app, category_id: 9, hostnames: ["ansible-test.{{ env.zone }}"]}
+    change: {hostnames: ["ansible-test.{{ env.zone }}", "ansible-test-2.{{ env.zone }}"]}
 
 data_protection.casb:
   - module: zero_trust_casb_webhook

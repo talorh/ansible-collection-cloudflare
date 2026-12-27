@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ network_api_token | default(omit, true) }}"
+      api_key: "{{ network_api_key | default(omit, true) }}"
+      api_email: "{{ network_api_email | default(omit, true) }}"
       api_base_url: "{{ network_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ network_api_timeout }}"
+      api_retries: "{{ network_api_retries }}"
       ca_path: "{{ network_ca_path | default(omit, true) }}"
+      validate_certs: "{{ network_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __network_part }}.yml"
@@ -31,7 +36,24 @@
       when: lookup('ansible.builtin.vars', 'network_' ~ __network_part) | length > 0
       vars:
         __network_state: present
-      tags: [always]
+      tags:
+        - network
+        - network_bgp_filter_profiles
+        - network_gre_tunnels
+        - network_ipsec_tunnels
+        - network_static_routes
+        - network_appliances
+        - network_sites
+        - network_site_wans
+        - network_site_lans
+        - network_site_policies
+        - network_cloudflare_one_sites
+        - network_flow_configuration
+        - network_flow_rules
+        - network_ip_prefixes
+        - network_regional_prefixes
+        - network_address_maps
+        - network_spectrum_applications
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __network_part }}.yml"
@@ -59,4 +81,21 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __network_state: absent
-      tags: [always]
+      tags:
+        - network
+        - network_spectrum_applications
+        - network_address_maps
+        - network_regional_prefixes
+        - network_ip_prefixes
+        - network_flow_rules
+        - network_flow_configuration
+        - network_cloudflare_one_sites
+        - network_site_policies
+        - network_site_lans
+        - network_site_wans
+        - network_sites
+        - network_appliances
+        - network_static_routes
+        - network_ipsec_tunnels
+        - network_gre_tunnels
+        - network_bgp_filter_profiles

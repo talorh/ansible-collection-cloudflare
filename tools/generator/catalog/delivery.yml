@@ -74,15 +74,17 @@ snippet_rules:
   docs: rules/snippets/
   plans: [pro, business, enterprise]
   missing: [10003]
+  handler: delivery.SnippetRules
+  gone: {rules: [[]]}
   options:
-    rules: {description: "Every Snippet rule, in order."}
+    rules: {hidden: false, description: "Every Snippet rule, in order."}
     rules.expression: {description: "Which requests run the snippet, in the Rules language."}
     rules.enabled: {description: "Whether the rule runs."}
     rules.snippet_name: {description: "The snippet to run."}
   examples:
-    - name: Run the snippet on the shop
+    - name: Run the snippet on the docs
       options:
-        rules: [{snippet_name: add_header, description: Shop pages, enabled: true, expression: 'starts_with(http.request.uri.path, "/shop/")'}]
+        rules: [{snippet_name: add_header, description: Docs pages, enabled: true, expression: 'starts_with(http.request.uri.path, "/docs/")'}]
 
 snippets:
   title: snippets

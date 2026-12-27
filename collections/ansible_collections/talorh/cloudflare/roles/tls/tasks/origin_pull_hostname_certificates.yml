@@ -2,20 +2,19 @@
 ---
 - name: Manage hostname certificates for Authenticated Origin Pulls
   talorh.cloudflare.authenticated_origin_pulls_hostname_certificate:
-    zone_id: "{{ item['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
-    id: "{{ item['id'] | default(omit) }}"
-    certificate: "{{ item['certificate'] | default(omit) }}"
-    private_key: "{{ item['private_key'] | default(omit) }}"
-    match_on: "{{ item['match_on'] | default(omit) }}"
-    recreate: "{{ item['recreate'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ tls_origin_pull_hostname_certificates }}"
+    zone_id: "{{ tls_origin_pull_hostname_certificates[item]['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
+    id: "{{ tls_origin_pull_hostname_certificates[item]['id'] | default(omit) }}"
+    certificate: "{{ tls_origin_pull_hostname_certificates[item]['certificate'] | default(omit) }}"
+    private_key: "{{ tls_origin_pull_hostname_certificates[item]['private_key'] | default(omit) }}"
+    match_on: "{{ tls_origin_pull_hostname_certificates[item]['match_on'] | default(omit) }}"
+    recreate: "{{ tls_origin_pull_hostname_certificates[item]['recreate'] | default(omit) }}"
+    update_secrets: "{{ tls_origin_pull_hostname_certificates[item]['update_secrets'] | default(omit) }}"
+    state: "{{ tls_origin_pull_hostname_certificates[item]['state'] | default('present') }}"
+  loop: "{{ range(tls_origin_pull_hostname_certificates | length) | list }}"
   loop_control:
-    label: "{{ item['id'] | default('hostname-level client certificate') }}"
-  when: item['state'] | default('present') == __tls_state
+    label: "{{ tls_origin_pull_hostname_certificates[item]['id'] | default('hostname-level client certificate') }}"
+  when: tls_origin_pull_hostname_certificates[item]['state'] | default('present') == __tls_state
   register: tls_origin_pull_hostname_certificates_result
-  no_log: "{{ tls_hide_secrets }}"
   tags:
     - tls
     - tls_origin_pull_hostname_certificates

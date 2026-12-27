@@ -10,7 +10,13 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.client import Cl
 from ansible_collections.talorh.cloudflare.plugins.module_utils.fields import from_wire, is_empty, is_masked, same
 from ansible_collections.talorh.cloudflare.plugins.module_utils.references import References, dotted
 from ansible_collections.talorh.cloudflare.plugins.module_utils.registry import REGISTRY
-from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import HOLE, SCOPES, Resource, ResourceError
+from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import (
+    HOLE,
+    SCOPES,
+    Resource,
+    ResourceError,
+    secret_free,
+)
 
 FILLED_IN = ("id", "scope") + tuple(SCOPES)
 
@@ -165,9 +171,12 @@ class Reader:
                 return False
         return True
 
-    def as_result(self, resource, body):
+    def as_result(self, resource, body, include_secrets=False):
         """Return an object with option names, and the options that say where it is."""
-        return dict(self.where(resource), **from_wire(self.definition["fields"], body))
+        shown = from_wire(self.definition["fields"], body)
+        if not include_secrets:
+            shown = secret_free(self.definition["fields"], shown, self.definition.get("sensitive"))
+        return dict(self.where(resource), **shown)
 
     def where(self, resource):
         return dict((h, resource.params[h]) for h in HOLE.findall(self.source) if h not in FILLED_IN)

@@ -2,18 +2,17 @@
 ---
 - name: Manage Basin Catalog
   talorh.cloudflare.r2_data_catalog:
-    account_id: "{{ item['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
-    bucket_name: "{{ item['bucket_name'] | default(omit) }}"
-    credential: "{{ item['credential'] | default(omit) }}"
-    recreate: "{{ item['recreate'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ storage_r2_catalogs }}"
+    account_id: "{{ storage_r2_catalogs[item]['account_id'] | default(storage_account_id, true) | default(omit, true) }}"
+    bucket_name: "{{ storage_r2_catalogs[item]['bucket_name'] | default(omit) }}"
+    credential: "{{ storage_r2_catalogs[item]['credential'] | default(omit) }}"
+    recreate: "{{ storage_r2_catalogs[item]['recreate'] | default(omit) }}"
+    update_secrets: "{{ storage_r2_catalogs[item]['update_secrets'] | default(omit) }}"
+    state: "{{ storage_r2_catalogs[item]['state'] | default('present') }}"
+  loop: "{{ range(storage_r2_catalogs | length) | list }}"
   loop_control:
-    label: "{{ item['bucket_name'] | default('') }}"
-  when: item['state'] | default('present') == __storage_state
+    label: "{{ storage_r2_catalogs[item]['bucket_name'] | default('') }}"
+  when: storage_r2_catalogs[item]['state'] | default('present') == __storage_state
   register: storage_r2_catalogs_result
-  no_log: "{{ storage_hide_secrets }}"
   tags:
     - storage
     - storage_r2_catalogs

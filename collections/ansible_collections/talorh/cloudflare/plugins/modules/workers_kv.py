@@ -80,6 +80,7 @@ EXAMPLES = r"""
     metadata:
       changed_by: ansible
     state: present
+  no_log: true
 """
 
 RETURN = r"""

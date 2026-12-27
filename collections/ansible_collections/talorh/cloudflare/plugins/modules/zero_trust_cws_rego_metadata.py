@@ -139,7 +139,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "zero_trust_cws_rego_metadata",
-    "fields": {"data": {}, "import_path": {}, "name": {}},
+    "fields": {"data": {"replace": True}, "import_path": {}, "name": {}},
     "create": ["POST", "/accounts/{account_id}/cws/rego-metadata"],
     "read": ["GET", "/accounts/{account_id}/cws/rego-metadata/{id}"],
     "update": ["PUT", "/accounts/{account_id}/cws/rego-metadata/{id}"],

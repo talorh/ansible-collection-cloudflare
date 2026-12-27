@@ -1,7 +1,7 @@
 ---
 argument_specs:
   main:
-    short_description: Install cloudflared and run hardened Cloudflare Tunnel connectors
+    short_description: Install cloudflared and run Cloudflare Tunnel connectors as locked-down services
     description:
       - Installs cloudflared from Cloudflare's signed package repository or a checksum-pinned release binary.
       - Runs each tunnel as its own service, cloudflared-NAME, under an unprivileged account.

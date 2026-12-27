@@ -61,10 +61,10 @@ seealso:
 """
 
 EXAMPLES = r"""
-- name: Create an app for the shop
+- name: Create an app for the website
   talorh.cloudflare.flagship_app:
     account_id: Example Company
-    name: shop
+    name: website
     state: present
 """
 

@@ -110,7 +110,7 @@ EXAMPLES = r"""
     hostnames:
       - example.com
       - '*.example.com'
-    request_type: origin-rsa
+    request_type: origin-ecc
     requested_validity: 365
     state: present
   register: origin_certificate

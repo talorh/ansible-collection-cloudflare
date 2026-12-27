@@ -52,10 +52,10 @@ seealso:
 """
 
 EXAMPLES = r"""
-- name: Create a tag for finance applications
+- name: Create a tag for reporting applications
   talorh.cloudflare.zero_trust_access_tag:
     account_id: Example Company
-    name: finance
+    name: reports
     state: present
 """
 

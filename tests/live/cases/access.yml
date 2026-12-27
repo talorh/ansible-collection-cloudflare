@@ -30,12 +30,12 @@ access.application:
       account_id: "{{ env.account }}"
       name: ansible-test-app
       type: self_hosted
-      domain: ansible-test-access.example.com
+      domain: "ansible-test-access.{{ env.zone }}"
       session_duration: 12h
       tags: [ansible-test-tag]
       policies: [{id: "{{ policy.id }}"}]
     change:
-      domain: ansible-test-access.example.com/admin
+      domain: "ansible-test-access.{{ env.zone }}/admin"
       session_duration: 8h
       policies:
         - {id: "{{ policy.id }}"}
@@ -48,7 +48,7 @@ access.ssh:
       account_id: "{{ env.account }}"
       name: ansible-test-ssh
       type: ssh
-      domain: ansible-test-ssh.example.com
+      domain: "ansible-test-ssh.{{ env.zone }}"
   - module: zero_trust_access_short_lived_certificate
     options: {account_id: "{{ env.account }}", app_id: "{{ app.id }}"}
 
@@ -91,7 +91,7 @@ access.custom_page:
 access.mtls:
   - module: zero_trust_access_mtls_hostname_settings
     check_only: true
-    options: {account_id: "{{ env.account }}", settings: [{hostname: ansible-test-mtls.example.com, client_certificate_forwarding: true}]}
+    options: {account_id: "{{ env.account }}", settings: [{hostname: "ansible-test-mtls.{{ env.zone }}", client_certificate_forwarding: true}]}
 
 access.target:
   - module: zero_trust_access_infrastructure_target
@@ -107,6 +107,6 @@ access.mcp:
       account_id: "{{ env.account }}"
       id: ansible-test-portal
       name: ansible-test-portal
-      hostname: ansible-test-mcp.example.com
+      hostname: "ansible-test-mcp.{{ env.zone }}"
       servers: [{server_id: ansible-test-docs}]
     change: {description: Staff tools}

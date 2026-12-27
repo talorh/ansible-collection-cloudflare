@@ -3,10 +3,20 @@
 # Each variable below falls back to a shared one, so set cloudflare_api_token once for every role.
 # A Cloudflare API token.
 tls_api_token: "{{ cloudflare_api_token | default('') }}"
+# A Global API Key, for the few endpoints that don't take a token.
+tls_api_key: "{{ cloudflare_api_key | default('') }}"
+# The email address of the user who owns the Global API Key.
+tls_api_email: "{{ cloudflare_api_email | default('') }}"
 # The address of the Cloudflare API, when it isn't the usual one.
 tls_api_base_url: "{{ cloudflare_api_base_url | default('') }}"
+# How many seconds to wait for a reply.
+tls_api_timeout: "{{ cloudflare_api_timeout | default(60) }}"
+# How many times to retry a request that was rate limited or failed for a moment.
+tls_api_retries: "{{ cloudflare_api_retries | default(5) }}"
 # Path to a file of CA certificates to trust.
 tls_ca_path: "{{ cloudflare_ca_path | default('') }}"
+# Whether to check the TLS certificate of the API.
+tls_validate_certs: "{{ cloudflare_validate_certs | default(true) }}"
 # The ID or name of the account.
 tls_account_id: "{{ cloudflare_account_id | default('') }}"
 # The ID or name of the zone.

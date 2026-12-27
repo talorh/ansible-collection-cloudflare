@@ -162,9 +162,9 @@ waiting_room:
     additional_routes: {unordered: true}
     cookie_suffix: {hidden: true}
   examples:
-    - name: Queue visitors to the ticket shop
+    - name: Queue visitors to the booking site
       options:
-        name: ticket_shop
+        name: booking_site
         host: tickets.example.com
         path: /buy
         total_active_users: 2000

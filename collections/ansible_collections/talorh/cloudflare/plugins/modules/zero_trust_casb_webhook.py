@@ -226,7 +226,7 @@ DEFINITION = {
     "name": "zero_trust_casb_webhook",
     "fields": {
         "authentication_type": {"nocase": True},
-        "destination_url": {},
+        "destination_url": {"private": True},
         "headers": {"unordered": True, "fields": {"key": {}, "value": {"secret": True}}},
         "label": {},
         "signing_secret": {"secret": True},
@@ -248,7 +248,7 @@ ARGUMENT_SPEC = {
     "authentication_type": dict(
         type="str", choices=["Basic Auth", "None", "Bearer Auth", "Static Headers", "HMAC-Signing"]
     ),
-    "destination_url": dict(type="str"),
+    "destination_url": dict(type="str", no_log=True),
     "headers": dict(
         type="list",
         elements="dict",

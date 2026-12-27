@@ -1354,14 +1354,12 @@ options:
       - Whether to keep rules that aren't in O(rules). Rules with the same V(ref) are replaced, and new ones
         are added at the end. With V(state=absent) only the rules you list are removed. Use it when several
         teams share a ruleset.
-      - Cloudflare uses V(false) if you never set it.
     type: bool
     default: false
   validate_rules:
     description:
       - Whether check mode also asks Cloudflare to validate the rules, so a wrong expression fails before you
         apply it. Cloudflare doesn't save anything.
-      - Cloudflare uses V(false) if you never set it.
     type: bool
     default: false
   recreate:

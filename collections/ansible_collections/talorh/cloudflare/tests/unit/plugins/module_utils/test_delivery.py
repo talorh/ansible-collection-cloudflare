@@ -10,9 +10,10 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.delivery import 
     AnalyticsRule,
     AnalyticsSite,
     Snippet,
+    SnippetRules,
     SpeedTest,
 )
-from ansible_collections.talorh.cloudflare.tests.unit.plugins.module_utils.fake_api import BASE, error
+from ansible_collections.talorh.cloudflare.tests.unit.plugins.module_utils.fake_api import BASE, FakeApi, error
 
 ZONE = "b" * 32
 SNIPPET = {
@@ -122,3 +123,66 @@ def test_a_speed_test_sends_its_settings_in_the_query():
     method, url, body = seen[-1]
     assert (method, body) == ("POST", None)
     assert url.endswith("/schedule/example.com%2F?frequency=WEEKLY&region=us-east1")
+
+
+# Snippet rules
+
+SNIPPET_RULES = "/zones/%s/snippets/snippet_rules" % ("b" * 32)
+RULES = {
+    "name": "snippet_rules",
+    "fields": {
+        "rules": {
+            "fields": {
+                "description": {"kept": True},
+                "enabled": {"default": False},
+                "expression": {},
+                "snippet_name": {},
+            }
+        }
+    },
+    "create": ["PUT", "/zones/{zone_id}/snippets/snippet_rules"],
+    "read": ["GET", "/zones/{zone_id}/snippets/snippet_rules"],
+    "update": ["PUT", "/zones/{zone_id}/snippets/snippet_rules"],
+    "delete": ["DELETE", "/zones/{zone_id}/snippets/snippet_rules"],
+    "required": ["rules"],
+    "gone": {"rules": [[]]},
+}
+
+
+class RulesApi(FakeApi):
+    """Takes {"rules": [...]} and answers with the bare list, as Cloudflare does."""
+
+    rules = None
+
+    def answer(self, method, path, query, sent):
+        if method == "PUT":
+            self.rules = sent["rules"]
+        if method == "DELETE":
+            self.rules = []
+        return self.reply(self.rules or [])
+
+
+def rules(fake, **params):
+    client = CloudflareClient(api_token="test", base_url=BASE, opener=fake, sleep=lambda s: None)
+    return SnippetRules(client, RULES, dict(params, zone_id="b" * 32))
+
+
+def rule(name, expression="true"):
+    return dict(snippet_name=name, expression=expression, enabled=True)
+
+
+def test_snippet_rules_are_read_as_a_list_however_many_there_are():
+    fake = RulesApi()
+    assert rules(fake, rules=[rule("a"), rule("b")]).present()[0] is True
+    assert rules(fake, rules=[rule("a"), rule("b")]).present()[0] is False
+    assert rules(fake, rules=[rule("a")]).present()[0] is True
+    assert fake.rules == [rule("a")]
+    assert rules(fake, rules=[rule("c")]).present()[0] is True  # one rule there, and a different one wanted
+    assert fake.rules == [rule("c")]
+
+
+def test_removing_snippet_rules_only_changes_something_once():
+    fake = RulesApi()
+    rules(fake, rules=[rule("a"), rule("b")]).present()
+    assert rules(fake, state="absent").absent()[0] is True
+    assert rules(fake, state="absent").absent()[0] is False

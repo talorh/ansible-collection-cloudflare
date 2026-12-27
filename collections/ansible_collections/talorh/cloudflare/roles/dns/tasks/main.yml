@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ dns_api_token | default(omit, true) }}"
+      api_key: "{{ dns_api_key | default(omit, true) }}"
+      api_email: "{{ dns_api_email | default(omit, true) }}"
       api_base_url: "{{ dns_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ dns_api_timeout }}"
+      api_retries: "{{ dns_api_retries }}"
       ca_path: "{{ dns_ca_path | default(omit, true) }}"
+      validate_certs: "{{ dns_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __dns_part }}.yml"
@@ -26,7 +31,19 @@
       when: lookup('ansible.builtin.vars', 'dns_' ~ __dns_part) | length > 0
       vars:
         __dns_state: present
-      tags: [always]
+      tags:
+        - dns
+        - dns_account_settings
+        - dns_internal_views
+        - dns_settings
+        - dns_records
+        - dns_dnssec
+        - dns_firewalls
+        - dns_transfer_tsigs
+        - dns_transfer_acls
+        - dns_transfer_peers
+        - dns_transfer_incoming
+        - dns_transfer_outgoing
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __dns_part }}.yml"
@@ -47,4 +64,14 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __dns_state: absent
-      tags: [always]
+      tags:
+        - dns
+        - dns_transfer_outgoing
+        - dns_transfer_incoming
+        - dns_transfer_peers
+        - dns_transfer_acls
+        - dns_transfer_tsigs
+        - dns_firewalls
+        - dns_dnssec
+        - dns_records
+        - dns_internal_views

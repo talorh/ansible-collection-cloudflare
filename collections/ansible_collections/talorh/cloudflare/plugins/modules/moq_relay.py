@@ -252,6 +252,7 @@ DEFINITION = {
     "id": "uid",
     "match": ["name"],
     "required": ["name"],
+    "sensitive": ["token_publish_subscribe", "token_subscribe"],
 }
 
 ARGUMENT_SPEC = {

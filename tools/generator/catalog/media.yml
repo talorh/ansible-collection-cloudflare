@@ -23,7 +23,7 @@ stream:
   options:
     name: {type: str, where: local, description: "The name of the video. Cloudflare keeps it in the metadata."}
     url: {type: str, where: local, description: "The address to copy the video from. Only used when the video doesn't exist yet."}
-    meta: {type: dict, description: "Your own data about the video."}
+    meta: {shared: true, type: dict, description: "Your own data about the video."}
     allowed_origins: {unordered: true, description: "The hostnames that can show the video. An empty list allows every hostname."}
     scheduled_deletion: {description: "When to delete the video, at least 30 days after it was uploaded."}
   examples:
@@ -91,6 +91,7 @@ stream_download:
       options: {identifier: "{{ product_tour.id }}"}
 
 stream_key:
+  sensitive: [pem, jwk]
   title: Stream signing keys
   singular: signing key
   permissions: [Stream Write]
@@ -112,6 +113,7 @@ stream_key:
       task: {register: stream_signing_key, no_log: true}
 
 stream_live_input:
+  sensitive: [rtmps.stream_key, rtmps_playback.stream_key, srt.passphrase, srt_playback.passphrase]
   title: Stream live inputs
   singular: live input
   permissions: [Stream Write]
@@ -155,6 +157,7 @@ stream_watermark:
       options: {name: Logo, src: "{{ playbook_dir }}/files/logo.png", position: lowerRight, scale: 0.1}
 
 stream_webhook:
+  sensitive: [secret]
   title: the Stream webhook
   singular: webhook
   permissions: [Stream Write]
@@ -165,7 +168,7 @@ stream_webhook:
   notes:
     - The result holds the secret that signs each call. Set C(no_log=true) on the task to keep it out of the output.
   options:
-    notification_url: {description: "The address to call."}
+    notification_url: {private: true, description: "The address to call."}
   examples:
     - name: Tell our site when a video is ready
       options: {notification_url: https://www.example.com/hooks/stream}
@@ -188,13 +191,13 @@ image:
   notes:
     - The module doesn't notice when only the picture changes. Upload the new picture with a new O(id).
   options:
-    id: {description: "The ID of the image. You choose it, and it can look like a path, such as `products/shoe.png`."}
+    id: {description: "The ID of the image. You choose it, and it can look like a path, such as `pictures/logo-large.png`."}
     src: {type: path, where: local, description: "The path of the picture. Set this or `url` to upload it."}
     url: {type: str, where: local, description: "The address to copy the picture from."}
     metadata: {type: dict, hidden: false, description: "Your own data about the image."}
   examples:
     - name: Upload a product picture
-      options: {id: products/shoe.png, src: "{{ playbook_dir }}/files/shoe.png", metadata: {team: shop}}
+      options: {id: pictures/logo-large.png, src: "{{ playbook_dir }}/files/picture.png", metadata: {team: web}}
 
 image_variant:
   title: image variants
@@ -216,6 +219,7 @@ image_variant:
       options: {id: thumbnail, options: {fit: cover, width: 200, height: 200, metadata: none}}
 
 calls_sfu_app:
+  sensitive: [secret]
   title: Realtime SFU apps
   singular: Realtime app
   permissions: [Calls Write]
@@ -237,6 +241,7 @@ calls_sfu_app:
       task: {no_log: true, register: video_calls}
 
 calls_turn_app:
+  sensitive: [key]
   title: Realtime TURN keys
   singular: TURN key
   permissions: [Calls Write]
@@ -258,6 +263,7 @@ calls_turn_app:
       task: {no_log: true, register: video_calls_turn}
 
 moq_relay:
+  sensitive: [token_publish_subscribe, token_subscribe]
   title: Media over QUIC relays
   singular: relay
   permissions: [MoQ Write]

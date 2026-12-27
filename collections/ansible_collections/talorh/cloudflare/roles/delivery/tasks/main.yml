@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ delivery_api_token | default(omit, true) }}"
+      api_key: "{{ delivery_api_key | default(omit, true) }}"
+      api_email: "{{ delivery_api_email | default(omit, true) }}"
       api_base_url: "{{ delivery_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ delivery_api_timeout }}"
+      api_retries: "{{ delivery_api_retries }}"
       ca_path: "{{ delivery_ca_path | default(omit, true) }}"
+      validate_certs: "{{ delivery_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __delivery_part }}.yml"
@@ -35,7 +40,28 @@
       when: lookup('ansible.builtin.vars', 'delivery_' ~ __delivery_part) | length > 0
       vars:
         __delivery_state: present
-      tags: [always]
+      tags:
+        - delivery
+        - delivery_managed_transforms
+        - delivery_url_normalization
+        - delivery_argo_smart_routing
+        - delivery_tiered_cache
+        - delivery_smart_tiered_cache
+        - delivery_regional_tiered_cache
+        - delivery_cache_reserve
+        - delivery_cache_variants
+        - delivery_origin_cloud_regions
+        - delivery_cloud_connector_rules
+        - delivery_snippets
+        - delivery_snippet_rules
+        - delivery_regional_hostnames
+        - delivery_speed_tests
+        - delivery_web_analytics_sites
+        - delivery_web_analytics_rules
+        - delivery_google_tag_gateway
+        - delivery_network_error_logging
+        - delivery_tracing
+        - delivery_tracing_rules
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __delivery_part }}.yml"
@@ -61,4 +87,19 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __delivery_state: absent
-      tags: [always]
+      tags:
+        - delivery
+        - delivery_tracing_rules
+        - delivery_tracing
+        - delivery_web_analytics_rules
+        - delivery_web_analytics_sites
+        - delivery_speed_tests
+        - delivery_regional_hostnames
+        - delivery_snippet_rules
+        - delivery_snippets
+        - delivery_cloud_connector_rules
+        - delivery_origin_cloud_regions
+        - delivery_cache_variants
+        - delivery_smart_tiered_cache
+        - delivery_url_normalization
+        - delivery_managed_transforms

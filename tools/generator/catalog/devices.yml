@@ -16,6 +16,7 @@ zero_trust_device_default_profile:
     include: {unordered: true, description: "The only addresses and hostnames that go through Cloudflare."}
     exclude: {unordered: true, description: "The addresses and hostnames that don't go through Cloudflare."}
     dns_search_suffixes: {description: "The domains to try when somebody uses a short name."}
+    tunnel_protocol: {description: "How the client connects, `masque` or `wireguard`. Only `masque` uses post-quantum key agreement."}
     always_include: {hidden: true}
     always_exclude: {hidden: true}
   examples:
@@ -24,6 +25,7 @@ zero_trust_device_default_profile:
         switch_locked: true
         auto_connect: 15
         allowed_to_leave: false
+        tunnel_protocol: masque
         exclude: [{address: 192.0.2.0/24, description: Office network}]
 
 zero_trust_device_custom_profile:
@@ -49,6 +51,7 @@ zero_trust_device_custom_profile:
     include: {unordered: true, description: "The only addresses and hostnames that go through Cloudflare."}
     exclude: {unordered: true, description: "The addresses and hostnames that don't go through Cloudflare."}
     dns_search_suffixes: {description: "The domains to try when somebody uses a short name."}
+    tunnel_protocol: {description: "How the client connects, `masque` or `wireguard`. Only `masque` uses post-quantum key agreement."}
     always_include: {hidden: true}
     always_exclude: {hidden: true}
   examples:
@@ -57,6 +60,7 @@ zero_trust_device_custom_profile:
         name: Contractors
         match: 'any(identity.groups.name[*] in {"Contractors"})'
         precedence: 100
+        tunnel_protocol: masque
         include: [{address: 10.20.0.0/16, description: Sydney data centre}]
         switch_locked: true
     - name: Let the IT team turn the client off for an hour

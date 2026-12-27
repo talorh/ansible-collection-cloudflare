@@ -36,16 +36,21 @@ examples/multi-account/
     apps/                  one account: members, notifications, load balancer pools
     workforce/             another: tunnels, Gateway, device posture, Access
     example.com/           a zone: its load balancer and log job
-    example.org/
+    example.net/           a zone with one record
+    example.org/           a zone whose record points at the tunnel
+    staging.example/       the staging zone
 ```
 
-To try it, copy the three folders over the ones at the top of the project and set the tokens:
+To try it, replace the three starter folders at the top of the project with the example's, and set the tokens. Do this in a fresh clone, because it removes the starter files:
 
 ```bash
+git rm -r -q inventory group_vars host_vars
 cp -r examples/multi-account/inventory examples/multi-account/group_vars examples/multi-account/host_vars .
 export CLOUDFLARE_API_TOKEN_APPS='...' CLOUDFLARE_API_TOKEN_WORKFORCE='...'
-ansible-playbook site.yml -i inventory/production.yml --check --diff
+ansible-playbook site.yml -i inventory/production.yml --limit cloudflare --check --diff
 ```
+
+`--limit cloudflare` leaves out the tunnel servers, which don't exist. The names in the example are made up, so the run stops at the first account it can't find. Replace them with yours first. Staging reads its token from `CLOUDFLARE_API_TOKEN_APPS_STAGING`.
 
 ## A baseline with exceptions
 
@@ -55,14 +60,14 @@ Put what every zone must have in `group_vars/cloudflare_zones.yml`. A group or a
 # group_vars/cloudflare_zones.yml
 baseline_zone_settings:
   ssl: strict
-  min_tls_version: "1.2"
+  min_tls_version: "1.3"
 zone_settings: "{{ baseline_zone_settings | combine(baseline_zone_settings_extra | default({})) }}"
 ```
 
 ```yaml
 # group_vars/strict_zones.yml
 baseline_zone_settings_extra:
-  min_tls_version: "1.3"
+  security_level: high
 ```
 
 Ansible replaces a variable that is set in two places. It doesn't merge them. The `_extra` pattern keeps the baseline in one place and makes each exception visible.
@@ -90,7 +95,7 @@ baseline_firewall_action: log
 | One area | `--tags dns` |
 | One zone at a time, stopping at the first failure | `-e cloudflare_batch=1` |
 
-Zones run in parallel, ten at a time, as `forks` in `ansible.cfg` sets. A failure in any zone stops the ones that haven't started.
+Zones run in parallel, ten at a time, as `forks` in `ansible.cfg` sets. A zone that fails doesn't stop the others. With `cloudflare_batch` set, the first failure stops the batches that haven't started.
 
 ## Who can change what
 

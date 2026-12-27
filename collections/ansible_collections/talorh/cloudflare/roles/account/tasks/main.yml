@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ account_api_token | default(omit, true) }}"
+      api_key: "{{ account_api_key | default(omit, true) }}"
+      api_email: "{{ account_api_email | default(omit, true) }}"
       api_base_url: "{{ account_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ account_api_timeout }}"
+      api_retries: "{{ account_api_retries }}"
       ca_path: "{{ account_ca_path | default(omit, true) }}"
+      validate_certs: "{{ account_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __account_part }}.yml"
@@ -35,7 +40,28 @@
       when: lookup('ansible.builtin.vars', 'account_' ~ __account_part) | length > 0
       vars:
         __account_state: present
-      tags: [always]
+      tags:
+        - account
+        - account_accounts
+        - account_subscriptions
+        - account_organizations
+        - account_organization_profiles
+        - account_user
+        - account_user_groups
+        - account_members
+        - account_user_group_members
+        - account_tokens
+        - account_user_tokens
+        - account_oauth_clients
+        - account_sso_connectors
+        - account_notification_webhooks
+        - account_notifications
+        - account_secrets_stores
+        - account_secrets
+        - account_shares
+        - account_share_recipients
+        - account_share_resources
+        - account_security_insights
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __account_part }}.yml"
@@ -64,4 +90,22 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __account_state: absent
-      tags: [always]
+      tags:
+        - account
+        - account_share_resources
+        - account_share_recipients
+        - account_shares
+        - account_secrets
+        - account_secrets_stores
+        - account_notifications
+        - account_notification_webhooks
+        - account_sso_connectors
+        - account_oauth_clients
+        - account_user_tokens
+        - account_tokens
+        - account_user_group_members
+        - account_members
+        - account_user_groups
+        - account_organizations
+        - account_subscriptions
+        - account_accounts

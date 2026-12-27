@@ -1010,6 +1010,12 @@ DEFINITION = {
     "required": ["cloudflare_endpoint", "interface_address", "name"],
     "defaults": {"automatic_return_routing": False, "replay_protection": False},
     "headers": {"x-magic-new-hc-target": "true"},
+    "sensitive": [
+        "ipsec_tunnel.bgp.md5_key",
+        "ipsec_tunnel.psk",
+        "modified_ipsec_tunnel.bgp.md5_key",
+        "modified_ipsec_tunnel.psk",
+    ],
     "targets": {
         "bgp_filter": {
             "label": "BGP filter profile",

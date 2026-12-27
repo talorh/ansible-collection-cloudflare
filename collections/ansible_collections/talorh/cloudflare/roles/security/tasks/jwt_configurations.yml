@@ -2,23 +2,22 @@
 ---
 - name: Manage JWT validation configurations
   talorh.cloudflare.token_validation_config:
-    zone_id: "{{ item['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
-    id: "{{ item['id'] | default(omit) }}"
-    credentials: "{{ item['credentials'] | default(omit) }}"
-    description: "{{ item['description'] | default(omit) }}"
-    title: "{{ item['title'] | default(omit) }}"
-    token_sources: "{{ item['token_sources'] | default(omit) }}"
-    token_type: "{{ item['token_type'] | default(omit) }}"
-    match_on: "{{ item['match_on'] | default(omit) }}"
-    recreate: "{{ item['recreate'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ security_jwt_configurations }}"
+    zone_id: "{{ security_jwt_configurations[item]['zone_id'] | default(security_zone_id, true) | default(omit, true) }}"
+    id: "{{ security_jwt_configurations[item]['id'] | default(omit) }}"
+    credentials: "{{ security_jwt_configurations[item]['credentials'] | default(omit) }}"
+    description: "{{ security_jwt_configurations[item]['description'] | default(omit) }}"
+    title: "{{ security_jwt_configurations[item]['title'] | default(omit) }}"
+    token_sources: "{{ security_jwt_configurations[item]['token_sources'] | default(omit) }}"
+    token_type: "{{ security_jwt_configurations[item]['token_type'] | default(omit) }}"
+    match_on: "{{ security_jwt_configurations[item]['match_on'] | default(omit) }}"
+    recreate: "{{ security_jwt_configurations[item]['recreate'] | default(omit) }}"
+    update_secrets: "{{ security_jwt_configurations[item]['update_secrets'] | default(omit) }}"
+    state: "{{ security_jwt_configurations[item]['state'] | default('present') }}"
+  loop: "{{ range(security_jwt_configurations | length) | list }}"
   loop_control:
-    label: "{{ item['title'] | default('') }} {{ item['description'] | default('') }}"
-  when: item['state'] | default('present') == __security_state
+    label: "{{ security_jwt_configurations[item]['title'] | default('') }} {{ security_jwt_configurations[item]['description'] | default('') }}"
+  when: security_jwt_configurations[item]['state'] | default('present') == __security_state
   register: security_jwt_configurations_result
-  no_log: "{{ security_hide_secrets }}"
   tags:
     - security
     - security_jwt_configurations

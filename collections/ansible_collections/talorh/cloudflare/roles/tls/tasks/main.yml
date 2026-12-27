@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ tls_api_token | default(omit, true) }}"
+      api_key: "{{ tls_api_key | default(omit, true) }}"
+      api_email: "{{ tls_api_email | default(omit, true) }}"
       api_base_url: "{{ tls_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ tls_api_timeout }}"
+      api_retries: "{{ tls_api_retries }}"
       ca_path: "{{ tls_ca_path | default(omit, true) }}"
+      validate_certs: "{{ tls_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __tls_part }}.yml"
@@ -36,7 +41,29 @@
       when: lookup('ansible.builtin.vars', 'tls_' ~ __tls_part) | length > 0
       vars:
         __tls_state: present
-      tags: [always]
+      tags:
+        - tls
+        - tls_universal_ssl
+        - tls_total_tls
+        - tls_origin_trust_stores
+        - tls_signing_requests
+        - tls_certificates
+        - tls_custom_certificates
+        - tls_keyless_certificates
+        - tls_origin_certificates
+        - tls_mtls_certificates
+        - tls_mtls_hostnames
+        - tls_client_certificates
+        - tls_origin_pull_certificates
+        - tls_origin_pulls
+        - tls_origin_pull_hostname_certificates
+        - tls_origin_pull_hostnames
+        - tls_fallback_origin
+        - tls_custom_hostnames
+        - tls_hostname_settings
+        - tls_origin_compliance_modes
+        - tls_origin_key_exchange
+        - tls_transparency_alerts
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __tls_part }}.yml"
@@ -63,4 +90,20 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __tls_state: absent
-      tags: [always]
+      tags:
+        - tls
+        - tls_origin_compliance_modes
+        - tls_hostname_settings
+        - tls_custom_hostnames
+        - tls_fallback_origin
+        - tls_origin_pull_hostnames
+        - tls_origin_pull_hostname_certificates
+        - tls_origin_pull_certificates
+        - tls_client_certificates
+        - tls_mtls_certificates
+        - tls_origin_certificates
+        - tls_keyless_certificates
+        - tls_custom_certificates
+        - tls_certificates
+        - tls_signing_requests
+        - tls_origin_trust_stores

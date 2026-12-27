@@ -924,6 +924,7 @@ DEFINITION = {
     "immutable": ["bgp"],
     "defaults": {"automatic_return_routing": False, "mtu": 1476, "ttl": 64},
     "headers": {"x-magic-new-hc-target": "true"},
+    "sensitive": ["gre_tunnel.bgp.md5_key", "modified_gre_tunnel.bgp.md5_key"],
     "targets": {
         "bgp_filter": {
             "label": "BGP filter profile",

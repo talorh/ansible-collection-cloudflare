@@ -64,13 +64,17 @@ class ListedByPost(Resource):
     """A Cloudforce One object. Its API lists objects with a POST that says which page to return."""
 
     PAGE_SIZE = 50
+    MAX_PAGES = 200
 
     def all(self, query=None):
-        path, page, out = self.path(self.definition["list"]), 1, []
+        path, page, out, previous = self.path(self.definition["list"]), 1, [], None
         while True:
             found = self.client.result("POST", path, body={"page": page, "per_page": self.PAGE_SIZE})
             found = found if isinstance(found, list) else []
+            if page > 1 and found == previous:
+                return out  # the list ignores the page number
+            previous = found
             out += [item for item in map(self.usable, found) if item is not None]
-            if len(found) < self.PAGE_SIZE:
+            if len(found) < self.PAGE_SIZE or page >= self.MAX_PAGES:
                 return out
             page += 1

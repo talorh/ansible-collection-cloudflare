@@ -17,5 +17,8 @@ export_directory: "{{ playbook_dir }}/host_vars/{{ inventory_hostname }}"
 # The roles to write vars files for. Leave it empty for all of them.
 export_roles: []
 
+# Whether to also write every value in Workers KV. They are data, not settings, and often hold secrets.
+export_kv_values: false
+
 # Set this to false to see full results while you look into a problem. Secrets can then show up too.
 export_hide_secrets: true

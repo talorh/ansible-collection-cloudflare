@@ -6,7 +6,7 @@ from __future__ import annotations
 
 DOCUMENTATION = r"""
 module: zero_trust_tunnel_cloudflared
-short_description: Manage Cloudflare Cloudflare Tunnels
+short_description: Manage Cloudflare Tunnels
 version_added: 1.0.0
 author: Talor Holloway (@talorh)
 description:
@@ -50,7 +50,6 @@ options:
     description:
       - Whether to return the token that V(cloudflared) starts with. Set V(no_log=true) on the task, because
         anybody with the token can run the tunnel.
-      - Cloudflare uses V(false) if you never set it.
     type: bool
     default: false
   match_on:
@@ -284,6 +283,7 @@ DEFINITION = {
     "defaults": {"config_src": "cloudflare"},
     "dead": {"deleted_at": ["*"]},
     "list_query": {"is_deleted": False},
+    "sensitive": ["token"],
 }
 
 ARGUMENT_SPEC = {

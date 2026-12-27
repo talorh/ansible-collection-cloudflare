@@ -4,6 +4,7 @@ extends: default
 ignore: |
   .ansible/
   .cache/
+  collections/ansible_collections/ansible/
   .venv/
   tools/generator/
   tests/live/cases/

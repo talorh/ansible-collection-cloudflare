@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ zone_api_token | default(omit, true) }}"
+      api_key: "{{ zone_api_key | default(omit, true) }}"
+      api_email: "{{ zone_api_email | default(omit, true) }}"
       api_base_url: "{{ zone_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ zone_api_timeout }}"
+      api_retries: "{{ zone_api_retries }}"
       ca_path: "{{ zone_ca_path | default(omit, true) }}"
+      validate_certs: "{{ zone_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __zone_part }}.yml"
@@ -21,7 +26,14 @@
       when: lookup('ansible.builtin.vars', 'zone_' ~ __zone_part) | length > 0
       vars:
         __zone_state: present
-      tags: [always]
+      tags:
+        - zone
+        - zone_zones
+        - zone_subscription
+        - zone_settings
+        - zone_hold
+        - zone_page_assets
+        - zone_pages
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __zone_part }}.yml"
@@ -36,4 +48,8 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __zone_state: absent
-      tags: [always]
+      tags:
+        - zone
+        - zone_page_assets
+        - zone_hold
+        - zone_zones

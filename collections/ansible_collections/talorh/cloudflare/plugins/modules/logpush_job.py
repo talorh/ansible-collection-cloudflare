@@ -287,8 +287,10 @@ EXAMPLES = r"""
         - ClientRequestHost
         - ClientRequestMethod
         - ClientRequestURI
+        - ClientTLSKeyExchangeGroup
         - EdgeResponseStatus
         - EdgeStartTimestamp
+        - OriginTLSKeyExchangeGroup
         - RayID
       timestamp_format: rfc3339
     state: present

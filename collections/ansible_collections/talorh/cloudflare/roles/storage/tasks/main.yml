@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ storage_api_token | default(omit, true) }}"
+      api_key: "{{ storage_api_key | default(omit, true) }}"
+      api_email: "{{ storage_api_email | default(omit, true) }}"
       api_base_url: "{{ storage_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ storage_api_timeout }}"
+      api_retries: "{{ storage_api_retries }}"
       ca_path: "{{ storage_ca_path | default(omit, true) }}"
+      validate_certs: "{{ storage_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __storage_part }}.yml"
@@ -33,7 +38,26 @@
       when: lookup('ansible.builtin.vars', 'storage_' ~ __storage_part) | length > 0
       vars:
         __storage_state: present
-      tags: [always]
+      tags:
+        - storage
+        - storage_queues
+        - storage_r2_buckets
+        - storage_r2_cors
+        - storage_r2_lifecycles
+        - storage_r2_locks
+        - storage_r2_notifications
+        - storage_r2_migrations
+        - storage_r2_custom_domains
+        - storage_r2_public_addresses
+        - storage_r2_catalogs
+        - storage_d1_databases
+        - storage_hyperdrive_configurations
+        - storage_kv_namespaces
+        - storage_kv_values
+        - storage_pipeline_streams
+        - storage_pipeline_sinks
+        - storage_pipelines
+        - storage_queue_consumers
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __storage_part }}.yml"
@@ -62,4 +86,22 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __storage_state: absent
-      tags: [always]
+      tags:
+        - storage
+        - storage_queue_consumers
+        - storage_pipelines
+        - storage_pipeline_sinks
+        - storage_pipeline_streams
+        - storage_kv_values
+        - storage_kv_namespaces
+        - storage_hyperdrive_configurations
+        - storage_d1_databases
+        - storage_r2_catalogs
+        - storage_r2_custom_domains
+        - storage_r2_migrations
+        - storage_r2_notifications
+        - storage_r2_locks
+        - storage_r2_lifecycles
+        - storage_r2_cors
+        - storage_r2_buckets
+        - storage_queues

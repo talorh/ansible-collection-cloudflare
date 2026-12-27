@@ -2,23 +2,22 @@
 ---
 - name: Manage CASB webhooks
   talorh.cloudflare.zero_trust_casb_webhook:
-    account_id: "{{ item['account_id'] | default(data_protection_account_id, true) | default(omit, true) }}"
-    id: "{{ item['id'] | default(omit) }}"
-    authentication_type: "{{ item['authentication_type'] | default(omit) }}"
-    destination_url: "{{ item['destination_url'] | default(omit) }}"
-    headers: "{{ item['headers'] | default(omit) }}"
-    label: "{{ item['label'] | default(omit) }}"
-    signing_secret: "{{ item['signing_secret'] | default(omit) }}"
-    status: "{{ item['status'] | default(omit) }}"
-    match_on: "{{ item['match_on'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ data_protection_casb_webhooks }}"
+    account_id: "{{ data_protection_casb_webhooks[item]['account_id'] | default(data_protection_account_id, true) | default(omit, true) }}"
+    id: "{{ data_protection_casb_webhooks[item]['id'] | default(omit) }}"
+    authentication_type: "{{ data_protection_casb_webhooks[item]['authentication_type'] | default(omit) }}"
+    destination_url: "{{ data_protection_casb_webhooks[item]['destination_url'] | default(omit) }}"
+    headers: "{{ data_protection_casb_webhooks[item]['headers'] | default(omit) }}"
+    label: "{{ data_protection_casb_webhooks[item]['label'] | default(omit) }}"
+    signing_secret: "{{ data_protection_casb_webhooks[item]['signing_secret'] | default(omit) }}"
+    status: "{{ data_protection_casb_webhooks[item]['status'] | default(omit) }}"
+    match_on: "{{ data_protection_casb_webhooks[item]['match_on'] | default(omit) }}"
+    update_secrets: "{{ data_protection_casb_webhooks[item]['update_secrets'] | default(omit) }}"
+    state: "{{ data_protection_casb_webhooks[item]['state'] | default('present') }}"
+  loop: "{{ range(data_protection_casb_webhooks | length) | list }}"
   loop_control:
-    label: "{{ item['label'] | default('') }} {{ item['authentication_type'] | default('') }}"
-  when: item['state'] | default('present') == __data_protection_state
+    label: "{{ data_protection_casb_webhooks[item]['label'] | default('') }} {{ data_protection_casb_webhooks[item]['authentication_type'] | default('') }}"
+  when: data_protection_casb_webhooks[item]['state'] | default('present') == __data_protection_state
   register: data_protection_casb_webhooks_result
-  no_log: "{{ data_protection_hide_secrets }}"
   tags:
     - data_protection
     - data_protection_casb_webhooks

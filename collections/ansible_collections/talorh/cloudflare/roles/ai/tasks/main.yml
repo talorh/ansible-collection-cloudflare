@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ ai_api_token | default(omit, true) }}"
+      api_key: "{{ ai_api_key | default(omit, true) }}"
+      api_email: "{{ ai_api_email | default(omit, true) }}"
       api_base_url: "{{ ai_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ ai_api_timeout }}"
+      api_retries: "{{ ai_api_retries }}"
       ca_path: "{{ ai_ca_path | default(omit, true) }}"
+      validate_certs: "{{ ai_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __ai_part }}.yml"
@@ -20,7 +25,13 @@
       when: lookup('ansible.builtin.vars', 'ai_' ~ __ai_part) | length > 0
       vars:
         __ai_state: present
-      tags: [always]
+      tags:
+        - ai
+        - ai_gateways
+        - ai_gateway_routes
+        - ai_search_tokens
+        - ai_search_namespaces
+        - ai_search_instances
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __ai_part }}.yml"
@@ -37,4 +48,10 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __ai_state: absent
-      tags: [always]
+      tags:
+        - ai
+        - ai_search_instances
+        - ai_search_namespaces
+        - ai_search_tokens
+        - ai_gateway_routes
+        - ai_gateways

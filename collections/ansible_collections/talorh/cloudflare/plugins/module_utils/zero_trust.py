@@ -8,6 +8,27 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 NAME_ONLY_RULES = ("gateway", "warp", "tanium")
 
 
+class TunnelRoute(Resource):
+    """A route to a private network. The same network can have a route in each virtual network."""
+
+    NETWORKS = "/accounts/{account_id}/teamnet/virtual_networks"
+
+    def prepare(self):
+        """Name the default virtual network when the user leaves it out, as Cloudflare does for a new route.
+
+        Without it the module would take a route for the same network in any other virtual network for the user's,
+        and change or delete it.
+        """
+        given = self.params.get("id") or self.params.get("virtual_network_id")
+        if given or "virtual_network_id" not in self.match_options():
+            return
+        found = self.client.paginate(self.path(self.NETWORKS), {"is_default": True, "is_deleted": False})
+        ids = [n["id"] for n in found if n.get("is_default_network") and not n.get("deleted_at")]
+        if len(ids) != 1:
+            raise ResourceError("Set virtual_network_id. The account's default virtual network can't be found.")
+        self.params["virtual_network_id"] = ids[0]
+
+
 class Tunnel(Resource):
     """A tunnel, and the token that its connector starts with."""
 

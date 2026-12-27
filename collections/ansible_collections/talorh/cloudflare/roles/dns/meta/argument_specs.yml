@@ -14,16 +14,42 @@ argument_specs:
           - A Cloudflare API token.
           - Falls back to C(cloudflare_api_token).
         no_log: true
+      dns_api_key:
+        type: str
+        description:
+          - A Global API Key, for the few endpoints that don't take a token.
+          - Falls back to C(cloudflare_api_key).
+        no_log: true
+      dns_api_email:
+        type: str
+        description:
+          - The email address of the user who owns the Global API Key.
+          - Falls back to C(cloudflare_api_email).
       dns_api_base_url:
         type: str
         description:
           - The address of the Cloudflare API, when it isn't the usual one.
           - Falls back to C(cloudflare_api_base_url).
+      dns_api_timeout:
+        type: int
+        description:
+          - How many seconds to wait for a reply.
+          - Falls back to C(cloudflare_api_timeout).
+      dns_api_retries:
+        type: int
+        description:
+          - How many times to retry a request that was rate limited or failed for a moment.
+          - Falls back to C(cloudflare_api_retries).
       dns_ca_path:
         type: str
         description:
           - Path to a file of CA certificates to trust.
           - Falls back to C(cloudflare_ca_path).
+      dns_validate_certs:
+        type: bool
+        description:
+          - Whether to check the TLS certificate of the API.
+          - Falls back to C(cloudflare_validate_certs).
       dns_account_id:
         type: str
         description:
@@ -34,11 +60,6 @@ argument_specs:
         description:
           - The ID or name of the zone.
           - Falls back to C(cloudflare_zone_id).
-      dns_hide_secrets:
-        type: bool
-        default: true
-        description:
-          - Whether to hide the results of tasks that handle secrets.
       dns_account_settings:
         type: dict
         description:

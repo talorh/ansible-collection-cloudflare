@@ -572,7 +572,10 @@ DEFINITION = {
                 },
             },
         },
-        "aws": {"hidden": True, "fields": {"aws_iam_role": {"fields": {"external_id": {}, "role_arn": {}}}}},
+        "aws": {
+            "hidden": True,
+            "fields": {"aws_iam_role": {"fields": {"external_id": {"private": True}, "role_arn": {}}}},
+        },
         "box": {"hidden": True, "fields": {"box_server_authentication": {"fields": {"enterprise_id": {}}}}},
         "dlp_profiles": {"unordered": True, "ref": "dlp_profile"},
         "google_cloud_platform": {
@@ -583,6 +586,7 @@ DEFINITION = {
                         "service_account_key_json": {
                             "wire": "service_account_credentials",
                             "secret": True,
+                            "replace": True,
                             "needed": True,
                         }
                     }
@@ -598,6 +602,7 @@ DEFINITION = {
                         "service_account_key_json": {
                             "wire": "service_account_credentials",
                             "secret": True,
+                            "replace": True,
                             "needed": True,
                         },
                     }
@@ -688,7 +693,7 @@ ARGUMENT_SPEC = {
             "aws_iam_role": dict(
                 type="dict",
                 options={
-                    "external_id": dict(type="str", required=True),
+                    "external_id": dict(type="str", required=True, no_log=True),
                     "role_arn": dict(type="str", required=True),
                 },
             ),

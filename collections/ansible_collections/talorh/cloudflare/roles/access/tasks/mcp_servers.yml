@@ -2,27 +2,26 @@
 ---
 - name: Manage Access MCP servers
   talorh.cloudflare.zero_trust_access_ai_controls_mcp_server:
-    account_id: "{{ item['account_id'] | default(access_account_id, true) | default(omit, true) }}"
-    auth_credentials: "{{ item['auth_credentials'] | default(omit) }}"
-    auth_type: "{{ item['auth_type'] | default(omit) }}"
-    client_secret: "{{ item['client_secret'] | default(omit) }}"
-    description: "{{ item['description'] | default(omit) }}"
-    hostname: "{{ item['hostname'] | default(omit) }}"
-    id: "{{ item['id'] | default(omit) }}"
-    is_shared_oauth_callback_enabled: "{{ item['is_shared_oauth_callback_enabled'] | default(omit) }}"
-    name: "{{ item['name'] | default(omit) }}"
-    secure_web_gateway: "{{ item['secure_web_gateway'] | default(omit) }}"
-    updated_prompts: "{{ item['updated_prompts'] | default(omit) }}"
-    updated_tools: "{{ item['updated_tools'] | default(omit) }}"
-    recreate: "{{ item['recreate'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ access_mcp_servers }}"
+    account_id: "{{ access_mcp_servers[item]['account_id'] | default(access_account_id, true) | default(omit, true) }}"
+    auth_credentials: "{{ access_mcp_servers[item]['auth_credentials'] | default(omit) }}"
+    auth_type: "{{ access_mcp_servers[item]['auth_type'] | default(omit) }}"
+    client_secret: "{{ access_mcp_servers[item]['client_secret'] | default(omit) }}"
+    description: "{{ access_mcp_servers[item]['description'] | default(omit) }}"
+    hostname: "{{ access_mcp_servers[item]['hostname'] | default(omit) }}"
+    id: "{{ access_mcp_servers[item]['id'] | default(omit) }}"
+    is_shared_oauth_callback_enabled: "{{ access_mcp_servers[item]['is_shared_oauth_callback_enabled'] | default(omit) }}"
+    name: "{{ access_mcp_servers[item]['name'] | default(omit) }}"
+    secure_web_gateway: "{{ access_mcp_servers[item]['secure_web_gateway'] | default(omit) }}"
+    updated_prompts: "{{ access_mcp_servers[item]['updated_prompts'] | default(omit) }}"
+    updated_tools: "{{ access_mcp_servers[item]['updated_tools'] | default(omit) }}"
+    recreate: "{{ access_mcp_servers[item]['recreate'] | default(omit) }}"
+    update_secrets: "{{ access_mcp_servers[item]['update_secrets'] | default(omit) }}"
+    state: "{{ access_mcp_servers[item]['state'] | default('present') }}"
+  loop: "{{ range(access_mcp_servers | length) | list }}"
   loop_control:
-    label: "{{ item['name'] | default('') }} {{ item['auth_type'] | default('') }}"
-  when: item['state'] | default('present') == __access_state
+    label: "{{ access_mcp_servers[item]['name'] | default('') }} {{ access_mcp_servers[item]['auth_type'] | default('') }}"
+  when: access_mcp_servers[item]['state'] | default('present') == __access_state
   register: access_mcp_servers_result
-  no_log: "{{ access_hide_secrets }}"
   tags:
     - access
     - access_mcp_servers

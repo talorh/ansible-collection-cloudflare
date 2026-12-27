@@ -6,7 +6,7 @@ from __future__ import annotations
 
 DOCUMENTATION = r"""
 module: magic_transit_site
-short_description: Manage Cloudflare Cloudflare WAN sites
+short_description: Manage Cloudflare WAN sites
 version_added: 1.0.0
 author: Talor Holloway (@talorh)
 description:

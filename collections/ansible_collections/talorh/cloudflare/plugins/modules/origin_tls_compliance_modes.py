@@ -24,7 +24,8 @@ options:
     required: true
   value:
     description:
-      - The standards to follow. An empty list has no limits.
+      - 'The standards to follow: V(pqh) for post-quantum hybrid key exchange, V(fips), or both. An empty list
+        has no limits.'
       - Required when the object doesn't exist yet.
     type: list
     elements: str
@@ -39,6 +40,8 @@ options:
       - absent
     default: present
 notes:
+  - With `pqh`, an origin that only offers classical key exchange fails with error 525. Check every origin
+    first, including the ones Workers fetch from.
   - The API token needs the C(Zone Settings Write) permission.
 seealso:
   - name: Cloudflare documentation for origin TLS compliance modes
@@ -48,11 +51,11 @@ seealso:
 """
 
 EXAMPLES = r"""
-- name: Only use FIPS-approved key exchanges to the origin
+- name: Only use post-quantum hybrid key exchange to the origin
   talorh.cloudflare.origin_tls_compliance_modes:
     zone_id: example.com
     value:
-      - fips
+      - pqh
     state: present
 """
 
@@ -77,7 +80,8 @@ resource:
       sample: '2014-01-01T05:20:00.12345Z'
     value:
       description:
-        - The standards to follow. An empty list has no limits.
+        - 'The standards to follow: V(pqh) for post-quantum hybrid key exchange, V(fips), or both. An empty
+          list has no limits.'
       returned: when Cloudflare returns it
       type: list
       elements: str

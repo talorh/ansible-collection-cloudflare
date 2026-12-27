@@ -10,10 +10,13 @@ This project isn't a Cloudflare product. For a vulnerability in Cloudflare itsel
 
 ## What the project does to protect you
 
-- Tokens and other secret options are marked `no_log`, and role tasks that handle secrets hide their output.
-- `--diff` output shows `VALUE_HIDDEN` in place of secret values.
-- Requests go only to `https://api.cloudflare.com/client/v4`, unless you set `api_base_url`. TLS certificates are always checked unless you turn that off.
+- Tokens and other secret options are marked `no_log`, and role tasks that handle or return secrets hide their output.
+- `--diff` output shows `VALUE_HIDDEN` in place of secret values, including the ones Cloudflare makes itself, such as a service token's client secret. The secret is still in the task's `resource` result, because you need it once. Set `no_log` on your own tasks that create such objects.
+- `resource_info` hides those values unless you set `include_secrets`.
+- An export leaves out secrets and Workers KV values, and writes files that only you can read.
+- Requests go only to `https://api.cloudflare.com/client/v4`, unless you set `api_base_url`. Any other address must use HTTPS, except localhost. TLS certificates are always checked unless you turn that off.
 - Modules don't follow redirects, so a token is never sent to another host.
+- The examples and the starter project use post-quantum cryptography wherever Cloudflare has a setting for it. [docs/post-quantum.md](docs/post-quantum.md) lists what that covers and what it can't yet.
 - The modules use only Python's standard library. There are no third-party packages to audit.
 
 ## What you need to do

@@ -44,15 +44,15 @@ def pattern(path):
 MAIL_RECORDS = [{"type": "MX", "name": "example.com", "content": "route%d.mx.cloudflare.net" % n} for n in (1, 2)]
 # Made from the same key as examples/files/origin.csr.
 CERTIFICATE = """-----BEGIN CERTIFICATE-----
-MIIBjDCCATGgAwIBAgIUYH1HpteJ2Av19j/YiiLOQoKQka0wCgYIKoZIzj0EAwIw
-NDEVMBMGA1UECgwMRXhhbXBsZSBCYW5rMRswGQYDVQQDDBJvcmlnaW4uZXhhbXBs
-ZS5jb20wHhcNMjYxMjI3MDUyMzIzWhcNMzYxMjI0MDUyMzIzWjA0MRUwEwYDVQQK
-DAxFeGFtcGxlIEJhbmsxGzAZBgNVBAMMEm9yaWdpbi5leGFtcGxlLmNvbTBZMBMG
-ByqGSM49AgEGCCqGSM49AwEHA0IABCzOwfVGghnB8t73EyMo5b6cqgMubq0L+5ZF
-W4cfMV+rTlpx6MAUs/vSgX3gIbkKEXh8QMflL+uhtg0U1f6TDoijITAfMB0GA1Ud
-DgQWBBS6mtVgEyCU6PjbFPoUEeRIPsvbzzAKBggqhkjOPQQDAgNJADBGAiEA8BIQ
-laIJO46OAcXNyi6dgaXHGYI0fzRl5cZzpfKx+rYCIQC8xMR/QccMUlrmcTkGTWrE
-YBIyxzi/Kb5PdP6GW91DnQ==
+MIIBoTCCAUigAwIBAgIUM2x4WsmnkoXzPaXciNhnHZORnXEwCgYIKoZIzj0EAwIw
+NzEYMBYGA1UECgwPRXhhbXBsZSBDb21wYW55MRswGQYDVQQDDBJvcmlnaW4uZXhh
+bXBsZS5jb20wHhcNMjYxMjI3MDgwNzI4WhcNMzYxMjI0MDgwNzI4WjA3MRgwFgYD
+VQQKDA9FeGFtcGxlIENvbXBhbnkxGzAZBgNVBAMMEm9yaWdpbi5leGFtcGxlLmNv
+bTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABP92wG+e5nrAvsnxUg/tbzkdH91B
+2aUoj5nM9UWLCC2y23N/R7vEDwrNTO07kp92T6mZ48XCUB/Pes6Prcc/AzOjMjAw
+MB0GA1UdDgQWBBRaBZ2bIIfm/HbMeV2+bgWxDFV3hjAPBgNVHRMBAf8EBTADAQH/
+MAoGCCqGSM49BAMCA0cAMEQCIDJvxH3Op50E0L4R8J5gSDpFznY0i1oJ1GBlq2Yp
+mluEAiA3zudCT3JeEyP3XkMa/060g59n9zMounrwBgrF0f9qpw==
 -----END CERTIFICATE-----"""
 PERMISSIONS = ["DNS Write", "Zone Read", "Zone Versioning"]
 # Things that exist in every account.
@@ -127,6 +127,7 @@ class Store:
         for path, names in BUILT_IN.items():
             for name in names:
                 self.add(path % account, {"name": name, "type": "predefined", "enabled": False})
+        self.add("/accounts/%s/teamnet/virtual_networks" % account, {"name": "default", "is_default_network": True})
         entries = self.objects["/accounts/%s/dlp/entries" % account]
         for profile in self.objects["/accounts/%s/dlp/profiles" % account].values():
             profile["entries"] = list(entries.values())
@@ -204,7 +205,7 @@ class Store:
         if name == "origin_ca_certificate":
             body["certificate"] = CERTIFICATE
         if name == "custom_ssl":  # what it says about examples/files/www.example.com.pem
-            body.update(hosts=["www.example.com"], expires_on="2036-12-24T04:58:54Z")
+            body.update(hosts=["www.example.com"], expires_on="2036-12-24T08:13:09Z")
         return body
 
     def folder(self, kind, path, values):

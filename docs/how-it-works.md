@@ -33,13 +33,13 @@ When two objects match, the module stops and tells you. It never picks one. `mat
 | `state: absent` and the object exists | It is deleted |
 | You remove an object from your vars | Nothing. Ansible stops managing it |
 
-A list inside an object, such as the rules of a ruleset or the items of a list, is the whole list. A rule you leave out is removed. Each role's README says where this applies.
+A list inside an object, such as the rules of a ruleset or the items of a list, is the whole list. A rule you leave out is removed. Each module says so in the description of that option.
 
 ## Secrets
 
 Cloudflare doesn't return most secrets, so a module can't tell whether one has changed. `update_secrets: on_create`, the default, sends a secret when the object is created or changes for another reason. `update_secrets: always` sends it on every run and always reports a change. Use that once to rotate a secret.
 
-Tasks that handle secrets set `no_log`, and `--diff` output shows `VALUE_HIDDEN` in their place.
+Secret options never appear in output, and `--diff` shows `VALUE_HIDDEN` in their place. A task whose result holds a secret that Cloudflare made, such as a service token, hides its whole output.
 
 ## Check mode
 
@@ -50,7 +50,7 @@ Tasks that handle secrets set `no_log`, and `--diff` output shows `VALUE_HIDDEN`
 
 ## How many requests a run makes
 
-Cloudflare allows 1,200 API requests in five minutes for each token. Enterprise customers can ask for more.
+Cloudflare allows 1,200 API requests in five minutes for each user, or for each account API token. Enterprise customers can ask for more.
 
 | What | Requests |
 | --- | --- |
@@ -61,7 +61,7 @@ Cloudflare allows 1,200 API requests in five minutes for each token. Enterprise 
 
 When the limit is reached, the module waits for as long as Cloudflare asks and tries again, up to `api_retries` times. A request that creates something is retried only when it was rate limited, so nothing is created twice.
 
-For a large estate, use IDs for accounts and zones, give each account its own token and run one area at a time with `--tags`.
+For a large estate, use IDs for accounts and zones, give each account its own account API token and run one area at a time with `--tags`.
 
 ## Why it is built this way
 

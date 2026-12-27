@@ -40,6 +40,7 @@ zero_trust_organization_trust_settings:
       options: {grant_trust_to_all_accounts_in_org: true}
 
 zero_trust_access_identity_provider:
+  sensitive: [scim_config.secret]
   title: Access identity providers
   singular: identity provider
   permissions: ["Access: Organizations, Identity Providers, and Groups Write"]
@@ -137,6 +138,7 @@ zero_trust_access_policy:
         include: [{service_token: {token_id: monitoring}}]
 
 zero_trust_access_application:
+  sensitive: [saas_app.client_secret]
   title: Access applications
   singular: Access application
   permissions: ["Access: Apps and Policies Write"]
@@ -199,6 +201,7 @@ zero_trust_access_application:
         policies: [{id: Operations on managed laptops}]
 
 zero_trust_access_service_token:
+  sensitive: [client_secret]
   title: Access service tokens
   singular: service token
   permissions: ["Access: Service Tokens Write"]
@@ -304,8 +307,8 @@ zero_trust_access_tag:
   options:
     name: {description: "The name of the tag."}
   examples:
-    - name: Create a tag for finance applications
-      options: {name: finance}
+    - name: Create a tag for reporting applications
+      options: {name: reports}
 
 zero_trust_access_custom_page:
   title: Access custom pages

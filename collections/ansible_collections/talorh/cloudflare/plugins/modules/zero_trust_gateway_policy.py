@@ -95,7 +95,7 @@ options:
       - dns_resolver
   identity:
     description:
-      - The expression for the person, such as "any(identity.groups.name[*] in {"Finance"})".
+      - The expression for the person, such as "any(identity.groups.name[*] in {"Engineering"})".
     type: str
   name:
     description:
@@ -741,7 +741,7 @@ resource:
       sample: f174e90a-fafe-4643-bbbc-4a0ed4fc8415
     identity:
       description:
-        - The expression for the person, such as "any(identity.groups.name[*] in {"Finance"})".
+        - The expression for the person, such as "any(identity.groups.name[*] in {"Engineering"})".
       returned: when Cloudflare returns it
       type: str
       sample: any(identity.groups.name[*] in {"finance"})

@@ -2,23 +2,22 @@
 ---
 - name: Manage custom hostnames
   talorh.cloudflare.custom_hostname:
-    zone_id: "{{ item['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
-    id: "{{ item['id'] | default(omit) }}"
-    custom_metadata: "{{ item['custom_metadata'] | default(omit) }}"
-    custom_origin_server: "{{ item['custom_origin_server'] | default(omit) }}"
-    custom_origin_sni: "{{ item['custom_origin_sni'] | default(omit) }}"
-    hostname: "{{ item['hostname'] | default(omit) }}"
-    ssl: "{{ item['ssl'] | default(omit) }}"
-    match_on: "{{ item['match_on'] | default(omit) }}"
-    recreate: "{{ item['recreate'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ tls_custom_hostnames }}"
+    zone_id: "{{ tls_custom_hostnames[item]['zone_id'] | default(tls_zone_id, true) | default(omit, true) }}"
+    id: "{{ tls_custom_hostnames[item]['id'] | default(omit) }}"
+    custom_metadata: "{{ tls_custom_hostnames[item]['custom_metadata'] | default(omit) }}"
+    custom_origin_server: "{{ tls_custom_hostnames[item]['custom_origin_server'] | default(omit) }}"
+    custom_origin_sni: "{{ tls_custom_hostnames[item]['custom_origin_sni'] | default(omit) }}"
+    hostname: "{{ tls_custom_hostnames[item]['hostname'] | default(omit) }}"
+    ssl: "{{ tls_custom_hostnames[item]['ssl'] | default(omit) }}"
+    match_on: "{{ tls_custom_hostnames[item]['match_on'] | default(omit) }}"
+    recreate: "{{ tls_custom_hostnames[item]['recreate'] | default(omit) }}"
+    update_secrets: "{{ tls_custom_hostnames[item]['update_secrets'] | default(omit) }}"
+    state: "{{ tls_custom_hostnames[item]['state'] | default('present') }}"
+  loop: "{{ range(tls_custom_hostnames | length) | list }}"
   loop_control:
-    label: "{{ item['hostname'] | default('') }} {{ item['id'] | default('') }}"
-  when: item['state'] | default('present') == __tls_state
+    label: "{{ tls_custom_hostnames[item]['hostname'] | default('') }} {{ tls_custom_hostnames[item]['id'] | default('') }}"
+  when: tls_custom_hostnames[item]['state'] | default('present') == __tls_state
   register: tls_custom_hostnames_result
-  no_log: "{{ tls_hide_secrets }}"
   tags:
     - tls
     - tls_custom_hostnames

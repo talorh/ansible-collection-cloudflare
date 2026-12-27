@@ -2,20 +2,19 @@
 ---
 - name: Manage TSIG keys
   talorh.cloudflare.dns_zone_transfers_tsig:
-    account_id: "{{ item['account_id'] | default(dns_account_id, true) | default(omit, true) }}"
-    id: "{{ item['id'] | default(omit) }}"
-    algo: "{{ item['algo'] | default(omit) }}"
-    name: "{{ item['name'] | default(omit) }}"
-    secret: "{{ item['secret'] | default(omit) }}"
-    match_on: "{{ item['match_on'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ dns_transfer_tsigs }}"
+    account_id: "{{ dns_transfer_tsigs[item]['account_id'] | default(dns_account_id, true) | default(omit, true) }}"
+    id: "{{ dns_transfer_tsigs[item]['id'] | default(omit) }}"
+    algo: "{{ dns_transfer_tsigs[item]['algo'] | default(omit) }}"
+    name: "{{ dns_transfer_tsigs[item]['name'] | default(omit) }}"
+    secret: "{{ dns_transfer_tsigs[item]['secret'] | default(omit) }}"
+    match_on: "{{ dns_transfer_tsigs[item]['match_on'] | default(omit) }}"
+    update_secrets: "{{ dns_transfer_tsigs[item]['update_secrets'] | default(omit) }}"
+    state: "{{ dns_transfer_tsigs[item]['state'] | default('present') }}"
+  loop: "{{ range(dns_transfer_tsigs | length) | list }}"
   loop_control:
-    label: "{{ item['name'] | default('') }} {{ item['algo'] | default('') }}"
-  when: item['state'] | default('present') == __dns_state
+    label: "{{ dns_transfer_tsigs[item]['name'] | default('') }} {{ dns_transfer_tsigs[item]['algo'] | default('') }}"
+  when: dns_transfer_tsigs[item]['state'] | default('present') == __dns_state
   register: dns_transfer_tsigs_result
-  no_log: "{{ dns_hide_secrets }}"
   tags:
     - dns
     - dns_transfer_tsigs

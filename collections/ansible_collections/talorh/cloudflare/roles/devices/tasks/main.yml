@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ devices_api_token | default(omit, true) }}"
+      api_key: "{{ devices_api_key | default(omit, true) }}"
+      api_email: "{{ devices_api_email | default(omit, true) }}"
       api_base_url: "{{ devices_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ devices_api_timeout }}"
+      api_retries: "{{ devices_api_retries }}"
       ca_path: "{{ devices_ca_path | default(omit, true) }}"
+      validate_certs: "{{ devices_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __devices_part }}.yml"
@@ -28,7 +33,21 @@
       when: lookup('ansible.builtin.vars', 'devices_' ~ __devices_part) | length > 0
       vars:
         __devices_state: present
-      tags: [always]
+      tags:
+        - devices
+        - devices_settings
+        - devices_managed_networks
+        - devices_posture_integrations
+        - devices_posture_checks
+        - devices_ip_profiles
+        - devices_default_profile
+        - devices_default_local_domains
+        - devices_client_certificates
+        - devices_profiles
+        - devices_profile_local_domains
+        - devices_deployment_groups
+        - devices_dex_rules
+        - devices_dex_tests
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __devices_part }}.yml"
@@ -48,4 +67,13 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __devices_state: absent
-      tags: [always]
+      tags:
+        - devices
+        - devices_dex_tests
+        - devices_dex_rules
+        - devices_deployment_groups
+        - devices_profiles
+        - devices_ip_profiles
+        - devices_posture_checks
+        - devices_posture_integrations
+        - devices_managed_networks

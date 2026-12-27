@@ -6,7 +6,7 @@ from __future__ import annotations
 
 DOCUMENTATION = r"""
 module: zero_trust_tunnel_cloudflared_config
-short_description: Configure Cloudflare Cloudflare Tunnel settings
+short_description: Configure Cloudflare Tunnel settings
 version_added: 1.0.0
 author: Talor Holloway (@talorh)
 description:

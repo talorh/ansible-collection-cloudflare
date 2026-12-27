@@ -13,7 +13,7 @@
    ansible-playbook export.yml
    ```
 
-4. Read the summary at the end of the run. It lists secrets you need to add and anything the token couldn't read.
+4. Read the summary at the end of the run. `secrets_to_add` lists secrets you need to add, and `not_readable` lists what the token or plan couldn't read.
 5. Prove that the files match Cloudflare. This must report `changed=0`.
 
    ```bash
@@ -33,7 +33,7 @@ Each area gets one file in `host_vars/<host>/`, named after its role: `dns.yml`,
 | Limit | What to do |
 | --- | --- |
 | Cloudflare never returns some secrets, such as an identity provider's client secret | The file has a comment for each one. Add them from a vault. Existing objects keep their secrets until you do |
-| The token or the plan doesn't cover something | The summary lists it under "Not readable". Add read permissions and export again |
+| The token or the plan doesn't cover something | The summary lists it under `not_readable`. Add read permissions and export again |
 | Objects that Cloudflare makes itself, such as managed lists, are left out | Nothing. You can't manage them |
 | Settings can hold values you'd rather not commit, such as the text of a Worker's variables | Read the files first, and move those values to a vault |
 

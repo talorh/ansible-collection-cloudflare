@@ -15,7 +15,7 @@ from ansible_collections.talorh.cloudflare.plugins.modules import (
     zero_trust_tunnel_cloudflared,
     zero_trust_tunnel_warp_connector,
 )
-from ansible_collections.talorh.cloudflare.tests.unit.plugins.module_utils.fake_api import BASE
+from ansible_collections.talorh.cloudflare.tests.unit.plugins.module_utils.fake_api import BASE, FakeApi
 
 ACCOUNT = "/accounts/" + "a" * 32
 
@@ -178,3 +178,59 @@ def test_only_the_name_of_a_warp_check_is_compared():
         match=[{"platform": "mac"}],
     )
     assert (made.present()[0], sent) == (False, [])
+
+
+# Routes
+
+ROUTES = "/accounts/%s/teamnet/routes" % ("a" * 32)
+NETWORKS = "/accounts/%s/teamnet/virtual_networks" % ("a" * 32)
+ROUTE = {
+    "name": "zero_trust_tunnel_cloudflared_route",
+    "fields": {"network": {}, "tunnel_id": {}, "virtual_network_id": {}, "comment": {}},
+    "create": ["POST", "/accounts/{account_id}/teamnet/routes"],
+    "read": ["GET", "/accounts/{account_id}/teamnet/routes/{id}"],
+    "update": ["PATCH", "/accounts/{account_id}/teamnet/routes/{id}"],
+    "delete": ["DELETE", "/accounts/{account_id}/teamnet/routes/{id}"],
+    "list": "/accounts/{account_id}/teamnet/routes",
+    "match": ["network", "virtual_network_id"],
+}
+
+
+@pytest.fixture
+def routes():
+    fake = FakeApi(page_size=50)
+    fake.add(NETWORKS, id="default-net", name="default", is_default_network=True)
+    fake.add(NETWORKS, id="staging-net", name="staging", is_default_network=False)
+    fake.add(ROUTES, id="theirs", network="10.0.0.0/24", tunnel_id="t1", virtual_network_id="staging-net")
+    return fake
+
+
+def route(fake, **params):
+    client = CloudflareClient(api_token="test", base_url=BASE, opener=fake, sleep=lambda s: None)
+    made = zero_trust.TunnelRoute(client, ROUTE, dict(params, account_id="a" * 32))
+    made.prepare()
+    return made
+
+
+def test_a_route_in_another_virtual_network_is_not_ours_to_delete(routes):
+    assert route(routes, network="10.0.0.0/24", state="absent").absent()[0] is False
+    assert "theirs" in routes.store[ROUTES]
+
+
+def test_a_route_in_another_virtual_network_is_not_ours_to_change(routes):
+    changed, _before, after = route(routes, network="10.0.0.0/24", tunnel_id="t2").present()
+    assert changed is True and after["virtual_network_id"] == "default-net"
+    assert routes.store[ROUTES]["theirs"]["tunnel_id"] == "t1"
+    assert len(routes.store[ROUTES]) == 2
+
+
+def test_naming_the_virtual_network_finds_its_route(routes):
+    made = route(routes, network="10.0.0.0/24", tunnel_id="t2", virtual_network_id="staging-net")
+    assert made.present()[0] is True
+    assert routes.store[ROUTES]["theirs"]["tunnel_id"] == "t2"
+
+
+def test_no_default_virtual_network_stops_the_module(routes):
+    del routes.store[NETWORKS]["default-net"]
+    with pytest.raises(ResourceError, match="Set virtual_network_id"):
+        route(routes, network="10.0.0.0/24")

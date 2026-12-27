@@ -407,6 +407,7 @@ page_shield_policy:
         value: "script-src 'self' static.example.com"
 
 turnstile_widget:
+  sensitive: [secret]
   title: Turnstile widgets
   singular: Turnstile widget
   permissions: [Turnstile Sites Write]

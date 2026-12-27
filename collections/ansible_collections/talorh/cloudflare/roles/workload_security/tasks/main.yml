@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ workload_security_api_token | default(omit, true) }}"
+      api_key: "{{ workload_security_api_key | default(omit, true) }}"
+      api_email: "{{ workload_security_api_email | default(omit, true) }}"
       api_base_url: "{{ workload_security_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ workload_security_api_timeout }}"
+      api_retries: "{{ workload_security_api_retries }}"
       ca_path: "{{ workload_security_ca_path | default(omit, true) }}"
+      validate_certs: "{{ workload_security_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __workload_security_part }}.yml"
@@ -26,7 +31,19 @@
       when: lookup('ansible.builtin.vars', 'workload_security_' ~ __workload_security_part) | length > 0
       vars:
         __workload_security_state: present
-      tags: [always]
+      tags:
+        - workload_security
+        - workload_security_credentials
+        - workload_security_passwords
+        - workload_security_domain_lists
+        - workload_security_rego_modules
+        - workload_security_rego_metadata
+        - workload_security_workloads
+        - workload_security_policies
+        - workload_security_policy_sets
+        - workload_security_deployments
+        - workload_security_tenant_structures
+        - workload_security_tenant_structure_nodes
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __workload_security_part }}.yml"
@@ -49,4 +66,16 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __workload_security_state: absent
-      tags: [always]
+      tags:
+        - workload_security
+        - workload_security_tenant_structure_nodes
+        - workload_security_tenant_structures
+        - workload_security_deployments
+        - workload_security_policy_sets
+        - workload_security_policies
+        - workload_security_workloads
+        - workload_security_rego_metadata
+        - workload_security_rego_modules
+        - workload_security_domain_lists
+        - workload_security_passwords
+        - workload_security_credentials

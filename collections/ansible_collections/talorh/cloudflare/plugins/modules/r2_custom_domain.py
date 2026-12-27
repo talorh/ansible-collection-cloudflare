@@ -94,7 +94,7 @@ EXAMPLES = r"""
     domain: images.example.com
     zone_id: 023e105f4ecef8ad9ca31a8372d0c353
     enabled: true
-    min_tls: '1.2'
+    min_tls: '1.3'
     state: present
 """
 

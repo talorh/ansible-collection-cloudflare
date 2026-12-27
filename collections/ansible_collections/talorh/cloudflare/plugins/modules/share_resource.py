@@ -186,7 +186,12 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "share_resource",
-    "fields": {"meta": {}, "resource_account_id": {}, "resource_id": {}, "resource_type": {"nocase": True}},
+    "fields": {
+        "meta": {"replace": True},
+        "resource_account_id": {},
+        "resource_id": {},
+        "resource_type": {"nocase": True},
+    },
     "create": ["POST", "/accounts/{account_id}/shares/{share_id}/resources"],
     "read": ["GET", "/accounts/{account_id}/shares/{share_id}/resources/{id}"],
     "update": ["PUT", "/accounts/{account_id}/shares/{share_id}/resources/{id}"],

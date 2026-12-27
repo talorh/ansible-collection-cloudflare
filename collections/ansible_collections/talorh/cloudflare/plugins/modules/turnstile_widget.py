@@ -263,6 +263,7 @@ DEFINITION = {
     "required": ["domains", "mode", "name"],
     "immutable": ["region"],
     "defaults": {"offlabel": False, "region": "world"},
+    "sensitive": ["secret"],
 }
 
 ARGUMENT_SPEC = {

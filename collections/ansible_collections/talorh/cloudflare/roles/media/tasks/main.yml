@@ -4,8 +4,13 @@
   module_defaults:
     group/talorh.cloudflare.all:
       api_token: "{{ media_api_token | default(omit, true) }}"
+      api_key: "{{ media_api_key | default(omit, true) }}"
+      api_email: "{{ media_api_email | default(omit, true) }}"
       api_base_url: "{{ media_api_base_url | default(omit, true) }}"
+      api_timeout: "{{ media_api_timeout }}"
+      api_retries: "{{ media_api_retries }}"
       ca_path: "{{ media_ca_path | default(omit, true) }}"
+      validate_certs: "{{ media_validate_certs }}"
   block:
     - name: Create and update objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __media_part }}.yml"
@@ -27,7 +32,20 @@
       when: lookup('ansible.builtin.vars', 'media_' ~ __media_part) | length > 0
       vars:
         __media_state: present
-      tags: [always]
+      tags:
+        - media
+        - media_watermarks
+        - media_stream_webhook
+        - media_videos
+        - media_audio_tracks
+        - media_captions
+        - media_downloads
+        - media_live_inputs
+        - media_image_variants
+        - media_images
+        - media_realtime_apps
+        - media_realtime_turn_keys
+        - media_relays
 
     - name: Remove objects
       ansible.builtin.include_tasks: "{{ role_path }}/tasks/{{ __media_part }}.yml"
@@ -51,4 +69,17 @@
         | selectattr('state', 'equalto', 'absent') | length > 0
       vars:
         __media_state: absent
-      tags: [always]
+      tags:
+        - media
+        - media_relays
+        - media_realtime_turn_keys
+        - media_realtime_apps
+        - media_images
+        - media_image_variants
+        - media_live_inputs
+        - media_downloads
+        - media_captions
+        - media_audio_tracks
+        - media_videos
+        - media_stream_webhook
+        - media_watermarks

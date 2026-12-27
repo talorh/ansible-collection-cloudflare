@@ -2,27 +2,27 @@
 ---
 - name: Manage GRE tunnels
   talorh.cloudflare.magic_wan_gre_tunnel:
-    account_id: "{{ item['account_id'] | default(network_account_id, true) | default(omit, true) }}"
-    id: "{{ item['id'] | default(omit) }}"
-    automatic_return_routing: "{{ item['automatic_return_routing'] | default(omit) }}"
-    bgp: "{{ item['bgp'] | default(omit) }}"
-    cloudflare_gre_endpoint: "{{ item['cloudflare_gre_endpoint'] | default(omit) }}"
-    customer_gre_endpoint: "{{ item['customer_gre_endpoint'] | default(omit) }}"
-    description: "{{ item['description'] | default(omit) }}"
-    health_check: "{{ item['health_check'] | default(omit) }}"
-    interface_address: "{{ item['interface_address'] | default(omit) }}"
-    interface_address6: "{{ item['interface_address6'] | default(omit) }}"
-    mtu: "{{ item['mtu'] | default(omit) }}"
-    name: "{{ item['name'] | default(omit) }}"
-    ttl: "{{ item['ttl'] | default(omit) }}"
-    match_on: "{{ item['match_on'] | default(omit) }}"
-    recreate: "{{ item['recreate'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ network_gre_tunnels }}"
+    account_id: "{{ network_gre_tunnels[item]['account_id'] | default(network_account_id, true) | default(omit, true) }}"
+    id: "{{ network_gre_tunnels[item]['id'] | default(omit) }}"
+    automatic_return_routing: "{{ network_gre_tunnels[item]['automatic_return_routing'] | default(omit) }}"
+    bgp: "{{ network_gre_tunnels[item]['bgp'] | default(omit) }}"
+    cloudflare_gre_endpoint: "{{ network_gre_tunnels[item]['cloudflare_gre_endpoint'] | default(omit) }}"
+    customer_gre_endpoint: "{{ network_gre_tunnels[item]['customer_gre_endpoint'] | default(omit) }}"
+    description: "{{ network_gre_tunnels[item]['description'] | default(omit) }}"
+    health_check: "{{ network_gre_tunnels[item]['health_check'] | default(omit) }}"
+    interface_address: "{{ network_gre_tunnels[item]['interface_address'] | default(omit) }}"
+    interface_address6: "{{ network_gre_tunnels[item]['interface_address6'] | default(omit) }}"
+    mtu: "{{ network_gre_tunnels[item]['mtu'] | default(omit) }}"
+    name: "{{ network_gre_tunnels[item]['name'] | default(omit) }}"
+    ttl: "{{ network_gre_tunnels[item]['ttl'] | default(omit) }}"
+    match_on: "{{ network_gre_tunnels[item]['match_on'] | default(omit) }}"
+    recreate: "{{ network_gre_tunnels[item]['recreate'] | default(omit) }}"
+    update_secrets: "{{ network_gre_tunnels[item]['update_secrets'] | default(omit) }}"
+    state: "{{ network_gre_tunnels[item]['state'] | default('present') }}"
+  loop: "{{ range(network_gre_tunnels | length) | list }}"
   loop_control:
-    label: "{{ item['name'] | default('') }} {{ item['cloudflare_gre_endpoint'] | default('') }}"
-  when: item['state'] | default('present') == __network_state
+    label: "{{ network_gre_tunnels[item]['name'] | default('') }} {{ network_gre_tunnels[item]['cloudflare_gre_endpoint'] | default('') }}"
+  when: network_gre_tunnels[item]['state'] | default('present') == __network_state
   register: network_gre_tunnels_result
   no_log: "{{ network_hide_secrets }}"
   tags:

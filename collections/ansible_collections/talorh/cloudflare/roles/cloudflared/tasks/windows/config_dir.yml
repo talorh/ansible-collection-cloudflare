@@ -1,8 +1,31 @@
 ---
+# Any user can create a folder in ProgramData. One that is a link would send the tunnel's secrets somewhere else.
+- name: Look at the configuration directory before using it
+  ansible.windows.win_stat:
+    path: "{{ cloudflared_windows_config_dir }}"
+    get_checksum: false
+  register: __cloudflared_config_dir
+
+- name: Stop if the configuration directory is a link
+  ansible.builtin.assert:
+    that: not (__cloudflared_config_dir['stat']['islnk'] | default(false))
+    fail_msg: >-
+      {{ cloudflared_windows_config_dir }} is a link or a junction. Remove it and run again, so the role can create
+      a real directory that only SYSTEM and Administrators can read.
+    quiet: true
+  when: __cloudflared_config_dir['stat']['exists']
+
 - name: Create the configuration directory
   ansible.windows.win_file:
     path: "{{ cloudflared_windows_config_dir }}"
     state: directory
+
+# Whoever owns a directory can always change who may read it, so it can't stay with the user who made it.
+- name: Give the configuration directory to Administrators
+  ansible.windows.win_owner:
+    path: "{{ cloudflared_windows_config_dir }}"
+    user: Administrators
+    recurse: true
 
 - name: Stop the configuration directory inheriting permissions from ProgramData
   ansible.windows.win_acl_inheritance:

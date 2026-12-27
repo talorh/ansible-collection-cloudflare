@@ -25,11 +25,11 @@ workers.script:
     options: {account_id: "{{ env.account }}", script_name: ansible-test-worker, schedules: [{cron: "0 3 * * *"}]}
     change: {schedules: [{cron: "0 4 * * *"}, {cron: "30 5 * * 1"}]}
   - module: workers_route
-    options: {zone_id: "{{ env.zone }}", pattern: ansible-test.example.com/api/*, script: ansible-test-worker}
+    options: {zone_id: "{{ env.zone }}", pattern: "ansible-test.{{ env.zone }}/api/*", script: ansible-test-worker}
     change_by_id: true
-    change: {pattern: ansible-test.example.com/v2/*}
+    change: {pattern: "ansible-test.{{ env.zone }}/v2/*"}
   - module: workers_custom_domain
-    options: {account_id: "{{ env.account }}", hostname: ansible-test-worker.example.com, service: ansible-test-worker, zone_id: "{{ env.zone }}"}
+    options: {account_id: "{{ env.account }}", hostname: "ansible-test-worker.{{ env.zone }}", service: ansible-test-worker, zone_id: "{{ env.zone }}"}
 
 workers.static_files:
   - module: workers_script
@@ -102,7 +102,7 @@ workers.pages:
           compatibility_date: "2026-12-01"
           env_vars: {STAGE: {type: plain_text, value: live}}
   - module: pages_domain
-    options: {account_id: "{{ env.account }}", project_name: ansible-test-pages, name: ansible-test-pages.example.com}
+    options: {account_id: "{{ env.account }}", project_name: ansible-test-pages, name: "ansible-test-pages.{{ env.zone }}"}
 
 workers.flagship:
   - module: flagship_app
@@ -128,4 +128,4 @@ workers.namespace:
 
 workers.web3:
   - module: web3_hostname
-    options: {zone_id: "{{ env.zone }}", name: ansible-test-ipfs.example.com, target: ipfs, dnslink: /ipns/onboarding.ipfs.cloudflare.com}
+    options: {zone_id: "{{ env.zone }}", name: "ansible-test-ipfs.{{ env.zone }}", target: ipfs, dnslink: /ipns/onboarding.ipfs.cloudflare.com}

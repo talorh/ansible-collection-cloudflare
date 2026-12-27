@@ -6,7 +6,7 @@ from __future__ import annotations
 
 DOCUMENTATION = r"""
 module: magic_transit_connector
-short_description: Manage Cloudflare Cloudflare One Appliances
+short_description: Manage Cloudflare One Appliances
 version_added: 1.0.0
 author: Talor Holloway (@talorh)
 description:
@@ -290,6 +290,7 @@ DEFINITION = {
     "match": ["device"],
     "required": ["device"],
     "immutable": ["device"],
+    "sensitive": ["license_key"],
 }
 
 ARGUMENT_SPEC = {

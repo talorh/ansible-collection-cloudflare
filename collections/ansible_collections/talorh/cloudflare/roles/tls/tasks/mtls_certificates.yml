@@ -2,22 +2,21 @@
 ---
 - name: Manage mTLS certificates
   talorh.cloudflare.mtls_certificate:
-    account_id: "{{ item['account_id'] | default(tls_account_id, true) | default(omit, true) }}"
-    id: "{{ item['id'] | default(omit) }}"
-    ca: "{{ item['ca'] | default(omit) }}"
-    certificates: "{{ item['certificates'] | default(omit) }}"
-    name: "{{ item['name'] | default(omit) }}"
-    private_key: "{{ item['private_key'] | default(omit) }}"
-    match_on: "{{ item['match_on'] | default(omit) }}"
-    recreate: "{{ item['recreate'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ tls_mtls_certificates }}"
+    account_id: "{{ tls_mtls_certificates[item]['account_id'] | default(tls_account_id, true) | default(omit, true) }}"
+    id: "{{ tls_mtls_certificates[item]['id'] | default(omit) }}"
+    ca: "{{ tls_mtls_certificates[item]['ca'] | default(omit) }}"
+    certificates: "{{ tls_mtls_certificates[item]['certificates'] | default(omit) }}"
+    name: "{{ tls_mtls_certificates[item]['name'] | default(omit) }}"
+    private_key: "{{ tls_mtls_certificates[item]['private_key'] | default(omit) }}"
+    match_on: "{{ tls_mtls_certificates[item]['match_on'] | default(omit) }}"
+    recreate: "{{ tls_mtls_certificates[item]['recreate'] | default(omit) }}"
+    update_secrets: "{{ tls_mtls_certificates[item]['update_secrets'] | default(omit) }}"
+    state: "{{ tls_mtls_certificates[item]['state'] | default('present') }}"
+  loop: "{{ range(tls_mtls_certificates | length) | list }}"
   loop_control:
-    label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
-  when: item['state'] | default('present') == __tls_state
+    label: "{{ tls_mtls_certificates[item]['name'] | default('') }} {{ tls_mtls_certificates[item]['id'] | default('') }}"
+  when: tls_mtls_certificates[item]['state'] | default('present') == __tls_state
   register: tls_mtls_certificates_result
-  no_log: "{{ tls_hide_secrets }}"
   tags:
     - tls
     - tls_mtls_certificates

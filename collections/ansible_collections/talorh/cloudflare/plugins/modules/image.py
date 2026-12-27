@@ -27,7 +27,7 @@ options:
     type: str
   id:
     description:
-      - The ID of the image. You choose it, and it can look like a path, such as V(products/shoe.png).
+      - The ID of the image. You choose it, and it can look like a path, such as V(pictures/logo-large.png).
     type: str
     required: true
   metadata:
@@ -71,10 +71,10 @@ EXAMPLES = r"""
 - name: Upload a product picture
   talorh.cloudflare.image:
     account_id: Example Company
-    id: products/shoe.png
-    src: '{{ playbook_dir }}/files/shoe.png'
+    id: pictures/logo-large.png
+    src: '{{ playbook_dir }}/files/picture.png'
     metadata:
-      team: shop
+      team: web
     state: present
 """
 
@@ -105,7 +105,7 @@ resource:
       sample: logo.png
     id:
       description:
-        - The ID of the image. You choose it, and it can look like a path, such as V(products/shoe.png).
+        - The ID of the image. You choose it, and it can look like a path, such as V(pictures/logo-large.png).
       returned: when Cloudflare returns it
       type: str
       sample: 107b9558-dd06-4bbd-5fef-9c2c16bb7900
@@ -162,7 +162,12 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "image",
-    "fields": {"creator": {}, "id": {}, "metadata": {}, "require_signed_urls": {"wire": "requireSignedURLs"}},
+    "fields": {
+        "creator": {},
+        "id": {},
+        "metadata": {"replace": True},
+        "require_signed_urls": {"wire": "requireSignedURLs"},
+    },
     "create": ["POST", "/accounts/{account_id}/images/v1"],
     "read": ["GET", "/accounts/{account_id}/images/v1/{id}"],
     "update": ["PATCH", "/accounts/{account_id}/images/v1/{id}"],

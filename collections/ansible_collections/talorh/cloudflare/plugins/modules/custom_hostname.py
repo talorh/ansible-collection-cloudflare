@@ -214,12 +214,12 @@ EXAMPLES = r"""
 - name: Add a customer's domain
   talorh.cloudflare.custom_hostname:
     zone_id: example.com
-    hostname: shop.customer.example
+    hostname: app.customer.example
     ssl:
       method: txt
       type: dv
       settings:
-        min_tls_version: '1.2'
+        min_tls_version: '1.3'
     state: present
   register: customer
 - name: Send one customer to a separate origin
@@ -448,7 +448,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 DEFINITION = {
     "name": "custom_hostname",
     "fields": {
-        "custom_metadata": {},
+        "custom_metadata": {"replace": True},
         "custom_origin_server": {},
         "custom_origin_sni": {},
         "hostname": {"nocase": True},

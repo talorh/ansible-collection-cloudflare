@@ -61,7 +61,6 @@ options:
     description:
       - Whether to replace the secret of an existing token. Every run with this option makes a new secret, so
         set it with V(--extra-vars) when you need it.
-      - Cloudflare uses V(false) if you never set it.
     type: bool
     default: false
   match_on:
@@ -237,6 +236,7 @@ DEFINITION = {
     "match": ["name"],
     "required": ["name"],
     "defaults": {"duration": "8760h"},
+    "sensitive": ["client_secret"],
 }
 
 ARGUMENT_SPEC = {

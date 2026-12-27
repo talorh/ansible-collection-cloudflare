@@ -3,24 +3,24 @@
 - name: Manage Access identity providers
   talorh.cloudflare.zero_trust_access_identity_provider:
     account_id: >-
-      {{ item['account_id'] | default(omit if (item['zone_id'] | default('')) | length > 0
+      {{ access_identity_providers[item]['account_id'] | default(omit if (access_identity_providers[item]['zone_id'] | default('')) | length > 0
       else access_account_id, true) | default(omit, true) }}
-    zone_id: "{{ item['zone_id'] | default(omit, true) }}"
-    id: "{{ item['id'] | default(omit) }}"
-    config: "{{ item['config'] | default(omit) }}"
-    name: "{{ item['name'] | default(omit) }}"
-    read_only: "{{ item['read_only'] | default(omit) }}"
-    saml_certificate_set_id: "{{ item['saml_certificate_set_id'] | default(omit) }}"
-    scim_config: "{{ item['scim_config'] | default(omit) }}"
-    type: "{{ item['type'] | default(omit) }}"
-    match_on: "{{ item['match_on'] | default(omit) }}"
-    recreate: "{{ item['recreate'] | default(omit) }}"
-    update_secrets: "{{ item['update_secrets'] | default(omit) }}"
-    state: "{{ item['state'] | default('present') }}"
-  loop: "{{ access_identity_providers }}"
+    zone_id: "{{ access_identity_providers[item]['zone_id'] | default(omit, true) }}"
+    id: "{{ access_identity_providers[item]['id'] | default(omit) }}"
+    config: "{{ access_identity_providers[item]['config'] | default(omit) }}"
+    name: "{{ access_identity_providers[item]['name'] | default(omit) }}"
+    read_only: "{{ access_identity_providers[item]['read_only'] | default(omit) }}"
+    saml_certificate_set_id: "{{ access_identity_providers[item]['saml_certificate_set_id'] | default(omit) }}"
+    scim_config: "{{ access_identity_providers[item]['scim_config'] | default(omit) }}"
+    type: "{{ access_identity_providers[item]['type'] | default(omit) }}"
+    match_on: "{{ access_identity_providers[item]['match_on'] | default(omit) }}"
+    recreate: "{{ access_identity_providers[item]['recreate'] | default(omit) }}"
+    update_secrets: "{{ access_identity_providers[item]['update_secrets'] | default(omit) }}"
+    state: "{{ access_identity_providers[item]['state'] | default('present') }}"
+  loop: "{{ range(access_identity_providers | length) | list }}"
   loop_control:
-    label: "{{ item['name'] | default('') }} {{ item['type'] | default('') }}"
-  when: item['state'] | default('present') == __access_state
+    label: "{{ access_identity_providers[item]['name'] | default('') }} {{ access_identity_providers[item]['type'] | default('') }}"
+  when: access_identity_providers[item]['state'] | default('present') == __access_state
   register: access_identity_providers_result
   no_log: "{{ access_hide_secrets }}"
   tags:

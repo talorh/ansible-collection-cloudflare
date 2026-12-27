@@ -93,17 +93,18 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import 
 
 DEFINITION = {
     "name": "stream_webhook",
-    "fields": {"notification_url": {"wire": "notificationUrl"}},
+    "fields": {"notification_url": {"wire": "notificationUrl", "private": True}},
     "create": ["PUT", "/accounts/{account_id}/stream/webhook"],
     "read": ["GET", "/accounts/{account_id}/stream/webhook"],
     "update": ["PUT", "/accounts/{account_id}/stream/webhook"],
     "delete": ["DELETE", "/accounts/{account_id}/stream/webhook"],
     "missing": [10003],
+    "sensitive": ["secret"],
 }
 
 ARGUMENT_SPEC = {
     **scope_argument_spec("account_id"),
-    "notification_url": dict(type="str"),
+    "notification_url": dict(type="str", no_log=True),
     "state": dict(type="str", choices=["present", "absent"], default="present"),
 }
 

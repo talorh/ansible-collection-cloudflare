@@ -64,8 +64,13 @@ options:
       - Also leaves out what Cloudflare provides itself, such as managed rulesets and DLP detections that are off.
     type: bool
     default: false
-notes:
-  - A few objects contain secrets, such as the secret key of a Turnstile widget. Set C(no_log) on tasks that read them.
+  include_secrets:
+    description:
+      - Whether RV(resources) shows the secrets that Cloudflare returns, such as the secret key of a Turnstile widget.
+      - Without it they read V(VALUE_HIDDEN).
+      - Set C(no_log=true) on a task that uses it.
+    type: bool
+    default: false
 seealso:
   - module: talorh.cloudflare.api
 """
@@ -154,6 +159,8 @@ secrets:
         - secret
 """
 
+import traceback
+
 from ansible.module_utils.basic import AnsibleModule, env_fallback
 
 from ansible_collections.talorh.cloudflare.plugins.module_utils.client import (
@@ -162,7 +169,7 @@ from ansible_collections.talorh.cloudflare.plugins.module_utils.client import (
     auth_argument_spec,
 )
 from ansible_collections.talorh.cloudflare.plugins.module_utils.info import Reader
-from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import ResourceError
+from ansible_collections.talorh.cloudflare.plugins.module_utils.resource import ResourceError, unexpected
 
 ARGUMENT_SPEC = {
     "resource": dict(type="str", required=True),
@@ -173,6 +180,7 @@ ARGUMENT_SPEC = {
     "match": dict(type="dict", default={}),
     "details": dict(type="bool", default=False),
     "as_options": dict(type="bool", default=False),
+    "include_secrets": dict(type="bool", default=False),
 }
 
 
@@ -203,7 +211,7 @@ def read(params):
         result["secrets"] = [
             dict(index=index, options=secrets) for index, (_given, secrets) in enumerate(options) if secrets
         ]
-    result["resources"] = [reader.as_result(resource, body) for resource, body in found]
+    result["resources"] = [reader.as_result(resource, body, params["include_secrets"]) for resource, body in found]
     return result, reader.warnings
 
 
@@ -215,6 +223,8 @@ def main():
         module.fail_json(msg=str(error))
     except CloudflareError as error:
         module.fail_json(msg=error.message, **error.as_result())
+    except Exception as error:  # a reply in a shape nobody expected
+        module.fail_json(msg=unexpected(error), exception=traceback.format_exc())
     for warning in warnings:
         module.warn(warning)
     module.exit_json(**result)

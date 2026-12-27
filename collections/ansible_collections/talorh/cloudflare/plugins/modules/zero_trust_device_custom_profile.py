@@ -286,7 +286,7 @@ options:
     type: bool
   tunnel_protocol:
     description:
-      - Determines which tunnel protocol to use.
+      - How the client connects, V(masque) or V(wireguard). Only V(masque) uses post-quantum key agreement.
     type: str
   uninstall_protection:
     description:
@@ -366,6 +366,7 @@ EXAMPLES = r"""
     name: Contractors
     match: any(identity.groups.name[*] in {"Contractors"})
     precedence: 100
+    tunnel_protocol: masque
     include:
       - address: 10.20.0.0/16
         description: Sydney data centre
@@ -749,7 +750,7 @@ resource:
           type: str
     tunnel_protocol:
       description:
-        - Determines which tunnel protocol to use.
+        - How the client connects, V(masque) or V(wireguard). Only V(masque) uses post-quantum key agreement.
       returned: when Cloudflare returns it
       type: str
       sample: wireguard

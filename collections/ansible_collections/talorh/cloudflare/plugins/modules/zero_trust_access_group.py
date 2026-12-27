@@ -2228,7 +2228,7 @@ DEFINITION = {
         "exclude": {
             "unordered": True,
             "fields": {
-                "any_valid_service_token": {},
+                "any_valid_service_token": {"replace": True},
                 "auth_context": {
                     "fields": {"ac_id": {}, "id": {}, "identity_provider_id": {"ref": "identity_provider"}}
                 },
@@ -2237,14 +2237,14 @@ DEFINITION = {
                     "wire": "azureAD",
                     "fields": {"id": {}, "identity_provider_id": {"ref": "identity_provider"}},
                 },
-                "certificate": {},
+                "certificate": {"replace": True},
                 "cloudflare_account_member": {"fields": {"account_id": {}}},
                 "common_name": {"fields": {"common_name": {}}},
                 "device_posture": {"fields": {"account_id": {}, "integration_uid": {"ref": "posture_rule"}}},
                 "email": {"fields": {"email": {}}},
                 "email_domain": {"fields": {"domain": {}}},
                 "email_list": {"fields": {"id": {"ref": "gateway_list"}}},
-                "everyone": {},
+                "everyone": {"replace": True},
                 "external_evaluation": {"fields": {"evaluate_url": {}, "keys_url": {}}},
                 "geo": {"fields": {"country_code": {}}},
                 "github_organization": {
@@ -2280,7 +2280,7 @@ DEFINITION = {
         "include": {
             "unordered": True,
             "fields": {
-                "any_valid_service_token": {},
+                "any_valid_service_token": {"replace": True},
                 "auth_context": {
                     "fields": {"ac_id": {}, "id": {}, "identity_provider_id": {"ref": "identity_provider"}}
                 },
@@ -2289,14 +2289,14 @@ DEFINITION = {
                     "wire": "azureAD",
                     "fields": {"id": {}, "identity_provider_id": {"ref": "identity_provider"}},
                 },
-                "certificate": {},
+                "certificate": {"replace": True},
                 "cloudflare_account_member": {"fields": {"account_id": {}}},
                 "common_name": {"fields": {"common_name": {}}},
                 "device_posture": {"fields": {"account_id": {}, "integration_uid": {"ref": "posture_rule"}}},
                 "email": {"fields": {"email": {}}},
                 "email_domain": {"fields": {"domain": {}}},
                 "email_list": {"fields": {"id": {"ref": "gateway_list"}}},
-                "everyone": {},
+                "everyone": {"replace": True},
                 "external_evaluation": {"fields": {"evaluate_url": {}, "keys_url": {}}},
                 "geo": {"fields": {"country_code": {}}},
                 "github_organization": {
@@ -2334,7 +2334,7 @@ DEFINITION = {
         "require": {
             "unordered": True,
             "fields": {
-                "any_valid_service_token": {},
+                "any_valid_service_token": {"replace": True},
                 "auth_context": {
                     "fields": {"ac_id": {}, "id": {}, "identity_provider_id": {"ref": "identity_provider"}}
                 },
@@ -2343,14 +2343,14 @@ DEFINITION = {
                     "wire": "azureAD",
                     "fields": {"id": {}, "identity_provider_id": {"ref": "identity_provider"}},
                 },
-                "certificate": {},
+                "certificate": {"replace": True},
                 "cloudflare_account_member": {"fields": {"account_id": {}}},
                 "common_name": {"fields": {"common_name": {}}},
                 "device_posture": {"fields": {"account_id": {}, "integration_uid": {"ref": "posture_rule"}}},
                 "email": {"fields": {"email": {}}},
                 "email_domain": {"fields": {"domain": {}}},
                 "email_list": {"fields": {"id": {"ref": "gateway_list"}}},
-                "everyone": {},
+                "everyone": {"replace": True},
                 "external_evaluation": {"fields": {"evaluate_url": {}, "keys_url": {}}},
                 "geo": {"fields": {"country_code": {}}},
                 "github_organization": {

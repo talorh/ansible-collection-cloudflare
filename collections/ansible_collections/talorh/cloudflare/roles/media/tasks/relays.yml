@@ -14,6 +14,7 @@
     label: "{{ item['name'] | default('') }} {{ item['id'] | default('') }}"
   when: item['state'] | default('present') == __media_state
   register: media_relays_result
+  no_log: "{{ media_hide_secrets }}"
   tags:
     - media
     - media_relays

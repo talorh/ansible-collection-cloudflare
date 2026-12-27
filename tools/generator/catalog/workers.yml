@@ -266,6 +266,7 @@ workflow:
       options: {workflow_name: process-order, class_name: ProcessOrder, script_name: orders-api}
 
 pages_project:
+  sensitive: [canonical_deployment.build_config.web_analytics_token, latest_deployment.build_config.web_analytics_token]
   title: Pages projects
   singular: Pages project
   permissions: [Pages Write]
@@ -355,8 +356,8 @@ flagship_app:
   options:
     name: {description: "The name of the app."}
   examples:
-    - name: Create an app for the shop
-      options: {name: shop}
+    - name: Create an app for the website
+      options: {name: website}
 
 flagship_flag:
   title: Flagship feature flags
@@ -377,10 +378,10 @@ flagship_flag:
     metadata: {type: dict, is_map: true}
     rules: {description: "Who gets which variation. Use an empty list to give everybody the default."}
   examples:
-    - name: Try the new checkout with a tenth of the visitors
+    - name: Try the new search with a tenth of the visitors
       options:
-        app_id: shop
-        key: new-checkout
+        app_id: website
+        key: new-search
         enabled: true
         variations: {"on": true, "off": false}
         default_variation: "off"
