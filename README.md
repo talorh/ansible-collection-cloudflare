@@ -88,7 +88,6 @@ Manage Cloudflare with Ansible: accounts, zones, DNS, security, Zero Trust, netw
 
 ## Limits
 
-- Tested against a personal account, a Free zone and, read only, an Enterprise zone. [The collection README](collections/ansible_collections/talorh/cloudflare/README.md#testing) lists what was tested and what wasn't.
 - Some products have no module yet. [docs/coverage.md](docs/coverage.md#not-covered-yet) lists them, and the `api` module reaches them in the meantime.
 - Cloudflare allows 1,200 API requests in five minutes for each user, or for each account API token. The modules wait and retry when they reach it. [docs/how-it-works.md](docs/how-it-works.md#how-many-requests-a-run-makes) has the numbers.
 

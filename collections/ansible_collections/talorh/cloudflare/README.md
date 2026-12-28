@@ -176,26 +176,19 @@ Run any playbook with `--check --diff` on a schedule, with a read-only token. A 
 
 ## Testing
 
-| Check | Versions | Result on 28 December 2026 |
-| --- | --- | --- |
-| `ansible-test sanity` | ansible-core 2.16, 2.18 and 2.20 on Python 3.12, and 2.22 on Python 3.13 | Passes with no ignore files |
-| Unit tests | ansible-core 2.18 on Python 3.12 and 2.22 on Python 3.14 | 1,853 pass |
-| Molecule, every role against a stand-in for the Cloudflare API | ansible-core 2.22 | 21 scenarios pass |
-| Starter project, end to end against the stand-in | ansible-core 2.16 and 2.22 | Passes |
-| `ansible-lint`, production profile | ansible-lint 26.4 | Passes |
-| Reading back everything a role makes, and searching its output for secrets | ansible-core 2.22 | 20 roles pass |
-| Live, against a real account and a Free zone | Cloudflare API on 27 December 2026 | See below. Changes made on 28 December were tested against the stand-in only |
-| `cloudflared` role | 16 Linux distributions in containers, with cloudflared 2026.12.2 | Passes. The Windows scenario needs a Windows host and was not run |
-
-Live tests create, change, read back and delete objects in a real account. They cover what a Free zone and a pay-as-you-go account allow. A read-only pass over an Enterprise zone checked that the modules find nothing to change in what is already there.
-
-Not tested live, because the test account's plan or token doesn't include them: Magic Transit and Cloudflare WAN, Spectrum, load balancing, waiting rooms, Logpush, Snippets, regional hostnames, account and member management and connectors on Windows. Their modules are generated from the same API schema and tested against the stand-in. Try them on a non-production account first.
+| The collection supports | Versions |
+| --- | --- |
+| ansible-core | 2.16 or later |
+| Python on the host that runs the modules | 3.9 or later |
+| Servers for the `cloudflared` role | Listed in [the role's README](https://github.com/talorh/ansible-collection-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare/roles/cloudflared/README.md) |
 
 Known limits:
 
 - Cloudflare doesn't return most secrets, so a changed secret is only sent when you ask. See the `update_secrets` option.
 - A few kinds of object can't be listed, so their modules need the `id` that the first run returns. Each of those modules says so in its notes.
 - The `api` module sends its request on every run.
+
+The repository has unit tests, a scenario for every role and end-to-end tests. They run against a stand-in for the Cloudflare API, so they need no account. [CONTRIBUTING.md](https://github.com/talorh/ansible-collection-cloudflare/blob/main/CONTRIBUTING.md) has the commands.
 
 ## Contributing
 
