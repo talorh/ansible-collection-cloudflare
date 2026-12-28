@@ -68,7 +68,7 @@ For a large estate, use IDs for accounts and zones, give each account its own ac
 
 | Decision | Reason | What it costs |
 | --- | --- | --- |
-| Modules are generated from the Terraform provider and Cloudflare's API schema | 283 resources stay in step with Cloudflare, with the same names people know from Terraform | A new option arrives when the generator runs again, not before |
+| Modules are generated from Cloudflare's API schema and resource definitions | 283 kinds of object stay in step with Cloudflare, under the names Cloudflare gives them | A new option arrives when the generator runs again, not before |
 | Standard library only | Runs in the stock AAP execution environment, with no image to build | The collection carries its own HTTP client |
 | No state file | Nothing to store, lock or lose. Cloudflare is the record of what exists | Each run reads before it writes, and removing a line from vars doesn't delete anything |
 | Accounts and zones as inventory hosts | `--limit`, groups, `host_vars` and AAP permissions all work the way Ansible users expect | A zone's files and its account's files are in different folders |

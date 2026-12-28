@@ -6,11 +6,11 @@ Manage Cloudflare accounts, zones, security, networking, Zero Trust and develope
 
 ## Description
 
-The collection gives Ansible users the same reach as the Cloudflare Terraform provider, with no state file and nothing to install besides the collection.
+The collection manages a whole Cloudflare account from Ansible: DNS, security, Zero Trust, Workers, storage and the rest. It keeps no state file, and there is nothing to install besides the collection.
 
 | Content | Count | What it does |
 | --- | --- | --- |
-| Resource modules | 283 | One for each resource of version 5.30.0 of the Cloudflare Terraform provider, with the same name, such as `dns_record` and `zero_trust_access_application` |
+| Resource modules | 283 | One for each kind of Cloudflare object, such as `dns_record` and `zero_trust_access_application`. Each creates, updates and deletes that object and supports check mode |
 | `dns_records` | 1 | Applies a whole list of DNS records, in one zone or several, in a few requests |
 | `resource_info` | 1 | Reads any object that has a module, or many kinds in one task |
 | `api` | 1 | Sends any request to the Cloudflare API, for products without a module |
@@ -216,7 +216,7 @@ This collection is a community project. It is not a Cloudflare product, and Clou
 
 See the [changelog](https://github.com/talorh/ansible-collection-cloudflare/blob/main/collections/ansible_collections/talorh/cloudflare/CHANGELOG.rst). The collection follows semantic versioning.
 
-New modules arrive when the Cloudflare Terraform provider adds resources. [The coverage page](https://github.com/talorh/ansible-collection-cloudflare/blob/main/docs/coverage.md#not-covered-yet) lists the products that have no module yet.
+New modules arrive as Cloudflare adds products to its API. [The coverage page](https://github.com/talorh/ansible-collection-cloudflare/blob/main/docs/coverage.md#not-covered-yet) lists the products that have no module yet.
 
 For the support timeline of the platform you run it on, see the [Red Hat Ansible Automation Platform Life Cycle](https://access.redhat.com/support/policy/updates/ansible-automation-platform).
 
@@ -227,7 +227,6 @@ For the support timeline of the platform you run it on, see the [Red Hat Ansible
 - [Cloudflare API documentation](https://developers.cloudflare.com/api/)
 - [Cloudflare product documentation](https://developers.cloudflare.com/)
 - [Create a Cloudflare API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/)
-- [Cloudflare Terraform provider](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs)
 
 ## License information
 

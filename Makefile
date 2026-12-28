@@ -26,7 +26,7 @@ help: ## List the targets
 deps: ## Install the collections that this one uses, outside the repository's own files
 	ansible-galaxy collection install -r collections/requirements.yml -p $(CACHE)/collections
 
-inputs: ## Download the Terraform provider, the Go SDK and the API schema
+inputs: ## Download Cloudflare's resource definitions, Go SDK and API schema
 	mkdir -p $(CACHE)
 	test -d $(PROVIDER_DIR) || git clone --depth 1 --branch $(PROVIDER_VERSION) https://github.com/cloudflare/terraform-provider-cloudflare.git $(PROVIDER_DIR)
 	test -d $(SDK_DIR) || git clone --depth 1 --branch $(SDK_VERSION) https://github.com/cloudflare/cloudflare-go.git $(SDK_DIR)

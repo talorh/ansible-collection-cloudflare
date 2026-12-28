@@ -8,7 +8,7 @@ Manage Cloudflare with Ansible: accounts, zones, DNS, security, Zero Trust, netw
 
 | Part | What it is |
 | --- | --- |
-| `talorh.cloudflare` collection | 283 modules, one for each resource of the Cloudflare Terraform provider, plus bulk DNS, `resource_info` and `api` |
+| `talorh.cloudflare` collection | 283 resource modules, one for each kind of Cloudflare object, plus bulk DNS, `resource_info` and `api` |
 | 22 roles | One for each area, such as `dns`, `security` and `access`. You list what you want in variables |
 | `site.yml` | Applies everything in `group_vars` and `host_vars` |
 | `export.yml` | Writes what is already in Cloudflare to vars files, so you can start from an existing account |

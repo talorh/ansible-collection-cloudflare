@@ -6,7 +6,7 @@ Contributors follow the [Ansible Community Code of Conduct](https://docs.ansible
 
 ## Set up
 
-You need Python 3.13 or later, `make` and Podman or Docker. Go is only needed to regenerate from a new Terraform provider version.
+You need Python 3.13 or later, `make` and Podman or Docker. Go is only needed to regenerate from a newer release of Cloudflare's resource definitions.
 
 ```bash
 python3 -m venv .venv
@@ -75,6 +75,6 @@ A release runs `antsibull-changelog release` in the collection folder, which bui
 
 ## Add a product that has no module
 
-1. Check [docs/coverage.md](docs/coverage.md#not-covered-yet). If the Terraform provider has the resource in a newer version, raise `PROVIDER_VERSION` in the `Makefile`, delete `.cache/provider` and `.cache/sdk`, and run `make inputs facts generate`.
+1. Check [docs/coverage.md](docs/coverage.md#not-covered-yet). If a newer release of Cloudflare's resource definitions has it, raise `PROVIDER_VERSION` in the `Makefile`, delete `.cache/provider` and `.cache/sdk`, and run `make inputs facts generate`.
 2. The generator lists each new resource as "not in the catalogue". Add an entry for it to the right file in `tools/generator/catalog`.
 3. Add an example to the entry, then a live case if your account has the product.

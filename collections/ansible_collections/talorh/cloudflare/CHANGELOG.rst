@@ -10,6 +10,346 @@ v1.0.0
 Release Summary
 ---------------
 
-First release. 283 modules, one for each resource of version 5.30.0 of the Cloudflare Terraform provider,
-plus ``dns_records``, ``resource_info`` and ``api``. 22 roles, the ``resource_id`` lookup and the
-``to_vars`` filter.
+First release. The collection manages a Cloudflare account from Ansible, with 286 modules,
+22 roles, a lookup and a filter. It needs ansible-core 2.16 or later and nothing else installed.
+
+Major Changes
+-------------
+
+- Modules for 283 kinds of Cloudflare object, from DNS records and WAF rulesets to Access applications, Workers and R2 buckets. Each one creates, updates and deletes that object, changes nothing when nothing differs and supports check mode and ``--diff``.
+- Modules take a name in place of an ID for accounts, zones and the objects they refer to.
+- Roles for 20 areas of Cloudflare, such as ``dns``, ``security`` and ``access``. Each takes lists of objects in variables and creates, updates or removes them.
+- api - sends any request to the Cloudflare API, for products that have no module yet.
+- cloudflared role - installs cloudflared and runs Cloudflare Tunnel connectors as services on Linux and Windows servers.
+- dns_records - applies a whole list of DNS records, in one zone or several, in a few requests.
+- export role - reads an existing account or zone and writes vars files for the other roles.
+- resource_info - reads any object that has a module, or many kinds of object in one task.
+
+New Plugins
+-----------
+
+Filter
+~~~~~~
+
+- talorh.cloudflare.to_vars - Write variables as YAML for a vars file
+
+Lookup
+~~~~~~
+
+- talorh.cloudflare.resource_id - Look up the ID of a Cloudflare object from its name
+
+New Modules
+-----------
+
+- talorh.cloudflare.access_rule - Manage Cloudflare IP Access rules
+- talorh.cloudflare.account - Manage Cloudflare accounts
+- talorh.cloudflare.account_dns_settings - Configure Cloudflare account DNS settings
+- talorh.cloudflare.account_dns_settings_internal_view - Manage Cloudflare internal DNS views
+- talorh.cloudflare.account_member - Manage Cloudflare account members
+- talorh.cloudflare.account_subscription - Manage Cloudflare account subscriptions
+- talorh.cloudflare.account_token - Manage Cloudflare account API tokens
+- talorh.cloudflare.address_map - Manage Cloudflare address maps
+- talorh.cloudflare.ai_gateway - Manage Cloudflare AI gateways
+- talorh.cloudflare.ai_gateway_dynamic_routing - Manage Cloudflare AI Gateway dynamic routes
+- talorh.cloudflare.ai_search_instance - Manage Cloudflare AI Search instances
+- talorh.cloudflare.ai_search_namespace - Manage Cloudflare AI Search namespaces
+- talorh.cloudflare.ai_search_token - Manage Cloudflare AI Search tokens
+- talorh.cloudflare.ai_security - Configure Cloudflare AI Security for Apps
+- talorh.cloudflare.ai_security_custom_topics - Configure Cloudflare AI Security custom topics
+- talorh.cloudflare.api - Call the Cloudflare API directly
+- talorh.cloudflare.api_shield - Configure Cloudflare API Shield session identifiers
+- talorh.cloudflare.api_shield_discovery_operation - Configure Cloudflare discovered API endpoints
+- talorh.cloudflare.api_shield_operation - Manage Cloudflare API Shield endpoints
+- talorh.cloudflare.api_token - Manage Cloudflare user API tokens
+- talorh.cloudflare.argo_smart_routing - Configure Cloudflare Argo Smart Routing
+- talorh.cloudflare.argo_tiered_caching - Configure Cloudflare Tiered Cache
+- talorh.cloudflare.authenticated_origin_pulls - Manage Cloudflare hostname-level Authenticated Origin Pulls
+- talorh.cloudflare.authenticated_origin_pulls_certificate - Manage Cloudflare zone certificates for Authenticated Origin Pulls
+- talorh.cloudflare.authenticated_origin_pulls_hostname_certificate - Manage Cloudflare hostname certificates for Authenticated Origin Pulls
+- talorh.cloudflare.authenticated_origin_pulls_settings - Configure Cloudflare zone-level Authenticated Origin Pulls
+- talorh.cloudflare.bot_management - Configure Cloudflare bot settings
+- talorh.cloudflare.byo_ip_prefix - Manage Cloudflare bring your own IP prefixes
+- talorh.cloudflare.calls_sfu_app - Manage Cloudflare Realtime SFU apps
+- talorh.cloudflare.calls_turn_app - Manage Cloudflare Realtime TURN keys
+- talorh.cloudflare.certificate_authorities_hostname_associations - Configure Cloudflare hostnames that ask for client certificates
+- talorh.cloudflare.certificate_pack - Manage Cloudflare advanced certificates
+- talorh.cloudflare.client_certificate - Manage Cloudflare client certificates
+- talorh.cloudflare.cloud_connector_rules - Manage Cloudflare Cloud Connector rules
+- talorh.cloudflare.cloudforce_one_request - Manage Cloudflare Cloudforce One requests
+- talorh.cloudflare.cloudforce_one_request_message - Manage Cloudflare Cloudforce One request messages
+- talorh.cloudflare.cloudforce_one_request_priority - Manage Cloudflare Cloudforce One priority intelligence requirements
+- talorh.cloudflare.connectivity_directory_service - Manage Cloudflare Workers VPC services
+- talorh.cloudflare.content_scanning - Configure Cloudflare malicious upload scanning
+- talorh.cloudflare.content_scanning_expression - Manage Cloudflare malicious upload scanning locations
+- talorh.cloudflare.ct_alerting - Configure Cloudflare Certificate Transparency alerts
+- talorh.cloudflare.custom_csr - Manage Cloudflare certificate signing requests
+- talorh.cloudflare.custom_hostname - Manage Cloudflare custom hostnames
+- talorh.cloudflare.custom_hostname_fallback_origin - Manage Cloudflare fallback origins for custom hostnames
+- talorh.cloudflare.custom_origin_trust_store - Manage Cloudflare custom origin trust stores
+- talorh.cloudflare.custom_page_asset - Manage Cloudflare custom error assets
+- talorh.cloudflare.custom_pages - Configure Cloudflare custom error and challenge pages
+- talorh.cloudflare.custom_ssl - Manage Cloudflare custom certificates
+- talorh.cloudflare.d1_database - Manage Cloudflare D1 databases
+- talorh.cloudflare.dls_prefix_binding - Manage Cloudflare Regional Services prefix bindings
+- talorh.cloudflare.dns_firewall - Manage Cloudflare DNS Firewall clusters
+- talorh.cloudflare.dns_record - Manage Cloudflare DNS records
+- talorh.cloudflare.dns_records - Manage many Cloudflare DNS records at once
+- talorh.cloudflare.dns_zone_transfers_acl - Manage Cloudflare secondary DNS access lists
+- talorh.cloudflare.dns_zone_transfers_incoming - Manage Cloudflare incoming zone transfers
+- talorh.cloudflare.dns_zone_transfers_outgoing - Manage Cloudflare outgoing zone transfers
+- talorh.cloudflare.dns_zone_transfers_peer - Manage Cloudflare secondary DNS peers
+- talorh.cloudflare.dns_zone_transfers_tsig - Manage Cloudflare TSIG keys
+- talorh.cloudflare.email_routing_address - Manage Cloudflare Email Routing destination addresses
+- talorh.cloudflare.email_routing_catch_all - Configure Cloudflare the Email Routing catch-all rule
+- talorh.cloudflare.email_routing_dns - Manage Cloudflare Email Routing
+- talorh.cloudflare.email_routing_rule - Manage Cloudflare Email Routing rules
+- talorh.cloudflare.email_routing_settings - Configure Cloudflare Email Routing settings
+- talorh.cloudflare.email_security_allow_policy - Manage Cloudflare Email security allow policies
+- talorh.cloudflare.email_security_block_sender - Manage Cloudflare Email security blocked senders
+- talorh.cloudflare.email_security_domain - Manage Cloudflare Email security domains
+- talorh.cloudflare.email_security_impersonation_registry - Manage Cloudflare the Email security impersonation registry
+- talorh.cloudflare.email_security_trusted_domains - Manage Cloudflare Email security trusted domains
+- talorh.cloudflare.email_sending_subdomain - Manage Cloudflare Email Sending domains
+- talorh.cloudflare.field_extractor - Manage Cloudflare field extractors
+- talorh.cloudflare.flagship_app - Manage Cloudflare Flagship apps
+- talorh.cloudflare.flagship_flag - Manage Cloudflare Flagship feature flags
+- talorh.cloudflare.google_tag_gateway - Configure Cloudflare Google tag gateway
+- talorh.cloudflare.healthcheck - Manage Cloudflare standalone health checks
+- talorh.cloudflare.hostname_tls_setting - Manage Cloudflare TLS settings of a hostname
+- talorh.cloudflare.hyperdrive_config - Manage Cloudflare Hyperdrive configurations
+- talorh.cloudflare.image - Manage Cloudflare images
+- talorh.cloudflare.image_variant - Manage Cloudflare image variants
+- talorh.cloudflare.keyless_certificate - Manage Cloudflare Keyless SSL certificates
+- talorh.cloudflare.leaked_credential_check - Configure Cloudflare leaked credentials detection
+- talorh.cloudflare.leaked_credential_check_rule - Manage Cloudflare leaked credentials detection locations
+- talorh.cloudflare.list - Manage Cloudflare custom lists
+- talorh.cloudflare.list_item - Manage Cloudflare custom list items
+- talorh.cloudflare.load_balancer - Manage Cloudflare load balancers
+- talorh.cloudflare.load_balancer_monitor - Manage Cloudflare load balancing monitors
+- talorh.cloudflare.load_balancer_monitor_group - Manage Cloudflare load balancing monitor groups
+- talorh.cloudflare.load_balancer_pool - Manage Cloudflare load balancing pools
+- talorh.cloudflare.log_explorer_dataset - Manage Cloudflare Log Explorer datasets
+- talorh.cloudflare.logpull_retention - Configure Cloudflare log retention
+- talorh.cloudflare.logpush_job - Manage Cloudflare Logpush jobs
+- talorh.cloudflare.logpush_ownership_challenge - Configure Cloudflare Logpush ownership challenges
+- talorh.cloudflare.magic_network_monitoring_configuration - Manage Cloudflare Network Flow configuration
+- talorh.cloudflare.magic_network_monitoring_rule - Manage Cloudflare Network Flow rules
+- talorh.cloudflare.magic_transit_cf1_site - Manage Cloudflare One sites
+- talorh.cloudflare.magic_transit_connector - Manage Cloudflare One Appliances
+- talorh.cloudflare.magic_transit_site - Manage Cloudflare WAN sites
+- talorh.cloudflare.magic_transit_site_acl - Manage Cloudflare site network policies
+- talorh.cloudflare.magic_transit_site_lan - Manage Cloudflare site LANs
+- talorh.cloudflare.magic_transit_site_wan - Manage Cloudflare site WANs
+- talorh.cloudflare.magic_wan_bgp_filter_profile - Manage Cloudflare BGP filter profiles
+- talorh.cloudflare.magic_wan_gre_tunnel - Manage Cloudflare GRE tunnels
+- talorh.cloudflare.magic_wan_ipsec_tunnel - Manage Cloudflare IPsec tunnels
+- talorh.cloudflare.magic_wan_static_route - Manage Cloudflare static routes
+- talorh.cloudflare.managed_transforms - Manage Cloudflare Managed Transforms
+- talorh.cloudflare.monetization_rules - Manage Cloudflare AI crawler payment rules
+- talorh.cloudflare.moq_relay - Manage Cloudflare Media over QUIC relays
+- talorh.cloudflare.mtls_certificate - Manage Cloudflare mTLS certificates
+- talorh.cloudflare.nel_setting - Configure Cloudflare Network Error Logging
+- talorh.cloudflare.notification_policy - Manage Cloudflare notification policies
+- talorh.cloudflare.notification_policy_webhooks - Manage Cloudflare notification webhooks
+- talorh.cloudflare.oauth_client - Manage Cloudflare OAuth clients
+- talorh.cloudflare.observatory_scheduled_test - Manage Cloudflare scheduled speed tests
+- talorh.cloudflare.organization - Manage Cloudflare organizations
+- talorh.cloudflare.organization_profile - Configure Cloudflare organization profiles
+- talorh.cloudflare.origin_ca_certificate - Manage Cloudflare origin CA certificates
+- talorh.cloudflare.origin_cloud_region - Manage Cloudflare origin cloud regions
+- talorh.cloudflare.origin_tls_compliance_modes - Manage Cloudflare origin TLS compliance modes
+- talorh.cloudflare.page_rule - Manage Cloudflare Page Rules
+- talorh.cloudflare.page_shield_policy - Manage Cloudflare client-side security rules
+- talorh.cloudflare.pages_domain - Manage Cloudflare Pages custom domains
+- talorh.cloudflare.pages_project - Manage Cloudflare Pages projects
+- talorh.cloudflare.pipeline - Manage Cloudflare Pipelines
+- talorh.cloudflare.pipeline_sink - Manage Cloudflare Pipelines sinks
+- talorh.cloudflare.pipeline_stream - Manage Cloudflare Pipelines streams
+- talorh.cloudflare.precursor - Configure Cloudflare Precursor
+- talorh.cloudflare.queue - Manage Cloudflare queues
+- talorh.cloudflare.queue_consumer - Manage Cloudflare queue consumers
+- talorh.cloudflare.r2_bucket - Manage Cloudflare R2 buckets
+- talorh.cloudflare.r2_bucket_cors - Manage Cloudflare R2 CORS policies
+- talorh.cloudflare.r2_bucket_event_notification - Manage Cloudflare R2 event notifications
+- talorh.cloudflare.r2_bucket_lifecycle - Manage Cloudflare R2 lifecycle rules
+- talorh.cloudflare.r2_bucket_lock - Manage Cloudflare R2 bucket locks
+- talorh.cloudflare.r2_bucket_sippy - Manage Cloudflare R2 incremental migration (Sippy)
+- talorh.cloudflare.r2_custom_domain - Manage Cloudflare R2 custom domains
+- talorh.cloudflare.r2_data_catalog - Manage Cloudflare Basin Catalog
+- talorh.cloudflare.r2_managed_domain - Configure Cloudflare the public r2.dev address of a bucket
+- talorh.cloudflare.regional_hostname - Manage Cloudflare regional hostnames
+- talorh.cloudflare.regional_tiered_cache - Configure Cloudflare Regional Tiered Cache
+- talorh.cloudflare.resource_info - Read Cloudflare objects
+- talorh.cloudflare.ruleset - Manage Cloudflare rulesets
+- talorh.cloudflare.schema_validation_operation_settings - Manage Cloudflare schema validation settings of an API endpoint
+- talorh.cloudflare.schema_validation_schemas - Manage Cloudflare API schemas
+- talorh.cloudflare.schema_validation_settings - Configure Cloudflare API schema validation settings
+- talorh.cloudflare.secrets_store - Manage Cloudflare secrets stores
+- talorh.cloudflare.secrets_store_secret - Manage Cloudflare secrets store secrets
+- talorh.cloudflare.security_insights_configuration - Configure Cloudflare Security Insights scans
+- talorh.cloudflare.security_txt - Manage Cloudflare security.txt files
+- talorh.cloudflare.share - Manage Cloudflare resource shares
+- talorh.cloudflare.share_recipient - Manage Cloudflare share recipients
+- talorh.cloudflare.share_resource - Manage Cloudflare shared resources
+- talorh.cloudflare.snippet - Manage Cloudflare Snippets
+- talorh.cloudflare.snippet_rules - Manage Cloudflare Snippet rules
+- talorh.cloudflare.spectrum_application - Manage Cloudflare Spectrum applications
+- talorh.cloudflare.sso_connector - Manage Cloudflare dashboard single sign-on connectors
+- talorh.cloudflare.stream - Manage Cloudflare Stream videos
+- talorh.cloudflare.stream_audio_track - Manage Cloudflare Stream audio tracks
+- talorh.cloudflare.stream_caption_language - Manage Cloudflare Stream captions
+- talorh.cloudflare.stream_download - Manage Cloudflare Stream downloads
+- talorh.cloudflare.stream_key - Manage Cloudflare Stream signing keys
+- talorh.cloudflare.stream_live_input - Manage Cloudflare Stream live inputs
+- talorh.cloudflare.stream_watermark - Manage Cloudflare Stream watermarks
+- talorh.cloudflare.stream_webhook - Manage Cloudflare the Stream webhook
+- talorh.cloudflare.tiered_cache - Manage Cloudflare Smart Tiered Cache
+- talorh.cloudflare.token_validation_config - Manage Cloudflare JWT validation configurations
+- talorh.cloudflare.token_validation_rules - Manage Cloudflare JWT validation rules
+- talorh.cloudflare.total_tls - Configure Cloudflare Total TLS
+- talorh.cloudflare.turnstile_widget - Manage Cloudflare Turnstile widgets
+- talorh.cloudflare.universal_ssl_setting - Configure Cloudflare Universal SSL
+- talorh.cloudflare.url_normalization_settings - Manage Cloudflare URL normalization
+- talorh.cloudflare.user - Configure Cloudflare user profiles
+- talorh.cloudflare.user_agent_blocking_rule - Manage Cloudflare User Agent Blocking rules
+- talorh.cloudflare.user_group - Manage Cloudflare user groups
+- talorh.cloudflare.user_group_members - Manage Cloudflare user group members
+- talorh.cloudflare.vulnerability_scanner_credential - Manage Cloudflare vulnerability scanner credentials
+- talorh.cloudflare.vulnerability_scanner_credential_set - Manage Cloudflare vulnerability scanner credential sets
+- talorh.cloudflare.vulnerability_scanner_target_environment - Manage Cloudflare vulnerability scanner targets
+- talorh.cloudflare.waf_payload_logging_key - Manage Cloudflare WAF payload logging keys
+- talorh.cloudflare.waiting_room - Manage Cloudflare waiting rooms
+- talorh.cloudflare.waiting_room_event - Manage Cloudflare waiting room events
+- talorh.cloudflare.waiting_room_rules - Manage Cloudflare waiting room bypass rules
+- talorh.cloudflare.waiting_room_settings - Configure Cloudflare waiting room settings
+- talorh.cloudflare.web3_hostname - Manage Cloudflare Web3 gateways
+- talorh.cloudflare.web_analytics_rule - Manage Cloudflare Web Analytics rules
+- talorh.cloudflare.web_analytics_site - Manage Cloudflare Web Analytics sites
+- talorh.cloudflare.worker - Manage Cloudflare Workers without code
+- talorh.cloudflare.worker_version - Configure Cloudflare Workers versions
+- talorh.cloudflare.workers_cron_trigger - Manage Cloudflare Workers cron triggers
+- talorh.cloudflare.workers_custom_domain - Manage Cloudflare Workers custom domains
+- talorh.cloudflare.workers_deployment - Configure Cloudflare Workers deployments
+- talorh.cloudflare.workers_for_platforms_dispatch_namespace - Manage Cloudflare Workers for Platforms namespaces
+- talorh.cloudflare.workers_kv - Manage Cloudflare Workers KV values
+- talorh.cloudflare.workers_kv_namespace - Manage Cloudflare Workers KV namespaces
+- talorh.cloudflare.workers_route - Manage Cloudflare Workers routes
+- talorh.cloudflare.workers_script - Manage Cloudflare Workers
+- talorh.cloudflare.workers_script_subdomain - Manage Cloudflare the workers.dev address of a Worker
+- talorh.cloudflare.workflow - Manage Cloudflare Workflows
+- talorh.cloudflare.zero_trust_access_ai_controls_mcp_portal - Manage Cloudflare Access MCP portals
+- talorh.cloudflare.zero_trust_access_ai_controls_mcp_server - Manage Cloudflare Access MCP servers
+- talorh.cloudflare.zero_trust_access_application - Manage Cloudflare Access applications
+- talorh.cloudflare.zero_trust_access_custom_page - Manage Cloudflare Access custom pages
+- talorh.cloudflare.zero_trust_access_group - Manage Cloudflare Access groups
+- talorh.cloudflare.zero_trust_access_identity_provider - Manage Cloudflare Access identity providers
+- talorh.cloudflare.zero_trust_access_infrastructure_target - Manage Cloudflare Access infrastructure targets
+- talorh.cloudflare.zero_trust_access_key_configuration - Configure Cloudflare Access signing key rotation
+- talorh.cloudflare.zero_trust_access_mtls_certificate - Manage Cloudflare Access mTLS certificates
+- talorh.cloudflare.zero_trust_access_mtls_hostname_settings - Configure Cloudflare Access mTLS hostname settings
+- talorh.cloudflare.zero_trust_access_policy - Manage Cloudflare Access policies
+- talorh.cloudflare.zero_trust_access_service_token - Manage Cloudflare Access service tokens
+- talorh.cloudflare.zero_trust_access_short_lived_certificate - Manage Cloudflare Access SSH certificates
+- talorh.cloudflare.zero_trust_access_tag - Manage Cloudflare Access tags
+- talorh.cloudflare.zero_trust_casb_finding_type - Manage Cloudflare custom CASB finding types
+- talorh.cloudflare.zero_trust_casb_integration - Manage Cloudflare CASB integrations
+- talorh.cloudflare.zero_trust_casb_policy - Manage Cloudflare CASB policies
+- talorh.cloudflare.zero_trust_casb_webhook - Manage Cloudflare CASB webhooks
+- talorh.cloudflare.zero_trust_connectivity_settings - Configure Cloudflare private network settings
+- talorh.cloudflare.zero_trust_cws_basic_auth_credential - Manage Cloudflare Cloud Workload Security credentials
+- talorh.cloudflare.zero_trust_cws_basic_auth_secret - Manage Cloudflare Cloud Workload Security passwords
+- talorh.cloudflare.zero_trust_cws_deployment - Manage Cloudflare Cloud Workload Security deployments
+- talorh.cloudflare.zero_trust_cws_domain_acl - Manage Cloudflare Cloud Workload Security domain lists
+- talorh.cloudflare.zero_trust_cws_policy - Manage Cloudflare Cloud Workload Security policies
+- talorh.cloudflare.zero_trust_cws_policy_set - Manage Cloudflare Cloud Workload Security policy sets
+- talorh.cloudflare.zero_trust_cws_rego_metadata - Manage Cloudflare Cloud Workload Security metadata
+- talorh.cloudflare.zero_trust_cws_rego_module - Manage Cloudflare Cloud Workload Security Rego modules
+- talorh.cloudflare.zero_trust_cws_tenant_structure - Manage Cloudflare Cloud Workload Security tenant structures
+- talorh.cloudflare.zero_trust_cws_tenant_structure_node - Manage Cloudflare Cloud Workload Security tenant structure nodes
+- talorh.cloudflare.zero_trust_cws_workload - Manage Cloudflare Cloud Workload Security workloads
+- talorh.cloudflare.zero_trust_device_custom_profile - Manage Cloudflare device profiles
+- talorh.cloudflare.zero_trust_device_custom_profile_local_domain_fallback - Configure Cloudflare the local domain list of a device profile
+- talorh.cloudflare.zero_trust_device_default_profile - Configure Cloudflare the default device profile
+- talorh.cloudflare.zero_trust_device_default_profile_certificates - Configure Cloudflare client certificates for devices
+- talorh.cloudflare.zero_trust_device_default_profile_local_domain_fallback - Configure Cloudflare the default local domain list
+- talorh.cloudflare.zero_trust_device_deployment_groups - Manage Cloudflare client version groups
+- talorh.cloudflare.zero_trust_device_ip_profile - Manage Cloudflare device address profiles
+- talorh.cloudflare.zero_trust_device_managed_networks - Manage Cloudflare managed networks
+- talorh.cloudflare.zero_trust_device_posture_integration - Manage Cloudflare device posture integrations
+- talorh.cloudflare.zero_trust_device_posture_rule - Manage Cloudflare device posture checks
+- talorh.cloudflare.zero_trust_device_settings - Configure Cloudflare device settings
+- talorh.cloudflare.zero_trust_device_subnet - Manage Cloudflare device address ranges
+- talorh.cloudflare.zero_trust_dex_rule - Manage Cloudflare Digital Experience Monitoring rules
+- talorh.cloudflare.zero_trust_dex_test - Manage Cloudflare Digital Experience Monitoring tests
+- talorh.cloudflare.zero_trust_dlp_custom_entry - Manage Cloudflare custom DLP detections
+- talorh.cloudflare.zero_trust_dlp_custom_profile - Manage Cloudflare custom DLP profiles
+- talorh.cloudflare.zero_trust_dlp_data_class - Manage Cloudflare DLP data classes
+- talorh.cloudflare.zero_trust_dlp_data_tag - Manage Cloudflare DLP data tags
+- talorh.cloudflare.zero_trust_dlp_data_tag_category - Manage Cloudflare DLP data tag groups
+- talorh.cloudflare.zero_trust_dlp_dataset - Manage Cloudflare DLP datasets
+- talorh.cloudflare.zero_trust_dlp_integration_entry - Configure Cloudflare DLP detections from other services
+- talorh.cloudflare.zero_trust_dlp_predefined_entry - Configure Cloudflare predefined DLP detections
+- talorh.cloudflare.zero_trust_dlp_predefined_profile - Configure Cloudflare predefined DLP profiles
+- talorh.cloudflare.zero_trust_dlp_proximity_validator - Manage Cloudflare DLP word checks
+- talorh.cloudflare.zero_trust_dlp_sensitivity_group - Manage Cloudflare DLP sensitivity schemas
+- talorh.cloudflare.zero_trust_dlp_sensitivity_level - Manage Cloudflare DLP sensitivity levels
+- talorh.cloudflare.zero_trust_dlp_sensitivity_level_order - Configure Cloudflare the order of DLP sensitivity levels
+- talorh.cloudflare.zero_trust_dlp_settings - Configure Cloudflare DLP settings
+- talorh.cloudflare.zero_trust_dns_location - Manage Cloudflare Gateway DNS locations
+- talorh.cloudflare.zero_trust_gateway_certificate - Manage Cloudflare Gateway certificates
+- talorh.cloudflare.zero_trust_gateway_logging - Configure Cloudflare Gateway logging settings
+- talorh.cloudflare.zero_trust_gateway_pacfile - Manage Cloudflare Gateway PAC files
+- talorh.cloudflare.zero_trust_gateway_policy - Manage Cloudflare Gateway policies
+- talorh.cloudflare.zero_trust_gateway_proxy_endpoint - Manage Cloudflare Gateway proxy endpoints
+- talorh.cloudflare.zero_trust_gateway_settings - Configure Cloudflare Gateway settings
+- talorh.cloudflare.zero_trust_list - Manage Cloudflare Gateway lists
+- talorh.cloudflare.zero_trust_network_hostname_route - Manage Cloudflare private hostname routes
+- talorh.cloudflare.zero_trust_organization - Configure Cloudflare the Zero Trust organisation
+- talorh.cloudflare.zero_trust_organization_trust_settings - Manage Cloudflare Access trust between accounts
+- talorh.cloudflare.zero_trust_resource_library_application - Manage Cloudflare applications in the application library
+- talorh.cloudflare.zero_trust_risk_behavior - Configure Cloudflare risk behaviours
+- talorh.cloudflare.zero_trust_risk_scoring_integration - Manage Cloudflare risk score sharing
+- talorh.cloudflare.zero_trust_tunnel_cloudflared - Manage Cloudflare Tunnels
+- talorh.cloudflare.zero_trust_tunnel_cloudflared_config - Configure Cloudflare Tunnel settings
+- talorh.cloudflare.zero_trust_tunnel_cloudflared_route - Manage Cloudflare private network routes
+- talorh.cloudflare.zero_trust_tunnel_cloudflared_virtual_network - Manage Cloudflare virtual networks
+- talorh.cloudflare.zero_trust_tunnel_warp_connector - Manage Cloudflare WARP Connector tunnels
+- talorh.cloudflare.zero_trust_tunnel_warp_connector_config - Configure Cloudflare WARP Connector settings
+- talorh.cloudflare.zone - Manage Cloudflare zones
+- talorh.cloudflare.zone_auto_origin_tls_kex - Configure Cloudflare automatic origin key exchange
+- talorh.cloudflare.zone_cache_reserve - Configure Cloudflare Cache Reserve
+- talorh.cloudflare.zone_cache_variants - Manage Cloudflare Vary for Images
+- talorh.cloudflare.zone_dns_settings - Configure Cloudflare zone DNS settings
+- talorh.cloudflare.zone_dnssec - Manage Cloudflare DNSSEC
+- talorh.cloudflare.zone_hold - Manage Cloudflare zone holds
+- talorh.cloudflare.zone_lockdown - Manage Cloudflare zone lockdown rules
+- talorh.cloudflare.zone_setting - Configure Cloudflare zone settings
+- talorh.cloudflare.zone_subscription - Configure Cloudflare zone plans
+- talorh.cloudflare.zone_tracing - Manage Cloudflare zone tracing settings
+- talorh.cloudflare.zone_tracing_rules - Manage Cloudflare zone tracing rules
+
+New Roles
+---------
+
+- talorh.cloudflare.access - Cloudflare Access applications, policies, groups, identity providers, service tokens and MCP portals.
+- talorh.cloudflare.account - Accounts, members, groups, API tokens, single sign-on, notifications, shared configuration and secrets.
+- talorh.cloudflare.ai - AI Gateway and AI Search.
+- talorh.cloudflare.cloudflared - Install cloudflared and run any number of Cloudflare Tunnel connectors as locked-down services on Linux and Windows.
+- talorh.cloudflare.data_protection - Data Loss Prevention, Cloud Access Security Broker, user risk scores and the application library.
+- talorh.cloudflare.delivery - Caching, Argo, transforms, Snippets, Cloud Connector, Web Analytics, tracing and other settings that change how content is delivered.
+- talorh.cloudflare.devices - Cloudflare One Client profiles, posture checks, managed networks and Digital Experience Monitoring.
+- talorh.cloudflare.dns - DNS records, DNSSEC, zone and account DNS settings, internal DNS views, DNS Firewall and secondary DNS.
+- talorh.cloudflare.email - Email Routing, Email Sending and Email security.
+- talorh.cloudflare.export - Reads an existing Cloudflare account or zone and writes vars files for the other roles.
+- talorh.cloudflare.gateway - Cloudflare Gateway policies, lists, DNS locations, certificates and settings.
+- talorh.cloudflare.load_balancing - Load balancers, pools, monitors, standalone health checks and waiting rooms.
+- talorh.cloudflare.logs - Logpush jobs, log retention and Log Explorer.
+- talorh.cloudflare.media - Cloudflare Stream videos and live inputs, Cloudflare Images, Realtime and Media over QUIC.
+- talorh.cloudflare.network - Magic Transit, Cloudflare WAN, Network Flow, address maps, bring your own IP and Spectrum.
+- talorh.cloudflare.security - WAF and other rulesets, custom lists, IP access rules, bots, API Shield, Turnstile, client-side security and threat intelligence.
+- talorh.cloudflare.storage - R2, D1, Hyperdrive, Workers KV, Queues and Pipelines.
+- talorh.cloudflare.tls - Edge, custom, origin and client certificates, and the TLS settings of hostnames.
+- talorh.cloudflare.tunnels - Cloudflare Tunnel, WARP Connector, private network routes and virtual networks.
+- talorh.cloudflare.workers - Workers scripts, versions, routes, cron triggers, Workflows, Pages, Workers VPC, Flagship and Web3 gateways.
+- talorh.cloudflare.workload_security - Policies for the API requests that your servers and pipelines send to cloud providers.
+- talorh.cloudflare.zone - Zones, their settings, plans and holds, and custom error pages.

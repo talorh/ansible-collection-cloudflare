@@ -88,7 +88,7 @@ class RiskBehaviors(Resource):
 
 
 class CasbIntegration(Resource):
-    """A connection to a SaaS service. The options name the service and the way to sign in, as Terraform does."""
+    """A connection to a SaaS service. The options name the service and the way to sign in."""
 
     VENDORS = ("anthropic", "aws", "box", "google_cloud_platform", "google_workspace", "openai")
 

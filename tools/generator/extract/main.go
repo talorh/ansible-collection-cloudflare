@@ -1,4 +1,4 @@
-// Command extract reads the Cloudflare Terraform provider and Go SDK sources and
+// Command extract reads the sources of Cloudflare's resource definitions and Go SDK and
 // prints the facts the module generator needs as JSON. It only parses: nothing is
 // built or run, so it needs no provider dependencies.
 //
@@ -387,7 +387,7 @@ func readMethod(d *ast.FuncDecl) (method, bool) {
 }
 
 func main() {
-	provider := flag.String("provider", "", "terraform-provider-cloudflare checkout")
+	provider := flag.String("provider", "", "checkout of Cloudflare's resource definitions")
 	sdk := flag.String("sdk", "", "cloudflare-go checkout")
 	flag.Parse()
 	if *provider == "" || *sdk == "" {

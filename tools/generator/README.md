@@ -4,14 +4,14 @@
 
 | Input | What it gives |
 | --- | --- |
-| The Cloudflare Terraform provider's source | Which resources exist, their options and which API calls create, read, update and delete each one |
+| The source of Cloudflare's resource definitions, which `make inputs` downloads | Which resources exist, their options and which API calls create, read, update and delete each one |
 | Cloudflare's OpenAPI schema | Descriptions, types, limits, plans and token permissions |
 | `catalog/`, `descriptions.yml`, `roles.yml`, `references.yml` and `coverage.yml` here | Everything a person has to decide |
 
 The Makefile at the top of the repository pins the versions and runs it:
 
 ```bash
-make inputs      # download the provider, the Go SDK and the schema into .cache/
+make inputs      # download the resource definitions, the Go SDK and the schema into .cache/
 make facts       # read the Go sources into .cache/facts.json
 make generate    # write the files
 ```
@@ -22,7 +22,7 @@ make generate    # write the files
 
 | Step | Code | Does |
 | --- | --- | --- |
-| Extract | `extract/main.go` | Parses the provider and SDK sources. It builds and runs nothing |
+| Extract | `extract/main.go` | Parses the downloaded sources. It builds and runs nothing |
 | Define | `cfgen/define.py`, `calls.py`, `openapi.py` | Works out each resource's fields and its API paths |
 | Apply | `cfgen/apply.py`, `catalog.py` | Lays the catalogue entry over what was worked out |
 | Link | `cfgen/references.py` | Finds options that take another object's ID, so they can take its name |
@@ -32,7 +32,7 @@ make generate    # write the files
 
 ## A catalogue entry
 
-One file for each area, which is also the role. Each entry is a Terraform resource without the `cloudflare_` prefix.
+One file for each area, which is also the role. Each entry is one resource, under the name its module gets.
 
 ```yaml
 dns_record:
@@ -68,7 +68,7 @@ Other files:
 | `roles.yml` | The variable each resource gets in its role, and the order the role applies them in |
 | `references.yml` | Which options hold the ID of which other resource |
 | `coverage.yml` | Products that have no module, for the coverage page |
-| `descriptions.yml` | What an option means, when neither Cloudflare nor the Terraform provider says |
+| `descriptions.yml` | What an option means, when none of Cloudflare's sources says |
 
 ## After a change
 

@@ -41,16 +41,10 @@ Each area gets one file in `host_vars/<host>/`, named after its role: `dns.yml`,
 
 ## Take it in stages
 
-You don't have to manage everything at once. Export one area and leave the rest to the dashboard or Terraform:
+You don't have to manage everything at once. Export one area and leave the rest to the dashboard or the tool you use today:
 
 ```bash
 ansible-playbook export.yml --limit example.com -e '{"export_roles": ["dns"]}'
 ```
 
 Ansible only touches what is in your vars files, so the two can run side by side. Don't manage the same object from two tools. The last one to run wins.
-
-## Coming from Terraform
-
-Module names match the Terraform resources: `cloudflare_dns_record` is `dns_record`. [coverage.md](coverage.md) has the full list, and the options that differ.
-
-There is no state to move. Export the account, check that `--check` reports no changes, then remove those resources from Terraform's state with `terraform state rm` so Terraform stops managing them without deleting them.

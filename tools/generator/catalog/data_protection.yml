@@ -78,7 +78,7 @@ zero_trust_dlp_custom_entry:
       task: {register: employee_number}
 
 zero_trust_dlp_entry:
-  exclude: Terraform has two resources for the same thing. Use `zero_trust_dlp_custom_entry`.
+  exclude: It is the same thing as `zero_trust_dlp_custom_entry`. Use that module.
 
 zero_trust_dlp_predefined_entry:
   title: predefined DLP detections

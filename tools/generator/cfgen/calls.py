@@ -1,4 +1,4 @@
-"""Resolve the API calls behind each Terraform resource to HTTP methods and paths."""
+"""Resolve the API calls behind each resource to HTTP methods and paths."""
 
 from __future__ import annotations
 

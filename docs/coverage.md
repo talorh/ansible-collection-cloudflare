@@ -4,15 +4,13 @@
 
 Every Cloudflare product in the collection, the module for it and what isn't covered. Look here first when you want to know whether Ansible can manage something.
 
-The generator writes this page, from version 5.30.0 of the Terraform provider and Cloudflare's API schema of 23 December 2026. That provider has 292 resources. 283 have a module here and 9 don't, and [each of those has a reason](#terraform-resources-without-a-module).
+The generator writes this page from Cloudflare's API schema of 23 December 2026 and release 5.30.0 of Cloudflare's resource definitions. Those define 292 kinds of object. 283 have a module here and 9 don't, and [each of those has a reason](#resources-without-a-module).
 
-Three more modules have no Terraform resource:
+Three more modules aren't tied to one kind of object:
 
 - `dns_records` applies a whole list of DNS records in a few requests. The `dns` role uses it.
 - `resource_info` reads any object that has a module.
 - `api` sends any request to Cloudflare's API. Use it for the products under [Not covered yet](#not-covered-yet).
-
-The Terraform resource for a module has the same name with `cloudflare_` in front, so `dns_record` is `cloudflare_dns_record`.
 
 A dash under plans means the API schema doesn't tie it to a plan. Your contract decides what is really turned on.
 
@@ -38,7 +36,7 @@ A dash under plans means the API schema doesn't tie it to a plan. Your contract 
 - [Workers and Pages](#workers-and-pages)
 - [Cloud Workload Security](#cloud-workload-security)
 - [Zones](#zones)
-- [Terraform resources without a module](#terraform-resources-without-a-module)
+- [Resources without a module](#resources-without-a-module)
 - [Modules that no role uses](#modules-that-no-role-uses)
 - [Options left out](#options-left-out)
 - [Not covered yet](#not-covered-yet)
@@ -466,19 +464,19 @@ Zones, their settings, plans and holds, and custom error pages.
 | Custom error and challenge pages | `custom_pages` | `zone_pages` | Pro, Business, Enterprise |
 | Custom error assets | `custom_page_asset` | `zone_page_assets` | Pro, Business, Enterprise |
 
-## Terraform resources without a module
+## Resources without a module
 
-| Terraform resource | Why |
+| Resource | Why |
 | --- | --- |
-| `cloudflare_api_shield_operation_schema_validation_settings` | Cloudflare replaced this API. Use `schema_validation_operation_settings`. |
-| `cloudflare_api_shield_schema` | Cloudflare replaced this API. Use `schema_validation_schemas`. |
-| `cloudflare_api_shield_schema_validation_settings` | Cloudflare replaced this API. Use `schema_validation_settings`. |
-| `cloudflare_cloudforce_one_request_asset` | The API takes a file upload that only makes sense during an investigation. Use the dashboard. |
-| `cloudflare_filter` | Cloudflare turned this API off on 15 June 2025. Use `ruleset` with the phase `http_request_firewall_custom`. |
-| `cloudflare_firewall_rule` | Cloudflare turned this API off on 15 June 2025. Use `ruleset` with the phase `http_request_firewall_custom`. |
-| `cloudflare_rate_limit` | Cloudflare turned this API off on 15 June 2025. Use `ruleset` with the phase `http_ratelimit`. |
-| `cloudflare_snippets` | Terraform has two resources for the same thing. Use `snippet`. |
-| `cloudflare_zero_trust_dlp_entry` | Terraform has two resources for the same thing. Use `zero_trust_dlp_custom_entry`. |
+| `api_shield_operation_schema_validation_settings` | Cloudflare replaced this API. Use `schema_validation_operation_settings`. |
+| `api_shield_schema` | Cloudflare replaced this API. Use `schema_validation_schemas`. |
+| `api_shield_schema_validation_settings` | Cloudflare replaced this API. Use `schema_validation_settings`. |
+| `cloudforce_one_request_asset` | The API takes a file upload that only makes sense during an investigation. Use the dashboard. |
+| `filter` | Cloudflare turned this API off on 15 June 2025. Use `ruleset` with the phase `http_request_firewall_custom`. |
+| `firewall_rule` | Cloudflare turned this API off on 15 June 2025. Use `ruleset` with the phase `http_request_firewall_custom`. |
+| `rate_limit` | Cloudflare turned this API off on 15 June 2025. Use `ruleset` with the phase `http_ratelimit`. |
+| `snippets` | It is the same thing as `snippet`. Use that module. |
+| `zero_trust_dlp_entry` | It is the same thing as `zero_trust_dlp_custom_entry`. Use that module. |
 
 ## Modules that no role uses
 
@@ -494,7 +492,7 @@ Call these from your own playbook.
 
 ## Options left out
 
-These options are in the Terraform resource and not in the module. Options that the provider marks as deprecated are left out too.
+Cloudflare's resource definitions have these options and the module doesn't. Deprecated options are left out too.
 
 | Module | Options | Why |
 | --- | --- | --- |
@@ -514,7 +512,7 @@ These options are in the Terraform resource and not in the module. Options that 
 
 ## Not covered yet
 
-Neither Terraform nor this collection manages these. The list comes from comparing Cloudflare's API schema and the commands of the `cf` CLI with the modules. It leaves out one-time actions, reports and billing.
+No module manages these. The list comes from comparing Cloudflare's API schema and the commands of the `cf` CLI with the modules. It leaves out one-time actions, reports and billing.
 
 The `api` module can still read and change them, but it sends its request every time, so check first whether there is anything to do. `ansible-doc talorh.cloudflare.api` has an example.
 

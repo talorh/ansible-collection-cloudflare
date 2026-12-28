@@ -88,7 +88,7 @@ snippet_rules:
 
 snippets:
   title: snippets
-  exclude: Terraform has two resources for the same thing. Use `snippet`.
+  exclude: It is the same thing as `snippet`. Use that module.
 
 cloud_connector_rules:
   title: Cloud Connector rules

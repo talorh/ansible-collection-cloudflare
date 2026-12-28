@@ -4,7 +4,7 @@
 provider: 5.30.0
 api_schema: 23 December 2026
 
-# Options that the Terraform resource has and the module doesn't.
+# Options that Cloudflare's resource definitions have and the module doesn't.
 options:
   - {module: account, options: managed_by, why: It only applies to accounts that a partner's platform creates.}
   - {module: client_certificate, options: reactivate, why: "It undoes a removal that is still in progress. Create a new certificate."}
@@ -20,7 +20,7 @@ options:
   - {module: zero_trust_access_service_token, options: client_secret_version, why: "Rotating a token is an action, not a setting. Use the `api` module or the dashboard."}
   - {module: stream, options: direct_user, why: It makes a one-time upload link.}
 
-# Things in Cloudflare's API that can be configured and that neither Terraform nor this collection manages.
+# Things in Cloudflare's API that can be configured and that no module manages.
 gaps:
   - {what: Access identity provider federation grants, cf: access, path: "/accounts/{account_id}/access/idp_federation_grants"}
   - {what: Advanced DNS Protection rules, cf: magic-transit, path: "/accounts/{account_id}/magic/advanced_dns_protection/configs/dns_protection/rules"}

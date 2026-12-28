@@ -3,8 +3,952 @@ ancestor: null
 releases:
   1.0.0:
     changes:
+      major_changes:
+        - Modules for 283 kinds of Cloudflare object, from DNS records and WAF rulesets to Access applications, Workers and R2 buckets. Each one creates, updates and deletes that object, changes nothing when nothing differs and supports check mode and ``--diff``.
+        - dns_records - applies a whole list of DNS records, in one zone or several, in a few requests.
+        - resource_info - reads any object that has a module, or many kinds of object in one task.
+        - api - sends any request to the Cloudflare API, for products that have no module yet.
+        - Modules take a name in place of an ID for accounts, zones and the objects they refer to.
+        - Roles for 20 areas of Cloudflare, such as ``dns``, ``security`` and ``access``. Each takes lists of objects in variables and creates, updates or removes them.
+        - cloudflared role - installs cloudflared and runs Cloudflare Tunnel connectors as services on Linux and Windows servers.
+        - export role - reads an existing account or zone and writes vars files for the other roles.
       release_summary: |
-        First release. 283 modules, one for each resource of version 5.30.0 of the Cloudflare Terraform provider,
-        plus ``dns_records``, ``resource_info`` and ``api``. 22 roles, the ``resource_id`` lookup and the
-        ``to_vars`` filter.
-    release_date: "2026-12-27"
+        First release. The collection manages a Cloudflare account from Ansible, with 286 modules,
+        22 roles, a lookup and a filter. It needs ansible-core 2.16 or later and nothing else installed.
+    modules:
+      - description: Manage Cloudflare IP Access rules
+        name: access_rule
+        namespace: ''
+      - description: Manage Cloudflare accounts
+        name: account
+        namespace: ''
+      - description: Configure Cloudflare account DNS settings
+        name: account_dns_settings
+        namespace: ''
+      - description: Manage Cloudflare internal DNS views
+        name: account_dns_settings_internal_view
+        namespace: ''
+      - description: Manage Cloudflare account members
+        name: account_member
+        namespace: ''
+      - description: Manage Cloudflare account subscriptions
+        name: account_subscription
+        namespace: ''
+      - description: Manage Cloudflare account API tokens
+        name: account_token
+        namespace: ''
+      - description: Manage Cloudflare address maps
+        name: address_map
+        namespace: ''
+      - description: Manage Cloudflare AI gateways
+        name: ai_gateway
+        namespace: ''
+      - description: Manage Cloudflare AI Gateway dynamic routes
+        name: ai_gateway_dynamic_routing
+        namespace: ''
+      - description: Manage Cloudflare AI Search instances
+        name: ai_search_instance
+        namespace: ''
+      - description: Manage Cloudflare AI Search namespaces
+        name: ai_search_namespace
+        namespace: ''
+      - description: Manage Cloudflare AI Search tokens
+        name: ai_search_token
+        namespace: ''
+      - description: Configure Cloudflare AI Security for Apps
+        name: ai_security
+        namespace: ''
+      - description: Configure Cloudflare AI Security custom topics
+        name: ai_security_custom_topics
+        namespace: ''
+      - description: Call the Cloudflare API directly
+        name: api
+        namespace: ''
+      - description: Configure Cloudflare API Shield session identifiers
+        name: api_shield
+        namespace: ''
+      - description: Configure Cloudflare discovered API endpoints
+        name: api_shield_discovery_operation
+        namespace: ''
+      - description: Manage Cloudflare API Shield endpoints
+        name: api_shield_operation
+        namespace: ''
+      - description: Manage Cloudflare user API tokens
+        name: api_token
+        namespace: ''
+      - description: Configure Cloudflare Argo Smart Routing
+        name: argo_smart_routing
+        namespace: ''
+      - description: Configure Cloudflare Tiered Cache
+        name: argo_tiered_caching
+        namespace: ''
+      - description: Manage Cloudflare hostname-level Authenticated Origin Pulls
+        name: authenticated_origin_pulls
+        namespace: ''
+      - description: Manage Cloudflare zone certificates for Authenticated Origin Pulls
+        name: authenticated_origin_pulls_certificate
+        namespace: ''
+      - description: Manage Cloudflare hostname certificates for Authenticated Origin Pulls
+        name: authenticated_origin_pulls_hostname_certificate
+        namespace: ''
+      - description: Configure Cloudflare zone-level Authenticated Origin Pulls
+        name: authenticated_origin_pulls_settings
+        namespace: ''
+      - description: Configure Cloudflare bot settings
+        name: bot_management
+        namespace: ''
+      - description: Manage Cloudflare bring your own IP prefixes
+        name: byo_ip_prefix
+        namespace: ''
+      - description: Manage Cloudflare Realtime SFU apps
+        name: calls_sfu_app
+        namespace: ''
+      - description: Manage Cloudflare Realtime TURN keys
+        name: calls_turn_app
+        namespace: ''
+      - description: Configure Cloudflare hostnames that ask for client certificates
+        name: certificate_authorities_hostname_associations
+        namespace: ''
+      - description: Manage Cloudflare advanced certificates
+        name: certificate_pack
+        namespace: ''
+      - description: Manage Cloudflare client certificates
+        name: client_certificate
+        namespace: ''
+      - description: Manage Cloudflare Cloud Connector rules
+        name: cloud_connector_rules
+        namespace: ''
+      - description: Manage Cloudflare Cloudforce One requests
+        name: cloudforce_one_request
+        namespace: ''
+      - description: Manage Cloudflare Cloudforce One request messages
+        name: cloudforce_one_request_message
+        namespace: ''
+      - description: Manage Cloudflare Cloudforce One priority intelligence requirements
+        name: cloudforce_one_request_priority
+        namespace: ''
+      - description: Manage Cloudflare Workers VPC services
+        name: connectivity_directory_service
+        namespace: ''
+      - description: Configure Cloudflare malicious upload scanning
+        name: content_scanning
+        namespace: ''
+      - description: Manage Cloudflare malicious upload scanning locations
+        name: content_scanning_expression
+        namespace: ''
+      - description: Configure Cloudflare Certificate Transparency alerts
+        name: ct_alerting
+        namespace: ''
+      - description: Manage Cloudflare certificate signing requests
+        name: custom_csr
+        namespace: ''
+      - description: Manage Cloudflare custom hostnames
+        name: custom_hostname
+        namespace: ''
+      - description: Manage Cloudflare fallback origins for custom hostnames
+        name: custom_hostname_fallback_origin
+        namespace: ''
+      - description: Manage Cloudflare custom origin trust stores
+        name: custom_origin_trust_store
+        namespace: ''
+      - description: Manage Cloudflare custom error assets
+        name: custom_page_asset
+        namespace: ''
+      - description: Configure Cloudflare custom error and challenge pages
+        name: custom_pages
+        namespace: ''
+      - description: Manage Cloudflare custom certificates
+        name: custom_ssl
+        namespace: ''
+      - description: Manage Cloudflare D1 databases
+        name: d1_database
+        namespace: ''
+      - description: Manage Cloudflare Regional Services prefix bindings
+        name: dls_prefix_binding
+        namespace: ''
+      - description: Manage Cloudflare DNS Firewall clusters
+        name: dns_firewall
+        namespace: ''
+      - description: Manage Cloudflare DNS records
+        name: dns_record
+        namespace: ''
+      - description: Manage many Cloudflare DNS records at once
+        name: dns_records
+        namespace: ''
+      - description: Manage Cloudflare secondary DNS access lists
+        name: dns_zone_transfers_acl
+        namespace: ''
+      - description: Manage Cloudflare incoming zone transfers
+        name: dns_zone_transfers_incoming
+        namespace: ''
+      - description: Manage Cloudflare outgoing zone transfers
+        name: dns_zone_transfers_outgoing
+        namespace: ''
+      - description: Manage Cloudflare secondary DNS peers
+        name: dns_zone_transfers_peer
+        namespace: ''
+      - description: Manage Cloudflare TSIG keys
+        name: dns_zone_transfers_tsig
+        namespace: ''
+      - description: Manage Cloudflare Email Routing destination addresses
+        name: email_routing_address
+        namespace: ''
+      - description: Configure Cloudflare the Email Routing catch-all rule
+        name: email_routing_catch_all
+        namespace: ''
+      - description: Manage Cloudflare Email Routing
+        name: email_routing_dns
+        namespace: ''
+      - description: Manage Cloudflare Email Routing rules
+        name: email_routing_rule
+        namespace: ''
+      - description: Configure Cloudflare Email Routing settings
+        name: email_routing_settings
+        namespace: ''
+      - description: Manage Cloudflare Email security allow policies
+        name: email_security_allow_policy
+        namespace: ''
+      - description: Manage Cloudflare Email security blocked senders
+        name: email_security_block_sender
+        namespace: ''
+      - description: Manage Cloudflare Email security domains
+        name: email_security_domain
+        namespace: ''
+      - description: Manage Cloudflare the Email security impersonation registry
+        name: email_security_impersonation_registry
+        namespace: ''
+      - description: Manage Cloudflare Email security trusted domains
+        name: email_security_trusted_domains
+        namespace: ''
+      - description: Manage Cloudflare Email Sending domains
+        name: email_sending_subdomain
+        namespace: ''
+      - description: Manage Cloudflare field extractors
+        name: field_extractor
+        namespace: ''
+      - description: Manage Cloudflare Flagship apps
+        name: flagship_app
+        namespace: ''
+      - description: Manage Cloudflare Flagship feature flags
+        name: flagship_flag
+        namespace: ''
+      - description: Configure Cloudflare Google tag gateway
+        name: google_tag_gateway
+        namespace: ''
+      - description: Manage Cloudflare standalone health checks
+        name: healthcheck
+        namespace: ''
+      - description: Manage Cloudflare TLS settings of a hostname
+        name: hostname_tls_setting
+        namespace: ''
+      - description: Manage Cloudflare Hyperdrive configurations
+        name: hyperdrive_config
+        namespace: ''
+      - description: Manage Cloudflare images
+        name: image
+        namespace: ''
+      - description: Manage Cloudflare image variants
+        name: image_variant
+        namespace: ''
+      - description: Manage Cloudflare Keyless SSL certificates
+        name: keyless_certificate
+        namespace: ''
+      - description: Configure Cloudflare leaked credentials detection
+        name: leaked_credential_check
+        namespace: ''
+      - description: Manage Cloudflare leaked credentials detection locations
+        name: leaked_credential_check_rule
+        namespace: ''
+      - description: Manage Cloudflare custom lists
+        name: list
+        namespace: ''
+      - description: Manage Cloudflare custom list items
+        name: list_item
+        namespace: ''
+      - description: Manage Cloudflare load balancers
+        name: load_balancer
+        namespace: ''
+      - description: Manage Cloudflare load balancing monitors
+        name: load_balancer_monitor
+        namespace: ''
+      - description: Manage Cloudflare load balancing monitor groups
+        name: load_balancer_monitor_group
+        namespace: ''
+      - description: Manage Cloudflare load balancing pools
+        name: load_balancer_pool
+        namespace: ''
+      - description: Manage Cloudflare Log Explorer datasets
+        name: log_explorer_dataset
+        namespace: ''
+      - description: Configure Cloudflare log retention
+        name: logpull_retention
+        namespace: ''
+      - description: Manage Cloudflare Logpush jobs
+        name: logpush_job
+        namespace: ''
+      - description: Configure Cloudflare Logpush ownership challenges
+        name: logpush_ownership_challenge
+        namespace: ''
+      - description: Manage Cloudflare Network Flow configuration
+        name: magic_network_monitoring_configuration
+        namespace: ''
+      - description: Manage Cloudflare Network Flow rules
+        name: magic_network_monitoring_rule
+        namespace: ''
+      - description: Manage Cloudflare One sites
+        name: magic_transit_cf1_site
+        namespace: ''
+      - description: Manage Cloudflare One Appliances
+        name: magic_transit_connector
+        namespace: ''
+      - description: Manage Cloudflare WAN sites
+        name: magic_transit_site
+        namespace: ''
+      - description: Manage Cloudflare site network policies
+        name: magic_transit_site_acl
+        namespace: ''
+      - description: Manage Cloudflare site LANs
+        name: magic_transit_site_lan
+        namespace: ''
+      - description: Manage Cloudflare site WANs
+        name: magic_transit_site_wan
+        namespace: ''
+      - description: Manage Cloudflare BGP filter profiles
+        name: magic_wan_bgp_filter_profile
+        namespace: ''
+      - description: Manage Cloudflare GRE tunnels
+        name: magic_wan_gre_tunnel
+        namespace: ''
+      - description: Manage Cloudflare IPsec tunnels
+        name: magic_wan_ipsec_tunnel
+        namespace: ''
+      - description: Manage Cloudflare static routes
+        name: magic_wan_static_route
+        namespace: ''
+      - description: Manage Cloudflare Managed Transforms
+        name: managed_transforms
+        namespace: ''
+      - description: Manage Cloudflare AI crawler payment rules
+        name: monetization_rules
+        namespace: ''
+      - description: Manage Cloudflare Media over QUIC relays
+        name: moq_relay
+        namespace: ''
+      - description: Manage Cloudflare mTLS certificates
+        name: mtls_certificate
+        namespace: ''
+      - description: Configure Cloudflare Network Error Logging
+        name: nel_setting
+        namespace: ''
+      - description: Manage Cloudflare notification policies
+        name: notification_policy
+        namespace: ''
+      - description: Manage Cloudflare notification webhooks
+        name: notification_policy_webhooks
+        namespace: ''
+      - description: Manage Cloudflare OAuth clients
+        name: oauth_client
+        namespace: ''
+      - description: Manage Cloudflare scheduled speed tests
+        name: observatory_scheduled_test
+        namespace: ''
+      - description: Manage Cloudflare organizations
+        name: organization
+        namespace: ''
+      - description: Configure Cloudflare organization profiles
+        name: organization_profile
+        namespace: ''
+      - description: Manage Cloudflare origin CA certificates
+        name: origin_ca_certificate
+        namespace: ''
+      - description: Manage Cloudflare origin cloud regions
+        name: origin_cloud_region
+        namespace: ''
+      - description: Manage Cloudflare origin TLS compliance modes
+        name: origin_tls_compliance_modes
+        namespace: ''
+      - description: Manage Cloudflare Page Rules
+        name: page_rule
+        namespace: ''
+      - description: Manage Cloudflare client-side security rules
+        name: page_shield_policy
+        namespace: ''
+      - description: Manage Cloudflare Pages custom domains
+        name: pages_domain
+        namespace: ''
+      - description: Manage Cloudflare Pages projects
+        name: pages_project
+        namespace: ''
+      - description: Manage Cloudflare Pipelines
+        name: pipeline
+        namespace: ''
+      - description: Manage Cloudflare Pipelines sinks
+        name: pipeline_sink
+        namespace: ''
+      - description: Manage Cloudflare Pipelines streams
+        name: pipeline_stream
+        namespace: ''
+      - description: Configure Cloudflare Precursor
+        name: precursor
+        namespace: ''
+      - description: Manage Cloudflare queues
+        name: queue
+        namespace: ''
+      - description: Manage Cloudflare queue consumers
+        name: queue_consumer
+        namespace: ''
+      - description: Manage Cloudflare R2 buckets
+        name: r2_bucket
+        namespace: ''
+      - description: Manage Cloudflare R2 CORS policies
+        name: r2_bucket_cors
+        namespace: ''
+      - description: Manage Cloudflare R2 event notifications
+        name: r2_bucket_event_notification
+        namespace: ''
+      - description: Manage Cloudflare R2 lifecycle rules
+        name: r2_bucket_lifecycle
+        namespace: ''
+      - description: Manage Cloudflare R2 bucket locks
+        name: r2_bucket_lock
+        namespace: ''
+      - description: Manage Cloudflare R2 incremental migration (Sippy)
+        name: r2_bucket_sippy
+        namespace: ''
+      - description: Manage Cloudflare R2 custom domains
+        name: r2_custom_domain
+        namespace: ''
+      - description: Manage Cloudflare Basin Catalog
+        name: r2_data_catalog
+        namespace: ''
+      - description: Configure Cloudflare the public r2.dev address of a bucket
+        name: r2_managed_domain
+        namespace: ''
+      - description: Manage Cloudflare regional hostnames
+        name: regional_hostname
+        namespace: ''
+      - description: Configure Cloudflare Regional Tiered Cache
+        name: regional_tiered_cache
+        namespace: ''
+      - description: Read Cloudflare objects
+        name: resource_info
+        namespace: ''
+      - description: Manage Cloudflare rulesets
+        name: ruleset
+        namespace: ''
+      - description: Manage Cloudflare schema validation settings of an API endpoint
+        name: schema_validation_operation_settings
+        namespace: ''
+      - description: Manage Cloudflare API schemas
+        name: schema_validation_schemas
+        namespace: ''
+      - description: Configure Cloudflare API schema validation settings
+        name: schema_validation_settings
+        namespace: ''
+      - description: Manage Cloudflare secrets stores
+        name: secrets_store
+        namespace: ''
+      - description: Manage Cloudflare secrets store secrets
+        name: secrets_store_secret
+        namespace: ''
+      - description: Configure Cloudflare Security Insights scans
+        name: security_insights_configuration
+        namespace: ''
+      - description: Manage Cloudflare security.txt files
+        name: security_txt
+        namespace: ''
+      - description: Manage Cloudflare resource shares
+        name: share
+        namespace: ''
+      - description: Manage Cloudflare share recipients
+        name: share_recipient
+        namespace: ''
+      - description: Manage Cloudflare shared resources
+        name: share_resource
+        namespace: ''
+      - description: Manage Cloudflare Snippets
+        name: snippet
+        namespace: ''
+      - description: Manage Cloudflare Snippet rules
+        name: snippet_rules
+        namespace: ''
+      - description: Manage Cloudflare Spectrum applications
+        name: spectrum_application
+        namespace: ''
+      - description: Manage Cloudflare dashboard single sign-on connectors
+        name: sso_connector
+        namespace: ''
+      - description: Manage Cloudflare Stream videos
+        name: stream
+        namespace: ''
+      - description: Manage Cloudflare Stream audio tracks
+        name: stream_audio_track
+        namespace: ''
+      - description: Manage Cloudflare Stream captions
+        name: stream_caption_language
+        namespace: ''
+      - description: Manage Cloudflare Stream downloads
+        name: stream_download
+        namespace: ''
+      - description: Manage Cloudflare Stream signing keys
+        name: stream_key
+        namespace: ''
+      - description: Manage Cloudflare Stream live inputs
+        name: stream_live_input
+        namespace: ''
+      - description: Manage Cloudflare Stream watermarks
+        name: stream_watermark
+        namespace: ''
+      - description: Manage Cloudflare the Stream webhook
+        name: stream_webhook
+        namespace: ''
+      - description: Manage Cloudflare Smart Tiered Cache
+        name: tiered_cache
+        namespace: ''
+      - description: Manage Cloudflare JWT validation configurations
+        name: token_validation_config
+        namespace: ''
+      - description: Manage Cloudflare JWT validation rules
+        name: token_validation_rules
+        namespace: ''
+      - description: Configure Cloudflare Total TLS
+        name: total_tls
+        namespace: ''
+      - description: Manage Cloudflare Turnstile widgets
+        name: turnstile_widget
+        namespace: ''
+      - description: Configure Cloudflare Universal SSL
+        name: universal_ssl_setting
+        namespace: ''
+      - description: Manage Cloudflare URL normalization
+        name: url_normalization_settings
+        namespace: ''
+      - description: Configure Cloudflare user profiles
+        name: user
+        namespace: ''
+      - description: Manage Cloudflare User Agent Blocking rules
+        name: user_agent_blocking_rule
+        namespace: ''
+      - description: Manage Cloudflare user groups
+        name: user_group
+        namespace: ''
+      - description: Manage Cloudflare user group members
+        name: user_group_members
+        namespace: ''
+      - description: Manage Cloudflare vulnerability scanner credentials
+        name: vulnerability_scanner_credential
+        namespace: ''
+      - description: Manage Cloudflare vulnerability scanner credential sets
+        name: vulnerability_scanner_credential_set
+        namespace: ''
+      - description: Manage Cloudflare vulnerability scanner targets
+        name: vulnerability_scanner_target_environment
+        namespace: ''
+      - description: Manage Cloudflare WAF payload logging keys
+        name: waf_payload_logging_key
+        namespace: ''
+      - description: Manage Cloudflare waiting rooms
+        name: waiting_room
+        namespace: ''
+      - description: Manage Cloudflare waiting room events
+        name: waiting_room_event
+        namespace: ''
+      - description: Manage Cloudflare waiting room bypass rules
+        name: waiting_room_rules
+        namespace: ''
+      - description: Configure Cloudflare waiting room settings
+        name: waiting_room_settings
+        namespace: ''
+      - description: Manage Cloudflare Web3 gateways
+        name: web3_hostname
+        namespace: ''
+      - description: Manage Cloudflare Web Analytics rules
+        name: web_analytics_rule
+        namespace: ''
+      - description: Manage Cloudflare Web Analytics sites
+        name: web_analytics_site
+        namespace: ''
+      - description: Manage Cloudflare Workers without code
+        name: worker
+        namespace: ''
+      - description: Configure Cloudflare Workers versions
+        name: worker_version
+        namespace: ''
+      - description: Manage Cloudflare Workers cron triggers
+        name: workers_cron_trigger
+        namespace: ''
+      - description: Manage Cloudflare Workers custom domains
+        name: workers_custom_domain
+        namespace: ''
+      - description: Configure Cloudflare Workers deployments
+        name: workers_deployment
+        namespace: ''
+      - description: Manage Cloudflare Workers for Platforms namespaces
+        name: workers_for_platforms_dispatch_namespace
+        namespace: ''
+      - description: Manage Cloudflare Workers KV values
+        name: workers_kv
+        namespace: ''
+      - description: Manage Cloudflare Workers KV namespaces
+        name: workers_kv_namespace
+        namespace: ''
+      - description: Manage Cloudflare Workers routes
+        name: workers_route
+        namespace: ''
+      - description: Manage Cloudflare Workers
+        name: workers_script
+        namespace: ''
+      - description: Manage Cloudflare the workers.dev address of a Worker
+        name: workers_script_subdomain
+        namespace: ''
+      - description: Manage Cloudflare Workflows
+        name: workflow
+        namespace: ''
+      - description: Manage Cloudflare Access MCP portals
+        name: zero_trust_access_ai_controls_mcp_portal
+        namespace: ''
+      - description: Manage Cloudflare Access MCP servers
+        name: zero_trust_access_ai_controls_mcp_server
+        namespace: ''
+      - description: Manage Cloudflare Access applications
+        name: zero_trust_access_application
+        namespace: ''
+      - description: Manage Cloudflare Access custom pages
+        name: zero_trust_access_custom_page
+        namespace: ''
+      - description: Manage Cloudflare Access groups
+        name: zero_trust_access_group
+        namespace: ''
+      - description: Manage Cloudflare Access identity providers
+        name: zero_trust_access_identity_provider
+        namespace: ''
+      - description: Manage Cloudflare Access infrastructure targets
+        name: zero_trust_access_infrastructure_target
+        namespace: ''
+      - description: Configure Cloudflare Access signing key rotation
+        name: zero_trust_access_key_configuration
+        namespace: ''
+      - description: Manage Cloudflare Access mTLS certificates
+        name: zero_trust_access_mtls_certificate
+        namespace: ''
+      - description: Configure Cloudflare Access mTLS hostname settings
+        name: zero_trust_access_mtls_hostname_settings
+        namespace: ''
+      - description: Manage Cloudflare Access policies
+        name: zero_trust_access_policy
+        namespace: ''
+      - description: Manage Cloudflare Access service tokens
+        name: zero_trust_access_service_token
+        namespace: ''
+      - description: Manage Cloudflare Access SSH certificates
+        name: zero_trust_access_short_lived_certificate
+        namespace: ''
+      - description: Manage Cloudflare Access tags
+        name: zero_trust_access_tag
+        namespace: ''
+      - description: Manage Cloudflare custom CASB finding types
+        name: zero_trust_casb_finding_type
+        namespace: ''
+      - description: Manage Cloudflare CASB integrations
+        name: zero_trust_casb_integration
+        namespace: ''
+      - description: Manage Cloudflare CASB policies
+        name: zero_trust_casb_policy
+        namespace: ''
+      - description: Manage Cloudflare CASB webhooks
+        name: zero_trust_casb_webhook
+        namespace: ''
+      - description: Configure Cloudflare private network settings
+        name: zero_trust_connectivity_settings
+        namespace: ''
+      - description: Manage Cloudflare Cloud Workload Security credentials
+        name: zero_trust_cws_basic_auth_credential
+        namespace: ''
+      - description: Manage Cloudflare Cloud Workload Security passwords
+        name: zero_trust_cws_basic_auth_secret
+        namespace: ''
+      - description: Manage Cloudflare Cloud Workload Security deployments
+        name: zero_trust_cws_deployment
+        namespace: ''
+      - description: Manage Cloudflare Cloud Workload Security domain lists
+        name: zero_trust_cws_domain_acl
+        namespace: ''
+      - description: Manage Cloudflare Cloud Workload Security policies
+        name: zero_trust_cws_policy
+        namespace: ''
+      - description: Manage Cloudflare Cloud Workload Security policy sets
+        name: zero_trust_cws_policy_set
+        namespace: ''
+      - description: Manage Cloudflare Cloud Workload Security metadata
+        name: zero_trust_cws_rego_metadata
+        namespace: ''
+      - description: Manage Cloudflare Cloud Workload Security Rego modules
+        name: zero_trust_cws_rego_module
+        namespace: ''
+      - description: Manage Cloudflare Cloud Workload Security tenant structures
+        name: zero_trust_cws_tenant_structure
+        namespace: ''
+      - description: Manage Cloudflare Cloud Workload Security tenant structure nodes
+        name: zero_trust_cws_tenant_structure_node
+        namespace: ''
+      - description: Manage Cloudflare Cloud Workload Security workloads
+        name: zero_trust_cws_workload
+        namespace: ''
+      - description: Manage Cloudflare device profiles
+        name: zero_trust_device_custom_profile
+        namespace: ''
+      - description: Configure Cloudflare the local domain list of a device profile
+        name: zero_trust_device_custom_profile_local_domain_fallback
+        namespace: ''
+      - description: Configure Cloudflare the default device profile
+        name: zero_trust_device_default_profile
+        namespace: ''
+      - description: Configure Cloudflare client certificates for devices
+        name: zero_trust_device_default_profile_certificates
+        namespace: ''
+      - description: Configure Cloudflare the default local domain list
+        name: zero_trust_device_default_profile_local_domain_fallback
+        namespace: ''
+      - description: Manage Cloudflare client version groups
+        name: zero_trust_device_deployment_groups
+        namespace: ''
+      - description: Manage Cloudflare device address profiles
+        name: zero_trust_device_ip_profile
+        namespace: ''
+      - description: Manage Cloudflare managed networks
+        name: zero_trust_device_managed_networks
+        namespace: ''
+      - description: Manage Cloudflare device posture integrations
+        name: zero_trust_device_posture_integration
+        namespace: ''
+      - description: Manage Cloudflare device posture checks
+        name: zero_trust_device_posture_rule
+        namespace: ''
+      - description: Configure Cloudflare device settings
+        name: zero_trust_device_settings
+        namespace: ''
+      - description: Manage Cloudflare device address ranges
+        name: zero_trust_device_subnet
+        namespace: ''
+      - description: Manage Cloudflare Digital Experience Monitoring rules
+        name: zero_trust_dex_rule
+        namespace: ''
+      - description: Manage Cloudflare Digital Experience Monitoring tests
+        name: zero_trust_dex_test
+        namespace: ''
+      - description: Manage Cloudflare custom DLP detections
+        name: zero_trust_dlp_custom_entry
+        namespace: ''
+      - description: Manage Cloudflare custom DLP profiles
+        name: zero_trust_dlp_custom_profile
+        namespace: ''
+      - description: Manage Cloudflare DLP data classes
+        name: zero_trust_dlp_data_class
+        namespace: ''
+      - description: Manage Cloudflare DLP data tags
+        name: zero_trust_dlp_data_tag
+        namespace: ''
+      - description: Manage Cloudflare DLP data tag groups
+        name: zero_trust_dlp_data_tag_category
+        namespace: ''
+      - description: Manage Cloudflare DLP datasets
+        name: zero_trust_dlp_dataset
+        namespace: ''
+      - description: Configure Cloudflare DLP detections from other services
+        name: zero_trust_dlp_integration_entry
+        namespace: ''
+      - description: Configure Cloudflare predefined DLP detections
+        name: zero_trust_dlp_predefined_entry
+        namespace: ''
+      - description: Configure Cloudflare predefined DLP profiles
+        name: zero_trust_dlp_predefined_profile
+        namespace: ''
+      - description: Manage Cloudflare DLP word checks
+        name: zero_trust_dlp_proximity_validator
+        namespace: ''
+      - description: Manage Cloudflare DLP sensitivity schemas
+        name: zero_trust_dlp_sensitivity_group
+        namespace: ''
+      - description: Manage Cloudflare DLP sensitivity levels
+        name: zero_trust_dlp_sensitivity_level
+        namespace: ''
+      - description: Configure Cloudflare the order of DLP sensitivity levels
+        name: zero_trust_dlp_sensitivity_level_order
+        namespace: ''
+      - description: Configure Cloudflare DLP settings
+        name: zero_trust_dlp_settings
+        namespace: ''
+      - description: Manage Cloudflare Gateway DNS locations
+        name: zero_trust_dns_location
+        namespace: ''
+      - description: Manage Cloudflare Gateway certificates
+        name: zero_trust_gateway_certificate
+        namespace: ''
+      - description: Configure Cloudflare Gateway logging settings
+        name: zero_trust_gateway_logging
+        namespace: ''
+      - description: Manage Cloudflare Gateway PAC files
+        name: zero_trust_gateway_pacfile
+        namespace: ''
+      - description: Manage Cloudflare Gateway policies
+        name: zero_trust_gateway_policy
+        namespace: ''
+      - description: Manage Cloudflare Gateway proxy endpoints
+        name: zero_trust_gateway_proxy_endpoint
+        namespace: ''
+      - description: Configure Cloudflare Gateway settings
+        name: zero_trust_gateway_settings
+        namespace: ''
+      - description: Manage Cloudflare Gateway lists
+        name: zero_trust_list
+        namespace: ''
+      - description: Manage Cloudflare private hostname routes
+        name: zero_trust_network_hostname_route
+        namespace: ''
+      - description: Configure Cloudflare the Zero Trust organisation
+        name: zero_trust_organization
+        namespace: ''
+      - description: Manage Cloudflare Access trust between accounts
+        name: zero_trust_organization_trust_settings
+        namespace: ''
+      - description: Manage Cloudflare applications in the application library
+        name: zero_trust_resource_library_application
+        namespace: ''
+      - description: Configure Cloudflare risk behaviours
+        name: zero_trust_risk_behavior
+        namespace: ''
+      - description: Manage Cloudflare risk score sharing
+        name: zero_trust_risk_scoring_integration
+        namespace: ''
+      - description: Manage Cloudflare Tunnels
+        name: zero_trust_tunnel_cloudflared
+        namespace: ''
+      - description: Configure Cloudflare Tunnel settings
+        name: zero_trust_tunnel_cloudflared_config
+        namespace: ''
+      - description: Manage Cloudflare private network routes
+        name: zero_trust_tunnel_cloudflared_route
+        namespace: ''
+      - description: Manage Cloudflare virtual networks
+        name: zero_trust_tunnel_cloudflared_virtual_network
+        namespace: ''
+      - description: Manage Cloudflare WARP Connector tunnels
+        name: zero_trust_tunnel_warp_connector
+        namespace: ''
+      - description: Configure Cloudflare WARP Connector settings
+        name: zero_trust_tunnel_warp_connector_config
+        namespace: ''
+      - description: Manage Cloudflare zones
+        name: zone
+        namespace: ''
+      - description: Configure Cloudflare automatic origin key exchange
+        name: zone_auto_origin_tls_kex
+        namespace: ''
+      - description: Configure Cloudflare Cache Reserve
+        name: zone_cache_reserve
+        namespace: ''
+      - description: Manage Cloudflare Vary for Images
+        name: zone_cache_variants
+        namespace: ''
+      - description: Configure Cloudflare zone DNS settings
+        name: zone_dns_settings
+        namespace: ''
+      - description: Manage Cloudflare DNSSEC
+        name: zone_dnssec
+        namespace: ''
+      - description: Manage Cloudflare zone holds
+        name: zone_hold
+        namespace: ''
+      - description: Manage Cloudflare zone lockdown rules
+        name: zone_lockdown
+        namespace: ''
+      - description: Configure Cloudflare zone settings
+        name: zone_setting
+        namespace: ''
+      - description: Configure Cloudflare zone plans
+        name: zone_subscription
+        namespace: ''
+      - description: Manage Cloudflare zone tracing settings
+        name: zone_tracing
+        namespace: ''
+      - description: Manage Cloudflare zone tracing rules
+        name: zone_tracing_rules
+        namespace: ''
+    objects:
+      role:
+        - description: Cloudflare Access applications, policies, groups, identity providers, service tokens and MCP portals.
+          name: access
+          namespace: null
+        - description: Accounts, members, groups, API tokens, single sign-on, notifications, shared configuration and secrets.
+          name: account
+          namespace: null
+        - description: AI Gateway and AI Search.
+          name: ai
+          namespace: null
+        - description: Install cloudflared and run any number of Cloudflare Tunnel connectors as locked-down services on Linux and Windows.
+          name: cloudflared
+          namespace: null
+        - description: Data Loss Prevention, Cloud Access Security Broker, user risk scores and the application library.
+          name: data_protection
+          namespace: null
+        - description: Caching, Argo, transforms, Snippets, Cloud Connector, Web Analytics, tracing and other settings that change how content is delivered.
+          name: delivery
+          namespace: null
+        - description: Cloudflare One Client profiles, posture checks, managed networks and Digital Experience Monitoring.
+          name: devices
+          namespace: null
+        - description: DNS records, DNSSEC, zone and account DNS settings, internal DNS views, DNS Firewall and secondary DNS.
+          name: dns
+          namespace: null
+        - description: Email Routing, Email Sending and Email security.
+          name: email
+          namespace: null
+        - description: Reads an existing Cloudflare account or zone and writes vars files for the other roles.
+          name: export
+          namespace: null
+        - description: Cloudflare Gateway policies, lists, DNS locations, certificates and settings.
+          name: gateway
+          namespace: null
+        - description: Load balancers, pools, monitors, standalone health checks and waiting rooms.
+          name: load_balancing
+          namespace: null
+        - description: Logpush jobs, log retention and Log Explorer.
+          name: logs
+          namespace: null
+        - description: Cloudflare Stream videos and live inputs, Cloudflare Images, Realtime and Media over QUIC.
+          name: media
+          namespace: null
+        - description: Magic Transit, Cloudflare WAN, Network Flow, address maps, bring your own IP and Spectrum.
+          name: network
+          namespace: null
+        - description: WAF and other rulesets, custom lists, IP access rules, bots, API Shield, Turnstile, client-side security and threat intelligence.
+          name: security
+          namespace: null
+        - description: R2, D1, Hyperdrive, Workers KV, Queues and Pipelines.
+          name: storage
+          namespace: null
+        - description: Edge, custom, origin and client certificates, and the TLS settings of hostnames.
+          name: tls
+          namespace: null
+        - description: Cloudflare Tunnel, WARP Connector, private network routes and virtual networks.
+          name: tunnels
+          namespace: null
+        - description: Workers scripts, versions, routes, cron triggers, Workflows, Pages, Workers VPC, Flagship and Web3 gateways.
+          name: workers
+          namespace: null
+        - description: Policies for the API requests that your servers and pipelines send to cloud providers.
+          name: workload_security
+          namespace: null
+        - description: Zones, their settings, plans and holds, and custom error pages.
+          name: zone
+          namespace: null
+    plugins:
+      filter:
+        - description: Write variables as YAML for a vars file
+          name: to_vars
+          namespace: null
+      lookup:
+        - description: Look up the ID of a Cloudflare object from its name
+          name: resource_id
+          namespace: null
+    release_date: '2026-12-27'

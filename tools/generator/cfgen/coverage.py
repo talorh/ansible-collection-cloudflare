@@ -1,4 +1,4 @@
-"""Write docs/coverage.md: every Terraform resource and the module for it, and what nothing covers yet."""
+"""Write docs/coverage.md: every kind of object and the module for it, and what nothing covers yet."""
 
 from __future__ import annotations
 
@@ -16,15 +16,13 @@ INTRO = """# What the collection covers
 
 Every Cloudflare product in the collection, the module for it and what isn't covered. Look here first when you want to know whether Ansible can manage something.
 
-The generator writes this page, from version {provider} of the Terraform provider and Cloudflare's API schema of {api_schema}. That provider has {resources} resources. {modules} have a module here and {excluded} don't, and [each of those has a reason](#terraform-resources-without-a-module).
+The generator writes this page from Cloudflare's API schema of {api_schema} and release {provider} of Cloudflare's resource definitions. Those define {resources} kinds of object. {modules} have a module here and {excluded} don't, and [each of those has a reason](#resources-without-a-module).
 
-Three more modules have no Terraform resource:
+Three more modules aren't tied to one kind of object:
 
 - `dns_records` applies a whole list of DNS records in a few requests. The `dns` role uses it.
 - `resource_info` reads any object that has a module.
 - `api` sends any request to Cloudflare's API. Use it for the products under [Not covered yet](#not-covered-yet).
-
-The Terraform resource for a module has the same name with `cloudflare_` in front, so `dns_record` is `cloudflare_dns_record`.
 
 A dash under plans means the API schema doesn't tie it to a plan. Your contract decides what is really turned on.
 """
@@ -81,7 +79,7 @@ def page(extra: dict, areas: dict[str, Area], modules: list[Module], parts: dict
             f"- [{areas[name].title}](#{re.sub(r'[^a-z0-9 -]', '', areas[name].title.lower()).replace(' ', '-')})"
         )
     lines += [
-        "- [Terraform resources without a module](#terraform-resources-without-a-module)",
+        "- [Resources without a module](#resources-without-a-module)",
         "- [Modules that no role uses](#modules-that-no-role-uses)",
         "- [Options left out](#options-left-out)",
         "- [Not covered yet](#not-covered-yet)",
@@ -96,18 +94,18 @@ def page(extra: dict, areas: dict[str, Area], modules: list[Module], parts: dict
             title = capital(module.title)
             rows.append([title, f"`{module.name}`", f"`{part.variable}`" if part else "-", on or "-"])
         lines += table(["What", "Module", "Role variable", "Plans"], rows)
-    lines += ["## Terraform resources without a module", ""]
-    lines += table(["Terraform resource", "Why"], [[f"`cloudflare_{n}`", why] for n, why in sorted(excluded.items())])
+    lines += ["## Resources without a module", ""]
+    lines += table(["Resource", "Why"], [[f"`{n}`", why] for n, why in sorted(excluded.items())])
     lines += ["## Modules that no role uses", "", "Call these from your own playbook.", ""]  # fmt: skip
     lines += table(["Module", "Why"], [[f"`{n}`", why] for n, why in left_out.items()])
-    lines += ["## Options left out", "", "These options are in the Terraform resource and not in the module. Options that the provider marks as deprecated are left out too.", ""]  # fmt: skip
+    lines += ["## Options left out", "", "Cloudflare's resource definitions have these options and the module doesn't. Deprecated options are left out too.", ""]  # fmt: skip
     lines += table(
         ["Module", "Options", "Why"], [[ticks(r["module"]), ticks(r["options"]), r["why"]] for r in extra["options"]]
     )
     lines += [
         "## Not covered yet",
         "",
-        "Neither Terraform nor this collection manages these. The list comes from comparing Cloudflare's API schema and the "
+        "No module manages these. The list comes from comparing Cloudflare's API schema and the "
         "commands of the `cf` CLI with the modules. It leaves out one-time actions, reports and billing.",
         "",
         "The `api` module can still read and change them, but it sends its request every time, so check first whether there "

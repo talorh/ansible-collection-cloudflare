@@ -1,4 +1,4 @@
-# What an option means, when neither Cloudflare's schema nor the Terraform provider says.
+# What an option means, when none of Cloudflare's sources says.
 # A key is the end of an option's path: `email.domain` describes `domain` inside any `email`. The longest match wins.
 # A key can start with a module's name. The generator stops when an option has no description, so add it here.
 ---
