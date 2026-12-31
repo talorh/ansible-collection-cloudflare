@@ -951,4 +951,4 @@ releases:
         - description: Look up the ID of a Cloudflare object from its name
           name: resource_id
           namespace: null
-    release_date: '2026-12-27'
+    release_date: '2026-12-31'
