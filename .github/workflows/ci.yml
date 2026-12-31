@@ -200,3 +200,84 @@ jobs:
           set -euo pipefail
           ansible-galaxy collection install .cache/talorh-cloudflare-*.tar.gz -p "$RUNNER_TEMP/installed" --force
           ANSIBLE_COLLECTIONS_PATH="$RUNNER_TEMP/installed" ansible-doc talorh.cloudflare.dns_record > /dev/null
+
+  publish:
+    # Publishes to Ansible Galaxy when galaxy.yml on main names a version that Galaxy doesn't have yet.
+    # It runs after every other job has passed, and does nothing when the version is already there.
+    needs: [build, connector]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # The Galaxy token is a secret of this environment, which only main can use.
+    environment: galaxy
+    permissions:
+      contents: write # Creates the tag and the GitHub release.
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: pip install ansible-core==2.16.19 galaxy-importer==0.4.39
+      - name: See whether Galaxy has this version
+        id: version
+        run: |
+          set -euo pipefail
+          read -r namespace name version < <(
+            python -c 'import sys, yaml; g = yaml.safe_load(open(sys.argv[1])); print(g["namespace"], g["name"], g["version"])' \
+              "$COLLECTION/galaxy.yml"
+          )
+          url="https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/index/$namespace/$name/versions/$version/"
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 "$url" || true)
+          case "$code" in
+            200) echo "Galaxy already has $namespace.$name $version. Nothing to publish."; new=false ;;
+            404) echo "$namespace.$name $version is not on Galaxy yet."; new=true ;;
+            *) echo "::error::Galaxy answered HTTP $code, so this job can't tell whether $version is published. Run it again later."; exit 1 ;;
+          esac
+          { echo "new=$new"; echo "version=$version"; echo "archive=$namespace-$name-$version.tar.gz"; } >> "$GITHUB_OUTPUT"
+      - name: Get the archive from the GitHub release, or build it and create the release
+        if: steps.version.outputs.new == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          ARCHIVE: ${{ steps.version.outputs.archive }}
+          GALAXY_IMPORTER_CONFIG: ${{ github.workspace }}/tools/galaxy-importer.cfg
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/release"
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            # The release is already there. Publish the same file that people download from it.
+            gh release download "v$VERSION" --pattern "$ARCHIVE" --dir "$RUNNER_TEMP/release"
+          else
+            tagged=$(gh api "repos/$GITHUB_REPOSITORY/commits/v$VERSION" --jq .sha 2> /dev/null || true)
+            if [[ -n "$tagged" && "$tagged" != "$GITHUB_SHA" ]]; then
+              echo "::error::The tag v$VERSION is on another commit and has no release. Delete the tag, or create its release by hand."
+              exit 1
+            fi
+            make build
+            python -m galaxy_importer.main ".cache/$ARCHIVE"
+            cp ".cache/$ARCHIVE" "$RUNNER_TEMP/release/"
+            python tools/release_notes.py "$VERSION" > "$RUNNER_TEMP/notes.md"
+            gh release create "v$VERSION" "$RUNNER_TEMP/release/$ARCHIVE" --target "$GITHUB_SHA" --title "$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          test -s "$RUNNER_TEMP/release/$ARCHIVE"
+      - name: Publish to Ansible Galaxy
+        if: steps.version.outputs.new == 'true'
+        env:
+          GALAXY_API_KEY: ${{ secrets.GALAXY_API_KEY }}
+          ARCHIVE: ${{ steps.version.outputs.archive }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GALAXY_API_KEY" ]]; then
+            echo "::error::The galaxy environment has no GALAXY_API_KEY secret. Add a token from https://galaxy.ansible.com/ui/token/."
+            exit 1
+          fi
+          # ansible-galaxy reads the token from this file, which keeps it off the command line.
+          umask 077
+          printf 'token: %s\n' "$GALAXY_API_KEY" > "$RUNNER_TEMP/galaxy_token"
+          trap 'rm -f "$RUNNER_TEMP/galaxy_token"' EXIT
+          ANSIBLE_GALAXY_TOKEN_PATH="$RUNNER_TEMP/galaxy_token" \
+            ansible-galaxy collection publish "$RUNNER_TEMP/release/$ARCHIVE" --import-timeout 600

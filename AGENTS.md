@@ -25,6 +25,7 @@ This repository manages Cloudflare with Ansible. Most agents are here to write p
 | Edit vars files, inventory and your own playbooks | Change `group_vars` that apply to every zone or account |
 | Run the unit tests and the Molecule scenarios, which use a stand-in API | Run the live tests, which change a real account |
 | Commit locally | Push, open a pull request or change CI |
+| | Change `version` in `galaxy.yml`. CI publishes a new version from `main`, and Galaxy doesn't let a version be taken back |
 
 ## Writing Ansible for Cloudflare
 

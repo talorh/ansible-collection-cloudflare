@@ -67,7 +67,17 @@ bugfixes:
   - dns_record - a record with a trailing dot is now found (https://github.com/talorh/ansible-collection-cloudflare/issues/1).
 ```
 
-A release runs `antsibull-changelog release` in the collection folder, which builds `CHANGELOG.rst` from the fragments. Install it with `python3 -m pip install antsibull-changelog`.
+## Release
+
+1. Set `version` in the collection's `galaxy.yml`.
+2. Run `antsibull-changelog release` in the collection folder. It builds `CHANGELOG.rst` from the fragments. Install it with `python3 -m pip install antsibull-changelog`.
+3. Commit both and merge to `main`.
+
+CI does the rest. When every other job has passed on `main`, the `publish` job asks Ansible Galaxy whether it has that version. If it doesn't, the job builds the archive, creates the tag and the GitHub release with notes from the changelog, and publishes to Galaxy. When Galaxy already has the version, the job does nothing.
+
+Galaxy doesn't let a version number be used twice, so read the changelog before you merge.
+
+The job reads a Galaxy API token from the secret `GALAXY_API_KEY` of the `galaxy` environment, which only `main` can use. If Galaxy is down, run the failed job again later.
 
 ## Live tests
 
